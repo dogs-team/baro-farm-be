@@ -25,6 +25,7 @@ import org.springframework.mock.env.MockEnvironment;
  */
 class LlmClientConfigTest {
 
+    /** 추천용 클라이언트를 구성할 때 필요한 OpenAI 키 설정을 확인한다. */
     @Test
     void recommendationClientsRequireOpenAiKey() {
         var config = new LlmClientConfig();

@@ -43,7 +43,7 @@ import org.springframework.stereotype.Component;
  *
  * <p><b>여기서 정하지 않는 것</b>: 프롬프트 문구. 문구는 호출자가 소유한다 — 레시피 프롬프트는
  * 골든셋 15종 × 3회로 검증된 문장이라(69.0% → 90.5%) 이 관문이 임의로 손대면 그 측정이 무효가 된다.
- * 외부에서 들어온 값을 프롬프트에 끼워 넣을 때는 {@link #asData(String)}를 거친다.
+ * 현재 레시피 추천은 입력을 JSON으로 직렬화하고, 과거 평가 프롬프트는 {@link #asData(String)}를 쓴다.
  */
 @Slf4j
 @Component
@@ -64,14 +64,19 @@ public class LlmGateway {
     /** 응답 타입마다 한 번만 만들어 두는 변환기 — 스키마 생성이 매 호출 반복될 이유가 없다 */
     private final Map<Class<?>, BeanOutputConverter<?>> converters = new ConcurrentHashMap<>();
 
+    /** 추천 평가의 배치 호출에 사용하는 채팅 클라이언트. 일시적인 실패는 설정에 따라 재시도한다. */
     private final ChatClient batchChatClient;
+
+    /** 사용자가 응답을 기다리는 레시피 요청용 클라이언트. 호출 한 번의 읽기 제한이 짧다. */
     private final ChatClient interactiveChatClient;
+
+    /** 호출 경로와 결과별로 횟수와 소요 시간을 집계한다. */
     private final MeterRegistry meterRegistry;
 
     /** 요청 경로 격벽 — 자리가 없으면 기다리지 않고 거절한다 */
     private final Semaphore interactivePermits = new Semaphore(INTERACTIVE_MAX_CONCURRENT);
 
-    // @Qualifier가 생성자 파라미터에 걸려야 두 ChatClient 빈이 구분되므로 수동 생성자를 쓴다.
+    /** 호출 성격에 맞게 서로 다른 정책의 클라이언트를 주입받는다. */
     public LlmGateway(
         @Qualifier("recommendationBatchChatClient") ChatClient batchChatClient,
         @Qualifier("interactiveChatClient") ChatClient interactiveChatClient,
@@ -83,14 +88,8 @@ public class LlmGateway {
     }
 
     /**
-     * 외부에서 들어온 값(상품명·재료명처럼 우리가 쓰지 않은 문자열)을 프롬프트에 끼워 넣기 전에 거친다.
-     *
-     * 중괄호를 지우는 이유는 Spring AI가 프롬프트 텍스트의 <code>{이름}</code>을 치환 자리로 읽기 때문이다.
-     * 판매자가 상품명에 중괄호를 넣으면 우리가 의도하지 않은 자리가 생기거나 렌더링이 통째로 실패한다.
-     * 재료명·상품명에 중괄호가 정당하게 들어갈 일은 없으므로 지워도 뜻이 바뀌지 않는다.
-     *
-     * <p>이것은 프롬프트 인젝션 방어의 전부가 아니다 — 지시문처럼 읽히는 문장을 상품명에 넣는 것은
-     * 여전히 막지 못한다. 그건 프롬프트 문구를 고쳐야 하는 일이고, 골든셋 재측정이 함께 필요하다.
+     * 자유 생성·재료명 추출 평가에서는 과거 프롬프트와 같은 입력을 만들기 위해 치환값에서 중괄호를 지운다.
+     * null은 빈 문자열로 바꾼다. 현재 원문 기반 레시피는 상품명과 발화를 JSON으로 직렬화한다.
      */
     public static String asData(String raw) {
         if (raw == null) {
@@ -103,7 +102,7 @@ public class LlmGateway {
      * 프롬프트를 보내고 응답을 {@code responseType}으로 받는다.
      *
      * @param kind         호출 경로 — 예산과 격벽이 여기서 갈린다
-     * @param prompt       완성된 프롬프트. 외부 값은 {@link #asData(String)}를 거쳐 넣는다
+     * @param prompt       호출자가 입력 데이터를 포함해 완성한 사용자 메시지
      * @param responseType 받을 타입. 이 타입의 JSON 스키마가 모델에 전달된다
      * @param temperature  이전 호출자와 호환하기 위한 값. OpenAI 요청은 모델 기본 온도를 사용한다
      * @return 파싱된 응답. 격벽 거절·호출 실패·파싱 실패는 전부 {@link Optional#empty()}
@@ -154,6 +153,7 @@ public class LlmGateway {
             .map(AssistantMessage::getText).map(converter::convert);
     }
 
+    /** 응답 타입으로 JSON 스키마와 변환기를 찾아 재사용한다. 캐시의 키와 변환 대상 타입은 같다. */
     @SuppressWarnings("unchecked")
     private <T> BeanOutputConverter<T> converterFor(Class<T> responseType) {
         return (BeanOutputConverter<T>) converters.computeIfAbsent(responseType, BeanOutputConverter::new);
@@ -202,6 +202,7 @@ public class LlmGateway {
         return error.getClass().getSimpleName();
     }
 
+    /** 호출 경로·결과별 타이머에 경과 시간을 기록한다. 동시 호출 제한으로 즉시 거절한 경우에는 0ns를 기록한다. */
     private void record(LlmCallKind kind, String outcome, long elapsedNanos) {
         Timer.builder(CALL_TIMER)
             .tag("kind", kind.name().toLowerCase(java.util.Locale.ROOT))

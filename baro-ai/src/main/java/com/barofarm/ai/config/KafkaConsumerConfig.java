@@ -48,7 +48,7 @@ public class KafkaConsumerConfig {
     /** 재시도를 다 쓴 메시지를 DLT로 옮기고 지표에 남기는 처리기 (KafkaDeadLetterConfig) */
     private final ConsumerRecordRecoverer deadLetterRecoverer;
 
-    // @Value 필드와 달리 이 의존성은 다른 빈이라 생성자로 받는다.
+    /** 상품·장바구니·주문 컨슈머가 재시도를 소진하면 사용할 실패 처리기를 받는다. */
     public KafkaConsumerConfig(ConsumerRecordRecoverer deadLetterRecoverer) {
         this.deadLetterRecoverer = deadLetterRecoverer;
     }

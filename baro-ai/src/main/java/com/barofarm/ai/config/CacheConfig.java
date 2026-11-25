@@ -17,9 +17,10 @@ import org.springframework.context.annotation.Configuration;
 @EnableCaching
 public class CacheConfig {
 
-    // 자동완성 캐시: 입력할 때마다 호출되고 흔한 접두어는 여러 사용자가 반복 요청하므로
-    // 캐시 효과가 크다. 상품 상태가 바뀌면(가격·품절 등) 최대 5분간 지연 반영될 수 있으나
-    // 자동완성은 후보 노출용이라 허용 가능한 수준으로 판단했다.
+    /**
+     * 여러 사용자가 반복해서 입력하는 자동완성 접두어의 결과를 캐시한다.
+     * 최대 1,000개를 담고 저장 후 5분이 지나면 만료하므로 판매 상태 변경은 그만큼 늦게 보일 수 있다.
+     */
     @Bean
     public CacheManager cacheManager() {
         CaffeineCacheManager cacheManager = new CaffeineCacheManager("autocomplete");

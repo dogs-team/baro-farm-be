@@ -26,8 +26,8 @@ import org.springframework.kafka.support.serializer.JsonSerializer;
  * 생기는데 원인을 되짚을 자료가 남지 않았다는 뜻이다.
  *
  * <p>이제 실패한 메시지는 원래 토픽 이름 뒤에 {@code .DLT}가 붙은 토픽으로 그대로 옮겨 간다.
- * 원인을 고친 뒤 그 토픽에서 다시 읽어 처리할 수 있고, 무엇이 몇 건 실패했는지는
- * {@code kafka.records.dead_lettered} 지표로 본다.
+ * 원인을 고친 뒤 그 토픽에서 다시 읽어 처리할 수 있고, 어떤 토픽에서 몇 건을 DLT로 보내려고 했는지는
+ * {@code kafka.records.dead_lettered} 지표로 본다. 이 카운터는 발행을 시도하기 전에 증가한다.
  *
  * <p>보내는 방법이 둘인 이유: 메시지를 Java 객체로 바꾸는 데 성공한 뒤 처리에서 실패한 경우는 그 객체를
  * JSON으로 다시 써서 보내면 되지만, 애초에 형식이 깨져 객체로 못 바꾼 경우에는 받은 바이트 원문을
@@ -44,6 +44,7 @@ public class KafkaDeadLetterConfig {
     @Value("${spring.kafka.bootstrap-servers}")
     private String bootstrapServers;
 
+    /** 실패한 이벤트를 다시 발행할 공통 설정을 만든다. 메시지 값이 원본 바이트인지 객체인지에 따라 직렬화기를 받는다. */
     private Map<String, Object> producerConfig(Class<?> valueSerializer) {
         Map<String, Object> config = new HashMap<>();
         config.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
@@ -69,7 +70,7 @@ public class KafkaDeadLetterConfig {
     }
 
     /**
-     * 재시도를 다 쓴 메시지를 DLT로 옮기고, 그 사실을 지표와 로그에 남긴다.
+     * 재시도를 다 쓴 메시지를 지표와 로그에 기록하고 DLT 발행을 시도한다.
      *
      * DLT 발행이 실패하더라도(토픽이 없거나 브로커에 못 닿는 경우) 컨슈머는 멈추지 않는다 — 그때의 동작은
      * 이 설정을 넣기 전과 같아서, 최악이라도 전보다 나빠지지 않는다.

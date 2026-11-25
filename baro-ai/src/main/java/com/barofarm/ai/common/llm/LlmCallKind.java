@@ -3,7 +3,7 @@ package com.barofarm.ai.common.llm;
 /**
  * LLM 호출이 어느 경로에서 나가는지. 이 값이 타임아웃 예산과 격벽 적용 여부를 정한다.
  *
- * 경로를 나눈 근거는 {@code LlmClientConfig} 참고 — 두 경로가 견딜 수 있는 지연이 30배 다르다.
+ * 각 경로의 읽기 제한과 재시도 횟수는 {@code LlmClientConfig}가 설정한다.
  */
 public enum LlmCallKind {
 
@@ -14,8 +14,8 @@ public enum LlmCallKind {
     INTERACTIVE,
 
     /**
-     * 사람이 기다리지 않는 호출 (상품 색인 시 재료명 추출).
-     * 30초까지 기다리고 최대 3회 시도한다. 호출자가 Kafka 컨슈머 하나뿐이라 격벽을 두지 않는다.
+     * 사람이 기다리지 않는 호출. 과거 재료명 추출 방식의 평가에 사용한다.
+     * 읽기 제한은 30초이며 일시적 실패에 최대 3회 시도한다. 요청용 동시 호출 제한은 적용하지 않는다.
      */
     BATCH
 }
