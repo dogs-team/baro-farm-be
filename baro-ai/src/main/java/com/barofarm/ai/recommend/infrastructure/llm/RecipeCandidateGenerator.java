@@ -14,10 +14,8 @@ import lombok.extern.slf4j.Slf4j;
  * 응답은 배열 형태를 유지하되(빈 이름 방어) 프롬프트는 후보 1개만 요구하고, 이 클래스는 그중
  * 이름이 채워진 첫 번째 것을 골라 {@link Optional}로 돌려줍니다.
  *
- * <p><b>요청 경로 호출이다.</b> 사용자가 화면 앞에서 기다리므로 {@link LlmCallKind#INTERACTIVE}로 나가고,
- * 3초 안에 답이 없거나 격벽이 가득 차면 기다리지 않고 빈 결과가 됩니다. 그러면 응답은
- * {@code GENERATION_FAILED} 이유와 함께 200으로 나갑니다 — 레시피를 못 만든 것은 오류가 아니라
- * 사용자 상태라는 이 도메인의 정책 그대로입니다.
+ * <p><b>요청 경로 호출이다.</b> 과거 추천 요청을 재현하기 위해 {@link LlmCallKind#INTERACTIVE}를 사용한다.
+ * 호출을 시작할 수 없거나 응답을 받지 못하면 생성 결과는 빈 Optional이다.
  *
  * <p>서버 측 재료 정합성 계산: '사용한 재료'와 '부족한 핵심 재료'는 LLM의 환각에 의존하지 않고
  * 서버({@link CandidateRecipePlan#from})가 보유 재료 목록과 대조하여 계산합니다.
@@ -26,6 +24,7 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class RecipeCandidateGenerator {
 
+    /** 자유 생성 방식의 평가에서 프롬프트를 보내고 후보 목록을 읽는 모델 호출 관문. */
     private final LlmGateway llmGateway;
 
     /**
@@ -35,11 +34,11 @@ public class RecipeCandidateGenerator {
      * @return 부족한 재료 및 사용 재료가 계산된 레시피 (호출 실패·빈 응답이면 {@link Optional#empty()})
      */
     public Optional<CandidateRecipePlan> generateRecipe(List<String> ownedIngredients) {
-        // [1단계: 프롬프트 조립]
+        // 1. 프롬프트 조립
         String templateString = buildRecipeCandidateTemplate(ownedIngredients);
 
-        // [2단계: 관문을 통해 요청 경로로 호출 — 예산·격벽·스키마·지표는 관문이 맡는다]
-        // 온도는 전역 기본값(0.7)을 쓴다. 레시피 생성은 추출이 아니라 창작에 가깝기 때문이다.
+        // 2. 관문을 통해 요청 경로로 호출 — 예산·격벽·스키마·지표는 관문이 맡는다
+        // 온도를 지정하지 않고 모델의 기본값을 쓴다.
         Optional<RecipeCandidateDrafts> drafts =
             llmGateway.call(LlmCallKind.INTERACTIVE, templateString, RecipeCandidateDrafts.class, null);
 
@@ -47,7 +46,7 @@ public class RecipeCandidateGenerator {
             return Optional.empty();
         }
 
-        // [3단계: 이름이 있는 첫 후보를 골라 서버 측 재료 매칭 연산]
+        // 3. 이름이 있는 첫 후보를 골라 서버 측 재료 매칭 연산
         // 프롬프트는 1개를 요구하지만 응답은 배열이라, 이름이 빈 항목을 걸러 첫 번째를 택합니다.
         List<RecipeCandidateDraft> candidates = drafts.get().candidates();
         Optional<CandidateRecipePlan> plan = candidates.stream()
@@ -65,7 +64,7 @@ public class RecipeCandidateGenerator {
     }
 
     /**
-     * Gemini LLM에 전달할 시스템 지침 및 보유 식재료 기반 레시피 추천 프롬프트 템플릿을 생성합니다.
+     * 자유 생성 평가에 쓸 지침 및 보유 식재료 기반 레시피 추천 프롬프트 템플릿을 생성합니다.
      *
      * [주요 프롬프트 정책]
      * 1. 보유 재료 목록을 줄 단위로 포맷팅하여 프롬프트의 `{ownedIngredients}` 위치에 주입합니다.

@@ -47,6 +47,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+/** 장바구니·상품 색인·모델 응답을 고정해 어떤 원문과 구매 카드가 실제 API 응답까지 전달되는지 확인한다. */
 class RecipeRecommendServiceTest {
     private static final UUID USER = UUID.randomUUID();
     private static final UUID POTATO = UUID.randomUUID();
@@ -61,6 +62,7 @@ class RecipeRecommendServiceTest {
     private final List<CartProduct> actual = List.of(new CartProduct(POTATO.toString(), "감자 1kg", "감자·고구마"));
     private final Item potato = new Item(POTATO.toString(), ItemState.KNOWN, "감자", EvidenceField.NAME, "감자");
 
+    /** 빈 장바구니와 유효한 상품이 없는 경우, 쇼핑 서비스 조회 실패를 각각 다른 사유로 반환한다. */
     @Test
     void invalidOrUnavailableCartSkipsModel() {
         when(cart.getCart(USER)).thenReturn(ResponseDto.ok(null), ResponseDto.ok(new CartInfo(List.of(
@@ -71,6 +73,7 @@ class RecipeRecommendServiceTest {
         verifyNoInteractions(products, sources, grounding);
     }
 
+    /** 식별 실패와 사용자의 재료 제외를 구분하며 두 경우 모두 원문 선택 호출을 생략한다. */
     @Test
     void noIdentifiedItemAndAllItemsExcludedSkipSecondCall() {
         fillCart();
@@ -83,6 +86,7 @@ class RecipeRecommendServiceTest {
         verify(grounding, never()).choose(anyList(), anyList(), any(), anyList());
     }
 
+    /** 장바구니의 유일한 재료가 제외되면 집에 있는 마늘만으로 추천을 시작하지 않는다. */
     @Test
     void homeGarlicCannotReplaceExcludedCartOnion() {
         UUID onion = UUID.randomUUID();
@@ -103,6 +107,7 @@ class RecipeRecommendServiceTest {
         verify(products, never()).searchPurchaseCandidates(anyList(), org.mockito.ArgumentMatchers.anyInt());
     }
 
+    /** 재료명 사전 색인 없이 판매명과 원문으로 추천하고, 원문의 조리 순서와 근거 번호를 유지한다. */
     @Test
     void firstRecommendationUsesRawCartAndSourceEvenWithoutPriorIngredientIndex() throws Exception {
         fillCart();
@@ -135,6 +140,7 @@ class RecipeRecommendServiceTest {
             .andExpect(jsonPath(card + ".conditionalProducts").doesNotHaveJsonPath());
     }
 
+    /** 구매 후보 검색이 실패해도 이미 선택한 원문 레시피는 돌려준다. */
     @Test
     void productMatchIsLinkedAndProductSearchFailurePreservesRecipe() {
         fillCart();
@@ -158,6 +164,7 @@ class RecipeRecommendServiceTest {
         verify(sources, never()).search(anyList(), anyList(), anyList());
     }
 
+    /** 원문 후보가 없는 경우와 모델 검증 실패, 유효한 조건 불일치를 구분한다. */
     @Test
     void noCandidateSkipsSecondCallAndBadModelAnswersAreDistinctFromNoMatch() {
         fillCart();
@@ -171,6 +178,7 @@ class RecipeRecommendServiceTest {
         assertThat(service.recommendFromCartWithMissing(USER).reason()).isEqualTo(RecipeRecommendReason.NO_CONDITION_MATCH);
     }
 
+    /** 후속 질문은 게이트웨이가 전달한 사용자 ID로 장바구니 소유자를 확인한다. */
     @Test
     void chatRequiresGatewayIdentity() throws Exception {
         var controller = new RecommendationController(mock(PersonalizedRecommendService.class),
@@ -187,6 +195,7 @@ class RecipeRecommendServiceTest {
         verifyNoInteractions(cart);
     }
 
+    /** 다른 요리로 바꿔 달라는 요청은 검색 단계부터 직전 원문을 제외한다. */
     @Test
     void explicitRequestForAnotherDishExcludesTheDisplayedRecipeBeforeSelection() {
         fillCart();
@@ -208,6 +217,7 @@ class RecipeRecommendServiceTest {
         }
     }
 
+    /** 다른 재료에 관한 질문은 화면에 표시한 원문을 다시 조회한다. */
     @Test
     void followingQuestionAboutOtherIngredientsUsesTheCurrentDish() {
         fillCart();
@@ -273,6 +283,7 @@ class RecipeRecommendServiceTest {
         assertThat(result.missingRecommendations()).isEmpty();
     }
 
+    /** 후속 질문의 구매 카드는 원문 재료와 검증한 상품을 단일 목록으로 전달한다. */
     @Test
     void chatShowsSelectedGarlicInOneProductList() throws Exception {
         fillCart();

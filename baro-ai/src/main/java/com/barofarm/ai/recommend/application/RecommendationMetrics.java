@@ -30,8 +30,10 @@ public class RecommendationMetrics {
     /** 장바구니 기반 레시피 추천 */
     public static final String RECIPE = "recipe";
 
+    /** 모든 추천의 제공·빈 응답 수를 합산하는 카운터 이름. */
     private static final String METER_NAME = "recommendation.results";
 
+    /** 추천 종류와 결과 사유별 카운터를 등록한다. */
     private final MeterRegistry meterRegistry;
 
     /**
@@ -52,9 +54,8 @@ public class RecommendationMetrics {
     /**
      * 레시피 추천은 왜 비었는지까지 남긴다.
      *
-     * 장바구니가 비어서 못 만든 것과 생성 모델이 응답하지 않아 못 만든 것은 운영자가 해야 할 일이 전혀
-     * 다르다 — 앞은 정상이고 뒤는 Gemini 쪽을 봐야 한다. 응답에는 이미 이유가 실려 나가지만 그건 그 요청을
-     * 받은 화면만 알 뿐이라, 비율을 보려면 지표로도 남겨야 한다.
+     * 장바구니가 빈 경우와 모델 호출·원문 검증에 실패한 경우는 화면에 모두 빈 추천으로 보인다.
+     * reason별 건수를 함께 남겨 각각의 빈도를 확인한다.
      */
     public void recordRecipe(RecipeRecommendReason reason) {
         record(RECIPE, reason == RecipeRecommendReason.OK ? 1 : 0);

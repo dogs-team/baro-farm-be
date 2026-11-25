@@ -45,65 +45,134 @@ public class RecipeGrounding {
     /** 모델 호출, 응답 스키마, 타임아웃과 실패 처리를 담당하는 기존 관문. */
     private final LlmGateway gateway;
 
+    /** 대화가 새 요리 추천인지, 직전 레시피에 관한 질문인지, 처리 범위 밖인지 구분한다. */
     public enum Intent { RECOMMEND, CURRENT_RECIPE, OUT_OF_SCOPE }
+
+    /** 판매명에서 요리 재료를 식별했는지 나타낸다. KNOWN인 상품만 원문 검색에 쓴다. */
     public enum ItemState { KNOWN, UNKNOWN }
+
+    /** 검색한 원문 중 조건에 맞는 요리가 있는지 나타낸다. NO_MATCH도 유효한 모델 응답이다. */
     public enum Status { MATCH, NO_MATCH }
+
+    /** 원문 재료의 보유 상태. 장바구니에서 확인, 집에 보유, 장바구니에 없음, 판단 보류로 구분한다. */
     public enum IngredientState { IN_CART, AT_HOME, NOT_FOUND_IN_CART, UNCERTAIN }
 
+    /** 모델이 근거를 인용한 위치. NAME은 판매명이고 NONE은 인용 근거가 없다는 뜻이다. */
     public enum EvidenceField { NAME, NONE }
 
-    /** 요청 시 확인한 원상품명과 실제 쇼핑 분류. */
+    /**
+     * 상품 색인에서 읽은 모델 입력.
+     *
+     * @param productId 판정 결과를 실제 상품과 대조할 ID
+     * @param rawName 인용을 검증할 원래 판매명
+     * @param category 상품을 식별할 때 참고하는 쇼핑 분류명
+     */
     public record CartProduct(String productId, String rawName, String category) {
+        /** 판매명에 인용문이 그대로 들어 있고 모델이 근거 필드를 NAME으로 지정했을 때만 참이다. */
         boolean containsQuote(EvidenceField field, String quote) {
             return field == EvidenceField.NAME && !blank(quote) && text(rawName).contains(quote);
         }
     }
 
-    /** 근거는 모델이 선택한 판매명의 연속 인용이다. */
+    /**
+     * 장바구니 상품 한 개에 대한 재료 판정.
+     *
+     * @param productId 입력 상품의 ID
+     * @param state 재료를 식별했으면 KNOWN
+     * @param term 원문을 찾을 일반 재료명. UNKNOWN이면 빈 문자열
+     * @param evidenceField 인용한 필드. UNKNOWN이면 NONE
+     * @param evidence 판매명에서 그대로 복사한 구절. UNKNOWN이면 빈 문자열
+     */
     public record Item(@JsonProperty(required = true) String productId,
                        @JsonProperty(required = true) ItemState state,
                        @JsonProperty(required = true) String term,
                        @JsonProperty(required = true) EvidenceField evidenceField,
                        @JsonProperty(required = true) String evidence) { }
 
+    /**
+     * 부족 재료 하나의 구매 판정 입력.
+     *
+     * @param ingredientId 이번 요청에서 검색 결과와 판정을 연결하는 키(예: m1)
+     * @param searchTerm 손질 조건을 반영한 상품 검색어
+     * @param candidates 이 검색어로 찾은 판매 가능 식품
+     */
     public record PurchaseGroup(String ingredientId, String searchTerm, List<CartProduct> candidates) { }
 
+    /** 구매 후보를 한꺼번에 판정한 모델 응답. results를 재료 ID로 나누어 검증한다. */
     public record PurchaseSelection(@JsonProperty(required = true) List<PurchaseResult> results) { }
 
+    /** 부족 재료 하나에 대한 모델 응답. decisions에는 해당 재료의 구매 후보마다 판정이 하나씩 있어야 한다. */
     public record PurchaseResult(@JsonProperty(required = true) String ingredientId,
                                  @JsonProperty(required = true) List<PurchaseDecision> decisions) { }
 
+    /**
+     * 모델이 낸 상품별 구매 판정.
+     *
+     * @param productId 해당 재료의 검색 후보 ID
+     * @param selected 모델이 이 상품을 구매 후보로 골랐는지 여부
+     * @param evidenceField 선택한 근거의 위치. 채택하려면 NAME이어야 한다.
+     * @param evidence 해당 상품의 판매명에서 인용한 구절
+     */
     public record PurchaseDecision(@JsonProperty(required = true) String productId,
                                    @JsonProperty(required = true) Boolean selected,
                                    @JsonProperty(required = true) EvidenceField evidenceField,
                                    @JsonProperty(required = true) String evidence) { }
 
+    /** 판매명 인용을 확인한 구매 후보. productId를 원래 검색 결과에 대조해 상품 카드를 만든다. */
     public record PurchaseMatch(@JsonProperty(required = true) String productId,
                                 @JsonProperty(required = true) EvidenceField evidenceField,
                                 @JsonProperty(required = true) String evidence) { }
 
-    /** 집 재료와 넣고 싶은 재료는 쇼핑 장바구니의 ID를 갖지 않는다. */
+    /**
+     * 장바구니 상품 해석과 사용자가 대화에서 지정한 조건.
+     *
+     * @param intent 이 발화에서 요청한 작업
+     * @param items 입력 상품마다 하나씩 대응하는 재료 판정
+     * @param excludedIngredients 요리에서 빼 달라고 한 재료
+     * @param homeIngredients 사용자가 집에 있다고 밝힌 재료
+     * @param requiredIngredients 요리에 넣어 달라고 한 재료. 집에 있는지는 별도로 확인한다.
+     * @param excludedTools 사용자가 쓰고 싶지 않다고 한 조리 도구
+     */
     public record Interpretation(@JsonProperty(required = true) Intent intent,
                                  @JsonProperty(required = true) List<Item> items,
                                  @JsonProperty(required = true) List<String> excludedIngredients,
                                  @JsonProperty(required = true) List<String> homeIngredients,
                                  @JsonProperty(required = true) List<String> requiredIngredients,
                                  @JsonProperty(required = true) List<String> excludedTools) {
+        /** 식별한 상품에서 제외 재료를 빼고 원문 검색에 쓸 재료명을 등장 순서대로 한 번씩 반환한다. */
         public List<String> cartTerms() {
             return items.stream().filter(i -> i.state() == ItemState.KNOWN && !excludedIngredients.contains(i.term()))
                 .map(Item::term).distinct().toList();
         }
     }
 
-    /** 원문 재료 구절, 실제 보유 상품 ID, 보유 상태와 구매 카드용 검색어. */
+    /**
+     * 레시피 원문에 적힌 재료 한 가지와 장바구니를 대조한 결과.
+     *
+     * @param sourceText 분량과 손질 표현까지 포함한 재료 원문의 인용
+     * @param cartId IN_CART로 확인한 장바구니 상품 ID. 다른 상태에서는 빈 문자열
+     * @param state 장바구니와 집 재료를 고려한 보유 상태
+     * @param searchTerm 부족 재료의 구매 후보를 찾는 검색어. 검색을 보류하면 빈 문자열
+     * @param sourcePreparation 원문 이름에서 손질 표현으로 분리할 접두어(예: 다진)
+     * @param purchaseFormQuote 구매 시 손질 상태를 지정한 사용자 발화의 인용
+     */
     public record Ingredient(String sourceText, String cartId, IngredientState state, String searchTerm,
                              String sourcePreparation, String purchaseFormQuote) {
+        /** 검증을 마친 재료를 만든다. 검색어를 검증할 때만 쓰는 두 인용 필드는 비운다. */
         public Ingredient(String sourceText, String cartId, IngredientState state, String searchTerm) {
             this(sourceText, cartId, state, searchTerm, "", "");
         }
     }
 
-    /** MATCH의 단계 번호는 1부터 시작한다. NO_MATCH에서는 식별자·목록·답변을 비운다. */
+    /**
+     * 검색한 원문 중 모델이 고른 요리와 선택 근거. NO_MATCH에서는 식별자·목록·답변을 비운다.
+     *
+     * @param status 원문 선택 성공 또는 조건에 맞는 후보 없음
+     * @param recipeId 선택한 원문의 ID
+     * @param stepNumbers 답변의 근거가 되는 원문 단계 번호(1부터 시작)
+     * @param answer 사용자에게 보여 줄 답변
+     * @param ingredients 선택한 원문의 재료별 장바구니 대조 결과
+     */
     public record Choice(Status status, String recipeId, List<Integer> stepNumbers,
                          String answer, List<Ingredient> ingredients) { }
 
@@ -136,7 +205,7 @@ public class RecipeGrounding {
     /** 원문 ID, 실제 보유 상품과 재료 인용을 검증한다. 잘못된 모델 출력은 빈 Optional로 구분한다. */
     public Optional<Choice> choose(List<CartProduct> cart, List<String> messages, Interpretation interpretation,
                                    List<RecipeSource> candidates) {
-        // [1단계: 요청 경계 확인] 집 재료만 있는 요청과 검색 결과가 없는 요청에는 두 번째 호출이 필요 없다.
+        // 1. 요청 경계 확인. 집 재료만 있는 요청과 검색 결과가 없는 요청에는 두 번째 호출이 필요 없다.
         var checked = checkInterpretation(cart, messages, interpretation);
         if (checked.isEmpty()) {
             return Optional.empty();
@@ -145,7 +214,7 @@ public class RecipeGrounding {
         if (intent.intent() == Intent.OUT_OF_SCOPE || intent.cartTerms().isEmpty() || candidates.isEmpty()) {
             return Optional.of(NO_MATCH);
         }
-        // [2단계: 후보 원문과 실제 장바구니만 전달] 사용자와 출처가 건넨 문자열은 JSON 문자열로 인코딩한다.
+        // 2. 후보 원문과 실제 장바구니만 전달. 사용자와 출처가 건넨 문자열은 JSON 문자열로 인코딩한다.
         String prompt = """
             장바구니 레시피의 검색 원문 가운데 요리 자체의 조건에 근거를 댈 수 있는 한 편만 고른다.
             사용자의 구매 형태 요청은 아래 구매 검색어에만 적용하고 원문 선택의 탈락 사유로 쓰지 않는다.
@@ -183,7 +252,7 @@ public class RecipeGrounding {
                 intent.requiredIngredients(), intent.excludedTools()))
             + "\n후보 " + json(candidates.stream().map(c -> List.of(c.recipeId(), c.title(),
                 c.ingredientsText(), c.steps())).toList());
-        // [3단계: 참조와 원문 대조] 유효한 NO_MATCH와 계약 오류를 호출자가 구분할 수 있게 한다.
+        // 3. 참조와 원문 대조. 유효한 NO_MATCH와 계약 오류를 호출자가 구분할 수 있게 한다.
         return gateway.call(LlmCallKind.INTERACTIVE, prompt, Choice.class, 0.0)
             .flatMap(choice -> checkChoice(choice, intent, candidates, messages));
     }
@@ -209,6 +278,7 @@ public class RecipeGrounding {
             .map(selection -> checkedPurchases(groups, selection)).orElseGet(Map::of);
     }
 
+    /** 입력한 재료마다 응답이 정확히 한 묶음인지 확인한다. 잘못된 묶음은 빼고 나머지 재료의 결과를 반환한다. */
     private static Map<String, List<PurchaseMatch>> checkedPurchases(List<PurchaseGroup> groups,
                                                                     PurchaseSelection selection) {
         if (selection.results() == null) {
@@ -228,6 +298,11 @@ public class RecipeGrounding {
         return Map.copyOf(accepted);
     }
 
+    /**
+     * 후보 ID와 판정이 일대일로 대응하는지 확인한다.
+     *
+     * @return 대응이 깨지면 빈 Optional, 대응은 맞지만 채택할 후보가 없으면 빈 목록을 담은 Optional
+     */
     private static Optional<List<PurchaseMatch>> checkedDecisions(PurchaseGroup group,
                                                                    List<PurchaseDecision> decisions) {
         if (decisions == null || decisions.size() != group.candidates().size()) {
@@ -240,6 +315,7 @@ public class RecipeGrounding {
             if (decision == null || decision.selected() == null) {
                 return Optional.empty();
             }
+            // 판정을 읽으면서 ID를 지우면 모델이 같은 상품을 두 번 돌려준 경우도 잡을 수 있다.
             CartProduct product = remaining.remove(decision.productId());
             if (product == null) {
                 return Optional.empty();
@@ -251,19 +327,23 @@ public class RecipeGrounding {
         return Optional.of(List.copyOf(matches));
     }
 
+    /** 상품 ID와 사용자 조건을 입력에 대조한다. 구조가 잘못되면 빈 Optional을 반환하고, 판매명 인용만 틀리면 그 상품을 UNKNOWN으로 바꾼다. */
     private static Optional<Interpretation> checkInterpretation(List<CartProduct> cart, List<String> messages,
                                                                Interpretation raw) {
+        // 1. 상품별 응답 수가 맞고 모델이 추출한 사용자 조건을 실제 발화에서 찾을 수 있는지 확인한다.
         if (raw == null || raw.intent() == null || raw.items() == null || raw.items().size() != cart.size()
             || !fromMessages(raw.excludedIngredients(), messages) || !fromMessages(raw.excludedTools(), messages)
             || !fromMessages(raw.homeIngredients(), messages) || !fromMessages(raw.requiredIngredients(), messages)) {
             return Optional.empty();
         }
+        // 2. 실제 장바구니를 상품 ID로 정리한다. ID가 비거나 중복되면 판정을 중단한다.
         Map<String, CartProduct> byId = new HashMap<>();
         for (CartProduct product : cart) {
             if (product == null || blank(product.productId()) || byId.put(product.productId(), product) != null) {
                 return Optional.empty();
             }
         }
+        // 3. 각 판정을 해당 상품에 대조한다. 식별 근거를 판매명에서 찾지 못한 상품은 UNKNOWN으로 남긴다.
         List<Item> items = new ArrayList<>();
         for (Item item : raw.items()) {
             if (item == null || item.state() == null || item.term() == null || item.evidence() == null) {
@@ -291,14 +371,21 @@ public class RecipeGrounding {
             raw.homeIngredients(), raw.requiredIngredients(), raw.excludedTools()));
     }
 
+    /**
+     * 모델이 선택한 원문과 근거를 대조한다.
+     *
+     * @return 검증된 선택, 요청 조건과 충돌하면 NO_MATCH, 원문 참조나 응답 형식이 잘못되면 빈 Optional
+     */
     private static Optional<Choice> checkChoice(Choice raw, Interpretation intent, List<RecipeSource> candidates,
                                                 List<String> messages) {
+        // 1. 모델이 선택 결과를 보냈는지 확인하고, 조건에 맞는 후보가 없다는 응답은 따로 검증한다.
         if (raw == null || raw.status() == null) {
             return Optional.empty();
         }
         if (raw.status() == Status.NO_MATCH) {
             return NO_MATCH.equals(raw) ? Optional.of(NO_MATCH) : Optional.empty();
         }
+        // 2. 선택한 ID가 검색 후보에 있고 인용한 단계 번호가 실제 원문 범위에 있는지 확인한다.
         RecipeSource source = candidates.stream().filter(c -> c.recipeId().equals(raw.recipeId())).findFirst()
             .orElse(null);
         if (source == null || blank(raw.answer()) || raw.stepNumbers() == null || raw.stepNumbers().isEmpty()
@@ -309,12 +396,14 @@ public class RecipeGrounding {
         if (mentionsUnselectedCandidateTitle(raw.answer(), source, candidates)) {
             return Optional.empty();
         }
+        // 3. 원문에서 제외 재료·도구 또는 필수 재료 조건과 충돌하는 내용이 있으면 NO_MATCH로 돌려준다.
         String whole = source.ingredientsText() + "\n" + String.join("\n", source.steps());
         if (intent.excludedIngredients().stream().anyMatch(term -> mentions(whole, term))
             || intent.excludedTools().stream().anyMatch(term -> usesTool(whole, term))
             || intent.requiredIngredients().stream().anyMatch(term -> !mentions(source.ingredientsText(), term))) {
             return Optional.of(NO_MATCH);
         }
+        // 4. 재료마다 원문 인용을 확인하고, 보유 판정은 해당 장바구니 상품 또는 집 재료와 대조한다.
         List<String> sourceFields = ingredientFields(source.ingredientsText());
         Set<String> seen = new HashSet<>();
         List<Ingredient> result = new ArrayList<>();
@@ -347,7 +436,7 @@ public class RecipeGrounding {
         if (result.stream().noneMatch(i -> i.state() == IngredientState.IN_CART)) {
             return Optional.empty();
         }
-        // 모델이 분량까지 명시된 원문 항목을 생략했으면 그 구절만 복원한다. 보유 여부나 구매 검색어는 추론하지 않는다.
+        // 5. 모델이 빠뜨린 재료 중 분량이 명시된 원문 항목을 복원한다. 보유 상태는 미확인으로 둔다.
         for (String field : sourceFields) {
             String quote = GROUP_PREFIX.matcher(field).replaceFirst("").strip();
             String withoutNotes = quote.replaceAll("[（(][^()（）]*[)）]", "").strip();
@@ -385,10 +474,12 @@ public class RecipeGrounding {
         return false;
     }
 
+    /** 원문과 답변에서 제목을 같은 기준으로 찾도록 줄바꿈과 연속 공백을 한 칸으로 맞춘다. */
     private static String titleText(String value) {
         return text(value).strip().replaceAll("(?U)\\s+", " ");
     }
 
+    /** 사용자 조건 목록에 중복이 없고 모든 항목을 실제 발화에서 찾을 수 있는지 검사한다. 빈 목록은 유효하다. */
     private static boolean fromMessages(List<String> terms, List<String> messages) {
         return terms != null && new HashSet<>(terms).size() == terms.size() && terms.stream()
             .allMatch(t -> !blank(t) && messages.stream().anyMatch(m -> mentions(m, t)));
@@ -401,6 +492,7 @@ public class RecipeGrounding {
             .matcher(value).find();
     }
 
+    /** 제외할 도구가 재료표나 단계에 언급됐는지 본다. 팬과 믹서는 다른 표기도 함께 찾는다. */
     private static boolean usesTool(String whole, String tool) {
         return switch (tool) {
             case "프라이팬", "후라이팬", "팬" -> Stream.of("프라이팬", "후라이팬", "팬").anyMatch(t -> mentions(whole, t));
@@ -414,27 +506,37 @@ public class RecipeGrounding {
         return Pattern.compile("(?<![\\p{L}])" + Pattern.quote(quote) + "(?![\\p{L}\\p{N}])").matcher(list).find();
     }
 
+    /** 재료 인용에서 수량이나 ‘약간’ 같은 분량을 떼어, 같은 재료를 비교할 이름을 반환한다. */
     private static String nameBeforeAmount(String quote) {
         return quote.replaceFirst("\\s*(?:\\d|\\s+(?:약간|적당량|조금)\\s*$).*", "").strip();
     }
 
+    /**
+     * 원문 재료와 사용자 발화에 근거한 구매 검색어를 고른다.
+     *
+     * @return 이름을 확인할 수 없으면 빈 문자열, 구매 형태 요청의 근거가 부족하면 기본 재료명
+     */
     private static String purchaseTerm(List<String> fields, Ingredient item, List<String> messages,
                                        List<Ingredient> ingredients) {
+        // 1. 분량을 뺀 재료 이름이 원문 재료표의 한 항목과 일치하는지 확인한다.
         String sourceName = nameBeforeAmount(item.sourceText());
         boolean hasSource = fields.stream().map(s -> GROUP_PREFIX.matcher(s).replaceFirst("").strip())
             .anyMatch(field -> nameBeforeAmount(field).equals(sourceName));
         if (!hasSource || blank(item.searchTerm())) {
             return "";
         }
+        // 2. 기본 재료명을 구하고, 제안된 검색어가 그 이름이나 원문 표기에서 벗어나면 검색을 보류한다.
         String base = purchaseBase(item);
         String term = item.searchTerm().strip();
         if (base.isEmpty() || !(term.equals(base) || term.equals(sourceName) || term.endsWith(" " + base))) {
             return "";
         }
+        // 3. 손질된 상품을 사겠다는 근거를 사용자 발화에서 확인한다. 근거가 부족하면 기본 재료명을 쓴다.
         String quote = item.purchaseFormQuote();
         if (term.equals(base) || blank(quote)) {
             return base;
         }
+        // “다져진 것만”처럼 재료명이 빠진 인용은 같은 절에서 다른 재료를 가리킬 가능성이 있는지 확인한다.
         var otherNames = ingredients.stream().filter(i -> i != null && !blank(i.sourceText()))
             .map(RecipeGrounding::purchaseBase)
             .filter(name -> !name.isEmpty() && !name.equals(base)).distinct().toList();
@@ -444,6 +546,7 @@ public class RecipeGrounding {
         return requested ? term : base;
     }
 
+    /** 원문 이름에서 검증된 손질 접두어만 뗀다. 모델이 지목한 접두어를 분리할 수 없으면 빈 문자열을 반환한다. */
     private static String purchaseBase(Ingredient item) {
         String name = nameBeforeAmount(item.sourceText());
         String preparation = text(item.sourcePreparation()).strip();
@@ -491,6 +594,7 @@ public class RecipeGrounding {
         return fields;
     }
 
+    /** 판매 상품 목록과 시간순 발화를 별도 JSON 배열로 만들어 프롬프트에 붙인다. */
     private static String context(List<CartProduct> cart, List<String> messages) {
         return "\n상품 " + json(cart) + "\n발화 " + json(messages);
     }
@@ -500,10 +604,12 @@ public class RecipeGrounding {
         return JSON.valueToTree(values).toString();
     }
 
+    /** 선택 필드가 null이면 문자열 비교에 사용할 빈 문자열을 반환한다. */
     private static String text(String value) {
         return value == null ? "" : value;
     }
 
+    /** 모델 응답에서 누락된 문자열과 공백뿐인 문자열을 모두 빈 값으로 취급한다. */
     private static boolean blank(String value) {
         return value == null || value.isBlank();
     }

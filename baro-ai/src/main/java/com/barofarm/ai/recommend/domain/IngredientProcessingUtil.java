@@ -15,6 +15,7 @@ import java.util.stream.Collectors;
  */
 public final class IngredientProcessingUtil {
 
+    /** 재료 목록 비교에는 상태가 필요 없어 정적 메서드만 공개한다. */
     private IngredientProcessingUtil() {
     }
 

@@ -17,12 +17,13 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class ProductIngredientNormalizer {
 
-    // 상품명에서 재료명을 뽑는 건 창작이 아니라 추출이다. 전역 기본값(0.7)은 레시피 후보 생성에
-    // 맞춘 값이라, 같은 상품에 매번 다른 재료명이 나오지 않도록 이 호출만 0으로 낮춘다.
+    // 과거 추출 실험에서 넘겼던 온도 값. 현재 OpenAI 관문은 모델 기본 온도를 사용한다.
     private static final double DETERMINISTIC_TEMPERATURE = 0.0;
 
+    /** 분류명이 없는 경우에도 프롬프트의 상품 분류 자리를 채울 값. */
     private static final String NO_CATEGORY = "(카테고리 없음)";
 
+    /** 평가용 추출 프롬프트를 배치 호출로 보내고 구조화된 결과를 받는다. */
     private final LlmGateway llmGateway;
 
     /**
@@ -30,18 +31,16 @@ public class ProductIngredientNormalizer {
      * 카테고리는 상품명만으로 애매한 경우를 좁혀 주는 힌트다. 예를 들어 카테고리가 "제철 과일"로
      * 함께 오면 산지·당도 같은 수식어를 떼고 과일 이름만 남기기가 쉬워진다.
      * 호출이 실패하거나 빈 답이 오면 예외를 던지지 않고 빈 문자열을 돌려준다.
-     * 빈 값은 "아직 재료명을 모른다"는 표시다. 레시피 추천은 빈 값인 상품을 보유 재료에서 건너뛰고
-     * 재색인이 필요한 건수로 센다. 정규식으로 대충 만든 값을 넣으면 그 표시가 사라지고
-     * "대란" 같은 틀린 재료명이 정상 값처럼 남으므로 폴백은 두지 않는다.
+     * 빈 문자열은 이 평가 방식으로 재료명을 식별하지 못했다는 뜻이다.
      */
     public String normalize(String productName, String categoryName) {
-        // [1단계: 상품명 유효성 검증]
+        // 1. 상품명 유효성 검증
         if (productName == null || productName.isBlank()) {
             return "";
         }
         String category = categoryName == null || categoryName.isBlank() ? NO_CATEGORY : categoryName;
 
-        // [2단계: 관문을 통해 호출 — 상품명·카테고리는 판매자가 쓴 값이라 그대로 끼워 넣지 않는다]
+        // 2. 관문을 통해 호출 — 상품명·카테고리는 판매자가 쓴 값이라 그대로 끼워 넣지 않는다
         String prompt = PROMPT
             .replace("{productName}", LlmGateway.asData(productName))
             .replace("{categoryName}", LlmGateway.asData(category));
@@ -63,10 +62,11 @@ public class ProductIngredientNormalizer {
         return normalized;
     }
 
-    // 패키지 가시성: 같은 패키지의 단위 테스트가 관문의 응답을 흉내 낼 때 만든다
+    /** 평가용 모델 응답. normalizedIngredient는 판매명에서 추출한 일반 재료명이다. */
     record NormalizationResponse(String normalizedIngredient) {
     }
 
+    /** 과거 색인 방식의 결과를 비교할 때 사용하는 상품명·카테고리 기반 재료 추출 지침. */
     private static final String PROMPT = """
         당신은 신선 농산물 이커머스 상품명에서 '요리에 쓰이는 재료명'만 뽑아내는 역할입니다.
         이 쇼핑몰은 농산물과 그것으로 만든 가공·발효식품만 취급하므로 입력으로 들어오는 상품은 모두 식재료입니다.

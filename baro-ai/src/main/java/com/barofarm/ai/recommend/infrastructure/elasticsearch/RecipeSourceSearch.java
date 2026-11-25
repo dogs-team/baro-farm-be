@@ -39,6 +39,7 @@ public class RecipeSourceSearch {
         return search(cartTerms, excludedIngredients, List.of());
     }
 
+    /** 필수 재료가 모두 재료표에 있는 원문을 찾는다. 직전 레시피도 후보에 포함될 수 있다. */
     public List<RecipeSource> search(List<String> cartTerms, List<String> excludedIngredients,
                                      List<String> requiredIngredients) {
         return search(cartTerms, excludedIngredients, requiredIngredients, null);
@@ -47,7 +48,7 @@ public class RecipeSourceSearch {
     /** 다른 요리를 요청하면 직전 원문을 전체 색인에서 먼저 제외한 후 세 편을 고른다. */
     public List<RecipeSource> search(List<String> cartTerms, List<String> excludedIngredients,
                                      List<String> requiredIngredients, String excludedRecipeId) {
-        // [1단계: 보유 검색어를 정리한다] 같은 상품을 여러 번 담아도 재료 하나로 센다.
+        // 1. 보유 검색어를 정리한다. 같은 상품을 여러 번 담아도 재료 하나로 센다.
         Set<String> excluded = distinctTerms(excludedIngredients);
         Set<String> ingredients = distinctTerms(cartTerms);
         ingredients.removeAll(excluded);
@@ -55,13 +56,14 @@ public class RecipeSourceSearch {
             return List.of();
         }
 
-        // [2단계: 재료표에서 일치한 재료마다 1점을 준다] 제목에만 있는 재료나 같은 재료의 반복은 점수를 더하지 않는다.
+        // 2. 재료표에서 일치한 재료마다 1점을 준다. 제목에만 있는 재료나 같은 재료의 반복은 점수를 더하지 않는다.
         BoolQuery.Builder matches = new BoolQuery.Builder().minimumShouldMatch("1");
         for (String ingredient : ingredients) {
             matches.should(q -> q.constantScore(c -> c.filter(f -> f.matchPhrase(m -> m
                 .field("ingredientsText").query(ingredient)))));
         }
 
+        // 3. 교체할 직전 요리는 빼고, 필수 재료가 모두 재료표에 있는 후보를 남긴다.
         if (excludedRecipeId != null && !excludedRecipeId.isBlank()) {
             matches.mustNot(q -> q.term(t -> t.field("recipeId").value(excludedRecipeId)));
         }
@@ -69,13 +71,13 @@ public class RecipeSourceSearch {
             matches.filter(q -> q.matchPhrase(m -> m.field("ingredientsText").query(required)));
         }
 
-        // [3단계: 재료표와 조리 단계에서 제외한다] 재료표에 빠졌어도 단계에서 양파를 쓰는 요리는 후보에서 뺀다.
+        // 4. 재료표와 조리 단계에서 제외한다. 재료표에 빠졌어도 단계에서 양파를 쓰는 요리는 후보에서 뺀다.
         for (String ingredient : excluded) {
             matches.mustNot(q -> q.multiMatch(m -> m.fields("ingredientsText", "steps")
                 .type(TextQueryType.Phrase).query(ingredient)));
         }
 
-        // [4단계: 게시된 색인 전체에서 읽는다] 점수가 같은 요리는 고유 키 순서로 고정한다.
+        // 5. 게시된 색인 전체에서 읽는다. 점수가 같은 요리는 고유 키 순서로 고정한다.
         NativeQuery query = NativeQuery.builder()
             .withQuery(matches.build()._toQuery())
             .withSort(s -> s.score(score -> score.order(SortOrder.Desc)))
@@ -85,6 +87,7 @@ public class RecipeSourceSearch {
         return operations.search(query, RecipeSource.class).stream().map(SearchHit::getContent).toList();
     }
 
+    /** 빈 항목과 앞뒤 공백을 제거하고, 같은 재료가 여러 번 나오면 처음 등장한 순서로 한 번만 남긴다. */
     private static Set<String> distinctTerms(List<String> terms) {
         Set<String> result = new LinkedHashSet<>();
         if (terms != null) {

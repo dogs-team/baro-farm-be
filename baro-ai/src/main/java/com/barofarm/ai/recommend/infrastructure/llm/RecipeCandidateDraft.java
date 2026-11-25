@@ -3,10 +3,10 @@ package com.barofarm.ai.recommend.infrastructure.llm;
 import java.util.List;
 
 /**
- * Gemini LLM이 반환하는 개별 레시피 후보의 원본(Raw Draft) 구조를 담는 DTO 레코드입니다.
+ * 자유 생성 방식의 평가에 사용하는 개별 레시피 후보의 원본(Raw Draft) 구조를 담는 DTO 레코드입니다.
  *
  * [설계 특징]
- * - BeanOutputConverter를 통해 Gemini API의 Structured Output JSON 스키마로 직접 등록됩니다.
+ * - BeanOutputConverter를 통해 모델에 전달할 구조화 응답의 JSON 스키마로 직접 등록됩니다.
  *   따라서 이 레코드의 필드가 곧 모델이 만들어야 할 출력이며, 필드를 늘리면 토큰과 지연이 함께 늘어난다.
  * - '사용한 보유 재료(usedOwnedIngredients)'나 '부족한 핵심 재료(missingIngredientsCore)'는
  *   LLM의 환각(Hallucination)을 방지하기 위해 이 DTO에 포함하지 않고, 서버(CandidateRecipePlan)에서 직접 계산합니다.

@@ -20,7 +20,9 @@ import org.springframework.http.HttpStatus;
 @AllArgsConstructor
 public enum RecommendErrorCode implements BaseErrorCode {
 
+    /** 후속 질문에 발화 목록이 없거나 빈 발화가 포함된 경우. */
     EMPTY_CHAT_MESSAGE(HttpStatus.BAD_REQUEST, "현재 대화의 사용자 발화를 입력해 주세요."),
+    /** 장바구니 레시피를 요청하면서 인증된 사용자 ID가 전달되지 않은 경우. */
     MISSING_CHAT_IDENTITY(HttpStatus.BAD_REQUEST, "인증된 사용자 헤더가 필요합니다."),
 
     /** 추천 개수(topK)가 1 미만이거나 50을 초과한 경우. 상한은 VectorRecommendPipeline.MAX_TOP_K와 같이 움직인다 */

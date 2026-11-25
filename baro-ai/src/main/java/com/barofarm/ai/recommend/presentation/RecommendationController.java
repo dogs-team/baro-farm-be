@@ -37,7 +37,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class RecommendationController {
 
-    /** 현재 대화에서 주고받은 사용자 발화와 직전에 보여 준 공개 원문 식별자. */
+    /**
+     * 후속 질문에서 클라이언트가 전달하는 대화 문맥.
+     *
+     * @param messages 오래된 것부터 나열한 사용자 발화. 마지막 항목이 이번 질문이다.
+     * @param currentRecipeId 직전에 화면에 표시한 원문 ID
+     */
     public record ChatRequest(List<String> messages, String currentRecipeId) { }
 
     /**
@@ -50,12 +55,17 @@ public class RecommendationController {
     /** 사용자 취향 벡터 기반 개인화 추천 서비스 */
     private final PersonalizedRecommendService personalizedRecommendService;
 
-    /** 장바구니 식재료 기반 레시피 생성 및 부족한 재료 검색 서비스 */
+    /** 장바구니에 맞는 원문 레시피와 부족 재료의 구매 후보를 찾는 서비스 */
     private final RecipeRecommendService recipeRecommendService;
 
     /** 상품 벡터 기반 유사 상품 추천 서비스 */
     private final SimilarProductRecommendService similarProductRecommendService;
 
+    /**
+     * 본인 장바구니와 현재 대화의 발화로 후속 질문을 처리한다.
+     *
+     * @return 첫 추천과 같은 형식의 원문·근거 또는 응답을 만들지 못한 사유
+     */
     @Operation(summary = "장바구니 레시피 후속 질문",
         description = "현재 대화의 사용자 발화와 최신 장바구니로 원문 레시피를 확인한다.")
     @PostMapping("/recipes/{userId}/chat")
@@ -162,6 +172,7 @@ public class RecommendationController {
             throw new CustomException(RecommendErrorCode.USER_MISMATCH);
         }
     }
+    /** 레시피 조회에는 인증된 사용자 ID가 필요하다. 헤더 누락과 경로의 소유자 불일치를 별도 오류로 반환한다. */
     private void verifyRecipeOwner(UUID userId, UUID authenticatedUserId) {
         if (authenticatedUserId == null) {
             throw new CustomException(RecommendErrorCode.MISSING_CHAT_IDENTITY);

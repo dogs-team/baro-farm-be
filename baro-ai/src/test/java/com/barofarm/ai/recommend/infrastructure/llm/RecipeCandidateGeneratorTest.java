@@ -35,7 +35,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 /**
- * 생성기의 코드 분기를 고정한다 — 프롬프트 문구는 골든셋이 담당하므로 여기서는 단언하지 않는다.
+ * 과거 자유 생성 방식의 후보 선택과 현재 원문 기반 추천의 응답 검증을 테스트한다.
  *
  * <p>2026-09-08부터 생성기는 {@link LlmGateway} 하나만 주입받아 mock 한 줄로 흉내 낼 수 있다
  * (docs/audits/cart-recipe/010 B-2). 후보 선택·빈 값 처리·외부 값 정제는 프롬프트가 아니라 코드라
@@ -104,6 +104,7 @@ class RecipeCandidateGeneratorTest {
         verify(gateway).call(eq(LlmCallKind.INTERACTIVE), anyString(), eq(RecipeCandidateDrafts.class), eq(null));
     }
 
+    /** 모델에 넘기는 상품 정보를 ID·판매명·분류명으로 제한한다. */
     @Test
     void modelProductContainsOnlyApprovedFields() {
         assertThat(java.util.Arrays.stream(CartProduct.class.getRecordComponents())
@@ -159,6 +160,7 @@ class RecipeCandidateGeneratorTest {
             .extracting(Choice::ingredients).isEqualTo(List.of(anchor, missing, uncertain, atHome));
     }
 
+    /** 손질된 상품을 사겠다는 발화를 해당 재료의 검색어에 반영한다. */
     @Test
     void purchaseTermsFollowTheRequestedFormOfEachIngredient() {
         record Example(String sourceText, String prep, String message, String term, String expected) {}
@@ -183,6 +185,7 @@ class RecipeCandidateGeneratorTest {
         }
     }
 
+    /** 구매 조건이 지정된 재료와 다른 재료의 검색어를 독립적으로 검증한다. */
     @Test
     void buyingPeeledEggsDoesNotRestrictTheGarlicPurchase() {
         var recipe = sourceWithIngredients("감자 100g, 깐 메추리알 10개, 다진 마늘 1큰술");
@@ -361,6 +364,7 @@ class RecipeCandidateGeneratorTest {
         assertThat(grounding.confirmPurchases(List.of(group), List.of(), List.of()).getOrDefault("m1", List.of())).isEmpty();
     }
 
+    /** 구매 판정용 프롬프트에 예시 상품이 섞이지 않는지 확인한다. */
     @Test
     void purchasePromptOmitsWorkedProductExamples() {
         var group = new PurchaseGroup("m1", "순두부", List.of(new CartProduct("t1", "순두부 400g", "두부")));
@@ -372,6 +376,7 @@ class RecipeCandidateGeneratorTest {
             .doesNotContain("예시:", "마늘", "description", "identityFacts", "DESCRIPTION");
     }
 
+    /** 같은 재료에 적합한 상품이 여러 개면 검증된 상품을 모두 보존한다. */
     @Test
     void keepsAllSelectedFormsOfTheSameIngredient() {
         var mince = new CartProduct("g", "다진마늘", "마늘");
@@ -385,6 +390,7 @@ class RecipeCandidateGeneratorTest {
             .extracting(PurchaseMatch::productId).containsExactly("w", "g");
     }
 
+    /** 후보 일부의 판정이 빠지면 해당 재료 묶음만 보류한다. */
     @Test
     void incompleteDecisionsSuppressOnlyTheirIngredient() throws Exception {
         var groups = List.of(
@@ -414,6 +420,7 @@ class RecipeCandidateGeneratorTest {
         }
     }
 
+    /** 누락되거나 중복된 재료 ID가 다른 재료의 정상 판정을 무효로 만들지 않는다. */
     @Test
     void absentOrRepeatedIngredientDoesNotSuppressOtherGroups() {
         var garlic = new PurchaseGroup("garlic", "마늘", List.of(new CartProduct("g1", "통마늘", "채소")));
@@ -428,6 +435,7 @@ class RecipeCandidateGeneratorTest {
         }
     }
 
+    /** 모든 후보를 명시적으로 거절한 경우는 판정 완료이며, 결과에 재료 키와 빈 목록을 남긴다. */
     @Test
     void allExplicitlySkippedCandidatesLeaveACompletedIngredient() throws Exception {
         var group = new PurchaseGroup("garlic", "마늘", List.of(new CartProduct("s1", "마늘맛 소스", "소스")));
