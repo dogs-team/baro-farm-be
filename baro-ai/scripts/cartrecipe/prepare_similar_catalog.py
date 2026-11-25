@@ -17,6 +17,7 @@ ALIAS = "similar-product-catalog"
 FIELDS = ("원본행", "상품ID", "판매상품명", "품목", "품종", "판매단가", "포장단위", "포장규격", "판매가능수량", "상품등록일자")
 
 
+# 같은 원본 파일에서 색인한 상품들을 원본 행 번호로 모은다. 같은 행이 두 번 나오면 중단한다.
 def indexed_products(index, digest):
     docs = {}
     query = {"size": 4000, "_source": ["sourceRow", "productName", "price", "status"],
@@ -34,6 +35,7 @@ def indexed_products(index, digest):
         query["search_after"] = hits[-1]["sort"]
 
 
+# 판매명마다 구매 가능한 최신 등록 행 하나를 고르고, 대표 상품과 집계 건수를 반환한다.
 def representatives(path, docs):
     chosen = {}
     counts = Counter()
@@ -61,6 +63,7 @@ def representatives(path, docs):
     return chosen, counts
 
 
+# 대표 상품 CSV와 같은 행만 보이도록 로컬 추천용 Elasticsearch 별칭의 필터를 맞춘다.
 def main():
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument("source", type=Path)

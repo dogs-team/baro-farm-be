@@ -47,18 +47,22 @@ CASE_FILE = ROOT / "build/cartrecipe-evaluation-cases.json"
 ACTIVE = ["ON_SALE", "DISCOUNTED"]
 
 
+# 동결한 입력·판정표·실험 결과에 공통으로 쓰는 JSON 파일을 읽는다.
 def read(path):
     return json.loads(path.read_text())
 
 
+# 한글을 보존한 JSON으로 평가 산출물을 저장한다.
 def write(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n")
 
 
+# 품목명과 평가용 별칭의 합집합을 만들어 원문 대조에 쓴다.
 def terms(values, aliases):
     return {word for v in values for word in [v, *aliases.get(v, [])]}
 
 
+# 평가 별칭이 가리키는 실제 인덱스 하나를 확인한다. 대상이 여러 개면 평가를 중단한다.
 def index_for(alias):
     targets = list(local_es("GET", "/_alias/" + alias))
     if len(targets) != 1:
@@ -66,6 +70,7 @@ def index_for(alias):
     return targets[0]
 
 
+# 원문을 ID순으로 끝까지 읽어 레시피 ID별 문서 사전을 만든다.
 def documents(index):
     result, after = {}, None
     while True:
@@ -83,8 +88,9 @@ def documents(index):
         after = hits[-1]["sort"]
 
 
+# 색인 문서를 같은 파일 해시와 행 번호의 MySQL 원본에서 재구성한 결과와 대조한다.
 def check_originals(docs):
-    # [1단계: 검색 자료를 원본 DB와 대조] 검색 결과 자체를 정답으로 재사용하지 않는다.
+    # 색인 문서를 원본 DB에서 재구성해 대조한다.
     groups = defaultdict(dict)
     for doc in docs.values():
         groups[(doc["sourceKind"], doc["sourceHash"])][doc["sourceRow"]] = doc
@@ -98,11 +104,13 @@ def check_originals(docs):
             raise ValueError("Missing source rows in MySQL")
 
 
+# 평가용 상품의 판매명과 원본 행을 확인할 도매 대표 상품 CSV를 읽는다.
 def catalog_reference():
     with (ROOT / "data/recommendations/wholesale-products.csv").open(encoding="utf-8-sig", newline="") as stream:
         return list(csv.DictReader(stream))
 
 
+# 품목에 속한 판매 상품 한 개를 고르고, 대표 상품 CSV·검색 문서·쇼핑 상세가 일치하는지 확인한다.
 def select_product(index, item, catalog):
     # Select by the archived source record, then verify that the same SKU is still available.
     rows = {r["상품ID"]: r for r in catalog if r["품목"] == item}
@@ -176,11 +184,13 @@ PREPARABLE_CARDS = {
 }
 
 
+# 미리 판정한 구매 가능 후보에 집에서 손질해 쓸 수 있는 후보를 조건에 따라 포함한다.
 def expected_cards(term, pairs, ready_only):
     preparable = set() if ready_only and term == "깐메추리알" else PREPARABLE_CARDS.get(term, set())
     return sorted(pid for pid, fits in pairs if fits or pid in preparable)
 
 
+# 재료별 기대 ID와 실제 노출 ID를 대조해 노출·오추천·누락 건수를 센다.
 def card_metrics(expected, selected):
     wrong = missed = 0
     for key, wanted in expected.items():
@@ -190,6 +200,7 @@ def card_metrics(expected, selected):
     return {"shown": sum(map(len, selected.values())), "wrong": wrong, "missed": missed}
 
 
+# 판매명 문자열만 대조하는 비교 방식을 실행해 모델 판정 결과와 비교할 후보 목록을 만든다.
 def server_only_cards(groups, restricted_terms):
     # Comparison policy frozen before inference. The fixture supplies the explicit
     # ingredient scope; this measures product matching, not chat interpretation.
@@ -203,6 +214,7 @@ def server_only_cards(groups, restricted_terms):
     return output
 
 
+# 후보별로 모델의 선택과 서버의 최종 노출 여부를 연결해 누락·중복·인용 거절 사유를 구분한다.
 def purchase_trace(groups, observation):
     raw = observation["modelOutput"]
     results = (raw or {}).get("results") or []
@@ -235,6 +247,7 @@ def purchase_trace(groups, observation):
     return trace
 
 
+# 실제 쇼핑 상품과 색인을 대조한 뒤 모델 입력과 기대 판정을 별도 파일에 고정한다.
 def write_card_fixtures(folder, case_set):
     group_inputs, expected = [], {}
     index = index_for("product")
@@ -262,6 +275,7 @@ def write_card_fixtures(folder, case_set):
     write(folder / "card-expected.json", expected)
 
 
+# 지정한 JAR의 클래스와 라이브러리로 측정기를 컴파일하고 클래스 경로와 JAR 해시를 제공한다.
 @contextmanager
 def compiled_purchase_probe(jar):
     with tempfile.TemporaryDirectory() as tmp:
@@ -281,6 +295,7 @@ def compiled_purchase_probe(jar):
         yield classpath, artifact.hexdigest()
 
 
+# 고정된 구매 후보 또는 실제 검색 후보로 JAR의 판정을 반복 실행해 기대 상품 ID와 대조한다.
 def probe_cards(folder, jar, repeats, retrieved, case_set, ready_only):
     fixture = folder / "card-candidates.json"
     labels = read(folder / "card-expected.json")
@@ -357,6 +372,7 @@ def probe_cards(folder, jar, repeats, retrieved, case_set, ready_only):
                     sleep(15)
 
 
+# 손질 가능한 원물과 반드시 손질된 상품을 사야 하는 요청을 고정 시나리오로 비교한다.
 def check_preparable_products(folder, jar):
     eggs = [("e1", "껍질째 생메추리알 20구"), ("e2", "삶아서 깐 메추리알 300g")]
     garlic = [("g1", "통마늘 300g"), ("g2", "다진 마늘 200g")]
@@ -405,6 +421,7 @@ def check_preparable_products(folder, jar):
 
 
 
+# 장바구니 재료가 재료표에 나오고 제외 재료가 재료표·단계에 없는 원문 ID를 기준 답으로 삼는다.
 def acceptable(docs, included, excluded, aliases):
     # Strict reference criterion: at least one named basket food in the ingredient
     # list; for explicit exclusions, inspect the original ingredients AND steps.
@@ -415,11 +432,13 @@ def acceptable(docs, included, excluded, aliases):
                   and not any(t in "\n".join([doc["ingredientsText"], *doc["steps"]]) for t in banned))
 
 
+# 문서 키를 정렬한 뒤 본문 전체를 해시해 재실행 때 같은 원문인지 확인한다.
 def document_hash(docs):
     content = json.dumps(docs, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
     return hashlib.sha256(content).hexdigest()
 
 
+# 기존 골든셋의 품목을 읽어 새 평가용 장바구니와 겹치는지 확인할 때 쓴다.
 def previous_basket_foods():
     path = ROOT / "scripts/goldenset/run_goldenset.py"
     for node in ast.parse(path.read_text()).body:
@@ -428,8 +447,10 @@ def previous_basket_foods():
     raise ValueError("Could not identify previous development baskets")
 
 
+# 개발·평가 품목이 겹치지 않는지 확인하고 장바구니, 기준 답, 재현용 해시를 함께 고정한다.
 def freeze(folder, definition):
     config = read(definition)
+    # 1. 개발·평가용 품목이 겹치지 않는지 확인하고 레시피 색인을 원본과 대조한다.
     cases_by_split, aliases = config["cases"], config.get("aliases", {})
     if set(cases_by_split) != {"dev", "holdout"} or not all(cases_by_split.values()):
         raise ValueError("Expected non-empty development and held-out splits")
@@ -445,7 +466,7 @@ def freeze(folder, definition):
         raise ValueError("Evaluation and development share a commodity group")
     baskets, labels = [], {}
     catalog = catalog_reference()
-    # [2단계: 상품군과 판정표 동결] 입력과 정답을 별도 파일로 보존한다.
+    # 2. 장바구니 입력을 만들고 각 발화 조건에 맞는 원문 ID를 정답으로 기록한다.
     for split, cases in cases_by_split.items():
         for ordinal, (items, excluded_item) in enumerate(cases, start=1):
             case_id = f"{split}-{ordinal:02}"
@@ -458,6 +479,7 @@ def freeze(folder, definition):
             labels[case_id] = [acceptable(docs, items, turn["excluded"], aliases) for turn in turns]
     folder.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=folder.parent) as tmp:
+        # 3. 입력·정답과 검증용 해시를 임시 폴더에 모두 쓴 뒤 완성된 평가 세트를 공개한다.
         staging = Path(tmp) / "frozen"
         staging.mkdir()
         write(staging / "inputs.json", baskets)
@@ -472,6 +494,7 @@ def freeze(folder, definition):
     print(json.dumps(read(folder / "manifest.json"), ensure_ascii=False))
 
 
+# 입력·판정표 해시와 원문 내용을 검사한 뒤 메타데이터, 장바구니 입력, 기준 답을 반환한다.
 def load_set(folder, recipe_index=None):
     manifest = read(folder / "manifest.json")
     for name, expected in manifest["artifacts"].items():
@@ -484,22 +507,24 @@ def load_set(folder, recipe_index=None):
     return manifest, read(folder / "inputs.json"), read(folder / "labels.json")
 
 
+# 보유 재료 일치와 제외 재료 조건을 담은 원문 검색 평가용 Elasticsearch 질의를 만든다.
 def source_query(keywords, excluded):
-    # [1단계: 실제 장바구니 재료만 남긴다] 집에 있는 재료는 이 검색어 목록에 합치지 않는다.
+    # 1. 실제 장바구니 재료만 남긴다. 집에 있는 재료는 이 검색어 목록에 합치지 않는다.
     banned = sorted({x.strip() for x in excluded if x and x.strip()})
     remaining = sorted({x.strip() for x in keywords if x and x.strip()} - set(banned))
     if not remaining:
         return None
 
-    # [2단계: 원문 재료표에 있는 재료마다 1점을 준다] 제목과 반복 횟수는 순위에 영향을 주지 않는다.
+    # 2. 원문 재료표에 있는 재료마다 1점을 준다. 제목과 반복 횟수는 순위에 영향을 주지 않는다.
     ranked = [{"constant_score": {"filter": {"match_phrase": {"ingredientsText": term}}}}
               for term in remaining]
-    # [3단계: 제외 재료가 단계에만 나오는 경우도 거른다] 동점은 원문 ID 순서로 고정한다.
+    # 3. 제외 재료가 단계에만 나오는 경우도 거른다. 동점은 원문 ID 순서로 고정한다.
     excluded_source = [{"multi_match": {"query": term, "fields": ["ingredientsText", "steps"],
                                         "type": "phrase"}} for term in banned]
     return {"bool": {"should": ranked, "minimum_should_match": 1, "must_not": excluded_source}}
 
 
+# 지정한 인덱스에서 평가 질의를 실행하고 검색 순서대로 원문 ID를 반환한다.
 def search(index, keywords, excluded):
     query = source_query(keywords, excluded)
     if query is None:
@@ -508,6 +533,7 @@ def search(index, keywords, excluded):
     return [h["_id"] for h in local_es("POST", "/" + index + "/_search", body)["hits"]["hits"]]
 
 
+# 동결한 장바구니로 검색을 반복해 상위 후보와 기준 원문이 겹치는지 측정한다.
 def retrieval(folder, repeats, recipe_index=None):
     manifest, inputs, labels = load_set(folder, recipe_index)
     index = manifest["evaluatedIndex"]
@@ -559,7 +585,7 @@ def check_cart_rules(folder, recipe_index):
     manifest, _, _ = load_set(folder, recipe_index)
     index = manifest["evaluatedIndex"]
     docs = documents(index)
-    # [1단계: 실제 판매 상품을 장바구니로 본다] 집에 있는 두부는 사용자 발화로만 주어진다.
+    # 1. 실제 판매 상품을 장바구니로 본다. 집에 있는 두부는 사용자 발화로만 주어진다.
     catalog = catalog_reference()
     products = {food: select_product(manifest["productIndex"], food, catalog) for food in ["양파", "감자"]}
     onion_only = search(index, [products["양파"]["listedItem"]], ["양파"])
@@ -569,7 +595,7 @@ def check_cart_rules(folder, recipe_index):
     if onion_only or not tofu_control or not potato or not set(potato).issubset(allowed):
         raise ValueError("A household-only or forbidden ingredient could qualify a recipe")
 
-    # [2단계: 순위와 분리해 단계 제외를 검증한다] 오이 개발 예시 중 원문 단계에만 양파가 나오는 실제 ID를 쓴다.
+    # 2. 순위와 분리해 단계 제외를 검증한다. 오이 개발 예시 중 원문 단계에만 양파가 나오는 실제 ID를 쓴다.
     step_only = [rid for rid, doc in docs.items() if "오이" in doc["ingredientsText"]
                  and "양파" not in doc["ingredientsText"] and any("양파" in step for step in doc["steps"])]
     checked = []
@@ -593,6 +619,7 @@ def check_cart_rules(folder, recipe_index):
     print(json.dumps(result, ensure_ascii=False))
 
 
+# 로컬 서비스에 JSON 요청을 보내고 HTTP 상태와 본문을 돌려준다. owner가 있으면 사용자 헤더를 넣는다.
 def local_http(url, method="GET", owner=None, payload=None):
     headers = {"Content-Type": "application/json"}
     if owner:
@@ -608,6 +635,7 @@ def actual_shopping_cart(products):
     """Create a disposable shopping basket using only verified real source items."""
     buyer = uuid4()
     base = "http://127.0.0.1:18083/api/v1"
+    # 평가용 장바구니 준비와 정리에 필요한 SQL을 로컬 쇼핑 DB에 실행한다.
     def shopping_sql(unquoted_sql):
         # 비밀번호는 로컬 컨테이너 안에서만 참조한다. 인자·결과·추적 파일에는 넣지 않는다.
         return subprocess.run(
@@ -642,12 +670,14 @@ def actual_shopping_cart(products):
                 raise ValueError("Temporary evaluation cart cleanup failed")
 
 
+# 장바구니·발화 차례·반복 번호를 조합해 두 추천 방식에 공통으로 사용할 요청 목록을 만든다.
 def expected_requests(cases, repeats, source_hash):
     return [{"caseId":case["caseId"], "turn":turn_no, "run":run, "products":case["products"],
              "messages":turn["messages"], "inputSha256":source_hash}
             for case in cases for turn_no,turn in enumerate(case["turns"],1) for run in range(1,repeats+1)]
 
 
+# 동결된 평가 입력을 구버전 GET API로 재생한다. 후속 발화는 지원하지 않은 요청으로 기록한다.
 def collect_baseline(folder, repeats, api_port):
     manifest, inputs, _ = load_set(folder)
     cases = [case for case in inputs if case["split"] == "holdout"]
@@ -699,6 +729,7 @@ def collect_baseline(folder, repeats, api_port):
     print(json.dumps(report))
 
 
+# 이미 고정한 요청 JSONL을 읽어 사례와 실행 순서를 복원한다.
 def read_case_plan(folder):
     plan_path = folder / "frozen-holdout-requests.jsonl"
     return [json.loads(line) for line in plan_path.read_text().splitlines()]
@@ -776,6 +807,7 @@ def capture_rag(folder, api_port, logfile, repeats, interval_seconds=15, case_id
                         ("RATE_LIMIT","resource_exhausted"),("RATE_LIMIT_429","429 too many"),
                         ("BAD_SCHEMA","invalid_argument"),("PARSE","jsonprocessingexception")) if marker in error_text]
                     observed_model_types = {st.get("type") for st in stages}
+                    # 모델 호출 로그의 토큰 기록을 합산할 때 관측되지 않은 값을 구분한다.
                     def token_count(field):
                         if stages and not (failed_types-observed_model_types) and all(str(stage.get(field,"")).isdigit() for stage in stages):
                             return sum(int(stage[field]) for stage in stages)
@@ -860,6 +892,7 @@ def endpoint_summary(rows, repeats):
     return report
 
 
+# 실제 응답에서 후보·선택 원문·근거 단계·구매 카드를 기준 데이터와 대조하고 관측 누락을 집계한다.
 def score(folder, trace_path, repeats, recipe_index=None, split="all", case_id=None, card_labels=None):
     manifest, inputs, labels = load_set(folder, recipe_index)
     docs = documents(manifest["evaluatedIndex"])
@@ -958,6 +991,7 @@ def score(folder, trace_path, repeats, recipe_index=None, split="all", case_id=N
     print(json.dumps({k: v for k, v in output.items() if k != "runs"}))
 
 
+# 하위 명령에 따라 평가 데이터 고정, 검색 재현, 응답 수집 또는 채점을 실행한다.
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--dir", type=Path, default=DEFAULT_DIR)

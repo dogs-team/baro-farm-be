@@ -26,15 +26,19 @@ import org.springframework.core.env.StandardEnvironment;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.domain.PageRequest;
 
-/** Opt-in local probe. The input contains only product facts, never expected matches. */
+/** 구매 후보 판정을 재현하는 로컬 측정기. 당시 Gemini 설정을 제공하는 JAR로 별도 컴파일하며 입력과 정답을 분리한다. */
 public class PurchaseCardProbe {
+    /** 과거 Gemini 평가 JAR의 관문을 감싸 서버 검증 전 모델 응답을 기록한다. */
     private static class RecordingGateway extends LlmGateway {
+        /** 이번 실행에서 파싱된 원래 판정. 최종 구매 목록과 대조해 모델 거절과 서버 거절을 구분한다. */
         private RecipeGrounding.PurchaseSelection modelOutput;
 
+        /** 평가 JAR의 클라이언트와 호출 지표를 그대로 사용한다. */
         RecordingGateway(ChatClient client, MeterRegistry registry, StandardEnvironment environment) {
             super(client, client, registry, environment);
         }
 
+        /** 일반 호출 결과를 그대로 반환하면서 구매 판정 응답만 관측값으로 보관한다. */
         @Override
         public <T> Optional<T> call(LlmCallKind kind, String prompt, Class<T> type, Double temperature) {
             Optional<T> result = super.call(kind, prompt, type, temperature);
@@ -44,6 +48,7 @@ public class PurchaseCardProbe {
         }
     }
 
+    /** queries는 구매 후보 검색 질의를 출력한다. series 또는 단일 입력은 모델과 서버의 구매 판정을 실행한다. */
     public static void main(String[] args) throws Exception {
         ((ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory.getLogger(LlmGateway.class))
             .setLevel(ch.qos.logback.classic.Level.DEBUG);
@@ -88,8 +93,10 @@ public class PurchaseCardProbe {
         }
     }
 
+    /** 한 번의 판정에 쓸 재료별 상품 후보, 사용자 구매 조건을 담은 발화, 조리 단계. */
     private record Scenario(List<PurchaseGroup> groups, List<String> messages, List<String> steps) {}
 
+    /** 한 시나리오를 실행하고 모델 응답, 서버가 채택한 상품, 소요 시간을 측정용 JSON 한 줄로 출력한다. */
     private static void observe(ObjectMapper json, RecordingGateway gateway, StandardEnvironment environment,
                                 Scenario request) throws Exception {
         gateway.modelOutput = null;

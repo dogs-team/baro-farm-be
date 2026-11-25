@@ -31,6 +31,7 @@ MYSQL = ["docker", "exec", "-i", "baro-ai-recipe-mysql", "mysql",
          "--default-character-set=utf8mb4", "--batch", "--skip-column-names", "baro_ai_recipe"]
 
 
+# 제공처의 파일 형식에 맞춰 공개 원본 데이터를 행 단위로 읽는다.
 def rows_for(kind, path):
     if kind == "forest":
         rows = json.loads(path.read_text(encoding="utf-8-sig"))
@@ -51,12 +52,14 @@ def rows_for(kind, path):
         yield from reader
 
 
+# 한글과 인용 부호를 보존하도록 UTF-8 바이트를 MySQL 문자열 식으로 표현한다.
 def sql_text(value):
     return "CONVERT(X'" + value.encode("utf-8").hex() + "' USING utf8mb4)"
 
 
+# 원문 번호를 따라 조리 단계를 분리한다. 번호가 건너뛰거나 본문이 비면 예외를 낸다.
 def numbered_steps(text, *, boundary_text=None):
-    # [1단계: 첫 단계의 번호 표기를 확인한다]
+    # 1. 첫 단계의 번호 표기를 확인한다
     # 아라비아 숫자로 번호를 매긴 원문의 ①·②는 앞 단계를 참조하는 본문이다.
     bullets = r"[•·●▪‣][^\S\r\n]*"
     decimal = r"(?<![0-9])(?<![0-9]\.)[0-9]{1,2}[.)](?![0-9])"
@@ -76,7 +79,7 @@ def numbered_steps(text, *, boundary_text=None):
         boundary = r"(?:\A|(?<=[.!?\n\r]))[^\S\r\n]*"
         marker = rf"(?:{boundary}(?:{bullets})?|{bullets})(?P<label>[{alphabet}])(?!\S)"
 
-    # [2단계: 단계의 번호와 본문을 검사한다]
+    # 2. 단계의 번호와 본문을 검사한다
     # 번호가 빠졌으면 채워 넣지 않고 원본을 검토할 수 있도록 보류한다.
     markers = list(re.finditer(marker, scan))
     steps = []
@@ -93,6 +96,7 @@ def numbered_steps(text, *, boundary_text=None):
     return steps
 
 
+# HTML 태그를 걷어 내고 문자 참조를 복원해 원문 텍스트를 얻는다.
 def plain_text(fragment):
     # The CSV mixes literal HTML breaks with escaped Korean punctuation.
     return html.unescape(re.sub(r"<[^>]+>", " ", fragment)).strip()
@@ -111,12 +115,14 @@ DISH_HEADING = re.compile(r"(?:\A|(?<=[.!?\r\n]))\s*\*?\s*([가-힣][가-힣 ]{1
 SUBSTITUTION_START = re.compile(r"^[^.!?\r\n]{1,25}\s대신\s*,")
 
 
+# 줄바꿈과 블록 끝을 보존해 번호가 시작하는 위치를 찾을 수 있게 한다.
 def block_text(fragment):
     return plain_text(re.sub(r"<br\b[^>]*>|</(?:p|li|div|tr|h[1-6])\s*>", "\n", fragment, flags=re.I))
 
 
+# 문단의 상위 번호와 첫 문단의 하위 번호를 확인하고 원래 문단 순서로 반환한다.
 def nested_expert_steps(scan):
-    # [1단계: 문단별 상위 번호를 검사한다]
+    # 1. 문단별 상위 번호를 검사한다
     # 1.1.로 시작한 원문은 첫 문단 안에 하위 목록이 있고, 다음 문단부터 상위 목록이 이어진다.
     paragraphs = re.split(r"\n[^\S\r\n]*\n", scan)
     steps = []
@@ -129,15 +135,16 @@ def nested_expert_steps(scan):
             raise ValueError("empty_step")
         steps.append(text)
 
-    # [2단계: 첫 문단의 하위 번호도 확인하고 나머지 문단의 모호한 번호는 보류한다]
+    # 2. 첫 문단의 하위 번호도 확인하고 나머지 문단의 모호한 번호는 보류한다
     numbered_steps(steps[0])
     if any(EMBEDDED_NUMBER.search(step) for step in steps[1:]):
         raise ValueError("ambiguous_step_numbering")
     return steps
 
 
+# 전문가 원문의 목록·문단 표기를 해석한다. 한 요리의 단계인지 확인하기 어려운 경우는 제외한다.
 def expert_steps(fragment, title):
-    # [1단계: 번호가 있는 원문은 연속성을 확인한다]
+    # 1. 번호가 있는 원문은 연속성을 확인한다
     body = plain_text(fragment)
     scan = block_text(fragment)
     try:
@@ -146,7 +153,7 @@ def expert_steps(fragment, title):
         if str(error) != "no_numbered_steps_from_start":
             raise
 
-    # [2단계: 특수한 번호와 원문 글머리표를 읽는다]
+    # 2. 특수한 번호와 원문 글머리표를 읽는다
     if scan.startswith("1.1.") and re.search(r"\n[^\S\r\n]*\n", scan):
         return nested_expert_steps(scan)
     bullets = EXPERT_BULLET.match(scan)
@@ -174,7 +181,7 @@ def expert_steps(fragment, title):
                     raise ValueError("unresolved_step_reference")
         return steps
 
-    # [3단계: 번호 없는 조리문은 제공처가 구분한 조리 과정 칸 전체를 보존한다]
+    # 3. 번호 없는 조리문은 제공처가 구분한 조리 과정 칸 전체를 보존한다
     # 앞부분이 누락된 수열이나 여러 요리의 번호 목록을 하나의 단계로 넣지 않는다.
     if EMBEDDED_NUMBER.search(scan) or not COOKING_ACTION.search(body):
         raise ValueError("no_numbered_steps_from_start")
@@ -193,8 +200,9 @@ ARTICLE_SECTIONS_PATH = Path(__file__).with_name("expert_article_sections.json")
 ARTICLE_NUMBER = re.compile(r"^(\d{1,2})\s*(?:\.+|[),:])(?!\d)\s*")
 
 
+# 사전에 검토한 문단 범위와 인용만 사용해 기사에서 재료표와 순서 있는 조리 단계를 뽑는다.
 def article_parts(fragment, ingredient_ranges, method_ranges, *, ingredient_texts=()):
-    # [1단계: 원문에서 검토한 재료와 조리 문단을 뽑는다]
+    # 1. 원문에서 검토한 재료와 조리 문단을 뽑는다
     lines = [line.strip() for line in block_text(fragment).splitlines() if line.strip()]
     if (not method_ranges or not (ingredient_ranges or ingredient_texts)
         or any(not 0 <= start < end <= len(lines) for start, end in [*ingredient_ranges, *method_ranges])):
@@ -206,7 +214,7 @@ def article_parts(fragment, ingredient_ranges, method_ranges, *, ingredient_text
     ingredients = "\n".join([*ingredient_lines, *ingredient_texts])
     method = [line for start, end in method_ranges for line in lines[start:end]]
 
-    # [2단계: 번호가 있는 본문은 연속성을 검사한다]
+    # 2. 번호가 있는 본문은 연속성을 검사한다
     marked = [(line_no, match) for line_no, line in enumerate(method) if (match := ARTICLE_NUMBER.match(line))]
     if not marked:
         return ingredients, ["\n".join(method)]
@@ -226,6 +234,7 @@ def article_parts(fragment, ingredient_ranges, method_ranges, *, ingredient_text
     return ingredients, steps
 
 
+# 산림 레시피 원본의 제목·재료·단계를 검증하고 검색 문서에 사용할 필드로 옮긴다.
 def forest_recipe(row):
     recipe = row.get("recipe") or {}
     identifier = recipe.get("idx")
@@ -272,6 +281,7 @@ def forest_recipe(row):
             "servingCount": chosen["serving_count"], "sourceTip": chosen.get("tip") or ""}
 
 
+# 제공처별 행을 공통 레시피 문서로 변환하고 원본 파일 해시와 행 번호를 붙인다.
 def recipe_document(kind, digest, number, row):
     if kind == "forest":
         return {**forest_recipe(row), "sourceKind": kind, "sourceHash": digest, "sourceRow": number}
@@ -321,6 +331,7 @@ def recipe_document(kind, digest, number, row):
             "sourceHash": digest, "sourceRow": number}
 
 
+# 지정한 파일 해시의 원본 행만 읽어 행 번호와 JSON 본문을 순서대로 반환한다.
 def recipes_from_mysql(kind, digest):
     if not re.fullmatch("[0-9a-f]{64}", digest):
         raise ValueError("Expected a SHA-256 source digest")
@@ -334,6 +345,7 @@ def recipes_from_mysql(kind, digest):
         yield int(number), json.loads(bytes.fromhex(encoded))
 
 
+# 로컬 Elasticsearch에 JSON 또는 대량 색인용 NDJSON을 보내고 JSON 응답을 읽는다.
 def local_es(method, path, payload=None, ndjson=False):
     body = payload if ndjson else json.dumps(payload, ensure_ascii=False) if payload is not None else None
     request = urllib.request.Request("http://127.0.0.1:19200" + path,
@@ -343,6 +355,7 @@ def local_es(method, path, payload=None, ndjson=False):
         return json.load(response)
 
 
+# 인덱스나 별칭의 조회 결과를 반환한다. 아직 생성되지 않아 404이면 빈 사전이다.
 def existing_es(path):
     try:
         return local_es("GET", path)
@@ -352,9 +365,11 @@ def existing_es(path):
         raise
 
 
+# 검증된 원문으로 스냅샷 인덱스를 만들고 저장 건수를 대조한 후 recipe 별칭을 전환한다.
 def publish_recipes(expert_digest, mfds_digest, forest_digest=None):
     documents = {}
     report = {}
+    # 1. 지정한 원본을 문서로 변환하고 ID가 충돌하거나 조리 단계를 검증할 수 없는 행을 제외한다.
     sources = [("expert", expert_digest), ("mfds", mfds_digest)]
     if forest_digest:
         sources.append(("forest", forest_digest))
@@ -380,6 +395,7 @@ def publish_recipes(expert_digest, mfds_digest, forest_digest=None):
         report[kind] = dict(counts)
     if not documents:
         raise ValueError("No eligible recipes")
+    # 2. 문서와 매핑으로 스냅샷 이름을 정하고 해당 인덱스에 원문을 묶어서 저장한다.
     records = list(documents.values())
     text_mapping = {"type": "text", "analyzer": "nori"}
     properties = {k: {"type": "keyword"} for k in ("recipeId", "sourceUrl", "sourceKind", "sourceHash")}
@@ -402,6 +418,7 @@ def publish_recipes(expert_digest, mfds_digest, forest_digest=None):
     local_es("POST", "/" + index + "/_refresh")
     if local_es("GET", "/" + index + "/_count")["count"] != len(records):
         raise RuntimeError("Recipe index count mismatch; alias not changed")
+    # 3. 저장 건수 검사를 통과한 인덱스로 recipe 별칭을 전환한다.
     old = existing_es("/_alias/recipe")
     if set(old) != {index}:
         actions = [{"remove": {"index": name, "alias": "recipe"}} for name in old if name != index]
@@ -410,6 +427,7 @@ def publish_recipes(expert_digest, mfds_digest, forest_digest=None):
     print(json.dumps({"index": index, "counts": report}, ensure_ascii=False))
 
 
+# 원본 행을 적재하거나, publish-recipes 명령이면 이미 적재한 원본으로 검색 인덱스를 게시한다.
 def main():
     if sys.argv[1:2] == ["publish-recipes"]:
         args = argparse.ArgumentParser(description="Publish MySQL recipe snapshots to the local recipe index")

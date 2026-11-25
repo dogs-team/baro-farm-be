@@ -22,12 +22,14 @@ SOURCE = CATALOG["wholesale"][0]
 BATCH_SIZE = 500
 
 
+# 로컬 쇼핑 DB에서 SQL을 실행하고 조회 결과를 텍스트로 받는다.
 def mysql(query, env):
     args = ["mysql", "--protocol=tcp", "-h", "127.0.0.1", "-P", "13307", "-u", "baro_recipe_app",
             "--default-character-set=utf8mb4", "-BN", "baro_shopping"]
     return subprocess.run(args, env=env, input=query, text=True, capture_output=True, check=True).stdout
 
 
+# 상품 검색·자동완성과 768차원 추천 벡터가 사용하는 로컬 product 인덱스 설정을 만든다.
 def mapping():
     settings_path = Path(__file__).resolve().parents[2] / "src/main/resources/settings/autocomplete-analyzer.json"
     settings = json.loads(settings_path.read_text())
@@ -44,11 +46,13 @@ def mapping():
                                               "properties": properties}}
 
 
+# 같은 분류 경로를 다시 적재할 때도 동일한 카테고리 UUID를 만든다.
 def category_id(path):
     # The shopping path has an identity independent of its source commodity.
     return uuid5(NAMESPACE_URL, "barofarm:shopping:category/" + "/".join(path))
 
 
+# 대표 상품을 분류표와 대조해 카테고리를 채우고, 사용한 분류 경로와 판매 제외 상품을 돌려준다.
 def classify(chosen, path):
     by_id = {listing[0]["productId"]: listing for listing in chosen.values()}
     excluded, paths = [], set()
@@ -78,6 +82,7 @@ def classify(chosen, path):
     return paths, excluded
 
 
+# 대분류와 중분류를 로컬 쇼핑 DB에 등록해 상품이 실제 카테고리를 참조하게 한다.
 def save_categories(paths, env):
     roots = {(parent,) for parent, _ in paths}
     values = []
@@ -90,6 +95,7 @@ def save_categories(paths, env):
           + ",".join(values) + " ON DUPLICATE KEY UPDATE id=categories.id;", env)
 
 
+# 판매 제외 상품을 색인에서 제거한다. DB에서 숨김 상태로 남은 상품 수를 반환한다.
 def withdraw_nonproducts(excluded, index, env):
     if not excluded:
         return 0
@@ -139,6 +145,7 @@ def withdraw_nonproducts(excluded, index, env):
     return len(remain)
 
 
+# 예전 시드가 만든 분류 중 현재 상품과 하위 분류가 없는 항목을 정리한다.
 def retire_categories(old_items, active_paths, env):
     ids = [uuid5(NAMESPACE_URL, SOURCE + "/category/" + name) for name in old_items]
     # Only remove obsolete seed-owned categories without products or children.
@@ -152,6 +159,7 @@ def retire_categories(old_items, active_paths, env):
     mysql("START TRANSACTION;" + cleanup + cleanup + "COMMIT;", env)
 
 
+# 원본 한 행을 검증해 상품 문서, 재고 ID, 판매 가능 수량, 판매자 ID로 변환한다.
 def prepare(row, number, digest):
     item = row["품목"].strip()
     if not item or len(item) > 50:
@@ -178,6 +186,7 @@ def prepare(row, number, digest):
     return doc, str(uuid5(NAMESPACE_URL, route+"/inventory")), quantity, seller_id
 
 
+# 대표 상품 묶음을 쇼핑 DB와 검색 색인에 반영한다. 개별 색인 항목의 실패도 검사한다.
 def flush(batch, index, env):
     products, stocks = [], []
     for doc, inventory_id, quantity, seller_id in batch:
@@ -193,7 +202,7 @@ def flush(batch, index, env):
            + " ON DUPLICATE KEY UPDATE category_id=VALUES(category_id);\n"
            + "INSERT INTO inventory(id,created_at,updated_at,product_id,quantity,reserved_quantity,unit,version) VALUES "
            + ",".join(stocks) + " ON DUPLICATE KEY UPDATE id=inventory.id;\nCOMMIT;")
-    # [1단계: 쇼핑 DB의 상품·재고 저장] 재실행할 때 기존 가격과 재고를 덮어쓰지 않는다.
+    # 1. 쇼핑 DB의 상품·재고 저장. 재실행할 때 기존 가격과 재고를 덮어쓰지 않는다.
     ids = ",".join(f"X'{UUID(doc['productId']).hex}'" for doc, *_ in batch)
     sql += (
         "SELECT BIN_TO_UUID(p.id),HEX(p.product_name),p.price,p.product_status,BIN_TO_UUID(c.id),"
@@ -205,7 +214,7 @@ def flush(batch, index, env):
     if len(stored) != len(batch):
         raise RuntimeError("Missing matching shopping product, inventory or category")
 
-    # [2단계: 확인된 쇼핑 데이터 색인] 문서 부분 갱신으로 이후 생성된 임베딩을 보존한다.
+    # 2. 확인된 쇼핑 데이터 색인. 문서 부분 갱신으로 이후 생성된 임베딩을 보존한다.
     lines = []
     for doc, *_ in batch:
         title, price, status, category_id, code, category_name, available = stored[doc["productId"]]
@@ -222,6 +231,7 @@ def flush(batch, index, env):
     batch.clear()
 
 
+# 도매 원본에서 판매명별 대표 행을 고른 뒤 쇼핑 DB와 상품 색인의 건수를 대조한다.
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("csv_file", type=Path)
@@ -244,7 +254,7 @@ def main():
     omitted = Counter()
     chosen = {}
     old_items = set()
-    # 원본 순서대로 읽으면 등록일이 같은 두 행에서는 처음 고른 행이 남는다.
+    # 1. 판매명별로 판매 가능한 최신 행을 고른다. 등록일이 같으면 원본에서 먼저 나온 행을 남긴다.
     for number, row in enumerate(rows_for("wholesale", args.csv_file),1):
         counts["raw_rows"] += 1
         old_items.add(row["품목"].strip())
@@ -261,6 +271,7 @@ def main():
         previous = chosen.get(name)
         if previous is None or previous[0]["updatedAt"] < doc["updatedAt"]:
             chosen[name] = listing
+    # 2. 대표 상품에 쇼핑 분류를 연결하고 판매 제외 항목을 정리한다.
     paths, excluded = classify(chosen, args.categories)
     save_categories(paths, env)
     if not existing_es("/"+index):
@@ -268,6 +279,7 @@ def main():
     counts["excluded_nonproducts"] = len(excluded)
     counts["hidden_referenced_or_changed"] = withdraw_nonproducts(excluded, index, env)
     counts["eligible_rows"] = len(chosen)
+    # 3. 남은 대표 상품을 묶음 단위로 쇼핑 DB와 검색 색인에 저장한다.
     batch = []
     for listing in chosen.values():
         batch.append(listing)
@@ -275,7 +287,7 @@ def main():
             flush(batch,index,env)
     if batch:
         flush(batch,index,env)
-    # [4단계: 공개] 전체 원본의 포함 수와 실제 문서 수가 일치하면 검색 별칭을 연결한다.
+    # 4. 저장 건수를 검증한 뒤 기존 추천용 별칭이 있으면 새 상품 목록에 맞게 갱신한다.
     local_es("POST",f"/{index}/_refresh")
     es_count = local_es("GET",f"/{index}/_count")["count"]
     if not es_count or es_count != counts["eligible_rows"]:

@@ -23,7 +23,9 @@ def live_basket():
     raise ValueError("고사리/건고사리 대표 상품을 찾을 수 없습니다.")
 
 
+# 로컬 HTML 화면과 시연 요청을 처리하는 HTTP 핸들러.
 class Viewer(BaseHTTPRequestHandler):
+    # 응답 바이트 길이와 형식을 지정하고, 시연 결과가 캐시에 남지 않게 전송한다.
     def reply(self, status, body, mime):
         self.send_response(status)
         self.send_header("Content-Type", mime + "; charset=utf-8")
@@ -32,12 +34,14 @@ class Viewer(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    # 로컬 루트 경로에 저장된 레시피 응답 뷰어 HTML을 제공한다.
     def do_GET(self):
         if self.headers.get("Host") != f"127.0.0.1:{PORT}" or self.path != "/":
             self.send_error(404)
             return
         self.reply(200, REPORT.read_bytes(), "text/html")
 
+    # 고사리 상품으로 임시 장바구니를 만들어 첫 추천 또는 후속 질문 API의 실제 응답을 화면에 전달한다.
     def do_POST(self):
         if (self.path != "/demo" or self.headers.get("Host") != f"127.0.0.1:{PORT}"
                 or self.headers.get("Origin") != ORIGIN or self.headers.get_content_type() != "application/json"):

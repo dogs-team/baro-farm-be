@@ -25,14 +25,17 @@ MODEL = "text-embedding-3-small"
 DIMS = 768
 
 
+# 임베딩 캐시용 로컬 MySQL에서 SQL을 실행하고 표준 출력의 행을 반환한다.
 def cache_sql(statement):
     return subprocess.run(MYSQL, input=statement, text=True, capture_output=True, check=True).stdout
 
 
+# 판매명 원문을 UTF-8로 해시해 임베딩 캐시의 상품명 키를 만든다.
 def sha(name):
     return hashlib.sha256(name.encode()).hexdigest()
 
 
+# 모델명·차원·판매명 해시가 모두 같은 기존 벡터를 판매명별로 돌려준다.
 def cached(names):
     keys = ",".join(f"UNHEX('{sha(name)}')" for name in names)
     result = cache_sql(f"SELECT HEX(product_name),embedding FROM catalog_name_embeddings "
@@ -41,6 +44,7 @@ def cached(names):
             (line.split("\t", 1) for line in result.splitlines())}
 
 
+# 응답 순번과 차원을 검증한 벡터를 MySQL에 먼저 저장해 색인 실패 후에도 재사용한다.
 def embed(names, key):
     uri = "https://api.openai.com/v1/embeddings"
     data = {"model": MODEL, "input": names, "dimensions": DIMS, "encoding_format": "float"}
@@ -60,6 +64,7 @@ def embed(names, key):
     return dict(zip(names, values))
 
 
+# 원본 해시와 상품명이 그대로이며 벡터가 비어 있는 문서에만 계산 결과를 쓴다.
 def apply_updates(index, documents, vectors, digest):
     for start in range(0, len(documents), 250):
         lines = []
@@ -74,6 +79,7 @@ def apply_updates(index, documents, vectors, digest):
             raise RuntimeError("Bulk vector update failed. The source vectors are cached for the next run.")
 
 
+# 도매 원본과 쇼핑 상품 ID를 대조해 벡터가 필요한 상품 ID들을 판매명별로 묶는다.
 def catalog_groups(csv_path, digest, env, index):
     # Join by the source-derived UUID. A new product with a similar name must never be updated.
     id_to_name = {pid: bytes.fromhex(title).decode() for pid, title in
@@ -102,6 +108,7 @@ def catalog_groups(csv_path, digest, env, index):
     return {name: pending for name, ids in groups.items() if (pending := [pid for pid in ids if pid in id_to_name])}
 
 
+# 저장된 벡터부터 반영하고, 남은 판매명만 나누어 호출해 도매 카탈로그를 채운다.
 def main():
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument("source", type=Path)
@@ -117,7 +124,7 @@ def main():
     cache_sql("CREATE TABLE IF NOT EXISTS catalog_name_embeddings (model_name VARCHAR(64) NOT NULL, "
               "dims INT NOT NULL,name_sha BINARY(32) NOT NULL,product_name TEXT NOT NULL,embedding JSON NOT NULL,"
               "PRIMARY KEY(model_name,dims,name_sha)) ENGINE=InnoDB;")
-    # [1단계: 원본 행과 실제 쇼핑 상품을 대조] 다른 데이터셋의 동명 상품에 벡터를 쓰지 않는다.
+    # 1. 원본 행과 실제 쇼핑 상품을 대조. 다른 데이터셋의 동명 상품에 벡터를 쓰지 않는다.
     groups = catalog_groups(cfg.source, digest, env, index)
     # 한도가 소진된 날에도 이미 만들어 둔 벡터는 새 판매 등록에 적용한다.
     known = cache_sql(f"SELECT HEX(product_name) FROM catalog_name_embeddings WHERE model_name='{MODEL}' "
@@ -129,7 +136,7 @@ def main():
     processed = 0
     for start in range(0, len(names), 32):
         batch = names[start:start + 32]
-        # [2단계: 이름별 임베딩을 재사용] 같은 이름으로 등록된 여러 상품은 모델을 한 번만 부른다.
+        # 2. 이름별 임베딩을 재사용. 같은 이름으로 등록된 여러 상품은 모델을 한 번만 부른다.
         vectors = cached(batch)
         missing = [n for n in batch if n not in vectors]
         if missing:
@@ -139,7 +146,7 @@ def main():
                 print(f"OpenAI HTTP {exc.code}; completed documents {processed}/{total}", flush=True)
                 raise SystemExit(2) from None
         docs = [(pid, n) for n in batch for pid in groups[n]]
-        # [3단계: 해당 원본의 개별 문서에 반영] 이미 받은 벡터는 실패 뒤에도 로컬 DB에서 재사용한다.
+        # 3. 해당 원본의 개별 문서에 반영. 이미 받은 벡터는 실패 뒤에도 로컬 DB에서 재사용한다.
         apply_updates(index, docs, vectors, digest)
         processed += len(docs)
         if start % 320 == 0 or processed == total:
