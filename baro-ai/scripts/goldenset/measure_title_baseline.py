@@ -20,10 +20,12 @@ QUANTITY_SUFFIX = re.compile(
 )
 
 
+# 판매명에서 수량 접미어와 슬래시 뒤 표기를 떼어 품목명 비교에 쓸 값을 만든다.
 def strip_quantity_and_variety(title):
     return QUANTITY_SUFFIX.sub("", title).partition("/")[0].strip()
 
 
+# 한 판매명과 원본 품목명에 여러 문자열 비교 기준을 적용한다.
 def classify(title, item):
     title, item = title.strip(), item.strip()
     without_quantity = QUANTITY_SUFFIX.sub("", title).strip()
@@ -35,6 +37,7 @@ def classify(title, item):
     }
 
 
+# 판매명·품목 쌍 전체에서 비교 기준별 일치 건수를 센다.
 def summarize(pairs):
     counts = Counter()
     for (title, item), weight in pairs.items():
@@ -47,6 +50,7 @@ def summarize(pairs):
     return dict(sorted(counts.items()))
 
 
+# 도매 품목명이 레시피 자료와 얼마나 겹치는지 확인한다.
 def recipe_overlap(pilot):
     probe = pilot["recipe_overlap_probe"]
     ingredients = {rid: set(terms) for rid, terms in probe["core_terms_by_recipe"].items()}
@@ -68,6 +72,7 @@ def recipe_overlap(pilot):
     return result
 
 
+# 도매 원본 또는 파일럿 데이터를 읽어 재료명을 문자열로 식별하는 기준선 결과를 출력한다.
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("csv_file", type=Path)

@@ -31,6 +31,7 @@ def normalize_for_compare(s):
     return re.sub(r"\s+", "", (s or "").strip().lower())
 
 
+# 빈 재료명을 빼고 앞뒤 공백을 정리해 목록으로 만든다.
 def normalize_list(items):
     out, seen = [], set()
     for x in items or []:
@@ -41,6 +42,7 @@ def normalize_list(items):
     return out
 
 
+# JSONL에서 실험군별 실행 기록을 읽는다.
 def load(path):
     rows = []
     with open(path, encoding="utf-8") as f:
@@ -90,11 +92,13 @@ def group(rows):
     return by_scenario
 
 
+# 시나리오 ID에서 숫자를 꺼내 채점표의 표시 순서를 정한다.
 def scenario_order(key):
     m = re.match(r"S(\d+)", key)
     return int(m.group(1)) if m else 999
 
 
+# 같은 시나리오의 두 결과를 나란히 배치한 채점표 본문과 사람이 채점할 칸 수를 반환한다.
 def render(base_rows, cand_rows, base_label, cand_label):
     base, cand = group(base_rows), group(cand_rows)
     scenarios = sorted(set(base) | set(cand), key=scenario_order)
@@ -157,6 +161,7 @@ def render(base_rows, cand_rows, base_label, cand_label):
     return "\n".join(out), human_cells
 
 
+# 두 결과 파일로 비교 채점표를 작성한다.
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("base")

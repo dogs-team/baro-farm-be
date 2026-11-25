@@ -24,16 +24,19 @@ MAPPING = {
 }
 
 
+# 상품 번호와 난수 벡터로 두 색인 방식에 공통으로 사용할 문서를 만든다.
 def doc(i, rng):
     return {"productName": f"벤치 상품 {i}", "status": "ON_SALE", "vector": random_unit_vector(rng)}
 
 
+# 각 실험을 같은 조건에서 시작하도록 벤치마크 인덱스를 다시 만든다.
 def recreate():
     es("DELETE", f"/{INDEX}")
     status, body, _, _ = es("PUT", f"/{INDEX}", MAPPING)
     assert status == 200, body
 
 
+# 문서를 한 건씩 전송해 색인을 마칠 때까지 걸린 초를 반환한다.
 def run_single(docs):
     t0 = time.perf_counter()
     for i, d in enumerate(docs):
@@ -42,6 +45,7 @@ def run_single(docs):
     return time.perf_counter() - t0
 
 
+# 같은 문서를 묶음 단위로 전송해 색인 소요 시간을 초로 반환한다.
 def run_bulk(docs, bulk_size):
     t0 = time.perf_counter()
     for start in range(0, len(docs), bulk_size):
@@ -54,6 +58,7 @@ def run_bulk(docs, bulk_size):
     return time.perf_counter() - t0
 
 
+# 동일한 문서 집합으로 단건 색인과 묶음 색인의 소요 시간을 비교한다.
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--docs", type=int, default=1000)

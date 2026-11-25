@@ -30,11 +30,13 @@ NAMES = [
 ]
 
 
+# 상품명 하나를 Gemini에 보내 응답과 호출 시간을 측정한다.
 def embed_single(key, text):
     body = {"content": {"parts": [{"text": text}]}, "outputDimensionality": 1536}
     return http("POST", f"{GEMINI_URL}:embedContent", body, headers={"x-goog-api-key": key})
 
 
+# 같은 모델에 여러 상품명을 한 요청으로 보내 묶음 호출 시간을 측정한다.
 def embed_batch(key, texts):
     body = {"requests": [
         {"model": "models/gemini-embedding-001", "content": {"parts": [{"text": t}]}, "outputDimensionality": 1536}
@@ -43,6 +45,7 @@ def embed_batch(key, texts):
     return http("POST", f"{GEMINI_URL}:batchEmbedContents", body, headers={"x-goog-api-key": key})
 
 
+# 같은 텍스트 목록을 단건·묶음으로 임베딩해 요청 수와 소요 시간을 비교한다.
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=50)

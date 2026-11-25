@@ -36,6 +36,7 @@ def normalize_list(items):
     return out
 
 
+# JSONL 결과에서 실행별 레코드를 읽는다.
 def load(path):
     rows = []
     with open(path, encoding="utf-8") as f:
@@ -46,6 +47,7 @@ def load(path):
     return rows
 
 
+# 각 실험군의 실행 결과에서 후보·재료 관련 지표를 집계한다.
 def metrics(rows, label):
     missing_counts, used_ratios, core_counts = [], [], []
     zero_missing = 0
@@ -86,6 +88,7 @@ def metrics(rows, label):
     }
 
 
+# 두 실험군의 실행 결과를 읽어 같은 지표로 비교한다.
 def main():
     if len(sys.argv) != 3:
         raise SystemExit(__doc__)

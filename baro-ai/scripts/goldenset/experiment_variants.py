@@ -57,6 +57,7 @@ def variant_conflicts(owned, missing):
     return hits
 
 
+# 표기가 다른 보유 재료를 넣어 모델이 같은 재료를 부족 재료로 다시 제안하는지 실험한다.
 def main() -> int:
     api_key = os.environ.get("BARO_AI_GEMINI_KEY", "").strip()
     if not api_key:

@@ -32,6 +32,7 @@ MAX_PER_CATEGORY = 2
 TOP_K = 5
 
 
+# 장바구니 취향 벡터와 상품 벡터의 유사도를 계산한다. 영벡터는 0점으로 취급한다.
 def cosine(a, b):
     dot = sum(x * y for x, y in zip(a, b))
     na = math.sqrt(sum(x * x for x in a))
@@ -71,6 +72,7 @@ def select_with_category_spread(ranked, category_of, top_k=TOP_K):
     return selected
 
 
+# 장바구니에 있던 상품을 제외할 때와 포함할 때의 재노출을 같은 표본에서 비교한다.
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--trials", type=int, default=300)

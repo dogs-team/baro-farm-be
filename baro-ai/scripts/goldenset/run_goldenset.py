@@ -167,6 +167,7 @@ def load_catalog() -> set[str] | None:
     return names or None
 
 
+# 지정한 실험군의 프롬프트로 장바구니 사례를 반복 실행하고 응답 기록과 채점표를 남긴다.
 def run(args) -> int:
     api_key = os.environ.get("BARO_AI_GEMINI_KEY", "").strip()
     if not api_key:
@@ -348,6 +349,7 @@ def write_grading_sheet(path: Path, args, records: list[dict]) -> None:
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+# 모델·실험군·반복 횟수를 입력받아 골든셋 평가를 시작한다.
 def main() -> int:
     parser = argparse.ArgumentParser(description="레시피 추천 골든셋 실행기")
     parser.add_argument("--arm", required=True, choices=sorted(ARMS),

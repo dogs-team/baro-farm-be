@@ -116,6 +116,7 @@ def selfcheck():
 
 # ---- 임베딩 ----
 
+# 이전 실행에서 저장한 상품명별 벡터를 읽는다. 캐시가 없으면 빈 사전으로 시작한다.
 def load_cache():
     if os.path.exists(CACHE):
         with open(CACHE) as f:
@@ -123,6 +124,7 @@ def load_cache():
     return {}
 
 
+# 캐시에 없는 상품명만 모델에 보내고 기존 벡터와 합친 결과를 반환한다.
 def embed_missing(names, pace, batch=10):
     cache = load_cache()
     todo = [n for n in names if n not in cache]
@@ -151,6 +153,7 @@ def embed_missing(names, pace, batch=10):
 
 # ---- 지표 ----
 
+# 추천된 상품끼리의 평균 코사인 거리를 구한다. 쌍이 없으면 NaN이다.
 def mean_pairwise_distance(items):
     if len(items) < 2:
         return float("nan")
@@ -161,6 +164,7 @@ def mean_pairwise_distance(items):
     return sum(ds) / len(ds)
 
 
+# 가능한 모든 상품 쌍 중 카테고리가 같은 쌍의 비율을 구한다.
 def same_category_ratio(items):
     if len(items) < 2:
         return float("nan")
@@ -172,10 +176,12 @@ def same_category_ratio(items):
     return same / pairs
 
 
+# 추천 목록이 기준 벡터와 얼마나 가까운지 상품별 유사도의 평균을 낸다.
 def mean_similarity(query_vec, items):
     return sum(cosine(query_vec, c[1]) for c in items) / len(items)
 
 
+# 같은 후보군을 대상으로 유사도순과 다양화 방식의 유사도·카테고리 분포를 비교한다.
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--k", type=int, nargs="+", default=[5, 10])

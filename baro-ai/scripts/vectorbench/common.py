@@ -41,10 +41,12 @@ def http(method, url, body=None, headers=None, timeout=120):
         return e.code, parsed, time.perf_counter() - t0, len(raw)
 
 
+# 공통 HTTP 호출에 실험용 Elasticsearch 주소를 붙인다. 응답과 함께 시간·크기를 받는다.
 def es(method, path, body=None, timeout=300):
     return http(method, ES_URL + path, body, timeout=timeout)
 
 
+# 과거 Gemini 벤치마크용 키를 환경에서 읽는다. 없으면 측정을 시작하기 전에 종료한다.
 def gemini_key():
     key = os.environ.get("BARO_AI_GEMINI_KEY")
     if not key:
@@ -52,12 +54,14 @@ def gemini_key():
     return key
 
 
+# 같은 난수 생성기로 길이가 1인 합성 벡터를 만들어 색인·조회 입력에 사용한다.
 def random_unit_vector(rng, dims=DIMS):
     v = [rng.gauss(0, 1) for _ in range(dims)]
     n = math.sqrt(sum(x * x for x in v))
     return [x / n for x in v]
 
 
+# 두 벡터의 코사인 유사도를 반환한다. 길이가 0인 벡터가 있으면 NaN이다.
 def cosine(a, b):
     dot = sum(x * y for x, y in zip(a, b))
     na = math.sqrt(sum(x * x for x in a))
@@ -67,8 +71,10 @@ def cosine(a, b):
     return dot / (na * nb)
 
 
+# 측정값에서 표본 수·백분위수·평균·최댓값을 구한다. 빈 표본의 통계값은 NaN이다.
 def percentiles(values):
     s = sorted(values)
+    # 정렬한 표본에서 지정한 분위수의 두 이웃 값을 선형 보간한다.
     def p(q):
         if not s:
             return float("nan")
@@ -81,10 +87,12 @@ def percentiles(values):
     return {"n": len(s), "p50": p(0.5), "p95": p(0.95), "p99": p(0.99), "mean": statistics.fmean(s) if s else float("nan"), "max": s[-1] if s else float("nan")}
 
 
+# 초 단위 측정값을 소수 둘째 자리의 밀리초로 바꾼다.
 def ms(x):
     return round(x * 1000, 2)
 
 
+# 측정 시각이 붙은 JSON 파일에 원자료를 쓰고 저장 경로를 반환한다.
 def save_raw(name, payload, out_dir):
     os.makedirs(out_dir, exist_ok=True)
     stamp = time.strftime("%Y%m%d-%H%M%S")
@@ -94,5 +102,6 @@ def save_raw(name, payload, out_dir):
     return path
 
 
+# 같은 시드의 실험에서 같은 표본을 얻도록 독립된 난수 생성기를 만든다.
 def seeded(seed=42):
     return random.Random(seed)

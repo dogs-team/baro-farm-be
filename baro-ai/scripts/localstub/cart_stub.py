@@ -13,6 +13,7 @@ if not os.path.exists(CATALOG):
 PRODUCTS = json.load(open(CATALOG, encoding="utf-8"))
 WANT = [n.strip() for n in (sys.argv[2].split(",") if len(sys.argv) > 2 else ["사과", "계란"])]
 
+# 판매명에 검색어가 포함된 첫 로컬 상품을 반환한다. 일치하는 상품이 없으면 None이다.
 def pick(keyword):
     for p in PRODUCTS:
         if keyword in p["productName"]:
@@ -21,7 +22,9 @@ def pick(keyword):
 
 ITEMS = [p for p in (pick(w) for w in WANT) if p]
 
+# 로컬 상품으로 고정 장바구니를 구성해 쇼핑 서비스 응답을 흉내 내는 핸들러.
 class H(BaseHTTPRequestHandler):
+    # 고른 상품을 장바구니 품목 형식으로 감싸 레시피 테스트에 전달한다.
     def do_GET(self):
         body = json.dumps({"status": 200, "message": None, "data": {
             "cartId": "cart-local", "buyerId": "u", "totalPrice": 0,
@@ -35,6 +38,7 @@ class H(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
+    # 반복 테스트에서 HTTP 접근 로그 출력을 생략한다.
     def log_message(self, *a): pass
 
 if __name__ == "__main__":

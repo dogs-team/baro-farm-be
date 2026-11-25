@@ -61,6 +61,7 @@ CASES = [
 ]
 
 
+# 재료명 추출 프롬프트를 골든셋 상품에 적용해 기대 재료명과 비교한다.
 def main() -> int:
     parser = argparse.ArgumentParser(description="재료명 추출 프롬프트 검증기")
     parser.add_argument("--arm", required=True, choices=sorted(ARMS))

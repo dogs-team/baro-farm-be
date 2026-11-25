@@ -21,10 +21,12 @@ FILTER = {"bool": {"filter": [
 ]}}
 
 
+# 서로 다른 상품 수의 실험을 분리할 벤치마크 인덱스 이름을 만든다.
 def index_name(n):
     return f"bench_vec_{n}"
 
 
+# 같은 벡터를 스크립트 점수와 근사 최근접 검색 양쪽에서 쓸 인덱스 매핑을 정의한다.
 def mapping():
     return {
         "settings": {"number_of_shards": 1, "number_of_replicas": 0, "refresh_interval": "-1"},
@@ -37,6 +39,7 @@ def mapping():
     }
 
 
+# 난수 벡터 문서로 실험 인덱스를 채우고 준비에 걸린 시간을 반환한다.
 def seed(n, rng, bulk=500):
     name = index_name(n)
     es("DELETE", f"/{name}")
@@ -60,6 +63,7 @@ def seed(n, rng, bulk=500):
     return time.perf_counter() - t0
 
 
+# 후보의 코사인 유사도를 계산하는 script_score 질의를 만든다.
 def q_script(vec, k):
     return {"size": k, "_source": False, "query": {"script_score": {
         "query": FILTER,
@@ -67,12 +71,14 @@ def q_script(vec, k):
     }}}
 
 
+# 탐색할 후보 수와 반환할 결과 수를 지정해 근사 최근접 검색 질의를 만든다.
 def q_knn(vec, k, num_candidates):
     return {"size": k, "_source": False, "knn": {
         "field": "vector", "query_vector": vec, "k": k, "num_candidates": num_candidates, "filter": FILTER,
     }}
 
 
+# 동일한 질의 집합을 한 검색 방식으로 실행하고 지연 통계와 질의별 결과 ID를 반환한다.
 def run_arm(name, build, queries, k):
     wall, took, id_lists = [], [], []
     for vec in queries:
@@ -84,6 +90,7 @@ def run_arm(name, build, queries, k):
     return {"wall_ms": percentiles([ms(x) for x in wall]), "took_ms": percentiles([ms(x) for x in took])}, id_lists
 
 
+# 두 검색 방식의 상위 k개 중 겹치는 비율을 질의마다 구해 평균과 최솟값을 낸다.
 def overlap(a_lists, b_lists, k):
     ratios = [len(set(a) & set(b)) / k for a, b in zip(a_lists, b_lists)]
     return {"mean": round(sum(ratios) / len(ratios), 4), "min": round(min(ratios), 4)}
@@ -97,6 +104,7 @@ def source_bytes(name, vec, k):
     return {"k": k, "with_vector_bytes": b_with, "without_vector_bytes": b_without}
 
 
+# 데이터 규모를 바꾸며 두 검색 방식의 지연과 결과 일치율을 비교한다.
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--docs", type=int, nargs="+", default=[1000, 10000])

@@ -64,6 +64,7 @@ def evaluate(owned, draft):
     return {"name": draft.get("recipeName", ""), "core": core, "used": used, "missing": missing}
 
 
+# 과일 포함·미포함 장바구니에 같은 생성 방식을 적용해 후보와 사용 재료를 비교한다.
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--arms", nargs="+", default=["after"],

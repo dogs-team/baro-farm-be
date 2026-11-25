@@ -88,6 +88,7 @@ def load_sql_codes(path: Path = CATEGORY_SQL) -> set[str]:
     return set(re.findall(r"'(AGRI_[A-Z_]+)'", "\n".join(lines)))
 
 
+# 재료 분류표의 코드가 쇼핑 카테고리 SQL에 존재하는지 확인한다.
 def verify_mapping(sql_codes: set[str]) -> None:
     used = set(INGREDIENT_CATEGORY.values())
     missing = used - sql_codes - PLANNED_CODES
@@ -101,6 +102,7 @@ def verify_mapping(sql_codes: set[str]) -> None:
         print(f"ℹ 예정 카테고리가 SQL에 생겼다: {sorted(leaked)} — PLANNED_CODES에서 빼고 실카테고리로 취급할 것")
 
 
+# 공백 차이 때문에 같은 재료를 다른 이름으로 분류하지 않도록 비교 키를 만든다.
 def _norm(s: str) -> str:
     return "".join(s.split())
 
@@ -120,6 +122,7 @@ def classify(name: str) -> tuple[str, str | None]:
     return "UNKNOWN", None
 
 
+# 실행 결과에서 부족 재료를 분류해 판매 가능 품목을 포함한 추천의 비율을 집계한다.
 def report(path: Path) -> None:
     records = [json.loads(l) for l in path.open(encoding="utf-8") if l.strip()]
     chosen = [r for r in records if (r.get("missing_core") is not None and r.get("chosen"))]
@@ -165,6 +168,7 @@ def report(path: Path) -> None:
         print(f"  ⚠ 매핑에 없는 재료: {', '.join(f'{k}×{v}' for k, v in unknown.most_common())}")
 
 
+# 기준 분류표를 검증한 뒤 입력한 골든셋 결과를 분석한다.
 def main() -> int:
     if len(sys.argv) < 2:
         print(__doc__)

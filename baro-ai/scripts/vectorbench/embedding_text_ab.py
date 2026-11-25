@@ -39,6 +39,7 @@ CATALOG = os.path.join(os.path.dirname(__file__), "..", "localstub", "seeded-pro
 RATE_LIMIT_WAIT = 70
 
 
+# 상품 ID·상품명·카테고리가 포함된 실험 표본을 읽는다.
 def load_catalog():
     with open(CATALOG, encoding="utf-8") as f:
         return json.load(f)
@@ -116,6 +117,7 @@ def analyse(products, vectors, label):
     }
 
 
+# 각 상품의 벡터와 가까운 다른 상품 다섯 개를 ID 목록으로 반환한다.
 def top5(products, vectors):
     return {p["productId"]: [q["productId"] for q in sorted(
         (q for q in products if q is not p),
@@ -123,6 +125,7 @@ def top5(products, vectors):
         reverse=True)[:5]] for p in products}
 
 
+# 같은 상품 표본으로 이름만 쓴 벡터와 카테고리까지 쓴 벡터의 추천 결과를 비교한다.
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--pace", type=float, default=8.0, help="묶음 사이 대기 초 (무료 등급 분당 한도 회피)")

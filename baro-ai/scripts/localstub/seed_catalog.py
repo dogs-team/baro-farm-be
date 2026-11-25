@@ -5,6 +5,7 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 
 
+# 원본 해시·행 번호가 있는 판매 가능 상품을 조회해 스텁과 벤치마크가 읽는 목록으로 변환한다.
 def export_catalog(es_url, limit):
     query = {
         "size": limit,
@@ -33,6 +34,7 @@ def export_catalog(es_url, limit):
     return rows
 
 
+# 상품 색인에서 표본을 읽어 지정한 경로에 JSON 파일로 저장한다.
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--es", default="http://127.0.0.1:19200")

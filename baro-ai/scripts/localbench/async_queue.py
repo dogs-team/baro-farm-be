@@ -20,16 +20,19 @@ KEYWORDS = ["사과", "계란", "대파", "삼겹살", "김치", "감자", "양�
 REJECT_MARK = "대기열이 가득 차"
 
 
+# 애플리케이션 로그에서 지정한 표식이 포함된 행 수를 센다.
 def count_lines(path, needle):
     with open(path, encoding="utf-8", errors="replace") as f:
         return sum(1 for line in f if needle in line)
 
 
+# 검색 부하 전후 문서 수를 대조하기 위해 지정한 Elasticsearch 인덱스의 건수를 읽는다.
 def es_count(es, index):
     with urllib.request.urlopen(f"{es}/{index}/_count") as r:
         return json.load(r)["count"]
 
 
+# 사용자 검색 요청 한 건에 걸린 시간을 밀리초로 반환한다.
 def search_once(api, user_id, i):
     url = f"{api}/search?q={urllib.parse.quote(KEYWORDS[i % len(KEYWORDS)])}&size=10"
     req = urllib.request.Request(url, headers={"X-User-Id": user_id})
@@ -38,6 +41,7 @@ def search_once(api, user_id, i):
     return (time.perf_counter() - t) * 1000
 
 
+# 동시 검색 부하를 주고 요청 지연과 비동기 작업의 처리 결과를 집계한다.
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--api", default="http://localhost:8092/api/v1")
