@@ -78,10 +78,12 @@ public class ProductSearchService {
         }
         Pageable pageable = toPageable(0, sizePerKeyword);
 
+        // 1. 재료별 검색 조건을 입력 순서대로 만들어 결과를 원래 재료에 연결할 수 있게 한다.
         List<NativeQuery> queries = keywords.stream()
             .map(keyword -> ProductQueryFactory.purchaseCandidates(keyword, pageable))
             .toList();
 
+        // 2. 질의를 한 번에 실행한다. 결과 묶음 수가 맞지 않으면 다른 재료의 상품을 연결하지 않도록 모두 비운다.
         List<SearchHits<ProductDocument>> hitsPerKeyword = operations.multiSearch(queries, ProductDocument.class);
         if (hitsPerKeyword.size() != keywords.size()) {
             log.warn("multi-search 결과 수({})가 키워드 수({})와 달라 순서를 믿을 수 없어 전부 빈 결과로 돌립니다. keywords={}",
@@ -89,6 +91,7 @@ public class ProductSearchService {
             return keywords.stream().map(k -> List.<ProductDocument>of()).toList();
         }
 
+        // 3. 재료별 결과 순서를 유지하며 실제 구매할 수 있는 식품만 반환한다.
         return hitsPerKeyword.stream().map(hits -> hits.getSearchHits().stream()
             .map(hit -> hit.getContent()).filter(ProductDocument::isPurchasableFood).toList()).toList();
     }

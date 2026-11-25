@@ -16,7 +16,8 @@ import java.util.UUID;
  * @param productCategoryName 상품 카테고리 한글 표시명
  * @param price               상품 판매 가격 (가격 필터링 및 가격 정렬용)
  * @param status              현재 상품 상태 (ON_SALE, DISCOUNTED 등)
- * @param updatedAt           이벤트 발행 시각 (최신순 정렬 기준). 값이 없으면 색인 시각으로 대신한다
+ * @param updatedAt           이벤트 발행 시각 또는 재색인 시 쇼핑의 상품 수정 시각. 없으면 색인 시각을 쓴다
+ * @param description         판매자 설명. 상품 이벤트 경로에서는 제공되지 않을 수 있다
  */
 public record ProductIndexRequest(
     UUID productId,

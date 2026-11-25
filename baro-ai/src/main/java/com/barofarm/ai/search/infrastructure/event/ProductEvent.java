@@ -22,6 +22,7 @@ public record ProductEvent(
     ProductEventType type,
     ProductEventData data) {
 
+    /** 생성과 수정은 상품 문서를 덮어쓰고, 삭제는 같은 상품 ID의 문서를 제거한다. */
     public enum ProductEventType {
         PRODUCT_CREATED,
         PRODUCT_UPDATED,
@@ -31,6 +32,13 @@ public record ProductEvent(
     /**
      * 색인에 필요한 상품 속성입니다.
      *
+     * @param productId 같은 문서를 갱신하거나 삭제할 상품 ID
+     * @param productName 검색과 임베딩에 사용하는 판매명
+     * @param productCategoryId 쇼핑 서비스의 카테고리 ID
+     * @param productCategoryCode 검색 필터에 사용하는 분류 코드
+     * @param productCategoryName 화면에 표시하는 분류명
+     * @param price 판매 가격(원)
+     * @param status 상품 노출 여부를 판단할 판매 상태
      * @param updatedAt 상류가 이벤트를 내보낸 시각. 상품이 바뀐 시각이 아니라 발행 시각이다
      */
     public record ProductEventData(

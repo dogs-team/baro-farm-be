@@ -48,7 +48,7 @@ public class ProductEventConsumer {
 
         for (int i = 0; i < events.size(); i++) {
             ProductEvent event = events.get(i);
-            // [1단계: 이벤트 본문(data) 유효성 검증]
+            // 1. 이벤트 본문(data) 유효성 검증
             // 역직렬화 실패는 KafkaConsumerConfig의 ErrorHandlingDeserializer가 사전 차단하므로 여기까지 오지 않는다.
             // 값이 비어 있는 레코드(tombstone)는 event 자체가 null이라 한 줄로 걸러 둔다.
             if (event == null || event.data() == null) {
@@ -62,7 +62,7 @@ public class ProductEventConsumer {
                 event.type(), data.productName(), data.productId());
 
             try {
-                // [2단계: 이벤트 타입별 분기 — 색인은 모으고, 삭제는 모인 것을 먼저 내보낸 뒤 처리]
+                // 2. 이벤트 타입별 분기 — 색인은 모으고, 삭제는 모인 것을 먼저 내보낸 뒤 처리
                 switch (event.type()) {
                     case PRODUCT_CREATED, PRODUCT_UPDATED -> {
                         if (pending.isEmpty()) {
@@ -83,7 +83,7 @@ public class ProductEventConsumer {
             } catch (BatchListenerFailedException e) {
                 throw e; // flush 실패 — 위치는 이미 담겨 있다
             } catch (Exception e) {
-                // [3단계: 삭제 실패 — 이 레코드 위치를 담아 던진다]
+                // 실패한 이벤트 위치를 Kafka에 알려 그 레코드부터 재시도하게 한다.
                 // 예외를 삼키면 재시도가 동작하지 않고, 위치 없이 던지면 묶음 전체가 재시도·폐기된다.
                 log.error("[CONSUMER] Failed to process product event - Type: {}, Product: {} ({}), Error: {}",
                     event.type(), data.productName(), data.productId(), e.getMessage(), e);
@@ -91,6 +91,7 @@ public class ProductEventConsumer {
             }
         }
 
+        // 3. 마지막 삭제 이후에 모인 생성·수정 요청까지 색인한다.
         flushOrFail(pending, pendingStartIndex);
     }
 

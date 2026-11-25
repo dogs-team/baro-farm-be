@@ -22,10 +22,8 @@ import org.springframework.stereotype.Service;
  * "전 상품을 다시 발행해 달라"고 부탁하는 수밖에 없었습니다. 실제로 그 부탁이 남긴 채로 인덱스 재생성
  * 항목이 계속 쌓여 있었습니다(docs/audits/open-items.md A-3). 이제 이쪽에서 직접 읽어 옵니다.
  *
- * <p><b>한 번에 한 페이지만 합니다.</b> 전 상품을 한 요청에서 처리하지 않는 이유는 둘입니다. 상품마다
- * 재료명 LLM을 부르므로 수천 건이면 요청이 몇 시간짜리가 되고, 무료 티어 한도에 걸립니다(1건씩 보내면
- * 13회 뒤 429가 났습니다 — docs/audits/open-items.md C-12). 페이지를 부르는 쪽이 속도를 조절하면
- * 한도에 맞춰 끊어 갈 수 있고, 중간에 실패해도 그 페이지부터 다시 하면 됩니다.
+ * <p><b>한 번에 한 페이지만 처리합니다.</b> 기존 벡터가 없거나 상품명이 바뀐 문서만 묶어서 임베딩합니다.
+ * 호출자는 페이지 크기로 한 요청의 작업량을 제한하고, 실패한 페이지부터 다시 처리할 수 있습니다.
  *
  * <p><b>인덱스를 지우지는 않습니다.</b> 매핑을 바꿔야 하면 사람이 먼저 인덱스를 지우고 다시 만든 뒤 이
  * 경로를 부릅니다 — 되돌릴 수 없는 삭제를 API 뒤에 숨기지 않기 위해서입니다. 색인은 상품 ID로 덮어쓰므로
@@ -36,7 +34,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class ProductReindexService {
 
-    /** 한 번에 읽을 수 있는 최대 상품 수. 상품마다 LLM을 부르므로 너무 크면 요청이 끝나지 않는다 */
+    /** 한 번에 읽을 수 있는 최대 상품 수. 한 요청이 읽고 임베딩할 상품 수를 제한한다 */
     private static final int MAX_PAGE_SIZE = 100;
 
     /**
@@ -49,7 +47,9 @@ public class ProductReindexService {
      */
     private final AtomicBoolean running = new AtomicBoolean(false);
 
+    /** 쇼핑 서비스에서 재색인할 원본 상품을 한 페이지씩 읽는다. */
     private final ProductCatalogClient productCatalogClient;
+    /** 이벤트로 들어오는 상품과 같은 규칙으로 문서를 만들고 저장한다. */
     private final ProductIndexService productIndexService;
 
     /**
@@ -60,6 +60,7 @@ public class ProductReindexService {
      * @return 이 페이지의 결과와 다음 페이지가 있는지
      */
     public ReindexPageResult reindexPage(int page, int size) {
+        // 1. 페이지 범위를 검사하고 같은 서버에서 재색인 요청이 겹치지 않도록 실행권을 얻는다.
         if (page < 0 || size < 1 || size > MAX_PAGE_SIZE) {
             throw new CustomException(SearchErrorCode.INVALID_PAGE_SIZE);
         }
@@ -68,6 +69,7 @@ public class ProductReindexService {
         }
 
         try {
+            // 2. 쇼핑 서비스에서 요청한 한 페이지를 읽는다. 응답 본문이나 상품 목록이 없으면 처리 건수는 0이다.
             ResponseDto<CustomPage<CatalogProduct>> response = productCatalogClient.getProducts(page, size);
             CustomPage<CatalogProduct> catalogPage = response != null ? response.data() : null;
             if (catalogPage == null || catalogPage.content() == null) {
@@ -75,6 +77,7 @@ public class ProductReindexService {
                 return new ReindexPageResult(page, 0, 0, false);
             }
 
+            // 3. ID가 있는 상품만 색인 요청으로 변환해 저장하고, 처리 건수와 다음 페이지 유무를 반환한다.
             List<ProductIndexRequest> requests = catalogPage.content().stream()
                 .filter(product -> product.id() != null)
                 .map(ProductReindexService::toIndexRequest)
@@ -88,6 +91,7 @@ public class ProductReindexService {
             return new ReindexPageResult(
                 page, requests.size(), catalogPage.totalElements(), catalogPage.hasNext());
         } finally {
+            // 4. 성공·실패와 관계없이 실행권을 반납해 다음 요청을 받을 수 있게 한다.
             running.set(false);
         }
     }

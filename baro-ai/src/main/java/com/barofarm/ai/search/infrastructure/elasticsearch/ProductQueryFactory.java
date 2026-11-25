@@ -32,6 +32,7 @@ public final class ProductQueryFactory {
     /** 자동완성 응답이 실제로 쓰는 필드. 나머지는 받지 않는다 */
     static final String[] AUTOCOMPLETE_SOURCE_FIELDS = {"productId", "productName"};
 
+    /** 질의 조립에 필요한 정적 메서드만 제공한다. */
     private ProductQueryFactory() {
     }
 
@@ -71,6 +72,7 @@ public final class ProductQueryFactory {
         return rankedProducts(query, request.keyword(), pageable);
     }
 
+    /** 일반 검색과 재료 구매 검색에 공통인 판매 상태 필터와 순위를 적용한다. 관련도가 같으면 최신 시각을 우선한다. */
     private static NativeQuery rankedProducts(BoolQuery.Builder query, String keyword, Pageable pageable) {
         applyStatusFilter(query);
         if (keyword != null && !keyword.isBlank()) {

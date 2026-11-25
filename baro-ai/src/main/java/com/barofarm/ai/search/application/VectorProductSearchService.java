@@ -55,8 +55,7 @@ public class VectorProductSearchService {
     /** 벡터 후보 조회가 실패한 횟수 — 이 값이 오르면 검색 엔진 쪽을 본다 */
     private final Counter searchFailures;
 
-    // 생성자 바디에서 지표를 만들어 두므로 @RequiredArgsConstructor를 쓰지 않는다 — 조회마다
-    // Counter.builder를 다시 부르지 않기 위해 여기서 한 번만 등록한다.
+    /** Elasticsearch 조회에 사용할 클라이언트를 받고, 벡터 후보 조회 실패를 셀 카운터를 한 번 등록한다. */
     public VectorProductSearchService(
         ElasticsearchOperations elasticsearchOperations,
         MeterRegistry meterRegistry
@@ -83,22 +82,22 @@ public class VectorProductSearchService {
         int candidateSize,
         List<UUID> excludeProductIds
     ) {
-        // [1단계: 요청 후보 수 유효성 검증]
+        // 1. 요청 후보 수 유효성 검증
         // 0 이하의 크기가 전달된 경우 즉시 빈 목록을 반환하여 불필요한 ES 네트워크 I/O를 방지합니다.
         if (candidateSize <= 0) {
             return List.of();
         }
 
         try {
-            // [2단계: Elasticsearch script_score 네이티브 쿼리 생성]
+            // 2. Elasticsearch script_score 네이티브 쿼리 생성
             // 제외 상품 필터, 판매 상태 필터, vector 존재 필터와 함께 코사인 유사도 Painless 스크립트를 조립합니다.
             NativeQuery query = buildVectorSearchQuery(queryVector, excludeProductIds, candidateSize);
 
-            // [3단계: Elasticsearch 쿼리 실행 및 SearchHits 수신]
+            // 3. Elasticsearch 쿼리 실행 및 SearchHits 수신
             SearchHits<ProductDocument> hits =
                 elasticsearchOperations.search(query, ProductDocument.class);
 
-            // [4단계: 검색된 ProductDocument 엔티티 리스트 추출]
+            // 4. 검색된 ProductDocument 엔티티 리스트 추출
             List<ProductDocument> results = new ArrayList<>();
             for (SearchHit<ProductDocument> hit : hits.getSearchHits()) {
                 ProductDocument product = hit.getContent();
@@ -114,7 +113,7 @@ public class VectorProductSearchService {
             return results;
 
         } catch (Exception e) {
-            // [5단계: 조회 실패는 빈 결과가 아니라 실패로 알린다]
+            // 조회에 실패하면 실패 건수를 기록하고 호출자에게 오류를 전달한다.
             // 2026-09-08까지는 여기서 빈 목록을 돌려줬다. 그러면 Elasticsearch가 죽어도 추천 API는
             // 200 + 빈 배열을 내보내고, "추천할 게 없는 사용자"와 "검색 엔진 장애"가 같은 응답이 된다.
             // 지표에도 아무 흔적이 남지 않아 운영 중에 알아챌 방법이 없었다.

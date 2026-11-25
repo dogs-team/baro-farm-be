@@ -24,8 +24,8 @@ import org.springframework.data.elasticsearch.annotations.Setting;
  * - productCategoryId / Code / Name: 상품 카테고리 필터링 및 응답 노출용 키워드 필드
  * - price: 가격 범위 검색 및 정렬용 Long 필드
  * - status: 현재 판매 상태 (ON_SALE, DISCOUNTED 상태만 검색 및 추천에 노출)
- * - updatedAt: 최신순 정렬(2순위)에 쓰는 이벤트 발행 시각 — 상품이 바뀐 시각이 아니다
- * - description: 판매자가 제공한 설명. 모델이 재료를 해석할 때만 읽는다.
+ * - updatedAt: 최신순 정렬(2순위)에 쓰는 시각. 이벤트는 발행 시각, 재색인은 쇼핑의 상품 수정 시각을 받는다
+ * - description: 쇼핑 서비스에서 읽은 판매자 설명. 텍스트 검색 대상으로 색인하지 않는다.
  * - vector: 활성 프로필의 임베딩 모델로 생성된 768차원 dense_vector (`script_score` 코사인 유사도 검색용)
  */
 @Getter
@@ -110,7 +110,7 @@ public class ProductDocument {
     @Field(type = FieldType.Keyword)
     private String status;
 
-    /** baro-shopping이 상품 이벤트를 발행한 시각. 검색 결과 최신순 정렬(2순위)의 기준이다. */
+    /** 검색 결과가 동점일 때 최신순으로 정렬할 시각. 경로별 기준은 ProductIndexRequest를 따른다. */
     @Field(type = FieldType.Date, format = {DateFormat.date_time, DateFormat.date_time_no_millis})
     private Instant updatedAt;
 
@@ -118,9 +118,11 @@ public class ProductDocument {
     @Field(type = FieldType.Text, index = false)
     private String description;
 
+    /** 도매 자료 파일의 해시. 같은 원본에서 수집한 상품을 식별한다. */
     @Field(type = FieldType.Keyword)
     private String sourceHash;
 
+    /** 도매 원본 안의 행 번호. sourceHash와 함께 원래 상품 행을 찾는 데 쓴다. */
     @Field(type = FieldType.Integer)
     private Integer sourceRow;
 
@@ -145,9 +147,11 @@ public class ProductDocument {
             && productCategoryName != null && RECIPE_FOOD_CATEGORIES.contains(productCategoryName);
     }
 
+    /** Elasticsearch가 저장된 필드로 상품을 복원할 때 쓰는 기본 생성자. */
     public ProductDocument() {
     }
 
+    /** 이벤트 또는 재색인 요청에서 읽은 판매 정보와 상품명 벡터로 새 색인 문서를 만든다. */
     @SuppressWarnings("checkstyle:ParameterNumber")
     public ProductDocument(
         UUID productId,

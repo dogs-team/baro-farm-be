@@ -62,11 +62,11 @@ public class SearchController {
         @Parameter(description = "페이지 번호 (0부터)") @RequestParam(defaultValue = "0") int page,
         @Parameter(description = "페이지 크기 (1~100)") @RequestParam(defaultValue = "10") int size
     ) {
-        // [1단계: 요청 DTO 조립]
+        // 1. 요청 DTO 조립
         // 쿼리 파라미터들을 캡슐화한 ProductSearchRequest 객체 생성
         ProductSearchRequest request = new ProductSearchRequest(q, categories, priceMin, priceMax);
 
-        // [2단계: 검색 서비스 호출 및 응답 반환]
+        // 2. 검색 서비스 호출 및 응답 반환
         // Elasticsearch 역색인 검색 수행 (기록·부가 작업 없음 — 조회만 한다)
         return ResponseDto.ok(productSearchService.search(request, page, size));
     }

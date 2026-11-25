@@ -23,8 +23,10 @@ import org.springframework.stereotype.Service;
 @Service
 public class ProductEmbeddingService {
 
+    /** 색인할 상품명 목록을 받아 같은 순서의 벡터 목록을 돌려주는 모델. */
     private final EmbeddingModel embeddingModel;
 
+    /** 상품 색인 설정이 선택한 임베딩 모델을 사용한다. */
     public ProductEmbeddingService(EmbeddingModel embeddingModel) {
         this.embeddingModel = embeddingModel;
     }
@@ -39,11 +41,11 @@ public class ProductEmbeddingService {
         try {
             log.debug("[PRODUCT_EMBEDDING] Generating embedding for product: {}", productName);
 
-            // [1단계: Spring AI EmbeddingModel을 통한 원격 임베딩 API 호출]
+            // 1. Spring AI EmbeddingModel을 통한 원격 임베딩 API 호출
             // 단일 상품명을 List에 담아 호출하며, 결과가 비어있는 경우 get(0)에서 IndexOutOfBoundsException이 발생하여 catch 블록으로 이동합니다.
             var embeddings = embeddingModel.embed(List.of(productName));
 
-            // [2단계: 768차원 실수 벡터 추출]
+            // 2. 768차원 실수 벡터 추출
             // "벡터 없음" 상태는 null 하나로만 일관되게 표현하므로, 빈 배열 대신 정상 생성된 float[] 벡터를 그대로 반환합니다.
             float[] floatVector = embeddings.get(0);
 
@@ -51,7 +53,7 @@ public class ProductEmbeddingService {
             return floatVector;
 
         } catch (Exception e) {
-            // [3단계: 실패 로깅 및 '벡터 없음' 반환]
+            // 임베딩 호출에 실패하면 벡터 없이 색인할 수 있도록 null을 반환한다.
             // 외부 AI API 호출이 실패해도 색인은 계속돼야 하므로 예외를 올리지 않고 null을 돌려줍니다.
             log.warn("[PRODUCT_EMBEDDING] Failed to generate embedding for product: {}, Error: {}",
                     productName, e.getMessage());
@@ -73,7 +75,7 @@ public class ProductEmbeddingService {
             return List.of();
         }
 
-        // [1단계: 배치 호출 — 목록 전체를 모델에 한 번에 보낸다]
+        // 1. 배치 호출 — 목록 전체를 모델에 한 번에 보낸다
         try {
             List<float[]> vectors = embeddingModel.embed(productNames);
             if (vectors.size() == productNames.size()) {
@@ -87,7 +89,7 @@ public class ProductEmbeddingService {
                 productNames.size(), e.getMessage());
         }
 
-        // [2단계: 배치 실패 시 상품별 폴백 — 실패한 상품만 null]
+        // 2. 배치 실패 시 상품별 폴백 — 실패한 상품만 null
         List<float[]> fallback = new ArrayList<>(productNames.size());
         for (String name : productNames) {
             fallback.add(embedProduct(name));

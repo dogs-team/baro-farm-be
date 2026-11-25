@@ -252,6 +252,7 @@ class ProductIndexAndSearchIntegrationTest {
         assertThat(candidates.get(0).getVector()).isNull();
     }
 
+    /** 구매 후보 점수가 같을 때 일반 쇼핑 검색과 같은 순서인지 확인한다. */
     @Test
     void purchaseCandidatesRespectShoppingTieOrder() {
         var oldest = new UUID(0, 1);
@@ -303,6 +304,7 @@ class ProductIndexAndSearchIntegrationTest {
         assertThat(query.getValue().getPageable().getPageSize()).isEqualTo(topK);
     }
 
+    /** 정상적인 빈 추천과 Elasticsearch 조회 실패가 API에서 구별되는지 확인한다. */
     @Test
     void similarProductApiDistinguishesEmptyResultsFromSearchFailures() throws Exception {
         var source = rankedProduct("기준 사과", "APPLE", 0);

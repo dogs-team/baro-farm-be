@@ -18,8 +18,8 @@ import org.springframework.stereotype.Service;
 /**
  * 상품 색인 서비스.
  *
- * Elasticsearch 상품 인덱스(`product`)에 상품 문서를 쓰고 지웁니다. 조회(검색·자동완성)는
- * {@link ProductSearchService}가 담당합니다.
+ * Elasticsearch 상품 인덱스(`product`)에 상품 문서를 쓰고 지웁니다. 키워드 검색은
+ * {@link ProductSearchService}, 자동완성은 {@link ProductAutocompleteService}가 담당합니다.
  *
  * <p><b>인덱스가 하나다.</b> 2026-09-08까지는 자동완성 전용 인덱스(`product-autocomplete`)에도
  * 같은 상품명을 함께 썼는데, Elasticsearch에는 트랜잭션이 없어 두 번의 쓰기 중 하나만 성공할 수
@@ -27,7 +27,7 @@ import org.springframework.stereotype.Service;
  * 상품 문서의 `productName.ac` 서브필드로 옮겨 그 경우를 없앴습니다.
  *
  * <p>상품명으로 만든 임베딩은 이름이 그대로면 재사용한다. 재료 해석은 장바구니 추천을
- * 요청할 때 수행한다. 도매 원본의 품목과 구매용 이름은 판매 정보가 같을 때 이어받는다.
+ * 요청할 때 수행한다. 상품명과 카테고리 코드·이름이 같으면 기존 도매 원본의 해시와 행 번호를 보존한다.
  */
 @Slf4j
 @Service
@@ -42,8 +42,7 @@ public class ProductIndexService {
     /** 색인할 때 상품 벡터를 재사용했는지 새로 만들었는지 세는 지표 */
     private final MeterRegistry meterRegistry;
 
-    // @RequiredArgsConstructor를 쓰지 않는 이유: 지표 태그가 호출마다 달라져 필드로 미리 만들어 둘 수 없고,
-    // 등록기(MeterRegistry)를 그대로 들고 있어야 하기 때문이다.
+    /** 상품 저장소, 이름을 벡터로 변환할 모델 서비스, 벡터 재사용 여부를 기록할 지표 등록기를 받는다. */
     public ProductIndexService(
         ProductSearchRepository repository,
         ProductEmbeddingService productEmbeddingService,
@@ -79,11 +78,11 @@ public class ProductIndexService {
             return List.of();
         }
 
-        // [1단계: 이미 색인된 문서를 읽어 무엇이 바뀌었는지 본다]
+        // 1. 이미 색인된 문서를 읽어 무엇이 바뀌었는지 본다
         // 원상품명이 바뀌었거나 기존 벡터가 없을 때만 임베딩한다.
         Map<UUID, ProductDocument> indexed = loadIndexed(requests);
 
-        // [2단계: 상품명이 바뀐(혹은 벡터가 비어 있는) 상품만 골라 임베딩을 묶음으로 만든다]
+        // 2. 상품명이 바뀐(혹은 벡터가 비어 있는) 상품만 골라 임베딩을 묶음으로 만든다
         List<Integer> toEmbed = new ArrayList<>();
         for (int i = 0; i < requests.size(); i++) {
             if (!canReuseVector(requests.get(i), indexed.get(requests.get(i).productId()))) {
@@ -93,7 +92,7 @@ public class ProductIndexService {
 
         Map<Integer, float[]> freshVectors = embedChanged(requests, toEmbed);
 
-        // [3단계: 상품 문서 조립 — 검증했던 판매 품목은 같은 상품에만 보존한다]
+        // 3. 상품 문서 조립 — 검증했던 판매 품목은 같은 상품에만 보존한다
         List<ProductDocument> docs = new ArrayList<>(requests.size());
         for (int i = 0; i < requests.size(); i++) {
             ProductIndexRequest request = requests.get(i);
@@ -131,7 +130,7 @@ public class ProductIndexService {
             docs.add(document);
         }
 
-        // [4단계: bulk 저장 — 상품 수와 무관하게 왕복 1회]
+        // 4. 완성한 문서를 한 묶음으로 저장하고 저장 결과를 반환한다.
         List<ProductDocument> saved = new ArrayList<>(requests.size());
         repository.saveAll(docs).forEach(saved::add);
         return saved;

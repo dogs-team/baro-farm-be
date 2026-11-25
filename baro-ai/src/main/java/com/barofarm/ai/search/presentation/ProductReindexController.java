@@ -20,8 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
  * 상품 전체 재색인을 사람이 직접 돌릴 때 쓰는 관리 API입니다. 평소 색인은 Kafka 이벤트로 이뤄집니다.
  *
  * <p><b>토큰이 있어야 동작합니다.</b> baro-ai는 인증을 직접 하지 않고 게이트웨이가 넣어 주는 헤더를
- * 신뢰하는 구조인데, 이 경로는 부를 때마다 상품 수만큼 외부 AI 호출이 나가서 아무나 부를 수 있으면
- * 비용을 그대로 태울 수 있습니다. 그래서 환경 변수로 넣은 토큰과 맞을 때만 받습니다.
+ * 신뢰하는 구조인데, 재색인할 상품에 새 벡터가 필요하면 외부 임베딩 호출이 발생합니다. 그래서 환경 변수로 넣은 토큰과 맞을 때만 받습니다.
  * <b>토큰을 설정하지 않으면 이 경로는 항상 거절합니다</b> — 열어 두는 쪽이 기본값이 되지 않게 하기 위해서입니다.
  *
  * <p>한 번에 한 페이지씩 처리하므로 부르는 쪽이 `hasNext`가 false가 될 때까지 페이지를 올리며 반복합니다.
@@ -37,6 +36,7 @@ public class ProductReindexController {
     @Value("${baro.ai.admin-token:}")
     private String adminToken;
 
+    /** 관리자가 지정한 쇼핑 상품 페이지를 읽어 다시 색인한다. */
     private final ProductReindexService productReindexService;
 
     /**
