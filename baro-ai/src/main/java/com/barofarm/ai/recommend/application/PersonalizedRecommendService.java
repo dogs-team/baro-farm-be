@@ -47,11 +47,11 @@ public class PersonalizedRecommendService {
      * @param topK   최종 추천받을 상품 개수
      */
     public List<ProductSummaryResponse> recommendProducts(UUID userId, int topK) {
-        // [0단계: 요청 파라미터 검증]
+        // 1. 요청 파라미터 검증
         // 조회를 시작하기 전에 확인해, 로그가 없어 아래에서 일찍 반환되는 경우에도 같은 400이 나가게 한다.
         VectorRecommendPipeline.validateTopK(topK);
 
-        // [1단계: 취향 벡터 계산]
+        // 2. 취향 벡터 계산
         Optional<TasteProfile> profile = userProfileEmbeddingService.computeProfile(userId);
         if (profile.isEmpty()) {
             log.debug("사용자 ID {}의 취향 벡터를 만들지 못했습니다. 행동 로그가 더 쌓여야 합니다.", userId);
@@ -59,7 +59,7 @@ public class PersonalizedRecommendService {
             return List.of();
         }
 
-        // [2단계: 공통 추천 파이프라인 호출]
+        // 3. 공통 추천 파이프라인 호출
         // 이미 담아 봤거나 산 상품은 제외 목록으로 넘긴다.
         List<ProductSummaryResponse> results = vectorRecommendPipeline.recommend(
             profile.get().vector(), profile.get().experiencedProductIds(), topK);

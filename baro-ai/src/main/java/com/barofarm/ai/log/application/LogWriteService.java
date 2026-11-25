@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class LogWriteService {
 
+    /** 취향 벡터 계산에서 다시 읽을 사용자 행동을 Elasticsearch에 저장한다. */
     private final UserBehaviorLogRepository userBehaviorLogRepository;
 
     /**

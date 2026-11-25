@@ -40,11 +40,11 @@ public class SimilarProductRecommendService {
      * @return 유사 상품 추천 응답 DTO 목록 (기준 상품 미존재 또는 벡터 미생성 시 빈 리스트)
      */
     public List<ProductSummaryResponse> recommendSimilarProducts(UUID productId, int topK) {
-        // [0단계: 요청 파라미터 검증]
+        // 1. 요청 파라미터 검증
         // 조회를 시작하기 전에 확인해, 기준 상품이 없어 아래에서 일찍 반환되는 경우에도 같은 400이 나가게 한다.
         VectorRecommendPipeline.validateTopK(topK);
 
-        // [1단계: 기준 상품 문서 조회 및 유효성 검증]
+        // 2. 기준 상품 문서 조회 및 유효성 검증
         // Elasticsearch에서 상품 ID로 색인 문서를 조회합니다.
         // 상품이 존재하지 않는 경우 상세 페이지 전체 렌더링 장애를 방지하기 위해 예외를 던지지 않고 빈 리스트를 반환합니다.
         ProductDocument product = productSearchRepository.findById(productId)
@@ -56,7 +56,7 @@ public class SimilarProductRecommendService {
             return List.of();
         }
 
-        // [2단계: 기준 상품의 임베딩 벡터 존재 여부 검증]
+        // 3. 기준 상품의 임베딩 벡터 존재 여부 검증
         // 비동기 색인 작업 지연 등으로 임베딩 벡터가 아직 생성되지 않은 경우 조기 종료합니다.
         if (product.getVector() == null || product.getVector().length == 0) {
             log.warn("기준 상품 '{}'의 벡터가 존재하지 않습니다. 임베딩이 필요합니다. productId: {}",
@@ -65,6 +65,7 @@ public class SimilarProductRecommendService {
             return List.of();
         }
 
+        // 4. 기준 상품을 제외하고 가까운 후보를 유사도순으로 조회해 상품 카드로 반환한다.
         List<ProductSummaryResponse> results = vectorProductSearchService
             .findSimilarProductDocumentsByVector(product.getVector(), topK, List.of(productId))
             .stream()

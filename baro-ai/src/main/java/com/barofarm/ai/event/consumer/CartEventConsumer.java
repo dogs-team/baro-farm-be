@@ -47,7 +47,7 @@ public class CartEventConsumer {
         log.debug("[CART_CONSUMER] Received cart event - Type: {}, User ID: {}, Product: {}",
             event.event(), event.userId(), data.productName());
 
-        // [1단계: 이벤트 도메인 및 유효성 검증]
+        // 1. 이벤트 도메인 및 유효성 검증
         // 이벤트 종류(event.event())가 누락되었거나 도메인이 CART가 아닌 타 도메인 이벤트가 수신된 경우,
         // 불일치 데이터 처리를 방지하기 위해 경고 로그를 남기고 즉시 종료합니다.
         if (event.event() == null || event.event().getDomain() != EventDomain.CART) {
@@ -57,7 +57,7 @@ public class CartEventConsumer {
         }
 
         try {
-            // [2단계: Elasticsearch 행동 로그 영속화 (멱등성 보장)]
+            // 2. Elasticsearch 행동 로그 영속화 (멱등성 보장)
             // Kafka의 '{partition}-{offset}' 조합을 Elasticsearch 문서 ID로 사용하여,
             // 컨슈머 재시도가 발생하더라도 동일 문서를 덮어쓰도록 하여 로그 중복 적재를 방지합니다.
             // 취향 계산에 실제로 쓰이는 것만 저장합니다 — 행동 종류(추가 2점, 수량변경 1점, 삭제 0점)와
@@ -74,7 +74,7 @@ public class CartEventConsumer {
             log.info("[CART_CONSUMER] Successfully saved cart event - Type: {}, User: {}, Product: {}",
                 event.event(), event.userId(), data.productName());
         } catch (Exception e) {
-            // [4단계: 예외 로깅 및 Kafka 재시도 유도]
+            // 저장 실패 시 예외를 다시 던져 Kafka가 재시도하게 한다.
             // 처리 중 예외 발생 시 에러 로그를 남기고 예외를 다시 던져(rethrow),
             // 컨테이너 에러 핸들러(DefaultErrorHandler)의 고정 재시도 정책이 동작하도록 합니다.
             log.error("[CART_CONSUMER] Failed to process cart event - Type: {}, User: {}, Product: {}, Error: {}",

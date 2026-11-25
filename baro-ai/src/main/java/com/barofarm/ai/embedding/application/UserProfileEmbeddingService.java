@@ -97,18 +97,18 @@ public class UserProfileEmbeddingService {
      * @param userId 대상 사용자 식별자
      */
     public Optional<TasteProfile> computeProfile(UUID userId) {
-        // [1단계: 최근 30일간의 행동 로그 조회]
+        // 1. 최근 30일간의 행동 로그 조회
         // 장바구니·주문 구분 없이 최신순 10건을 한 번에 읽습니다.
         Instant since = Instant.now().minus(LOOKBACK_DAYS, ChronoUnit.DAYS);
         List<UserBehaviorLogDocument> logs = userBehaviorLogRepository
             .findAllByUserIdAndOccurredAtAfterOrderByOccurredAtDesc(
                 userId, since, PageRequest.of(0, RECENT_LOG_LIMIT));
 
-        // [2단계: 로그를 상품별 비중으로 묶기]
+        // 2. 로그를 상품별 비중으로 묶기
         // 행동 종류로 비중을 매기되, 장바구니 삭제는 같은 상품의 그 이전 장바구니 비중을 지웁니다.
         List<WeightedProduct> interests = aggregateByProduct(logs);
 
-        // [3단계: 최소 상품 수 검증]
+        // 3. 최소 상품 수 검증
         // 로그 건수가 아니라 비중이 남은 서로 다른 상품 수로 셉니다 — 한 상품의 로그만 쌓인 경우를 걸러냅니다.
         if (interests.size() < MIN_PRODUCTS_FOR_EMBEDDING) {
             log.debug("사용자 ID {}의 취향에 반영할 상품이 {}개라 {}개에 못 미쳐 취향 벡터를 만들지 않습니다.",
@@ -116,11 +116,11 @@ public class UserProfileEmbeddingService {
             return Optional.empty();
         }
 
-        // [4단계: 관심 상품들의 사전 생성된 임베딩 벡터 일괄 조회]
+        // 4. 관심 상품들의 사전 생성된 임베딩 벡터 일괄 조회
         List<UUID> productIds = interests.stream().map(WeightedProduct::productId).toList();
         Map<UUID, float[]> productVectors = loadProductVectors(productIds);
 
-        // [5단계: 벡터 가중 평균 합산 및 L2 정규화]
+        // 5. 벡터 가중 평균 합산 및 L2 정규화
         float[] profileVector = blendIntoProfileVector(interests, productVectors);
         if (profileVector == null) {
             log.debug("사용자 ID {}의 로그에 등장한 상품 중 벡터를 가진 것이 없습니다.", userId);
@@ -208,6 +208,7 @@ public class UserProfileEmbeddingService {
             }
         }
 
+        /** 이 상품의 장바구니 점수와 주문 점수를 합친다. 취향 벡터에 해당 상품을 얼마나 반영할지 정하는 값이다. */
         private int weight() {
             return cartWeight + orderWeight;
         }
@@ -257,7 +258,7 @@ public class UserProfileEmbeddingService {
     ) {
         double[] blended = null;
 
-        // [1단계: 각 관심 상품 벡터의 가중치 비례 차원별 누적 합산]
+        // 1. 각 관심 상품 벡터의 가중치 비례 차원별 누적 합산
         for (WeightedProduct interest : interests) {
             float[] vector = productVectors.get(interest.productId());
             if (vector == null) {
@@ -281,7 +282,7 @@ public class UserProfileEmbeddingService {
             return null;
         }
 
-        // [2단계: 누적 벡터의 유클리드 노름(L2 Norm = sqrt(sum(x_i^2))) 계산 및 유효성 검증]
+        // 2. 누적 벡터의 유클리드 노름(L2 Norm = sqrt(sum(x_i^2))) 계산 및 유효성 검증
         double length = 0.0;
         for (double value : blended) {
             length += value * value;
@@ -293,7 +294,7 @@ public class UserProfileEmbeddingService {
             return null;
         }
 
-        // [3단계: 단위 벡터(길이 1.0)로 L2 정규화]
+        // 3. 단위 벡터(길이 1.0)로 L2 정규화
         float[] normalized = new float[blended.length];
         for (int i = 0; i < blended.length; i++) {
             normalized[i] = (float) (blended[i] / length);

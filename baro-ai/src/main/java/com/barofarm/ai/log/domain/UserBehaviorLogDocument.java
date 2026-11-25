@@ -64,6 +64,7 @@ public class UserBehaviorLogDocument {
     @Field(type = FieldType.Date, format = {}, pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")
     private Instant occurredAt;
 
+    /** Kafka 이벤트에서 꺼낸 행동 한 건을 상품 단위 문서로 만든다. 같은 이벤트를 다시 받으면 같은 문서 ID를 사용한다. */
     @Builder
     public UserBehaviorLogDocument(String id,
                                    UUID userId,

@@ -50,7 +50,7 @@ public class OrderEventConsumer {
             "[ORDER_CONSUMER] Received order event - Type: {}, User ID: {}, Order ID: {}",
             event.event(), event.userId(), data.orderId());
 
-        // [1단계: 이벤트 도메인 및 유효성 검증]
+        // 1. 이벤트 도메인 및 유효성 검증
         // 이벤트 종류(event.event())가 누락되었거나 도메인이 ORDER가 아닌 타 도메인 이벤트가 수신된 경우,
         // 잘못된 데이터가 저장되거나 이후 취향 계산 오류로 번지는 것을 방지하기 위해 경고 로그를 남기고 처리를 스킵합니다.
         if (event.event() == null || event.event().getDomain() != EventDomain.ORDER) {
@@ -61,7 +61,7 @@ public class OrderEventConsumer {
         }
 
         try {
-            // [2단계: 주문 상품 항목별 순회 및 Elasticsearch 로그 영속화 (멱등성 보장)]
+            // 2. 주문 상품 항목별 순회 및 Elasticsearch 로그 영속화 (멱등성 보장)
             // 주문 1건에 여러 상품이 포함될 수 있으므로 orderItems 목록을 순회하며 상품 단위로 개별 저장합니다.
             // 문서 ID를 '{partition}-{offset}-{index}' 조합으로 생성하여,
             // 한 주문 내 동일 상품이 중복 라인으로 존재하더라도 데이터 유실 없이 각각 저장되며,
@@ -89,7 +89,7 @@ public class OrderEventConsumer {
                 "[ORDER_CONSUMER] Successfully saved order event logs - Type: {}, User: {}, Items: {}",
                 event.event(), event.userId(), orderItems.size());
         } catch (Exception e) {
-            // [4단계: 예외 로깅 및 Kafka 재시도 유도]
+            // 저장 실패 시 예외를 다시 던져 Kafka가 재시도하게 한다.
             // 로그 저장 또는 처리 중 예외 발생 시 에러 로그를 기록하고 예외를 다시 던져(rethrow),
             // Kafka DefaultErrorHandler(1초 간격 2회 재시도)가 동작하도록 합니다.
             log.error(

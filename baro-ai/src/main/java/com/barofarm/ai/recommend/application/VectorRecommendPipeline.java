@@ -35,16 +35,16 @@ public class VectorRecommendPipeline {
     /**
      * 최종 개수(topK) 대비 몇 배를 후보로 받을지.
      *
-     * 카테고리 상한에 걸려 건너뛰는 후보가 생기므로 여유가 필요합니다. 3배면 한 카테고리가 후보를
-     * 독점하는 최악의 경우에도 상한을 지키면서 topK를 채울 수 있습니다.
+     * 카테고리 상한에 걸려 건너뛰는 후보가 생기므로 여유가 필요합니다. 여러 카테고리의 후보를 만날 수 있도록
+     * topK의 3배를 조회하고, 종류가 부족하면 두 번째 순회에서 상한을 풀어 채웁니다.
      */
     private static final int CANDIDATE_MULTIPLIER = 3;
 
     /**
-     * 한 카테고리에서 고를 수 있는 최대 개수.
+     * 첫 번째 순회에서 한 카테고리에서 고를 수 있는 최대 개수.
      *
-     * 2로 두면 기본값인 5개 추천에서 최소 3개 카테고리가 나옵니다. 같은 카테고리 쌍의 비율로 보면
-     * 5개 중 최대 20%(2+2+1 구성일 때 10쌍 중 2쌍)이고, 이 값은 계산으로 나오는 상한이라 매번 같습니다.
+     * 첫 순회에서 5개를 모두 채웠다면 최소 3개 카테고리가 나옵니다. 2+2+1로 담았을 때도
+     * 같은 카테고리 쌍은 10쌍 중 2쌍입니다. 두 번째 순회로 빈자리를 채우면 이 비율은 더 높아질 수 있습니다.
      * 예전 Max-Min 방식은 실측 11.5%로 이보다 낮았지만, 그 대신 유사도 순서를 버렸습니다 —
      * 카테고리를 덜 겹치게 하려고 덜 비슷한 상품을 추천하고 있었다는 뜻입니다.
      * 근거: docs/audits/full-module/001-complexity-and-overengineering.md O3
@@ -71,7 +71,7 @@ public class VectorRecommendPipeline {
     }
 
     /**
-     * 기준 벡터와 유사도가 높은 상품을 topK개 고릅니다. 같은 카테고리는 최대 {@value #MAX_PER_CATEGORY}개까지만 담습니다.
+     * 기준 벡터와 유사도가 높은 상품을 topK개 고릅니다. 먼저 카테고리마다 {@value #MAX_PER_CATEGORY}개까지 고른 뒤, 자리가 남으면 유사도순으로 채웁니다.
      *
      * @param queryVector       사용자 취향을 나타내는 768차원 벡터
      * @param excludeProductIds 추천 결과에서 제외할 상품 (예: 사용자가 이미 구매한 상품)
@@ -83,7 +83,7 @@ public class VectorRecommendPipeline {
         List<UUID> excludeProductIds,
         int topK
     ) {
-        // [1단계: 후보 조회] 카테고리 상한에 걸려 건너뛸 것을 감안해 넉넉히 받는다.
+        // 1. 후보 조회. 카테고리 상한에 걸려 건너뛸 것을 감안해 넉넉히 받는다.
         List<ProductDocument> candidates = vectorProductSearchService.findSimilarProductDocumentsByVector(
             queryVector, topK * CANDIDATE_MULTIPLIER, excludeProductIds);
 
@@ -91,7 +91,7 @@ public class VectorRecommendPipeline {
             return List.of();
         }
 
-        // [2단계: 유사도 순서를 지키면서 카테고리 쏠림만 막는다]
+        // 2. 유사도 순서를 지키면서 카테고리 쏠림만 막는다
         return selectWithCategorySpread(candidates, topK).stream()
             .map(ProductSummaryResponse::from)
             .toList();
@@ -113,7 +113,7 @@ public class VectorRecommendPipeline {
         boolean[] picked = new boolean[candidates.size()];
         Map<String, Integer> perCategory = new HashMap<>();
 
-        // 1차: 카테고리 상한을 지키면서 유사도 순으로 담는다
+        // 1. 유사도순으로 보면서 카테고리별 상한 안에서 먼저 고른다.
         for (int i = 0; i < candidates.size() && selected.size() < topK; i++) {
             ProductDocument candidate = candidates.get(i);
             String category = categoryKeyOf(candidate);
@@ -125,7 +125,7 @@ public class VectorRecommendPipeline {
             selected.add(candidate);
         }
 
-        // 2차: 상한 때문에 모자라면 남은 것을 순서대로 채운다
+        // 2. 상한 때문에 자리가 남으면 건너뛴 후보를 유사도순으로 채운다.
         for (int i = 0; i < candidates.size() && selected.size() < topK; i++) {
             if (!picked[i]) {
                 selected.add(candidates.get(i));
@@ -135,6 +135,7 @@ public class VectorRecommendPipeline {
         return selected;
     }
 
+    /** 카테고리 상한을 셀 그룹 키를 반환한다. 코드가 비어 있는 상품은 모두 같은 그룹으로 센다. */
     private static String categoryKeyOf(ProductDocument product) {
         String code = product.getProductCategoryCode();
         return code == null || code.isBlank() ? UNCATEGORIZED : code;
