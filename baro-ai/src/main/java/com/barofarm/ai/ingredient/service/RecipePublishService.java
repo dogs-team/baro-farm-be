@@ -6,12 +6,14 @@ import com.barofarm.ai.recipe.document.RecipeDocument;
 import com.barofarm.ai.recipe.repository.RecipeRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import org.elasticsearch.client.ResponseException;
 import org.springframework.stereotype.Component;
 
 /** 공공 레시피의 재료명과 인용 근거를 검증하고 검색 색인을 게시한다. */
@@ -44,9 +46,27 @@ public class RecipePublishService {
         }
         writeRecipes(index, records);
         verifySnapshot(index, records.size());
-        switchSearchIndex(activeIndices, index);
+        try {
+            switchSearchIndex(activeIndices, index);
+        } catch (UncheckedIOException failure) {
+            if (!(failure.getCause() instanceof ResponseException)) {
+                signalIfSwitchCompleted(index, failure);
+            }
+            throw failure;
+        }
         signal.changed();
         return index;
+    }
+
+    /** 전환 응답만 유실됐다면 원래 오류는 호출자에게 알리고 사전 갱신은 이어 간다. */
+    private void signalIfSwitchCompleted(String index, UncheckedIOException failure) {
+        try {
+            if (index.equals(store.activeRecipe())) {
+                signal.changed();
+            }
+        } catch (UncheckedIOException | IllegalStateException checkFailure) {
+            failure.addSuppressed(checkFailure);
+        }
     }
 
     private Map<String, String> validateAndHashRecipes(List<JsonNode> records) {
