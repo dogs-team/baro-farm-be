@@ -87,10 +87,14 @@ def extract_recipe(doc):
         return json.loads(json.load(response)["choices"][0]["message"]["content"])
 
 
-def enrich_recipe(doc, cache, extract=extract_recipe):
+def extraction_path(doc, cache):
     payload = json.dumps([VERSION, FORMS, extraction_request(doc)], ensure_ascii=False, sort_keys=True).encode()
+    return cache / (hashlib.sha256(payload).hexdigest() + ".json")
+
+
+def enrich_recipe(doc, cache, extract=extract_recipe):
+    path = extraction_path(doc, cache)
     cache.mkdir(parents=True, exist_ok=True)
-    path = cache / (hashlib.sha256(payload).hexdigest() + ".json")
     cached = path.is_file()
     result = json.loads(path.read_text()) if cached else extract(doc)
     ingredients, steps = [], []

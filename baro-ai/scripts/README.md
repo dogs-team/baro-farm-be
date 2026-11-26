@@ -15,6 +15,12 @@
 
 [원본 적재기](data_setup/import_source.py)의 `publish-recipes`는 지정한 원본 묶음을 읽고 [재료 추출기](data_setup/normalize_ingredients.py)를 호출한다. 예를 들어 ‘감자 2개’에서 검색어 ‘감자’와 근거 문구를 얻는다. 추출기는 [Java 지시문](../src/main/java/com/barofarm/ai/ingredient/prompt/IngredientPrompts.java)을 사용하고, 같은 입력에 대한 검증 결과가 캐시에 있으면 재사용한다.
 
+선택한 출처별로 읽은 건수, 제외 사유와 전달 예정 건수를 추출 전에 표준 오류로 출력한다. 유효한 행이 없는 출처는 경고한다. 다른 출처에 유효한 행이 있으면 기존처럼 전체 교체를 진행하므로 빠진 원문이 있을 수 있다. 지정하지 않은 선택 출처는 검사하지 않는다. 원본 묶음 자체가 없거나 모든 행이 제외되면 기존처럼 중단한다. 게시 결과는 표준 출력에 기존 JSON으로 남긴다.
+
+게시 전에 로컬 관리 주소 `BARO_AI_ADMIN_URL`과 `BARO_AI_ADMIN_TOKEN` 설정을 확인한다. 주소를 생략하면 기존 기본값 `http://127.0.0.1:18098`을 쓴다. 서버 접속이나 토큰 유효성까지 확인하는 절차는 아니다.
+
+- 모든 요청이 캐시에 있으면 모델 호출 없이 게시한다. 이 명령은 실제 게시 명령이므로 별도 승인 후에만 실행한다.
+- 캐시에 없는 요청은 중복을 빼고 센다. 유료 추출을 별도로 승인받은 경우에만 `publish-recipes` 인자 끝에 `--max-calls N`으로 해당 실행의 허용 횟수를 지정한다. 한도가 없거나 부족하면 필요한 건수를 표시하고 첫 호출 전에 중단한다. 추출하려면 `OPENAI_API_KEY`도 필요하다.
 - 재료표에 같은 표현이 여러 번 나오면 한 위치에서 단어 끝과 가공 형태가 모두 맞아야 한다. ‘감자탕, 감자 전분’의 감자는 제외하고 따로 적힌 감자는 남긴다.
 
 [alias_events.py](data_setup/alias_events.py)는 준비된 전체 목록을 `POST /api/v1/search/admin/ingredients/recipes`로 전송한다. [관리자 컨트롤러](../src/main/java/com/barofarm/ai/ingredient/controller/IngredientAdminController.java)가 관리 토큰을 확인한다. [Java 게시 서비스](../src/main/java/com/barofarm/ai/ingredient/service/RecipePublishService.java)는 새 검색 색인에 목록을 저장하고 건수 검증까지 성공하면 추천 앱이 새 색인을 읽도록 전환한다. 이 과정에서 MySQL 원본은 그대로 남는다.

@@ -4,7 +4,7 @@ Usage: python3 import_source.py wholesale path/to/products.csv
        python3 import_source.py expert path/to/recipes.csv
        python3 import_source.py mfds path/to/sample.json
        python3 import_source.py forest path/to/forest.json
-       python3 import_source.py publish-recipes EXPERT_SHA256 MFDS_SHA256 [FOREST_SHA256]
+       python3 import_source.py publish-recipes EXPERT_SHA256 MFDS_SHA256 [FOREST_SHA256] [--max-calls N]
 Publishing needs JDK 21 on PATH to read the recipe instructions from IngredientPrompts.java.
 It uses OPENAI_API_KEY and caches verified ingredient evidence in BARO_RECIPE_INGREDIENT_CACHE
 (default ~/.cache/baro-ai/recipe-ingredients). A failed extraction leaves the existing recipe alias in place.
@@ -26,7 +26,7 @@ import urllib.request
 from collections import Counter
 from pathlib import Path
 
-from normalize_ingredients import enrich_recipe
+from normalize_ingredients import enrich_recipe, extract_recipe, extraction_path
 
 CATALOG = {
     "wholesale": ("https://www.data.go.kr/data/15151266/fileData.do", "판매상품명"),
@@ -383,7 +383,7 @@ def existing_es(path):
 
 
 # 검증된 원문으로 스냅샷 인덱스를 만들고 저장 건수를 대조한 후 recipe 별칭을 전환한다.
-def publish_recipes(expert_digest, mfds_digest, forest_digest=None):
+def publish_recipes(expert_digest, mfds_digest, forest_digest=None, *, max_calls=None):
     documents = {}
     report = {}
     # 1. 지정한 원본을 문서로 변환하고 ID가 충돌하거나 조리 단계를 검증할 수 없는 행을 제외한다.
@@ -410,14 +410,40 @@ def publish_recipes(expert_digest, mfds_digest, forest_digest=None):
             documents[doc["recipeId"]] = doc
             counts["indexed"] += 1
         report[kind] = dict(counts)
+    # 전체 교체 전 선택한 출처의 누락을 알린다. 기존 게시 결과는 표준 출력에 그대로 둔다.
+    for kind, counts in report.items():
+        excluded = {key.removeprefix("excluded_"): value for key, value in counts.items()
+                    if key.startswith("excluded_")}
+        eligible = counts.get("indexed", 0)
+        warning = "경고: 게시할 원문이 없습니다. " if not eligible else ""
+        print(f"{warning}{kind} 읽은 {counts.get('read', 0)}건, 제외 사유별 {excluded}, 전달 예정 {eligible}건",
+              file=sys.stderr)
     if not documents:
         raise ValueError("No eligible recipes")
-    # 2. 문서와 매핑으로 스냅샷 이름을 정하고 해당 인덱스에 원문을 묶어서 저장한다.
+    # 게시할 수 없는 설정이나 부족한 승인 한도 때문에 일부 원문에만 비용이 드는 일을 막는다.
+    alias_events.check_publication_settings()
     records = list(documents.values())
     cache = Path(os.environ.get("BARO_RECIPE_INGREDIENT_CACHE",
                                 Path.home() / ".cache/baro-ai/recipe-ingredients"))
+    missing = {extraction_path(doc, cache) for doc in records}
+    missing = {path for path in missing if not path.is_file()}
+    if max_calls is not None and (type(max_calls) is not int or max_calls < 0):
+        raise ValueError("Expected a non-negative extraction limit")
+    if len(missing) > (max_calls or 0):
+        raise ValueError(f"{len(missing)} uncached extractions require approval via --max-calls")
+    if missing and not os.environ.get("OPENAI_API_KEY", "").strip():
+        raise RuntimeError("Configure OPENAI_API_KEY for uncached extractions")
+
+    def approved_extraction(doc):
+        # 사전 확인 뒤 캐시가 사라져도 처음 승인한 입력을 한 번씩만 호출한다.
+        path = extraction_path(doc, cache)
+        if path not in missing:
+            raise RuntimeError("Extraction cache changed after approval")
+        missing.remove(path)
+        return extract_recipe(doc)
+
     for doc in records:
-        enrich_recipe(doc, cache)
+        enrich_recipe(doc, cache, approved_extraction)
     index = alias_events.admin("recipes", records)
     print(json.dumps({"index": index, "counts": report}, ensure_ascii=False))
 
@@ -429,8 +455,10 @@ def main():
         args.add_argument("expert_sha256")
         args.add_argument("mfds_sha256")
         args.add_argument("forest_sha256", nargs="?")
+        args.add_argument("--max-calls", type=int, help="Approved uncached model calls for this publication")
         snapshots = args.parse_args(sys.argv[2:])
-        publish_recipes(snapshots.expert_sha256, snapshots.mfds_sha256, snapshots.forest_sha256)
+        publish_recipes(snapshots.expert_sha256, snapshots.mfds_sha256, snapshots.forest_sha256,
+                        max_calls=snapshots.max_calls)
         return
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("kind", choices=CATALOG)

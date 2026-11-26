@@ -60,7 +60,7 @@ admin=http://127.0.0.1:18098/api/v1/search/admin/ingredients
 curl --fail -X POST -H "X-Admin-Token: ${BARO_AI_ADMIN_TOKEN}" "$admin/initialize"
 ```
 
-초기화 응답은 작업 접수를 의미한다. ES의 `GET /ingredient-alias/_source/current?_source_includes=version,delta.schema`에서 `delta.schema=3`를 확인하면 게시가 끝난 것이다. 같은 볼륨으로 다시 띄운 앱은 처리 위치부터 이어간다. 원문 수집 명령 `publish-recipes`는 정규화한 원문을 `POST /ingredients/recipes`로 보낸다. Java는 인용과 저장 건수를 확인하고 나서 활성 레시피를 전환한다.
+초기화 응답은 작업 접수를 의미한다. ES의 `GET /ingredient-alias/_source/current?_source_includes=version,delta.schema`에서 `delta.schema=3`를 확인하면 게시가 끝난 것이다. 같은 볼륨으로 다시 띄운 앱은 처리 위치부터 이어간다. 원문 수집 명령 `publish-recipes`는 [관리 설정과 추출 한도](../../scripts/README.md)를 확인한 뒤 정규화한 원문을 `POST /ingredients/recipes`로 보낸다. Java는 인용과 저장 건수를 확인하고 나서 활성 레시피를 전환한다.
 
 ### 상품 저장과 사전 갱신 사이에 서버가 멈추면
 
