@@ -15,6 +15,8 @@
 
 [원본 적재기](data_setup/import_source.py)의 `publish-recipes`는 지정한 원본 묶음을 읽고 [재료 추출기](data_setup/normalize_ingredients.py)를 호출한다. 예를 들어 ‘감자 2개’에서 검색어 ‘감자’와 근거 문구를 얻는다. 추출기는 [Java 지시문](../src/main/java/com/barofarm/ai/ingredient/prompt/IngredientPrompts.java)을 사용하고, 같은 입력에 대한 검증 결과가 캐시에 있으면 재사용한다.
 
+- 재료표에 같은 표현이 여러 번 나오면 한 위치에서 단어 끝과 가공 형태가 모두 맞아야 한다. ‘감자탕, 감자 전분’의 감자는 제외하고 따로 적힌 감자는 남긴다.
+
 [alias_events.py](data_setup/alias_events.py)는 준비된 전체 목록을 `POST /api/v1/search/admin/ingredients/recipes`로 전송한다. [관리자 컨트롤러](../src/main/java/com/barofarm/ai/ingredient/controller/IngredientAdminController.java)가 관리 토큰을 확인한다. [Java 게시 서비스](../src/main/java/com/barofarm/ai/ingredient/service/RecipePublishService.java)는 새 검색 색인에 목록을 저장하고 건수 검증까지 성공하면 추천 앱이 새 색인을 읽도록 전환한다. 이 과정에서 MySQL 원본은 그대로 남는다.
 
 **전체 게시 API에는 공공 원문 전체를 보낸다.** 한 편만 보내면 기존 목록이 그 한 편으로 교체된다. 사용자 등록은 종료했고 기존 글은 보관한다.
