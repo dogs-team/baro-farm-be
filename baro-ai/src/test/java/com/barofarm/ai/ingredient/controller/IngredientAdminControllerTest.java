@@ -17,9 +17,18 @@ import com.barofarm.ai.ingredient.service.IngredientAdminService;
 import com.barofarm.ai.ingredient.service.RecipePublishService;
 import com.barofarm.ai.search.exception.SearchErrorCode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.node.MissingNode;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 /** 재료 사전 관리 요청을 거절할 때 HTTP 상태와 응답 본문이 같은 오류를 알리는지 확인한다. */
@@ -122,6 +131,66 @@ class IngredientAdminControllerTest {
             .andExpect(jsonPath("$.status").value(500))
             .andExpect(jsonPath("$.data").value(nullValue()))
             .andExpect(jsonPath("$.message").value("서버 내부 오류가 발생했습니다"));
+    }
+
+    @ParameterizedTest
+    @DisplayName("양끝 공백을 뺀 이름이 같거나 비어 있으면 400으로 철회를 거절한다")
+    @ValueSource(strings = {"[\"계란 \",\"계란\"]", "[\" \",\"달걀\"]", "[\"계란\",\" \"]", "[null,\"달걀\"]"})
+    void rejectsInvalidWithdrawal(String body) throws Exception {
+        givenDictionary();
+        withdraw(body).andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.status").value(400))
+            .andExpect(jsonPath("$.data").value(nullValue()));
+        verifyNoInteractions(store, signal);
+    }
+
+    @ParameterizedTest
+    @DisplayName("두 이름을 어느 순서로 보내도 양끝 공백만 뺀 철회가 저장되면 갱신을 알린다")
+    @CsvSource({"계란,달걀", "달걀,계란", "토마토 케첩,케찹"})
+    void acceptsCreatedWithdrawal(String first, String second) throws Exception {
+        givenDictionary();
+        var body = Map.of("withdraw", List.of(first, second));
+        when(store.request("POST", IngredientAliasRepository.QUEUE + "/_doc?refresh=true", body))
+            .thenReturn(JsonNodeFactory.instance.objectNode().put("result", "created"));
+
+        withdraw("[\" " + first + " \",\" " + second + " \"]")
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data").value(true));
+        verify(store).request("POST", IngredientAliasRepository.QUEUE + "/_doc?refresh=true", body);
+        verify(signal).changed();
+    }
+
+    @ParameterizedTest
+    @DisplayName("철회 저장을 확인할 수 없으면 갱신을 알리지 않고 503을 반환한다")
+    @ValueSource(strings = {"404", "empty", "io", "updated"})
+    void rejectsUnconfirmedWithdrawal(String failure) throws Exception {
+        givenDictionary();
+        var body = Map.of("withdraw", List.of("계란", "달걀"));
+        var write = when(store.request("POST", IngredientAliasRepository.QUEUE + "/_doc?refresh=true", body));
+        switch (failure) {
+            case "404" -> write.thenReturn(MissingNode.getInstance());
+            case "empty" -> write.thenReturn(JsonNodeFactory.instance.objectNode());
+            case "io" -> write.thenThrow(new UncheckedIOException(new IOException("응답 유실")));
+            case "updated" -> write.thenReturn(JsonNodeFactory.instance.objectNode().put("result", "updated"));
+            default -> throw new IllegalArgumentException(failure);
+        }
+
+        withdraw("[\"계란\",\"달걀\"]").andExpect(status().isServiceUnavailable())
+            .andExpect(jsonPath("$.status").value(503))
+            .andExpect(jsonPath("$.message").isNotEmpty())
+            .andExpect(jsonPath("$.data").value(nullValue()));
+        verifyNoInteractions(signal);
+        verify(store).request("POST", IngredientAliasRepository.QUEUE + "/_doc?refresh=true", body);
+    }
+
+    private ResultActions withdraw(String body) throws Exception {
+        return mvc.perform(post("/api/v1/search/admin/ingredients/withdraw")
+            .header("X-Admin-Token", "token").contentType("application/json").content(body));
+    }
+
+    private void givenDictionary() {
+        when(store.request("GET", IngredientAliasRepository.HEAD + "?_source=false", null))
+            .thenReturn(JsonNodeFactory.instance.objectNode().put("found", true));
     }
 
     private void givenReviewStatus(String status) {

@@ -258,6 +258,18 @@ class RecipeCartIntegrationTest {
         assertThat(paths.path("/api/v1/recipes").has("post")).isFalse();
     }
 
+    @Test
+    @DisplayName("OpenAPI가 철회 접수 성공과 잘못된 입력, 저장 미확인을 구분한다")
+    void documentsWithdrawalResponses() throws Exception {
+        var response = mvc.perform(get("/v3/api-docs")).andExpect(status().isOk()).andReturn().getResponse();
+        var operation = JSON.readTree(response.getContentAsByteArray()).required("paths")
+            .required("/api/v1/search/admin/ingredients/withdraw").required("post");
+        var responses = operation.required("responses");
+        assertThat(responses.required("200").path("content").isEmpty()).isFalse();
+        assertThat(responses.required("400").path("description").asText()).isNotBlank();
+        assertThat(responses.required("503").path("description").asText()).contains("저장");
+    }
+
     private RecipeDocument recipe(String id, List<String> ingredients, List<String> steps) {
         var evidence = ingredients.stream().map(key -> new RecipeDocument.Evidence(key, key, "INGREDIENT")).toList();
         var stepEvidence = steps.stream().map(key -> new RecipeDocument.StepEvidence(1, key, key)).toList();

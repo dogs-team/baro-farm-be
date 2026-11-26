@@ -72,7 +72,7 @@ curl --fail -X POST -H "X-Admin-Token: ${BARO_AI_ADMIN_TOKEN}" "$admin/initializ
 
 이 구성에서 상품 Kafka 소비자와 사전 갱신기는 같은 Java 인스턴스에서 실행한다. 예제 Compose의 기본값은 Kafka 수신을 끈 로컬 평가 모드다. 실제 쇼핑 이벤트를 연결할 때는 이 인스턴스의 `SPRING_KAFKA_LISTENER_AUTO_STARTUP=true`와 `KAFKA_BOOTSTRAP_SERVERS`를 설정한다. 유휴 시에는 갱신을 위한 ES·LLM 호출이 없다. 처리 실패가 발생한 동안에만 1초부터 최대 60초 간격으로 재시도한다.
 
-잘못 연결한 두 이름은 다음 명령으로 철회할 수 있다. Java가 철회 목록을 ES에 보존한다. [검증 기록](../audits/cart-recipe/016-ingredient-alias-dictionary.md)
+잘못 연결한 두 이름은 다음 명령으로 철회를 요청한다. 양끝 공백을 제거한 이름이 비었거나 같으면 400으로 거절한다. 대기열 생성이 확인되면 200과 `true`를 반환한다. 이는 접수 결과이며 사전 반영은 다음 게시 버전에서 확인한다. 저장 응답이 없거나 생성을 확인하지 못하면 503을 반환한다. 이미 저장됐을 수 있어 자동으로 재시도하지 않는다. [검증 기록](../audits/cart-recipe/016-ingredient-alias-dictionary.md)
 
 ```sh
 curl --fail -X POST -H "X-Admin-Token: ${BARO_AI_ADMIN_TOKEN}" \
