@@ -130,6 +130,37 @@ class ProductEventConsumerTest {
         assertThat(onlySavedBatch()).extracting(ProductIndexRequest::productName).containsExactly("사과");
     }
 
+    @Test
+    @DisplayName("종류가 없는 이벤트 앞의 정상 상품만 저장한 뒤 잘못된 이벤트 위치를 알린다")
+    void savesFirstProductBeforeReportingMissingType() {
+        var failure = assertThrows(BatchListenerFailedException.class,
+            () -> consumer.onMessages(batchWithMissingType()));
+
+        assertThat(failure.getIndex()).isEqualTo(1);
+        assertThat(onlySavedBatch()).extracting(ProductIndexRequest::productName).containsExactly("사과");
+    }
+
+    @Test
+    @DisplayName("종류가 없는 이벤트 앞에서 저장이 실패하면 첫 미저장 위치를 알린다")
+    void reportsFirstPositionWhenSavingFirstProductFails() {
+        var error = new IllegalStateException("색인 저장 실패");
+        doThrow(error).when(indexService).indexProducts(anyList());
+
+        var failure = assertThrows(BatchListenerFailedException.class,
+            () -> consumer.onMessages(batchWithMissingType()));
+
+        assertThat(failure.getIndex()).isZero();
+        assertThat(failure.getCause()).isSameAs(error);
+        assertThat(onlySavedBatch()).extracting(ProductIndexRequest::productName).containsExactly("사과");
+    }
+
+    private List<ProductEvent> batchWithMissingType() {
+        return List.of(
+            event(ProductEvent.ProductEventType.PRODUCT_CREATED, "사과"),
+            new ProductEvent(null, event(ProductEvent.ProductEventType.PRODUCT_CREATED, "배").data()),
+            event(ProductEvent.ProductEventType.PRODUCT_CREATED, "포도"));
+    }
+
     private List<ProductIndexRequest> onlySavedBatch() {
         @SuppressWarnings("unchecked")
         ArgumentCaptor<List<ProductIndexRequest>> captor = ArgumentCaptor.forClass(List.class);

@@ -11,6 +11,12 @@
 
 상품 검색은 ‘무엇을 살 수 있는가’에 답한다. 장바구니 레시피 검색은 ‘어떤 원문 요리를 이 장바구니로 만들 수 있는가’에 답하므로 문서 단위와 평가 기준이 다르다. [상품 검색 계약](../specs/keyword-search/product-search-and-autocomplete.md) · [장바구니 레시피 검색 계약](../specs/cart-recipe/recipe-retrieval-evaluation.md)
 
+## 상품 저장과 실패 확인
+
+상품 생성 A 다음에 종류가 없는 B가 오면 [상품 이벤트 수신부](../../src/main/java/com/barofarm/ai/search/consumer/ProductEventConsumer.java)는 A부터 저장한다. 저장에 실패하면 묶음의 첫 위치를 알리고 성공하면 B의 위치를 알린다. 빈 값이나 본문 누락을 건너뛰는 동작은 유지한다. 변환에 실패한 원본까지 실패 토픽에 남는다고 가정하지 않는다.
+
+[실패 토픽 발행부](../../src/main/java/com/barofarm/ai/config/KafkaDeadLetterConfig.java)의 `kafka.records.dead_lettered`는 발행 전에 증가한다. 발행 예외는 로그에 기록하고 반환하므로 이 수치만으로 전송 성공을 확인할 수 없다. [기존 스펙](../specs/keyword-search/product-search-and-autocomplete.md)과 애플리케이션 로그에는 `product-events.DLT`가 적혀 있지만 격리 브로커에서 확인한 실제 발행 대상은 `product-events-dlt`다. 기존 전송 대상과 실패 처리 설정을 유지한다.
+
 ## 로컬 하이브리드 검색
 
 `GET /api/v1/search`는 기본으로 키워드 검색을 제공한다. 로컬에서 하이브리드를 켜면 서버가 판매 가능한 키워드·벡터 후보를 각각 최대 50개 조회한다. 두 순위를 합산한 뒤 고유 상품 수를 기준으로 페이지를 만든다. 빈 검색어는 필터 목록을 반환한다. 임베딩 또는 벡터 검색이 실패하면 기존 키워드 목록과 총건수를 반환한다.
