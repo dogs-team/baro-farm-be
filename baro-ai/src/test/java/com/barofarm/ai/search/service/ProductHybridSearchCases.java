@@ -1,7 +1,12 @@
 package com.barofarm.ai.search.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.spy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -11,6 +16,9 @@ import com.barofarm.ai.search.client.QueryEmbeddingClient;
 import com.barofarm.ai.search.controller.SearchController;
 import com.barofarm.ai.search.document.ProductDocument;
 import com.barofarm.ai.search.dto.ProductIndexRequest;
+import com.barofarm.ai.search.dto.ProductSearchRequest;
+import com.barofarm.ai.search.dto.ProductSummaryResponse;
+import com.barofarm.ai.search.repository.ProductQueryRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.benmanes.caffeine.cache.AsyncCache;
@@ -43,6 +51,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
@@ -378,6 +387,47 @@ abstract class ProductHybridSearchCases {
         }
         assertThat(embeddingCalls.get()).isEqualTo(6);
         assertThat(fallbacks("embedding")).isEqualTo(5);
+    }
+
+    @Test
+    @DisplayName("둘째 페이지에서 벡터 조회만 실패하면 같은 위치의 상품명 검색 결과를 반환한다")
+    void secondPageUsesKeywordOffsetWhenVectorSearchFails() throws Exception {
+        operations.save(List.of(product(4, "고등어", null), product(3, "고등어", null),
+            product(2, "고등어", null), product(1, "고등어", vector(1, 0))));
+        declareSnapshotModel();
+        markVerified(1);
+        refresh();
+        startSearch("--baro.search.hybrid.enabled=true", "--baro.search.hybrid.source-hash=fixture-snapshot");
+        var repository = spy(new ProductQueryRepository(operations));
+        var service = new ProductSearchService(repository);
+        service.enableHybridSearch(new HybridSearchService(repository, application.getBean(QueryEmbeddingClient.class),
+            application.getBean(MeterRegistry.class), "fixture-snapshot"));
+        var request = new ProductSearchRequest("고등어", List.of("FISH"), 1000L, 1000L);
+
+        var first = service.search(request, 0, 2);
+        assertThat(first.content()).extracting(ProductSummaryResponse::productId).containsExactly(id(1), id(4));
+        long start = System.nanoTime();
+        var normal = service.search(request, 1, 2);
+        long normalTime = System.nanoTime() - start;
+        assertThat(normal.content()).extracting(ProductSummaryResponse::productId).containsExactly(id(3), id(2));
+
+        var failure = new DataAccessResourceFailureException("조회 실패");
+        doThrow(failure).doCallRealMethod().when(repository)
+            .vectorCandidates(eq(request), anyList(), eq("fixture-snapshot"));
+        start = System.nanoTime();
+        var fallback = service.search(request, 1, 2);
+        long fallbackTime = System.nanoTime() - start;
+        System.out.printf("Second page normal=%dns fallback=%dns%n", normalTime, fallbackTime);
+        assertThat(fallback.content()).extracting(ProductSummaryResponse::productId).containsExactly(id(2), id(1));
+        assertThat(normal.totalElements()).isEqualTo(4);
+        assertThat(fallback.totalElements()).isEqualTo(4);
+        assertThat(fallback.hasNext()).isFalse();
+        assertThat(fallbacks("vector_search")).isEqualTo(1);
+        assertThat(embeddingCalls.get()).isEqualTo(1);
+
+        doThrow(failure).when(repository).keywordCandidates(request);
+        assertThatThrownBy(() -> service.search(request, 1, 2)).isSameAs(failure);
+        assertThat(fallbacks("vector_search")).isEqualTo(1);
     }
 
     @Test
