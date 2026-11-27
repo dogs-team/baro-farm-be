@@ -17,6 +17,16 @@
 
 [실패 토픽 발행부](../../src/main/java/com/barofarm/ai/config/KafkaDeadLetterConfig.java)의 `kafka.records.dead_lettered`는 발행 전에 증가한다. 발행 예외는 로그에 기록하고 반환하므로 이 수치만으로 전송 성공을 확인할 수 없다. [기존 스펙](../specs/keyword-search/product-search-and-autocomplete.md)과 애플리케이션 로그에는 `product-events.DLT`가 적혀 있지만 격리 브로커에서 확인한 실제 발행 대상은 `product-events-dlt`다. 기존 전송 대상과 실패 처리 설정을 유지한다.
 
+재색인 응답의 `indexed`는 상품 건수다. [재료 추출](../../src/main/java/com/barofarm/ai/search/service/ProductIngredientIndexer.java)은 한 묶음에 같은 상품이 여러 번 나오면 마지막 상태 한 건만 `baro.product.ingredient`에 센다. 결과는 `outcome`으로 구분한다.
+
+| 결과 | 의미 |
+|---|---|
+| `saved`, `unidentified` | 재료명을 저장했거나 미식별 판정을 저장했다. |
+| `reused`, `missing_input` | 기존 판정을 재사용했거나 판매명 또는 분류명이 없어 추출하지 않았다. |
+| `no_response`, `invalid_index` | 모델 응답이 없거나 상품 순번이 맞지 않아 묶음 전체를 건너뛰었다. |
+| `invalid_quote`, `save_failed` | 재료명과 인용이 유효하지 않거나 저장을 확인하지 못했다. |
+| `product_changed` | 추출 중 판매명이나 분류가 바뀌어 기존 응답을 저장하지 않았다. |
+
 ## 로컬 하이브리드 검색
 
 `GET /api/v1/search`는 기본으로 키워드 검색을 제공한다. 로컬에서 하이브리드를 켜면 서버가 판매 가능한 키워드·벡터 후보를 각각 최대 50개 조회한다. 두 순위를 합산한 뒤 고유 상품 수를 기준으로 페이지를 만든다. 빈 검색어는 필터 목록을 반환한다. 임베딩 또는 벡터 검색이 실패하면 기존 키워드 목록과 총건수를 반환한다.

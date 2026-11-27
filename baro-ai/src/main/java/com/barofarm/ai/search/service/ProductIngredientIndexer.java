@@ -7,6 +7,7 @@ import com.barofarm.ai.ingredient.service.IngredientNames;
 import com.barofarm.ai.search.document.ProductDocument;
 import com.barofarm.ai.search.document.ProductDocument.IngredientNormalization;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -19,6 +20,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
 import org.springframework.data.elasticsearch.core.query.ScriptType;
 import org.springframework.data.elasticsearch.core.query.UpdateQuery;
+import org.springframework.data.elasticsearch.core.query.UpdateResponse;
 import org.springframework.stereotype.Service;
 
 /** 상품명과 카테고리에서 레시피 재료명을 추출해 검색 문서에 추가한다. */
@@ -30,11 +32,14 @@ public class ProductIngredientIndexer {
     private final ElasticsearchOperations operations;
     private final LlmGateway gateway;
     private final ObjectMapper json;
+    private final MeterRegistry meters;
 
-    public ProductIngredientIndexer(ElasticsearchOperations operations, LlmGateway gateway, ObjectMapper json) {
+    public ProductIngredientIndexer(ElasticsearchOperations operations, LlmGateway gateway, ObjectMapper json,
+                                    MeterRegistry meters) {
         this.operations = operations;
         this.gateway = gateway;
         this.json = json;
+        this.meters = meters;
     }
 
     public record Extracted(String id, String key, String evidence) { }
@@ -47,7 +52,16 @@ public class ProductIngredientIndexer {
             latestById.put(product.getProductId(), product);
         }
 
-        var pending = latestById.values().stream().filter(this::needsExtraction).toList();
+        var pending = new ArrayList<ProductDocument>();
+        for (var product : latestById.values()) {
+            if (product.getIngredientNormalization() != null) {
+                count("reused", 1);
+            } else if (needsExtraction(product)) {
+                pending.add(product);
+            } else {
+                count("missing_input", 1);
+            }
+        }
         for (int start = 0; start < pending.size(); start += MODEL_BATCH_SIZE) {
             int end = Math.min(start + MODEL_BATCH_SIZE, pending.size());
             enrichBatch(pending.subList(start, end));
@@ -57,8 +71,7 @@ public class ProductIngredientIndexer {
     private boolean needsExtraction(ProductDocument product) {
         String name = product.getProductName();
         String category = product.getProductCategoryName();
-        return product.getIngredientNormalization() == null
-            && name != null && !name.isBlank()
+        return name != null && !name.isBlank()
             && category != null && !category.isBlank();
     }
 
@@ -77,14 +90,16 @@ public class ProductIngredientIndexer {
             + json.valueToTree(inputs);
         var answer = gateway.call(LlmCallKind.BATCH, prompt, Batch.class);
         if (answer.isEmpty()) {
+            count("no_response", products.size());
             return;
         }
         List<Extracted> items = answer.get().items();
         if (!hasOneAnswerPerProduct(productsByNumber, items)) {
+            count("invalid_index", products.size());
             return;
         }
         for (Extracted item : items) {
-            saveAnswer(productsByNumber.get(item.id()), item);
+            count(saveAnswer(productsByNumber.get(item.id()), item), 1);
         }
     }
 
@@ -102,22 +117,27 @@ public class ProductIngredientIndexer {
         return true;
     }
 
-    private void saveAnswer(ProductDocument product, Extracted item) {
+    private void count(String outcome, int products) {
+        meters.counter("baro.product.ingredient", "outcome", outcome).increment(products);
+    }
+
+    private String saveAnswer(ProductDocument product, Extracted item) {
         if (!hasValidEvidence(item, product.getProductName())) {
-            return;
+            return "invalid_quote";
         }
         try {
             String name = IngredientNames.name(item.key());
             if (!name.isEmpty()
                 && IngredientNames.accepts(name, product.getProductName(), product.getProductCategoryName())) {
-                saveIfCurrent(product, new Extracted(item.id(), name, item.evidence()));
+                return saveIfCurrent(product, new Extracted(item.id(), name, item.evidence()));
             } else {
                 // 재료명을 찾지 못한 경우도 기록해 가격만 바뀔 때 모델에 다시 묻지 않는다.
-                saveIfCurrent(product, new Extracted(item.id(), "", ""));
+                return saveIfCurrent(product, new Extracted(item.id(), "", ""));
             }
         } catch (RuntimeException failure) {
             // 한 상품의 저장 실패로 나머지 상품의 답변까지 잃지 않도록 계속 처리한다.
             LOG.warn("상품 재료 색인 보류 productId={}", product.getProductId(), failure);
+            return "save_failed";
         }
     }
 
@@ -134,7 +154,7 @@ public class ProductIngredientIndexer {
     }
 
     /** 모델 응답을 기다리는 사이 상품명이나 분류가 바뀌면 이전 상품 정보로 추출한 재료명을 저장하지 않는다. */
-    private void saveIfCurrent(ProductDocument product, Extracted result) {
+    private String saveIfCurrent(ProductDocument product, Extracted result) {
         var fields = new HashMap<String, Object>();
         fields.put("name", product.getProductName());
         fields.put("category", product.getProductCategoryName());
@@ -155,6 +175,13 @@ public class ProductIngredientIndexer {
                     }
                 } else { ctx.op = 'none'; }
                 """).withParams(fields).build();
-        operations.update(query, operations.getIndexCoordinatesFor(ProductDocument.class));
+        var response = operations.update(query, operations.getIndexCoordinatesFor(ProductDocument.class));
+        if (response.getResult() == UpdateResponse.Result.NOOP) {
+            return "product_changed";
+        }
+        if (response.getResult() != UpdateResponse.Result.UPDATED) {
+            return "save_failed";
+        }
+        return result.key().isEmpty() ? "unidentified" : "saved";
     }
 }

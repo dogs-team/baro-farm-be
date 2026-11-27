@@ -205,7 +205,8 @@ class ProductIndexAndSearchIntegrationTest {
         var doc = catalogProduct("손질 꽁치", "FISH");
         operations.save(doc);
         var gateway = mock(LlmGateway.class);
-        var indexer = new ProductIngredientIndexer(operations, gateway, new ObjectMapper());
+        var meters = new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
+        var indexer = new ProductIngredientIndexer(operations, gateway, new ObjectMapper(), meters);
         when(gateway.call(eq(LlmCallKind.BATCH), any(), eq(ProductIngredientIndexer.Batch.class)))
             .thenAnswer(invocation -> {
                 operations.update(org.springframework.data.elasticsearch.core.query.UpdateQuery.builder(
@@ -215,6 +216,8 @@ class ProductIndexAndSearchIntegrationTest {
                     List.of(new ProductIngredientIndexer.Extracted("0", "꽁치", "꽁치"))));
             });
         indexer.enrich(List.of(doc));
+        assertThat(meters.get("baro.product.ingredient").tag("outcome", "product_changed").counter().count())
+            .isEqualTo(1);
         assertThat(operations.get(doc.getProductId().toString(), ProductDocument.class).getNormalizedIngredientName())
             .isEqualTo("고등어");
     }
