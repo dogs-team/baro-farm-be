@@ -1,5 +1,9 @@
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
+from . import run
 from .integrated_score import paired_success, purchase, score_cards, sheets_for, normalize
 
 
@@ -90,3 +94,34 @@ class IntegratedEvaluationTest(unittest.TestCase):
                 normalize(row, {'D':dict(cart=[])}, data)
         response['evidenceSteps'] = [dict(number=1,text='first'),dict(number=2,text='last')]
         self.assertEqual(normalize(row, {'D':dict(cart=[])}, data)['choice']['stepNumbers'],[1,2])
+
+    def _choose_models(self, attempts, tokens):
+        row = {"status": "RECEIVED", "traceId": "t", "cart": {},
+               "response": {"reason": "GENERATION_FAILED", "missingRecommendations": []}}
+        trace = {"models": [{"stage": "choose", "attempted": True} for _ in range(attempts)],
+                 "logs": [f"recipe.model type=SourceSelection model=m promptTokens={n} completionTokens=1"
+                          for n in tokens]}
+        with TemporaryDirectory() as folder:
+            path = Path(folder)
+            (path / "t.json").write_text(json.dumps(trace), encoding="utf-8")
+            run.enrich(row, path, {})
+        return row["trace"]["models"]
+
+    def test_single_choose_keeps_usage(self):
+        model, = self._choose_models(1, [10])
+        self.assertEqual(model["prompt"], 10)
+        self.assertEqual(model["completion"], 1)
+        self.assertEqual(model["costUSD"], .0000015)
+
+    def test_repeated_choose_uses_each_log_in_order(self):
+        models = self._choose_models(2, [10, 30])
+        self.assertEqual([m["prompt"] for m in models], [10, 30])
+        self.assertEqual([m["completion"] for m in models], [1, 1])
+        self.assertEqual([m["costUSD"] for m in models], [.0000015, .0000035])
+
+    def test_one_log_for_two_choose_attempts_is_unassigned(self):
+        models = self._choose_models(2, [10])
+        self.assertEqual(len(models), 2)
+        for model in models:
+            for field in ("prompt", "completion", "costUSD"):
+                self.assertIsNone(model.get(field))
