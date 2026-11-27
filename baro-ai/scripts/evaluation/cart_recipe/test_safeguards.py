@@ -7,6 +7,8 @@ from contextlib import contextmanager
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from zipfile import ZipFile
+
 from . import evidence
 from .evidence import digest
 from .integrity import validate, check_repeats
@@ -211,3 +213,64 @@ class BudgetTest(unittest.TestCase):
             with approved_fixture(self.folder,'phase5/demo/pairs',plan,1), self.assertRaisesRegex(ValueError,'budget'):
                 batch.capture('pairs',plan,True,folder=folder,width=1)
             send.assert_called_once()
+
+
+class IntegratedBuildTest(unittest.TestCase):
+    @contextmanager
+    def live_fixture(self):
+        from . import app, integrated_live as live
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            jar = root/'build/libs/baro-ai-test.jar'
+            jar.parent.mkdir(parents=True)
+            with ZipFile(jar, 'w') as archive:
+                for name, symbol in [('RecipeRecommendService', 'RecipePurchaseService'),
+                                     ('RecipePurchaseService', 'PurchaseTarget'),
+                                     ('RecipeChoiceValidator', 'singleQuoteIn'),
+                                     ('RecipePrompts', ''), ('IngredientPrompts', ''),
+                                     ('LlmClientConfig', 'gpt-6-luna')]:
+                    archive.writestr(f'BOOT-INF/classes/{name}.class', symbol)
+            java = root/'EvaluationApp.java'
+            java.write_bytes(b'class EvaluationApp {}')
+            with patch.object(app, 'ROOT', root), patch.object(live, 'ROOT', root), \
+                    patch.object(app, '__file__', str(root/'app.py')), \
+                    patch.dict(os.environ, OPENAI_API_KEY='fake'), \
+                    patch.object(live, 'load', return_value=[]), patch.object(live, 'snapshot') as snapshot, \
+                    patch.object(live, 'catalog_lock', return_value=live.read(live.SET/'lock.json')['catalog']), \
+                    patch.object(app.subprocess, 'run') as compiler, \
+                    patch.object(app.subprocess, 'Popen', side_effect=RuntimeError('JVM started')) as start:
+                snapshot.return_value = {'meta': {'version': 1}}
+                with approved_fixture(root, 'integrated/run', live.plan({'dev': []})):
+                    yield live, root, {'java': java, 'jar': jar}, snapshot, compiler, start
+
+    def test_plan_tracks_java_and_jar_contents(self):
+        for target in ('java', 'jar'):
+            with self.subTest(target=target), self.live_fixture() as (live, _, files, *_):
+                before = live.plan({'dev': []})['build']
+                files[target].write_bytes(files[target].read_bytes() + b' ')
+                self.assertNotEqual(live.plan({'dev': []})['build'], before)
+
+    def test_capture_rejects_replaced_java_or_jar_before_jvm_start(self):
+        for target in ('java', 'jar'):
+            with self.subTest(target=target), self.live_fixture() as (live, root, files, snapshot, compiler, start):
+                def replace_after_approval():
+                    files[target].write_bytes(files[target].read_bytes() + b' ')
+                    return snapshot.return_value
+
+                snapshot.side_effect = replace_after_approval
+                with self.assertRaisesRegex(ValueError, 'build'):
+                    live.capture(root/'run', ['dev'], 2, .2)
+                compiler.assert_not_called()
+                start.assert_not_called()
+
+    def test_capture_starts_jvm_with_approved_java_and_jar(self):
+        with self.live_fixture() as (live, root, files, _, compiler, start):
+            def compile_after_source_change(args, **kwargs):
+                approved = files['java'].read_bytes()
+                files['java'].write_bytes(b'changed')
+                self.assertEqual(Path(args[-1]).read_bytes(), approved)
+
+            compiler.side_effect = compile_after_source_change
+            with self.assertRaisesRegex(RuntimeError, 'JVM started'):
+                live.capture(root/'run', ['dev'], 2, .2)
+            start.assert_called_once()

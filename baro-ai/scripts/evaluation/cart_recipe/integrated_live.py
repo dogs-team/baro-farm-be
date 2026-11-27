@@ -27,7 +27,8 @@ def capture(folder, splits, ceiling, budget, stub=None):
     if folder.exists():
         raise FileExistsError(folder)
     cases = {s: load(s) for s in splits}
-    permit = None if stub else authorize('integrated/'+folder.name, plan(cases))
+    approved = None if stub else plan(cases)
+    permit = None if stub else authorize('integrated/'+folder.name, approved)
     data = snapshot()
     if catalog_lock(data) != read(SET/'lock.json')['catalog']:
         raise ValueError('catalog drift')
@@ -36,7 +37,8 @@ def capture(folder, splits, ceiling, budget, stub=None):
           catalog=catalog_lock(data), ceiling=ceiling, budget=budget, paid=not stub))
     guard = PaidGuard()
     calls = spend = 0
-    with application(folder/'app', data['meta']['version'], stub):
+    with application(folder/'app', data['meta']['version'], stub,
+                     approved_build=None if stub else approved['build']):
         for split, group in cases.items():
             rows = []
             for c in group:

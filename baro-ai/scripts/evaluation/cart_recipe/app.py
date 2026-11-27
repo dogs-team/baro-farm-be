@@ -3,6 +3,7 @@ from contextlib import contextmanager
 from hashlib import sha256
 import os
 from pathlib import Path
+from shutil import copyfile
 import subprocess
 from tempfile import TemporaryDirectory
 from time import sleep
@@ -13,7 +14,8 @@ from .evidence import ROOT, write
 PORT = 18198
 
 
-def fingerprint(jar):
+def fingerprint(jar, source=None):
+    source = source or Path(__file__).with_name("EvaluationApp.java")
     with ZipFile(jar) as z:
         hashes = {}
         for cls, symbol in (("RecipeRecommendService", b"RecipePurchaseService"),
@@ -25,7 +27,8 @@ def fingerprint(jar):
             if symbol not in content:
                 raise ValueError("unexpected build " + cls)
             hashes[name] = sha256(content).hexdigest()
-    return dict(jar=sha256(jar.read_bytes()).hexdigest(), classes=hashes)
+    return dict(jar=sha256(jar.read_bytes()).hexdigest(), classes=hashes,
+                evaluator=sha256(source.read_bytes()).hexdigest())
 
 
 def compile_app(jar, dest, build):
@@ -33,7 +36,7 @@ def compile_app(jar, dest, build):
         z.extractall(dest, [n for n in z.namelist() if n.startswith(("BOOT-INF/classes/", "BOOT-INF/lib/"))])
     cp = f"{dest}/BOOT-INF/classes:{dest}/BOOT-INF/lib/*:{dest}"
     subprocess.run(["javac", "-proc:none", "-encoding", "UTF-8", "-classpath", cp, "-d", dest,
-                    Path(__file__).with_name("EvaluationApp.java")], check=True)
+                    dest / "EvaluationApp.java"], check=True)
     for name, value in build["classes"].items():
         if sha256((dest/name).read_bytes()).hexdigest() != value:
             raise ValueError(name)
@@ -41,11 +44,9 @@ def compile_app(jar, dest, build):
 
 
 @contextmanager
-def application(folder, version, stub, trace=True, fault=None):
+def application(folder, version, stub, trace=True, fault=None, approved_build=None):
     folder.mkdir(parents=True, exist_ok=False)
     jar, = (ROOT / "build/libs").glob("baro-ai-*.jar")
-    build = fingerprint(jar)
-    write(folder / "build.json", build)
     env = {k:os.environ[k] for k in ("PATH","HOME","LANG","JAVA_HOME") if k in os.environ}
     env.update(SERVER_PORT=str(PORT), SERVER_ADDRESS="127.0.0.1", EVALUATION_DIR=str(folder.resolve()),
                EVALUATION_TRACE="on" if trace else "off", ELASTICSEARCH_URIS="http://127.0.0.1:19200",
@@ -58,7 +59,15 @@ def application(folder, version, stub, trace=True, fault=None):
     if fault and stub:
         env["EVALUATION_FAULT"] = fault
     with TemporaryDirectory(dir=folder) as work, (folder/"app.log").open("w") as log:
-        cp = compile_app(jar, Path(work).resolve(), build)
+        # 승인 대조 뒤 원본을 다시 빌드해도 검사한 사본만 컴파일한다.
+        dest = Path(work).resolve()
+        frozen_jar = copyfile(jar, dest / jar.name)
+        source = copyfile(Path(__file__).with_name("EvaluationApp.java"), dest / "EvaluationApp.java")
+        build = fingerprint(frozen_jar, source)
+        if approved_build is not None and build != approved_build:
+            raise ValueError("approved build changed")
+        write(folder / "build.json", build)
+        cp = compile_app(frozen_jar, dest, build)
         proc = subprocess.Popen(["java","-Xmx512m","-cp",cp,"evaluation.EvaluationApp"],
                                 cwd=work, env=env, stdout=log, stderr=subprocess.STDOUT)
         try:
