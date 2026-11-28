@@ -2,16 +2,26 @@
 
 이 폴더에는 측정 당시의 코드와 데이터로 재현한 결과를 보관한다. 9월의 자유 생성 평가와 11월 원문 기반 추천은 서로 다른 구현이다. [현재 추천 흐름](../features/cart-recipe.md) · [1차 구현의 구매 카드 평가](../reports/purchase-card-evidence.md)
 
+## 현재 구현의 검증 결과
+
+- [상품 검색](keyword-search/004-hybrid-search.md)에서 검색어별 순위와 품목을 먼저 고려한 실험 결과를 비교한다.
+- [장바구니 추천](cart-recipe/040-integrated-live.md)에서 요청 해석과 후보 검색, 추천 설명의 평가 대상을 구분한다. [설계 결정](../decisions/008-cart-recipe-rag.md)에는 세 후보를 선택한 이유와 추가 호출의 지연을 기록했다.
+- [모듈 감사와 품질 검토](full-module/010-redesign-handoff.md)에서 각 항목의 처리 결과와 보류 사유를 확인한다.
+
+## 이전 구조와 데이터 검증
+
 2026-12-07 [모듈 구조 감사](full-module/005-category-and-architecture.md)에서는 카테고리 판정 불일치를 재현하고 패키지·enum·DDD·포트·SOLID를 검토했다. [쇼핑 분류 전환과 로컬 API 비교](full-module/006-shopping-category-local.md)에 이후 구현·이관·응답 측정을 기록했다.
 
-고정 매대와 상품별 재료명을 반영한 최신 로컬 결과에는 전체 색인 수, 같은 장바구니의 전후 응답, 놓친 제외 조건을 기록했다. [상품별 재료명과 실제 구매 카드](cart-recipe/015-product-ingredient-search.md)
+고정 매대와 상품별 재료명을 반영한 당시 로컬 결과에는 전체 색인 수, 같은 장바구니의 전후 응답, 놓친 제외 조건을 기록했다. [상품별 재료명과 실제 구매 카드](cart-recipe/015-product-ingredient-search.md)
 
-| 파일 | 쓰는 스킬 |
-|------|-----------|
-| `{unit}/{NNN}-{kebab-topic}.md` | `safe-refactor` — 감사 결과. **단위 안에서 001부터 증가하는 번호 + 감사 범위**(예: `keyword-search/001-query-path.md`). `decisions/`의 번호 규칙과 같은 방식 |
-| `{unit}/refactor-log.md` | `safe-refactor` — 반영 이력 append. 단위당 1개, 각 절은 어느 감사(`001` 등)를 반영했는지 번호로 가리킨다 |
-| `full-module/{NNN}-{kebab-topic}.md` | 작업 단위 하나가 아니라 **모듈 전체**를 한 번에 훑은 감사. 파일 번호 규칙(`001`부터)만 같고, 폴더 이름이 작업 단위가 아니며 분류도 A/B/C/D가 아니라 P0~P3이다 — 아래 절에 이유를 적었다 |
-| `{topic}-comparison.md` | 도메인 축이 아닌 **외부 저장소 비교 조사** — 감사에 쓸 근거를 모으는 배경 문서. A/B/C/D 분류를 강제하지 않는다(예: `ssoss-llm-comparison.md`) |
+## 기록을 찾는 방법
+
+| 파일 | 내용 |
+|---|---|
+| `{unit}/{NNN}-{kebab-topic}.md` | 기능별 조사 결과다. 각 폴더에서 001부터 번호를 매긴다. |
+| `{unit}/refactor-log.md` | 해당 기능에 반영한 변경과 검증 이력을 감사 번호로 찾는다. |
+| `full-module/{NNN}-{kebab-topic}.md` | 여러 기능에 걸친 조사와 인계 기록이다. 분류 기준은 각 문서의 조사 범위와 함께 읽는다. |
+| `{topic}-comparison.md` | 외부 저장소와 비교한 배경 자료다. |
 
 ## 2026-12-11 코드 구조 정리
 
@@ -21,7 +31,7 @@
 
 유사 상품과 개인화 추천은 종료했다. 쌀 상품에 배가 섞이던 사례의 [전후 응답](../archive/vector-similarity/004-category-filter.md)과 [취향 비중 검증](../archive/taste-vector/006-behavior-weight-semantics.md)은 측정 당시 조건으로 읽는다. 해당 API와 재현 도구를 함께 실행할 때는 [종료 전 코드와 스크립트](https://github.com/dogs-team/baro-farm-be/tree/954aaeb5440a9b57b050f903f2be38463cd1aa4d/baro-ai)를 사용한다.
 
-레시피 검색 설계 초안에 있던 11월 30일의 실제 상품 검색·공개 API 비교는 [당시 보고서](https://github.com/dogs-team/baro-farm-be/blob/954aaeb5440a9b57b050f903f2be38463cd1aa4d/baro-ai/docs/reports/%EB%B0%94%EB%A1%9C%ED%8C%9C%20%EB%A0%88%EC%8B%9C%ED%94%BC%20%EA%B2%80%EC%83%89%20%EC%84%A4%EA%B3%84.md)에 남아 있다. 현재 동작은 [원문 추천 계약](../specs/cart-recipe/product-ingredient-search.md)을 따른다.
+레시피 검색 설계 초안에 있던 11월 30일의 실제 상품 검색·공개 API 비교는 [당시 보고서](https://github.com/dogs-team/baro-farm-be/blob/954aaeb5440a9b57b050f903f2be38463cd1aa4d/baro-ai/docs/reports/%EB%B0%94%EB%A1%9C%ED%8C%9C%20%EB%A0%88%EC%8B%9C%ED%94%BC%20%EA%B2%80%EC%83%89%20%EC%84%A4%EA%B3%84.md)에 남아 있다. 현재 동작은 [단일 요청 추천 계약](../specs/cart-recipe/single-turn-recipe.md)을 따른다.
 
 이전 검색·추천 감사와 종료한 실험은 [실험 보관함](../archive/README.md)에 모았다.
 

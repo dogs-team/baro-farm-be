@@ -6,13 +6,15 @@
 
 | 알아볼 내용 | 문서 |
 |---|---|
-| 후속 감사의 진행 상태와 다음 세션 시작 방법 | [재설계 10단계 인계](audits/full-module/010-redesign-handoff.md) |
 | 키워드 검색, 자동완성, 상품 재색인 | [검색 계약](specs/keyword-search/product-search-and-autocomplete.md) |
 | 장바구니로 요리와 부족 재료를 추천하는 과정 | [현재 레시피 추천](features/cart-recipe.md) |
-| 레시피 기술 선택과 검증 | [6단계 설계](specs/cart-recipe/single-turn-recipe.md) · [v3 평가 자료](../data/cart-recipe/golden/v3/README.md) · [v2 선택 정책](decisions/005-cart-recipe-selection.md) · [예비 실행](audits/cart-recipe/022-single-turn-baseline.md) |
+| 키워드 검색을 기본으로 유지한 이유 | [상품 검색 순위 비교](audits/keyword-search/004-hybrid-search.md) |
+| 장바구니 추천에서 검색과 모델의 역할 | [설계 결정](decisions/008-cart-recipe-rag.md) · [단일 요청 스펙](specs/cart-recipe/single-turn-recipe.md) |
+| 추천 품질을 측정한 방법과 한계 | [평가 입력](../data/cart-recipe/golden/v3/README.md) · [통합 검증 결과](audits/cart-recipe/040-integrated-live.md) |
+| 모듈 감사에서 해결한 문제와 남은 한계 | [품질 검토와 인계 기록](audits/full-module/010-redesign-handoff.md) |
 | 장바구니 확인과 추천·담기 확인 | [로컬 화면 실행](../scripts/local/README.md) · [요청과 검증 기준](specs/cart-recipe/single-turn-recipe-phase1.md) |
 | 대표 상품의 카테고리와 재료명 | [상품별 실제 분류와 장바구니 재료 해석](product/catalog-categories.md) |
-| 부족 재료에 맞는 상품이 연결되는지 검증한 결과 | [구매 카드 평가](reports/purchase-card-evidence.md) |
+| 초기 구매 상품 후보의 적합성 검증 | [구매 카드 평가](reports/purchase-card-evidence.md) |
 | 팀원 담당 리뷰 분석 | [리뷰 로드맵](REVIEW_ANALYSIS_PHASES.md) |
 
 ## 바로팜 AI 코드 구성
