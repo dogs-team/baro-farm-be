@@ -114,5 +114,5 @@ Before는 같은 장바구니에서 "보리삼계탕"·"소고기보리국"을 �
 
 - [`recipe-quality-redesign.md`](../../specs/cart-recipe/recipe-quality-redesign.md) — 이 측정의 근거 스펙(골든셋·합격 기준 5축)
 - [`recipe-recommendation.md`](https://github.com/dogs-team/baro-farm-be/blob/e29c81936ab74638f7a198de1c0c19c1461655ed/baro-ai/docs/specs/cart-recipe/recipe-recommendation.md) — 감사 당시 자유 생성 계약. Java 반영 시 갱신 대상
-- [`scripts/evaluation/goldenset/README.md`](../../../scripts/evaluation/goldenset/README.md) — 실행 방법·운영 코드와 맞춰 둔 값
+- [`scripts/evaluation/goldenset/README.md`](https://github.com/dogs-team/baro-farm-be/blob/d6ac4a37f72e08a3fa3f00865ad1f261ab9dce05/baro-ai/scripts/evaluation/goldenset/README.md) — 실행 방법·운영 코드와 맞춰 둔 값
 - [`001-cart-integration-and-request-path.md`](001-cart-integration-and-request-path.md) — 장바구니 연동 감사

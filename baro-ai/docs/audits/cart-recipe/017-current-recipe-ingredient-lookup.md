@@ -25,7 +25,7 @@
 | 마늘·신선란 | 전체 · 3 | 부족 재료 전체 | 조랭이떡국 | 신선란 보유 | 검색 생략 | 0개 | 2883 |
 | 마늘·신선란 | 구매 · 3 | 구매 대상 달걀 | 조랭이떡국 | 신선란 보유 | 검색 생략 | 0개 | 1664 |
 
-12건 각각 발화 해석을 한 번 호출했다. 원문 선택·구매 적합성 판정·답변 생성용 모델 호출은 모두 0회였다. 신선란을 담고 발생한 두 건의 시간 초과는 발화 해석에서 끝났다. 앞선 독립 실행 12건에서는 마늘만 담은 6건 모두 같은 상품 두 개를 표시했고, 신선란 추가 후 5건은 보유, 1건은 해석 시간 초과였다. [회귀 테스트](../../../src/test/java/com/barofarm/ai/recipe/service/CurrentRecipeIngredientLookupTest.java)
+12건 각각 발화 해석을 한 번 호출했다. 원문 선택·구매 적합성 판정·답변 생성용 모델 호출은 모두 0회였다. 신선란을 담고 발생한 두 건의 시간 초과는 발화 해석에서 끝났다. 앞선 독립 실행 12건에서는 마늘만 담은 6건 모두 같은 상품 두 개를 표시했고, 신선란 추가 후 5건은 보유, 1건은 해석 시간 초과였다. [회귀 테스트](https://github.com/dogs-team/baro-farm-be/blob/52c74b505f99b778515c88aca63376bdd5b89823/baro-ai/src/test/java/com/barofarm/ai/recipe/service/CurrentRecipeIngredientLookupTest.java)
 
 ## 첫 추천과 달걀 제외
 

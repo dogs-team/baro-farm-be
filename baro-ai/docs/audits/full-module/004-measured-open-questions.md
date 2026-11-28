@@ -93,7 +93,7 @@
 - 기준선: 현행 프롬프트 — [`raw-after-20260909-040156.jsonl`](../cart-recipe/goldenset/raw-after-20260909-040156.jsonl)
 - 실험: 규칙 3을 "보유 재료만으로 완성되는 요리여도 괜찮습니다"로 교체 — [`raw-no-sales-rule-20260909-040558.jsonl`](../cart-recipe/goldenset/raw-no-sales-rule-20260909-040558.jsonl)
 
-지표 계산은 [`scripts/evaluation/goldenset/analyse_arms.py`](../../../scripts/evaluation/goldenset/analyse_arms.py)가 하고, 재료 대조 규칙은 자바(`IngredientProcessingUtil`·`CandidateRecipePlan.from`)와 같다.
+지표 계산은 [`scripts/evaluation/goldenset/analyse_arms.py`](https://github.com/dogs-team/baro-farm-be/blob/d6ac4a37f72e08a3fa3f00865ad1f261ab9dce05/baro-ai/scripts/evaluation/goldenset/analyse_arms.py)가 하고, 재료 대조 규칙은 자바(`IngredientProcessingUtil`·`CandidateRecipePlan.from`)와 같다.
 
 ### 결과
 

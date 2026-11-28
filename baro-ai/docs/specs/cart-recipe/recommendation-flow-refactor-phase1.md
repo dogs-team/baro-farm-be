@@ -74,7 +74,7 @@ flowchart TD
 |---|---|
 | [RecipeRecommendService](../../../src/main/java/com/barofarm/ai/recipe/service/RecipeRecommendService.java) | `purchaseCards`의 대상 구성과 보충 검색 조건, 필요한 비공개 지역 코드 |
 | [RecipeChoiceValidator](../../../src/main/java/com/barofarm/ai/recipe/service/RecipeChoiceValidator.java) | `validate`의 개별 재료 검증 |
-| [추천 서비스 테스트](../../../src/test/java/com/barofarm/ai/recipe/service/RecipeRecommendServiceTest.java) · [모델 검증 테스트](../../../src/test/java/com/barofarm/ai/recipe/service/RecipeAiServiceTest.java) | 기존 검증을 유지하고 부족한 사례만 보강한다. [현재 요리 조회 테스트](../../../src/test/java/com/barofarm/ai/recipe/service/CurrentRecipeIngredientLookupTest.java)는 그대로 다시 실행한다. |
+| [추천 서비스 테스트](../../../src/test/java/com/barofarm/ai/recipe/service/RecipeRecommendServiceTest.java) · [모델 검증 테스트](../../../src/test/java/com/barofarm/ai/recipe/service/RecipeAiServiceTest.java) | 기존 검증을 유지하고 부족한 사례만 보강한다. [현재 요리 조회 테스트](https://github.com/dogs-team/baro-farm-be/blob/52c74b505f99b778515c88aca63376bdd5b89823/baro-ai/src/test/java/com/barofarm/ai/recipe/service/CurrentRecipeIngredientLookupTest.java)는 그대로 다시 실행한다. |
 
 ## 불변 조건
 
