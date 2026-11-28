@@ -46,6 +46,11 @@ public class OrderOutboxEvent extends BaseEntity {
     @Column(name = "status", nullable = false, length = 20)
     private OrderOutboxStatus status;
 
+    private int failureCount;
+
+    @Column(length = 1000)
+    private String lastError;
+
     private OrderOutboxEvent(String aggregateType,
                              String aggregateId,
                              String topic,
@@ -71,6 +76,12 @@ public class OrderOutboxEvent extends BaseEntity {
     public void markProcessing() {
         this.status = OrderOutboxStatus.PROCESSING;
         updateTimestamp();
+    }
+
+    public void recordFailure(String message) {
+        failureCount++;
+        lastError = message == null ? "Unknown failure" : message.substring(0, Math.min(1000, message.length()));
+        markPending();
     }
 
     public void markPending() {
