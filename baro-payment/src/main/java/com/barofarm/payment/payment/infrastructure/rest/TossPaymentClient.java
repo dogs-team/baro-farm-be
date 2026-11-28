@@ -10,13 +10,20 @@ import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
+import org.springframework.retry.RetryContext;
+import org.springframework.retry.annotation.Backoff;
+import org.springframework.retry.annotation.Retryable;
+import org.springframework.retry.support.RetrySynchronizationManager;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpStatusCodeException;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 
 @Component
@@ -24,6 +31,7 @@ import org.springframework.web.client.RestTemplate;
 public class TossPaymentClient {
 
     private static final String CONFIRM_URL = "https://api.tosspayments.com/v1/payments/confirm";
+    private static final String QUERY_URL = "https://api.tosspayments.com/v1/payments/%s";
     private static final String CANCEL_URL  = "https://api.tosspayments.com/v1/payments/%s/cancel";
 
     private final RestTemplate restTemplate;
@@ -34,12 +42,42 @@ public class TossPaymentClient {
         this.properties = properties;
     }
 
+    @Retryable(
+        retryFor = TossRetryableException.class,
+        maxAttempts = 3,
+        backoff = @Backoff(delay = 500, multiplier = 2)
+    )
+    public TossPaymentResponse confirmOrder(TossPaymentConfirmCommand command) {
+        RetryContext context =
+            RetrySynchronizationManager.getContext();
+        try {
+            return confirm(command);
+        } catch (ResourceAccessException e) {
+            if (context != null) {
+                context.setAttribute("uncertain", true);
+            }
+            throw new TossRetryableException(e);
+        } catch (CustomException e) {
+            if (e.getErrorCode() == PaymentErrorCode.TOSS_PAYMENT_SERVER_ERROR) {
+                if (context != null) {
+                    context.setAttribute("uncertain", true);
+                }
+                throw new TossRetryableException(e);
+            }
+            if (context != null && Boolean.TRUE.equals(context.getAttribute("uncertain"))) {
+                throw new TossPaymentUncertainException(e);
+            }
+            throw e;
+        }
+    }
+
     public TossPaymentResponse confirm(TossPaymentConfirmCommand command) {
         if (properties.getSecretKey() == null || properties.getSecretKey().isBlank()) {
             throw new CustomException(PaymentErrorCode.INVALID_SECRET_KEY);
         }
         log.info("Toss secret key (masked) for confirm: {}", maskSecret(properties.getSecretKey()));
         HttpHeaders headers = createHeaders();
+        headers.set("Idempotency-Key", idempotencyKey("confirm", command.paymentKey()));
 
         Map<String, Object> body = new HashMap<>();
         body.put("paymentKey", command.paymentKey());
@@ -57,6 +95,9 @@ public class TossPaymentClient {
             // TODO: log 남기기 (선택)
             log.error("Toss confirm failed. status={}, body={}", statusCode, responseBody, ex);
 
+            if (responseBody != null && responseBody.contains("ALREADY_PROCESSED_PAYMENT")) {
+                throw new CustomException(PaymentErrorCode.TOSS_PAYMENT_CONFLICT);
+            }
             int status = statusCode.value();
             if (status == 400) {
                 throw new CustomException(PaymentErrorCode.TOSS_PAYMENT_INVALID_REQUEST);
@@ -64,7 +105,7 @@ public class TossPaymentClient {
                 throw new CustomException(PaymentErrorCode.TOSS_PAYMENT_UNAUTHORIZED);
             } else if (status == 409) {
                 throw new CustomException(PaymentErrorCode.TOSS_PAYMENT_CONFLICT);
-            } else if (status == 500 || status == 502 || status == 503) {
+            } else if (status >= 500) {
                 throw new CustomException(PaymentErrorCode.TOSS_PAYMENT_SERVER_ERROR);
             } else {
                 // 그 외 애매한 코드들은 일단 공통 실패로 래핑
@@ -80,6 +121,7 @@ public class TossPaymentClient {
         log.info("Toss secret key (masked) for refund: {}", maskSecret(properties.getSecretKey()));
 
         HttpHeaders headers = createHeaders();
+        headers.set("Idempotency-Key", idempotencyKey("cancel", command.paymentKey()));
 
         Map<String, Object> body = new HashMap<>();
         body.put("cancelReason", command.cancelReason());
@@ -103,12 +145,22 @@ public class TossPaymentClient {
                 throw new CustomException(PaymentErrorCode.TOSS_PAYMENT_UNAUTHORIZED);
             } else if (status == 409) {
                 throw new CustomException(PaymentErrorCode.TOSS_PAYMENT_CONFLICT);
-            } else if (status == 500 || status == 502 || status == 503) {
+            } else if (status >= 500) {
                 throw new CustomException(PaymentErrorCode.TOSS_PAYMENT_SERVER_ERROR);
             } else {
                 throw new CustomException(PaymentErrorCode.TOSS_PAYMENT_CANCEL_FAILED);
             }
         }
+    }
+
+    public TossPaymentResponse findPayment(String paymentKey) {
+        HttpHeaders headers = createHeaders();
+        return restTemplate.exchange(String.format(QUERY_URL, paymentKey), HttpMethod.GET,
+            new HttpEntity<>(headers), TossPaymentResponse.class).getBody();
+    }
+
+    private String idempotencyKey(String operation, String paymentKey) {
+        return UUID.nameUUIDFromBytes((operation + ":" + paymentKey).getBytes(StandardCharsets.UTF_8)).toString();
     }
 
     private HttpHeaders createHeaders() {

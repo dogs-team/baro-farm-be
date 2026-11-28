@@ -1,13 +1,11 @@
 package com.barofarm.payment.payment.application;
 
-import static com.barofarm.payment.payment.domain.Purpose.DEPOSIT_CHARGE;
-import static com.barofarm.payment.payment.domain.Purpose.ORDER_PAYMENT;
-
 import com.barofarm.dto.ResponseDto;
 import com.barofarm.exception.CustomException;
 import com.barofarm.payment.deposit.application.DepositService;
 import com.barofarm.payment.deposit.application.dto.request.DepositPaymentCommand;
 import com.barofarm.payment.deposit.application.dto.response.DepositPaymentInfo;
+import com.barofarm.payment.deposit.domain.Deposit;
 import com.barofarm.payment.payment.application.dto.request.TossPaymentConfirmCommand;
 import com.barofarm.payment.payment.application.dto.response.TossPaymentConfirmInfo;
 import com.barofarm.payment.payment.domain.Payment;
@@ -32,69 +30,28 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 public class PaymentService {
 
+    private final PaymentOrchestrator paymentOrchestrator;
     private final PaymentRepository paymentRepository;
     private final TossPaymentClient tossPaymentClient;
     private final PaymentOutboxEventRepository paymentOutboxEventRepository;
     private final ObjectMapper objectMapper;
     private final DepositService depositService;
+    private final PaymentTransactionService paymentTransactionService;
 
-    @Transactional
     public ResponseDto<TossPaymentConfirmInfo> confirmPayment(UUID userId, TossPaymentConfirmCommand command) {
-        Payment existingByPaymentKey = paymentRepository.findByPaymentKey(command.paymentKey())
-            .orElse(null);
-        if (existingByPaymentKey != null) {
-            return ResponseDto.ok(TossPaymentConfirmInfo.from(existingByPaymentKey));
-        }
-
-        validateOrderPaymentNotProcessed(UUID.fromString(command.orderId()));
-
-        TossPaymentResponse tossPayment = tossPaymentClient.confirm(command);
-
-        Payment payment = Payment.of(userId, tossPayment, ORDER_PAYMENT);
-        Payment saved = saveOrderPayment(payment);
-
-        PaymentConfirmedEvent event = new PaymentConfirmedEvent(
-            saved.getOrderId(),
-            saved.getAmount()
-        );
-
-        try {
-            String payload = objectMapper.writeValueAsString(event);
-
-            PaymentOutboxEvent outbox = PaymentOutboxEvent.pending(
-                "PAYMENT",
-                saved.getId().toString(),
-                "payment-confirmed",
-                saved.getOrderId().toString(),
-                payload
-            );
-            paymentOutboxEventRepository.save(outbox);
-        } catch (JsonProcessingException e) {
-            throw new CustomException(PaymentErrorCode.OUTBOX_SERIALIZATION_FAILED);
-        }
-
-        return ResponseDto.ok(TossPaymentConfirmInfo.from(saved));
+        return paymentOrchestrator.confirmPayment(userId, command);
     }
 
-    @Transactional
     public ResponseDto<TossPaymentConfirmInfo> confirmDeposit(UUID userId, TossPaymentConfirmCommand command) {
         TossPaymentResponse tossPayment = tossPaymentClient.confirm(command);
-
-        UUID chargeId = UUID.fromString(tossPayment.orderId());
-
-        Payment payment = Payment.of(userId, tossPayment, DEPOSIT_CHARGE);
-        Payment saved = paymentRepository.save(payment);
-
-        depositService.markDepositCharge(userId, chargeId);
-
-        return ResponseDto.ok(TossPaymentConfirmInfo.from(saved));
+        return paymentTransactionService.saveDepositCharge(userId, tossPayment);
     }
 
     @Transactional
     public ResponseDto<DepositPaymentInfo> payDeposit(UUID userId, DepositPaymentCommand command) {
         validateOrderPaymentNotProcessed(command.orderId());
 
-        var deposit = depositService.withdraw(userId, command.amount());
+        Deposit deposit = depositService.withdraw(userId, command.amount());
 
         Payment payment = Payment.of(userId, command.orderId(), command.amount());
         Payment saved = saveOrderPayment(payment);
