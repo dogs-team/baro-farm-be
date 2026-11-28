@@ -14,8 +14,6 @@ import com.barofarm.order.order.application.dto.response.OrderCancelInfo;
 import com.barofarm.order.order.application.dto.response.OrderCreateInfo;
 import com.barofarm.order.order.application.dto.response.OrderDetailInfo;
 import com.barofarm.order.order.application.dto.response.OrderItemInternalResponse;
-import com.barofarm.order.order.domain.CompensationRegistry;
-import com.barofarm.order.order.domain.CompensationRegistryRepository;
 import com.barofarm.order.order.domain.Order;
 import com.barofarm.order.order.domain.OrderItem;
 import com.barofarm.order.order.domain.OrderItemRepository;
@@ -24,10 +22,9 @@ import com.barofarm.order.order.domain.OrderOutboxEventRepository;
 import com.barofarm.order.order.domain.OrderRepository;
 import com.barofarm.order.order.domain.OrderStatus;
 import com.barofarm.order.order.infrastructure.kafka.producer.dto.OrderCancelRequestedEvent;
-import com.barofarm.order.order.infrastructure.rest.InventoryClient;
-import com.barofarm.order.order.infrastructure.rest.dto.InventoryCancelRequest;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -41,8 +38,6 @@ public class OrderService {
 
     private final OrderRepository orderRepository;
     private final OrderItemRepository orderItemRepository;
-    private final InventoryClient inventoryClient;
-    private final CompensationRegistryRepository compensationRegistryRepository;
     private final OrderOutboxEventRepository orderOutboxEventRepository;
     private final ObjectMapper objectMapper;
 
@@ -67,18 +62,26 @@ public class OrderService {
         return OrderCreateInfo.from(saved);
     }
 
-    public void compensateInventory(UUID orderId){
-        try{
-            markFailed(orderId);
-            InventoryCancelRequest cancelRequest = new InventoryCancelRequest(
-                orderId
-            );
-            inventoryClient.cancelInventory(cancelRequest);
+    @Transactional
+    public void failAndEnqueueInventoryCancelIfPending(UUID orderId) {
+        Order order = orderRepository.findById(orderId)
+            .orElseThrow(() -> new CustomException(ORDER_NOT_FOUND));
+        if (order.getStatus() != OrderStatus.PENDING) {
+            return;
+        }
+        order.markFailed();
+        enqueueInventoryCancel(orderId);
+    }
 
-        } catch (Exception e) {
-            // 스케줄러(배치) : CompensationRegistry에 PENDING 상태로 있는 orderId에 대해 만약 inventoryReservation에
-            // 재고가 RESERVED 상태면 재고를 RELEASE 그리고 order를 PENDING에서 FAILED로 변경
-            compensationRegistryRepository.save(CompensationRegistry.of(orderId));
+    private void enqueueInventoryCancel(UUID orderId) {
+        try {
+            String payload = objectMapper.writeValueAsString(Map.of(
+                "eventId", UUID.randomUUID(), "orderId", orderId,
+                "reason", "ORDER_CREATION_FAILED"));
+            orderOutboxEventRepository.save(OrderOutboxEvent.pending(
+                "ORDER", orderId.toString(), "inventory-cancel-requested", orderId.toString(), payload));
+        } catch (JsonProcessingException e) {
+            throw new CustomException(OUTBOX_SERIALIZATION_FAILED);
         }
     }
 

@@ -55,3 +55,4 @@ bootJar {
 jar {
     enabled = false
 }
+

@@ -29,12 +29,20 @@ public class OrderOrchestrator {
             );
             inventoryClient.reserveInventory(reserveRequest);
 
-            orderService.markAwaitingPayment(orderCreateInfo.orderId());
-            return ResponseDto.ok(orderCreateInfo);
         } catch (Exception e){
-            // 부분 성공 상태(주문만 생성되거나 재고만 예약) 방지
-            orderService.compensateInventory(orderCreateInfo.orderId());
+            // 예약 실패 또는 응답 유실에 대비해 주문 실패 처리와 재고 취소 요청
+            try {
+                orderService.failAndEnqueueInventoryCancelIfPending(orderCreateInfo.orderId());
+            } catch (Exception recoveryException) {
+                e.addSuppressed(recoveryException);
+                org.slf4j.LoggerFactory.getLogger(OrderOrchestrator.class)
+                    .error("Order compensation registration failed. orderId={}",
+                        orderCreateInfo.orderId(), recoveryException);
+            }
             throw e;
         }
+
+        orderService.markAwaitingPayment(orderCreateInfo.orderId());
+        return ResponseDto.ok(orderCreateInfo);
     }
 }

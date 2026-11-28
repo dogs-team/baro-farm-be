@@ -1,24 +1,15 @@
 spring:
-  config:
-    activate:
-      on-profile: test
-api:
-  v1: /api/v1
-
+  cloud:
+    config:
+      enabled: false
   datasource:
-    url: jdbc:h2:mem:test;DB_CLOSE_DELAY=-1;DATABASE_TO_UPPER=false;MODE=MySQL
+    url: jdbc:h2:mem:shopping-test;DB_CLOSE_DELAY=-1;MODE=MySQL
+    driver-class-name: org.h2.Driver
     username: sa
     password:
-    jpa:
-      database: h2
-      hibernate:
-        ddl-auto: create-drop
-      properties:
-        hibernate:
-          format_sql: true
-          default_batch_fetch_size: 100
-        dialect: org.hibernate.dialect.MySQL57InnoDBDialect
-      generate-ddl: false
-    h2:
-      console:
-        enabled: true
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: create-drop
+api:
+  v1: /api/v1
