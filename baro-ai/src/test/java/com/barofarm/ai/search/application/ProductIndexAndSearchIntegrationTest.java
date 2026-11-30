@@ -1,17 +1,31 @@
 package com.barofarm.ai.search.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyIterable;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.json.jackson.JacksonJsonpMapper;
 import co.elastic.clients.transport.rest_client.RestClientTransport;
+import com.barofarm.ai.common.exception.GlobalExceptionHandler;
 import com.barofarm.ai.embedding.application.ProductEmbeddingService;
+import com.barofarm.ai.recommend.application.PersonalizedRecommendService;
+import com.barofarm.ai.recommend.application.RecipeRecommendService;
+import com.barofarm.ai.recommend.application.RecommendationMetrics;
+import com.barofarm.ai.recommend.application.SimilarProductRecommendService;
 import com.barofarm.ai.recommend.domain.RecipeSource;
 import com.barofarm.ai.recommend.infrastructure.elasticsearch.RecipeSourceSearch;
+import com.barofarm.ai.recommend.presentation.RecommendationController;
 import com.barofarm.ai.search.application.dto.product.ProductAutoCompleteResponse;
 import com.barofarm.ai.search.application.dto.product.ProductIndexRequest;
 import com.barofarm.ai.search.application.dto.product.ProductSearchRequest;
@@ -32,12 +46,18 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.ArgumentCaptor;
 import org.springframework.data.elasticsearch.client.elc.ElasticsearchTemplate;
 import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
 import org.springframework.data.elasticsearch.core.convert.ElasticsearchCustomConversions;
 import org.springframework.data.elasticsearch.core.convert.MappingElasticsearchConverter;
 import org.springframework.data.elasticsearch.core.document.Document;
 import org.springframework.data.elasticsearch.core.mapping.SimpleElasticsearchMappingContext;
+import org.springframework.data.elasticsearch.core.query.Query;
+import org.springframework.data.elasticsearch.repository.support.ElasticsearchRepositoryFactory;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.testcontainers.elasticsearch.ElasticsearchContainer;
 import org.testcontainers.images.builder.ImageFromDockerfile;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -218,6 +238,75 @@ class ProductIndexAndSearchIntegrationTest {
         assertThat(searchService.searchPurchaseCandidates(List.of("새우젓"), 2)).singleElement()
             .satisfies(cards -> assertThat(cards).extracting(ProductDocument::getProductId)
                 .containsExactly(newest, middle));
+    }
+
+    @Test
+    @DisplayName("상품 상세는 기준 상품을 제외하고 같은 카테고리의 상위 세 상품을 유사도 순으로 보여준다")
+    void similarProductsKeepTopThreeInSearchOrder() {
+        ProductDocument source = rankedProduct("기준 사과", "APPLE", 0);
+        operations.save(List.of(source, rankedProduct("배", "PEAR", 4), rankedProduct("부사", "APPLE", 2),
+            rankedProduct("감홍", "APPLE", 3), rankedProduct("홍로", "APPLE", 1)));
+        refresh();
+        var service = similarProductService(operations);
+
+        assertThat(service.recommendSimilarProducts(source.getProductId(), 3))
+            .extracting(ProductSummaryResponse::productName)
+            .containsExactly("홍로", "부사", "감홍");
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {1, 3})
+    void similarProductsUseRequestedSearchSize(int topK) {
+        ProductDocument source = rankedProduct("기준 사과", "APPLE", 0);
+        ProductDocument candidate = rankedProduct("홍로", "APPLE", 1);
+        operations.save(List.of(source, candidate));
+        refresh();
+        var observedOperations = spy(operations);
+        var service = similarProductService(observedOperations);
+
+        assertThat(service.recommendSimilarProducts(source.getProductId(), topK))
+            .extracting(ProductSummaryResponse::productId).containsExactly(candidate.getProductId());
+        var query = ArgumentCaptor.forClass(Query.class);
+        verify(observedOperations).search(query.capture(), eq(ProductDocument.class));
+        assertThat(query.getValue().getPageable().getPageSize()).isEqualTo(topK);
+    }
+
+    @Test
+    void similarProductApiDistinguishesEmptyResultsFromSearchFailures() throws Exception {
+        var source = rankedProduct("기준 사과", "APPLE", 0);
+        var noVector = new ProductDocument(UUID.randomUUID(), "새 사과", null, "APPLE", "사과", 1000L,
+            "ON_SALE", Instant.now(), null, null);
+        operations.save(List.of(source, noVector));
+        refresh();
+        var searchOperations = spy(operations);
+        var controller = new RecommendationController(mock(PersonalizedRecommendService.class),
+            mock(RecipeRecommendService.class), similarProductService(searchOperations));
+        var mvc = MockMvcBuilders.standaloneSetup(controller).setControllerAdvice(new GlobalExceptionHandler())
+            .addPlaceholderValue("api.v1", "/api/v1").build();
+        String route = "/api/v1/recommendations/similar/{id}";
+
+        for (UUID id : List.of(UUID.randomUUID(), noVector.getProductId(), source.getProductId())) {
+            mvc.perform(get(route, id)).andExpect(status().isOk()).andExpect(jsonPath("$.data").isEmpty());
+        }
+        mvc.perform(get(route, source.getProductId()).param("topK", "51")).andExpect(status().isBadRequest());
+
+        doThrow(new IllegalStateException("검색 연결 실패")).when(searchOperations)
+            .search(any(Query.class), eq(ProductDocument.class));
+        mvc.perform(get(route, source.getProductId())).andExpect(status().isServiceUnavailable());
+    }
+
+    private SimilarProductRecommendService similarProductService(ElasticsearchOperations searchOperations) {
+        var repository = new ElasticsearchRepositoryFactory(operations).getRepository(ProductSearchRepository.class);
+        var registry = new SimpleMeterRegistry();
+        return new SimilarProductRecommendService(repository, new VectorProductSearchService(searchOperations, registry),
+            new RecommendationMetrics(registry));
+    }
+
+    private static ProductDocument rankedProduct(String name, String category, int secondCoordinate) {
+        float[] vector = unitVector(0);
+        vector[1] = secondCoordinate;
+        return new ProductDocument(UUID.randomUUID(), name, null, category, category, 1000L,
+            "ON_SALE", Instant.now(), null, vector);
     }
 
     @Test

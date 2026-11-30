@@ -1,5 +1,6 @@
 package com.barofarm.ai.recommend.application;
 
+import com.barofarm.ai.search.application.VectorProductSearchService;
 import com.barofarm.ai.search.application.dto.product.ProductSummaryResponse;
 import com.barofarm.ai.search.domain.ProductDocument;
 import com.barofarm.ai.search.infrastructure.elasticsearch.ProductSearchRepository;
@@ -15,7 +16,7 @@ import org.springframework.stereotype.Service;
  * [주요 동작 원리]
  * 1. 기준 상품 문서(ProductDocument)를 Elasticsearch에서 조회하여 사전 계산된 768차원 임베딩 벡터를 추출합니다.
  * 2. 기준 상품 본인은 추천 목록에 다시 나오지 않도록 제외 목록(excludeProductIds)에 포함합니다.
- * 3. 공통 추천 파이프라인(VectorRecommendPipeline)에 위임하여 코사인 유사도 검색과 카테고리 상한 적용을 거친 추천 상품 목록을 반환합니다.
+ * 3. 판매 가능한 후보를 상품명 벡터의 코사인 유사도 순서로 반환합니다.
  */
 @Slf4j
 @Service
@@ -25,8 +26,8 @@ public class SimilarProductRecommendService {
     /** Elasticsearch에 색인된 상품 문서 및 임베딩 벡터를 조회하는 레포지토리 */
     private final ProductSearchRepository productSearchRepository;
 
-    /** 기준 벡터를 받아 벡터 유사도 검색과 카테고리 상한 적용을 수행하는 공통 추천 파이프라인 */
-    private final VectorRecommendPipeline vectorRecommendPipeline;
+    /** 판매 가능한 상품을 벡터 유사도 순서로 조회합니다. */
+    private final VectorProductSearchService vectorProductSearchService;
 
     /** 추천 결과가 실제로 채워졌는지 지표로 남기는 컴포넌트 */
     private final RecommendationMetrics recommendationMetrics;
@@ -64,10 +65,11 @@ public class SimilarProductRecommendService {
             return List.of();
         }
 
-        // [3단계: 공통 추천 파이프라인 위임 (자기 자신 제외 및 카테고리 상한)]
-        // 기준 상품의 벡터를 쿼리 벡터로 전달하고, 자기 자신(productId)은 추천 결과에서 제외하도록 지정합니다.
-        List<ProductSummaryResponse> results =
-            vectorRecommendPipeline.recommend(product.getVector(), List.of(productId), topK);
+        List<ProductSummaryResponse> results = vectorProductSearchService
+            .findSimilarProductDocumentsByVector(product.getVector(), topK, List.of(productId))
+            .stream()
+            .map(ProductSummaryResponse::from)
+            .toList();
         recommendationMetrics.record(RecommendationMetrics.SIMILAR, results.size());
         return results;
     }
