@@ -13,7 +13,7 @@ baro-ai가 지금 무엇을 제공하고, 무엇을 아직 제공하지 않는�
 |-----------|-------------|------|
 | 취향 벡터 | 장바구니·주문 로그 수집, 프로필 벡터 생성, 개인화 추천 API | [`taste-vector-pipeline.md`](../specs/taste-vector/taste-vector-pipeline.md) |
 | 장바구니 레시피 | 장바구니로 원문 1편과 구매 카드를 찾는 첫 추천·후속 채팅 | [원문 추천 계약](../specs/cart-recipe/recipe-retrieval-evaluation.md) |
-| 임베딩 유사도 검색 | 상품 임베딩, 벡터 유사도 검색, 카테고리 상한 고르기, 유사 상품 추천 API | [`vector-similarity-search.md`](../specs/vector-similarity/vector-similarity-search.md) |
+| 임베딩 유사도 검색 | 상품 임베딩, 코사인 유사도순 상품 상세 추천 API | [`vector-similarity-search.md`](../specs/vector-similarity/vector-similarity-search.md) |
 | 키워드 검색 | 상품 이벤트 색인, 키워드 검색 API, 자동완성 API, **재색인 관리 API**(2026-09-09, 한 요청에 한 페이지) | [`product-search-and-autocomplete.md`](../specs/keyword-search/product-search-and-autocomplete.md) |
 | 로컬 쇼핑 카탈로그 | 판매 대상 21,261개의 하위 카테고리를 쇼핑 DB와 ES에 연결한다. | [상품별 분류 및 제외 내역](catalog-categories.md) |
 | review (팀원 소유) | 리뷰 감정분석·베스트 리뷰·요약 | [`REVIEW_ANALYSIS_PHASES.md`](../REVIEW_ANALYSIS_PHASES.md)(Phase 0·1 완료, 스펙은 아직 `docs/specs/`에 없음) |

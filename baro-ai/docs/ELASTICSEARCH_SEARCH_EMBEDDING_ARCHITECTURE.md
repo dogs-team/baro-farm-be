@@ -67,7 +67,7 @@ analyzer 설정은 `src/main/resources/settings/autocomplete-analyzer.json`(`Pro
 | 무엇 | 문서 |
 |------|------|
 | 키워드 검색 쿼리(should 3종·필터·정렬), 자동완성 조회, 상품 이벤트 색인 순서, 재색인 | [`specs/keyword-search/product-search-and-autocomplete.md`](specs/keyword-search/product-search-and-autocomplete.md) |
-| 벡터 검색(`script_score`), 후보 수·`topK` 상한, 카테고리 상한으로 고르기 | [`specs/vector-similarity/vector-similarity-search.md`](specs/vector-similarity/vector-similarity-search.md) |
+| 벡터 검색(`script_score`), 상세의 유사도순 `topK` 조회, 개인화의 카테고리 상한 | [`specs/vector-similarity/vector-similarity-search.md`](specs/vector-similarity/vector-similarity-search.md) |
 | 행동 로그 → 취향 벡터 계산 규칙 | [`specs/taste-vector/taste-vector-pipeline.md`](specs/taste-vector/taste-vector-pipeline.md) · 예시 [`EMBEDDING_EXAMPLE.md`](EMBEDDING_EXAMPLE.md) |
 | 레시피 검색은 현재 판매 중인 장바구니 식품의 원상품명·분류·제공된 설명으로 `recipe`의 재료표를 찾아 최대 3편을 읽는다. 레시피에서 뽑은 부족 재료로 판매 상품명을 검색하고, 모델이 고른 후보의 ID와 인용을 서버가 대조해 카드를 붙인다. | [장바구니 추천 계약](specs/cart-recipe/recipe-retrieval-evaluation.md) |
 

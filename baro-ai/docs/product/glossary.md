@@ -19,7 +19,7 @@ baro-ai 코드·문서에서 반복해서 쓰는 도메인 용어의 SSOT. 같�
 | 카테고리 코드 | 고객이 같이 찾아볼 상품을 묶는 쇼핑 분류의 코드. 쇼핑 상품과 ES 검색 문서가 같은 하위 카테고리를 참조한다. | [실데이터 적재기](../../scripts/cartrecipe/prepare_catalog.py) |
 | dense_vector | Elasticsearch 벡터 필드 타입. baro-ai는 768차원 고정(2026-09-07 이전 1536) | `ProductDocument.vector` |
 | 코사인 유사도 | 두 벡터의 방향 유사도(−1~1). 벡터 후보 조회의 정렬 기준 | ES `script_score(cosineSimilarity)` |
-| topK | 추천 API가 최종 반환하는 개수. 후보는 이보다 넉넉히 가져온 뒤 카테고리 상한으로 줄인다(값: [`vector-similarity` 스펙](../specs/vector-similarity/vector-similarity-search.md) 비즈니스 규칙) | `RecommendationController` |
+| topK | 추천 API가 최종 반환하는 개수. 상세는 이 수만큼 조회하고, 개인화는 더 많은 후보 중에서 고른다(값: [`vector-similarity` 스펙](../specs/vector-similarity/vector-similarity-search.md) 비즈니스 규칙) | `RecommendationController` |
 | `X-User-Id` | 레시피 GET·채팅 POST에 필수인 사용자 헤더다. 개인화 GET은 헤더가 있으면 경로 ID와 대조한다. | [클라이언트 전제](platform.md) |
 | Sentiment · 베스트 리뷰 | review 도메인(팀원 소유) 용어 — `POSITIVE`/`NEGATIVE`/`MIXED`, 매일 배치로 갱신되는 대표 리뷰 목록 | `Sentiment.java`, `BestReviewListDocument` |
 
@@ -55,9 +55,9 @@ baro-ai 코드·문서에서 반복해서 쓰는 도메인 용어의 SSOT. 같�
 | 용어 | 의미 | 코드/문서 근거 |
 |------|------|-----------------|
 | 상품 벡터 | 상품명을 Gemini `gemini-embedding-001`로 임베딩한 768차원 벡터. 실패 시 `null` | `ProductEmbeddingService`, `ProductDocument.vector` |
-| 후보 규모 | 고르기 전에 ES에서 가져오는 상품 수. `topK`의 3배다(값: `vector-similarity` 스펙 비즈니스 규칙) | `candidateSize` |
-| 카테고리 상한 | 유사도 순서를 지키면서 같은 카테고리를 최대 2개까지만 추천에 담는 규칙. 모자라면 상한을 풀어 개수를 채운다. 2026-09-09 이전에는 max-min 다양화(서로 가장 먼 것을 고르는 greedy)를 썼다 | `VectorRecommendPipeline.selectWithCategorySpread` |
-| 추천 공통 경로 | 기준 벡터 하나로 후보 조회 → 카테고리 상한 고르기 → 응답 변환까지 수행하는 경로. 유사 상품·개인화 추천이 함께 쓴다 | `VectorRecommendPipeline.recommend` |
+| 후보 규모 | 고르기 전에 ES에서 가져오는 상품 수. 상세는 `topK`, 개인화는 `topK`의 3배다(값: `vector-similarity` 스펙 비즈니스 규칙) | `candidateSize` |
+| 카테고리 상한 | 개인화에서 유사도 순서를 지키면서 같은 카테고리를 최대 2개까지만 추천에 담는 규칙. 모자라면 상한을 풀어 개수를 채운다. 2026-09-09 이전에는 max-min 다양화(서로 가장 먼 것을 고르는 greedy)를 썼다 | `VectorRecommendPipeline.selectWithCategorySpread` |
+| 개인화 후보 선택 | 사용자 취향 벡터로 검색한 후보에 카테고리 상한을 적용하고 응답으로 변환한다 | `VectorRecommendPipeline.recommend` |
 | script_score 벡터 검색 | 필터를 통과한 문서 전부의 코사인을 계산하는 방식. HNSW 근사 검색(native `knn`)을 쓰지 않는다 | `VectorProductSearchService` |
 
 ## 키워드 검색 (`keyword-search`)
