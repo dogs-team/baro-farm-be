@@ -17,7 +17,8 @@ import org.springframework.web.bind.annotation.RequestParam;
  *
  * <p>{@code contextId}를 따로 주는 이유는 같은 서비스({@code shopping-service})를 부르는 클라이언트가
  * 이미 있기 때문입니다(장바구니). 이름이 같으면 Spring이 빈을 하나로 보고 거부합니다.
- * 타임아웃은 두 클라이언트가 같은 설정을 공유합니다(`spring.cloud.openfeign.client.config.shopping-service`).
+ * 대신 Feign은 주소·타임아웃을 {@code contextId}로 찾으므로 설정 키도 따로 둡니다
+ * (`spring.cloud.openfeign.client.config.productCatalogClient`, 값은 `shopping-service`와 같게 유지).
  */
 @FeignClient(name = "shopping-service", contextId = "productCatalogClient", path = "/api/v1/products")
 public interface ProductCatalogClient {

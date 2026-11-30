@@ -8,10 +8,9 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
 
 /**
- * Gemini LLM을 호출하여 사용자가 보유한 장바구니 식재료로 만들 수 있는 레시피를 생성하는 생성기입니다.
+ * 과거 자유 생성 방식의 평가 기준선. 기존 프롬프트와 테스트 재현에 사용하며 서비스 빈으로 등록하지 않는다.
  * 응답은 배열 형태를 유지하되(빈 이름 방어) 프롬프트는 후보 1개만 요구하고, 이 클래스는 그중
  * 이름이 채워진 첫 번째 것을 골라 {@link Optional}로 돌려줍니다.
  *
@@ -24,7 +23,6 @@ import org.springframework.stereotype.Service;
  * 서버({@link CandidateRecipePlan#from})가 보유 재료 목록과 대조하여 계산합니다.
  */
 @Slf4j
-@Service
 @RequiredArgsConstructor
 public class RecipeCandidateGenerator {
 

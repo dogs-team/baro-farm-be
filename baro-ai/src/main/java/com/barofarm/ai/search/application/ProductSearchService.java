@@ -72,28 +72,29 @@ public class ProductSearchService {
      * @param sizePerKeyword 키워드당 최대 상품 수 (1~100)
      * @return 요청한 키워드 순서와 1:1로 대응하는 상품 목록의 목록
      */
-    public List<List<ProductSummaryResponse>> searchByKeywords(List<String> keywords, int sizePerKeyword) {
+    public List<List<ProductDocument>> searchPurchaseCandidates(List<String> keywords, int sizePerKeyword) {
         if (keywords == null || keywords.isEmpty()) {
             return List.of();
         }
         Pageable pageable = toPageable(0, sizePerKeyword);
 
         List<NativeQuery> queries = keywords.stream()
-            .map(keyword -> ProductQueryFactory.buildIngredientQuery(keyword, pageable))
+            .map(keyword -> ProductQueryFactory.purchaseCandidates(keyword, pageable))
             .toList();
 
         List<SearchHits<ProductDocument>> hitsPerKeyword = operations.multiSearch(queries, ProductDocument.class);
         if (hitsPerKeyword.size() != keywords.size()) {
             log.warn("multi-search 결과 수({})가 키워드 수({})와 달라 순서를 믿을 수 없어 전부 빈 결과로 돌립니다. keywords={}",
                 hitsPerKeyword.size(), keywords.size(), keywords);
-            return keywords.stream().map(k -> List.<ProductSummaryResponse>of()).toList();
+            return keywords.stream().map(k -> List.<ProductDocument>of()).toList();
         }
 
-        return hitsPerKeyword.stream().map(this::toResponses).toList();
+        return hitsPerKeyword.stream().map(hits -> hits.getSearchHits().stream()
+            .map(hit -> hit.getContent()).filter(ProductDocument::isPurchasableFood).toList()).toList();
     }
 
     /**
-     * 상품 ID 목록으로 상품 문서를 한 번에 읽습니다. 레시피 추천이 장바구니 상품의 재료 표준명을 읽을 때 씁니다.
+     * 상품 ID 목록으로 상품 문서를 한 번에 읽습니다. 레시피 추천이 장바구니 상품의 이름·분류·판매 상태를 읽을 때 씁니다.
      *
      * 벡터는 받지 않습니다 — 부르는 쪽이 쓰지 않는데 문서당 약 10KB가 붙기 때문입니다. 상품 인덱스에 질의하는
      * 코드를 이 클래스 하나로 모으려고 여기 둡니다. 예전에는 레시피 추천이 ElasticsearchOperations를 직접

@@ -6,7 +6,7 @@ import java.util.UUID;
 /**
  * `baro-shopping`의 상품 목록 응답 중 색인에 필요한 필드만 담습니다.
  *
- * <p>원본은 `baro-shopping`의 `product.application.dto.ProductDetailInfo`이며 판매자·설명·이미지·재고 옵션·
+ * <p>원본은 `baro-shopping`의 `product.application.dto.ProductDetailInfo`이며 판매자·이미지·재고 옵션·
  * 리뷰 요약도 함께 보냅니다. 색인은 검색·추천에 쓰는 값만 필요해서 옮겨 적지 않았습니다 — Jackson이 모르는
  * 필드를 무시하도록 돼 있어 수신에 지장이 없고, 쓰지도 않는 필드를 옮겨 적으면 상류가 바뀔 때 이쪽까지
  * 같이 고쳐야 하는 것처럼 보이기 때문입니다.
@@ -23,5 +23,6 @@ public record CatalogProduct(
     String categoryName,
     Long price,
     String productStatus,
-    LocalDateTime updatedAt
+    LocalDateTime updatedAt,
+    String description
 ) { }

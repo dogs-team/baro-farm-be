@@ -4,7 +4,6 @@ import com.barofarm.ai.embedding.application.ProductEmbeddingService;
 import com.barofarm.ai.search.application.dto.product.ProductIndexRequest;
 import com.barofarm.ai.search.domain.ProductDocument;
 import com.barofarm.ai.search.infrastructure.elasticsearch.ProductSearchRepository;
-import com.barofarm.ai.search.infrastructure.llm.ProductIngredientNormalizer;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Instant;
@@ -27,17 +26,8 @@ import org.springframework.stereotype.Service;
  * 있었습니다 — 자동완성에는 뜨는데 검색에는 없는 상품이 남을 수 있었다는 뜻입니다. 자동완성을
  * 상품 문서의 `productName.ac` 서브필드로 옮겨 그 경우를 없앴습니다.
  *
- * <p><b>바뀐 것만 다시 만듭니다.</b> 가격·재고처럼 무거운 값의 입력이 아닌 것만 바뀐 수정 이벤트에서는
- * 이미 색인된 값을 그대로 옮겨 씁니다. 그전에는 가격이 100원 바뀔 때마다 임베딩 1회와 LLM 1회를
- * 다시 불렀고, 그게 색인 처리량과 Gemini 한도를 동시에 갉아먹고 있었습니다.
- *
- * <p>두 값의 재사용 조건이 다릅니다 — <b>입력이 다르기 때문입니다.</b> 임베딩은 상품명만 보고 만들어지므로
- * 이름이 같으면 재사용합니다. 재료명은 상품명과 카테고리를 함께 보고 뽑으므로 <b>카테고리까지 같아야</b>
- * 재사용합니다. 둘을 한 조건으로 묶으면 카테고리 오분류를 정정한 이벤트에서 옛 재료명이 그대로 남습니다.
- *
- * <p>상품은 묶음으로 색인합니다(2026-09-06, 감사 keyword-search/002 A-1). 임베딩은 묶음당 API 1회,
- * ES 저장은 `saveAll` 1회(bulk)입니다. 재료명 LLM 호출만 상품마다 1회로 남아 있습니다 — 프롬프트를
- * 여러 상품용으로 바꾸면 골든셋 측정(cart-recipe/004, 17/17)이 무효가 되어 별도 라운드로 미뤘습니다.
+ * <p>상품명으로 만든 임베딩은 이름이 그대로면 재사용한다. 재료 해석은 장바구니 추천을
+ * 요청할 때 수행한다. 도매 원본의 품목과 구매용 이름은 판매 정보가 같을 때 이어받는다.
  */
 @Slf4j
 @Service
@@ -49,10 +39,7 @@ public class ProductIndexService {
     /** 상품명 텍스트 기반 768차원 dense_vector 임베딩 생성 서비스 */
     private final ProductEmbeddingService productEmbeddingService;
 
-    /** 상품명 및 카테고리로부터 요리 재료 표준명을 추출하는 LLM 정규화 컴포넌트 */
-    private final ProductIngredientNormalizer ingredientNormalizer;
-
-    /** 색인 시 무거운 값(임베딩·재료명)을 재사용했는지 새로 만들었는지 세는 지표 */
+    /** 색인할 때 상품 벡터를 재사용했는지 새로 만들었는지 세는 지표 */
     private final MeterRegistry meterRegistry;
 
     // @RequiredArgsConstructor를 쓰지 않는 이유: 지표 태그가 호출마다 달라져 필드로 미리 만들어 둘 수 없고,
@@ -60,12 +47,10 @@ public class ProductIndexService {
     public ProductIndexService(
         ProductSearchRepository repository,
         ProductEmbeddingService productEmbeddingService,
-        ProductIngredientNormalizer ingredientNormalizer,
         MeterRegistry meterRegistry
     ) {
         this.repository = repository;
         this.productEmbeddingService = productEmbeddingService;
-        this.ingredientNormalizer = ingredientNormalizer;
         this.meterRegistry = meterRegistry;
     }
 
@@ -77,7 +62,7 @@ public class ProductIndexService {
         Counter.builder("product.index.enrichment")
             .tag("kind", kind)
             .tag("result", reused ? "reused" : "recomputed")
-            .description("색인 시 임베딩·재료명을 재사용했는지 새로 만들었는지")
+            .description("색인 시 상품 벡터를 재사용했는지 새로 만들었는지")
             .register(meterRegistry)
             .increment();
     }
@@ -95,7 +80,7 @@ public class ProductIndexService {
         }
 
         // [1단계: 이미 색인된 문서를 읽어 무엇이 바뀌었는지 본다]
-        // 입력이 그대로면 무거운 값을 다시 만들 필요가 없다 — 무엇이 "입력"인지는 값마다 다르다(아래 두 판정 메서드).
+        // 원상품명이 바뀌었거나 기존 벡터가 없을 때만 임베딩한다.
         Map<UUID, ProductDocument> indexed = loadIndexed(requests);
 
         // [2단계: 상품명이 바뀐(혹은 벡터가 비어 있는) 상품만 골라 임베딩을 묶음으로 만든다]
@@ -108,7 +93,7 @@ public class ProductIndexService {
 
         Map<Integer, float[]> freshVectors = embedChanged(requests, toEmbed);
 
-        // [3단계: 상품 문서 조립 — 재료명은 바뀐 상품만 LLM으로 다시 뽑는다]
+        // [3단계: 상품 문서 조립 — 검증했던 판매 품목은 같은 상품에만 보존한다]
         List<ProductDocument> docs = new ArrayList<>(requests.size());
         for (int i = 0; i < requests.size(); i++) {
             ProductIndexRequest request = requests.get(i);
@@ -126,24 +111,12 @@ public class ProductIndexService {
                 countEnrichment("embedding", false);
             }
 
-            String ingredientName;
-            if (canReuseIngredientName(request, previous)) {
-                ingredientName = previous.getIngredientName();
-                countEnrichment("ingredient_name", true);
-            } else {
-                // 레시피 추천 시점마다 LLM을 호출하는 오버헤드를 없애기 위해, 색인 시점에 상품명과 카테고리로부터
-                // 표준 재료명을 1회 추출하여 문서에 함께 저장합니다. (추출 실패 시 빈 문자열 반환)
-                ingredientName =
-                    ingredientNormalizer.normalize(request.productName(), request.productCategoryName());
-                countEnrichment("ingredient_name", false);
-            }
-
             // 정렬 2순위인 updatedAt에는 이벤트가 실어 보낸 값을 그대로 씁니다. 색인 시각을 넣으면
-            // 임베딩·재료명 호출에 걸린 시간만큼 상품마다 제각각 밀려 순서가 흔들립니다.
+            // 임베딩 호출에 걸린 시간만큼 상품마다 제각각 밀려 순서가 흔들립니다.
             // 다만 이 값은 baro-shopping이 이벤트를 내보낸 시각이지 상품이 바뀐 시각은 아닙니다.
             Instant updatedAt = request.updatedAt() != null ? request.updatedAt() : Instant.now();
 
-            docs.add(new ProductDocument(
+            ProductDocument document = new ProductDocument(
                 request.productId(),
                 request.productName(),
                 request.productCategoryId(),
@@ -152,8 +125,10 @@ public class ProductIndexService {
                 request.price(),
                 request.status(),
                 updatedAt,
-                ingredientName,
-                vector));
+                request.description(),
+                vector);
+            document.retainSourceFrom(previous);
+            docs.add(document);
         }
 
         // [4단계: bulk 저장 — 상품 수와 무관하게 왕복 1회]
@@ -164,17 +139,12 @@ public class ProductIndexService {
 
     /**
      * 이번 묶음의 상품 ID로 이미 색인된 문서를 한 번에 읽습니다.
-     * 조회가 실패해도 색인은 계속합니다 — 최악의 경우 전부 다시 만들 뿐 결과는 같기 때문입니다.
+     * 이 조회가 실패하면 쓰기 전에 멈춘다. 가격 변경 이벤트만으로 기존 출처를 복원할 수 없기 때문이다.
      */
     private Map<UUID, ProductDocument> loadIndexed(List<ProductIndexRequest> requests) {
         List<UUID> ids = requests.stream().map(ProductIndexRequest::productId).distinct().toList();
         Map<UUID, ProductDocument> indexed = new HashMap<>();
-        try {
-            repository.findAllById(ids).forEach(doc -> indexed.put(doc.getProductId(), doc));
-        } catch (Exception e) {
-            log.warn("색인된 상품을 읽지 못해 이번 묶음은 전부 새로 만듭니다: {}", e.getMessage());
-            return Map.of();
-        }
+        repository.findAllById(ids).forEach(doc -> indexed.put(doc.getProductId(), doc));
         return indexed;
     }
 
@@ -190,23 +160,6 @@ public class ProductIndexService {
             && request.productName().equals(previous.getProductName())
             && previous.getVector() != null
             && previous.getVector().length > 0;
-    }
-
-    /**
-     * 이미 뽑아 둔 재료명을 그대로 써도 되는지 판정합니다.
-     *
-     * <p>임베딩과 달리 **카테고리명까지 같아야** 합니다. 재료명 추출은 상품명과 카테고리를 함께 넘겨 받고
-     * 카테고리를 애매한 상품명을 좁히는 힌트로 쓰기 때문입니다({@code ProductIngredientNormalizer}).
-     * 이름은 그대로인데 카테고리만 바뀌는 이벤트(오분류 정정 등)에서 이름만 보고 재사용하면, 옛 카테고리로
-     * 뽑은 재료명이 그대로 남고 이름이 바뀌기 전까지 영영 다시 계산되지 않습니다.
-     */
-    private boolean canReuseIngredientName(ProductIndexRequest request, ProductDocument previous) {
-        return previous != null
-            && request.productName() != null
-            && request.productName().equals(previous.getProductName())
-            && java.util.Objects.equals(request.productCategoryName(), previous.getProductCategoryName())
-            && previous.getIngredientName() != null
-            && !previous.getIngredientName().isBlank();
     }
 
     /**

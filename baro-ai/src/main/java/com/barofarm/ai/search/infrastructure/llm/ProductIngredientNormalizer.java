@@ -4,18 +4,16 @@ import com.barofarm.ai.common.llm.LlmCallKind;
 import com.barofarm.ai.common.llm.LlmGateway;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
 
 /**
- * 상품명에서 요리 재료명을 뽑아 {@code ProductDocument.ingredientName}에 넣을 값을 만든다.
- * 색인 시점(Kafka 상품 이벤트)에만 호출되며, 추천 요청 경로에서는 호출하지 않는다.
+ * 옛 상품 색인의 재료명 추출 프롬프트와 결과를 재현한다.
+ * 과거 색인 단계의 재료명 추출을 평가 도구에서 재현하기 위한 기준선이다. 서비스 빈으로 등록하지 않는다.
  * 근거: docs/decisions/002-ingredient-name-at-index-time.md
  *
  * <p>호출 자체(타임아웃·재시도·구조화 출력·지표)는 {@link LlmGateway}가 맡는다. 이 클래스가 정하는 것은
  * 프롬프트 문구와 빈 값의 의미뿐이다.
  */
 @Slf4j
-@Component
 @RequiredArgsConstructor
 public class ProductIngredientNormalizer {
 

@@ -26,4 +26,5 @@ public record ProductIndexRequest(
     String productCategoryName,
     Long price,
     String status,
-    Instant updatedAt) {}
+    Instant updatedAt,
+    String description) {}

@@ -8,6 +8,11 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Semaphore;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.ai.chat.metadata.EmptyUsage;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.converter.BeanOutputConverter;
 import org.springframework.ai.google.genai.GoogleGenAiChatOptions;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -136,13 +141,25 @@ public class LlmGateway {
             options.temperature(temperature);
         }
 
-        String json = client.prompt()
+        long started = System.nanoTime();
+        ChatResponse response = client.prompt()
             .options(options.build())
-            .user(u -> u.text(prompt))
+            // 이미 완성된 메시지를 전달해 JSON 예시와 판매명이 템플릿 치환을 거치지 않게 한다.
+            .messages(new UserMessage(prompt))
             .call()
-            .content();
+            .chatResponse();
 
-        return Optional.ofNullable(converter.convert(json));
+        if (log.isDebugEnabled() && client == interactiveChatClient && response != null) {
+            var metadata = response.getMetadata();
+            var usage = metadata == null ? null : metadata.getUsage();
+            boolean provided = usage != null && !(usage instanceof EmptyUsage);
+            log.debug("recipe.model type={} model={} promptTokens={} completionTokens={} totalTokens={} elapsedMs={}",
+                responseType.getSimpleName(), metadata == null ? null : metadata.getModel(),
+                provided ? usage.getPromptTokens() : null, provided ? usage.getCompletionTokens() : null,
+                provided ? usage.getTotalTokens() : null, (System.nanoTime() - started) / 1_000_000);
+        }
+        return Optional.ofNullable(response).map(ChatResponse::getResult).map(Generation::getOutput)
+            .map(AssistantMessage::getText).map(converter::convert);
     }
 
     @SuppressWarnings("unchecked")
@@ -164,9 +181,36 @@ public class LlmGateway {
             return result;
         } catch (RuntimeException e) {
             record(kind, "failed", System.nanoTime() - startedAt);
-            log.warn("LLM 호출 실패 ({}): {}", responseType.getSimpleName(), e.getMessage(), e);
+            if (kind == LlmCallKind.INTERACTIVE) {
+                log.warn("LLM 호출 실패 ({}) category={} elapsedMs={}", responseType.getSimpleName(),
+                    failureCategory(e), (System.nanoTime() - startedAt) / 1_000_000);
+            } else {
+                log.warn("LLM 호출 실패 ({})", responseType.getSimpleName(), e);
+            }
             return Optional.empty();
         }
+    }
+
+    /** 공급자의 원문 오류에는 요청 내용이 포함될 수 있어 측정용 분류만 기록한다. */
+    private static String failureCategory(Throwable error) {
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            if (cause instanceof com.google.genai.errors.ApiException api) {
+                if (api.code() == 429) {
+                    String message = String.valueOf(api.message()).toLowerCase(java.util.Locale.ROOT);
+                    return message.contains("perday") ? "resource_exhausted_daily"
+                        : message.contains("perminute") ? "resource_exhausted_minute" : "resource_exhausted";
+                }
+                return "provider_" + api.code();
+            }
+            if (cause instanceof java.io.InterruptedIOException
+                || cause instanceof java.util.concurrent.TimeoutException) {
+                return "timeout";
+            }
+            if (cause instanceof com.fasterxml.jackson.core.JsonProcessingException) {
+                return "jsonprocessingexception";
+            }
+        }
+        return error.getClass().getSimpleName();
     }
 
     private void record(LlmCallKind kind, String outcome, long elapsedNanos) {

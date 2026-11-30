@@ -132,6 +132,7 @@ public class ProductEventConsumer {
             data.productCategoryName(),
             data.price(),
             data.status(),
-            data.updatedAt());
+            data.updatedAt(),
+            null);
     }
 }

@@ -1,10 +1,8 @@
 package com.barofarm.ai.search.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyIterable;
 import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -12,13 +10,14 @@ import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.json.jackson.JacksonJsonpMapper;
 import co.elastic.clients.transport.rest_client.RestClientTransport;
 import com.barofarm.ai.embedding.application.ProductEmbeddingService;
+import com.barofarm.ai.recommend.domain.RecipeSource;
+import com.barofarm.ai.recommend.infrastructure.elasticsearch.RecipeSourceSearch;
 import com.barofarm.ai.search.application.dto.product.ProductAutoCompleteResponse;
 import com.barofarm.ai.search.application.dto.product.ProductIndexRequest;
 import com.barofarm.ai.search.application.dto.product.ProductSearchRequest;
 import com.barofarm.ai.search.application.dto.product.ProductSummaryResponse;
 import com.barofarm.ai.search.domain.ProductDocument;
 import com.barofarm.ai.search.infrastructure.elasticsearch.ProductSearchRepository;
-import com.barofarm.ai.search.infrastructure.llm.ProductIngredientNormalizer;
 import com.barofarm.dto.CustomPage;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.nio.file.Path;
@@ -37,6 +36,7 @@ import org.springframework.data.elasticsearch.client.elc.ElasticsearchTemplate;
 import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
 import org.springframework.data.elasticsearch.core.convert.ElasticsearchCustomConversions;
 import org.springframework.data.elasticsearch.core.convert.MappingElasticsearchConverter;
+import org.springframework.data.elasticsearch.core.document.Document;
 import org.springframework.data.elasticsearch.core.mapping.SimpleElasticsearchMappingContext;
 import org.testcontainers.elasticsearch.ElasticsearchContainer;
 import org.testcontainers.images.builder.ImageFromDockerfile;
@@ -127,8 +127,6 @@ class ProductIndexAndSearchIntegrationTest {
         indexOps.createWithMapping();
 
         ProductEmbeddingService embeddingService = mock(ProductEmbeddingService.class);
-        ProductIngredientNormalizer normalizer = mock(ProductIngredientNormalizer.class);
-        when(normalizer.normalize(anyString(), any())).thenReturn("재료");
         when(embeddingService.embedProducts(anyList())).thenAnswer(invocation -> {
             List<String> names = invocation.getArgument(0);
             List<float[]> vectors = new ArrayList<>();
@@ -141,7 +139,7 @@ class ProductIndexAndSearchIntegrationTest {
         // 색인 서비스가 실제로 쓰는 저장소 메서드 둘만 같은 템플릿으로 넘겨 준다. Spring 컨텍스트를 띄우지
         // 않는 이유는 여기서 보려는 것이 빈 배선이 아니라 매핑과 쿼리이기 때문이다.
         indexService = new ProductIndexService(
-            templateBackedRepository(), embeddingService, normalizer, new SimpleMeterRegistry());
+            templateBackedRepository(), embeddingService, new SimpleMeterRegistry());
         searchService = new ProductSearchService(operations);
         autocompleteService = new ProductAutocompleteService(operations);
         vectorSearchService = new VectorProductSearchService(operations, new SimpleMeterRegistry());
@@ -202,13 +200,85 @@ class ProductIndexAndSearchIntegrationTest {
         assertThat(candidates.get(0).getVector()).isNull();
     }
 
+    @Test
+    @DisplayName("구매 후보는 판매 식품 중 원상품명이 맞는 상품을 찾고 비식품은 후보 개수에서 제외한다")
+    void purchaseCandidatesSearchFoodProductTitles() {
+        indexService.indexProducts(List.of(
+            new ProductIndexRequest(UUID.randomUUID(), "새우젓", UUID.randomUUID(), "FLOWER", "생화",
+                3000L, "ON_SALE", Instant.now(), null),
+            new ProductIndexRequest(UUID.randomUUID(), "새우젓", UUID.randomUUID(), "FISH", "젓갈",
+                3000L, "SOLD_OUT", Instant.now(), null),
+            new ProductIndexRequest(UUID.randomUUID(), "[강경] 저염 새우젓 500g", UUID.randomUUID(), "FISH", "젓갈",
+                5000L, "ON_SALE", Instant.now(), null)));
+        refresh();
+
+        assertThat(searchService.searchPurchaseCandidates(List.of("새우젓"), 1))
+            .singleElement()
+            .satisfies(products -> assertThat(products)
+                .extracting(ProductDocument::getProductName)
+                .containsExactly("[강경] 저염 새우젓 500g"));
+    }
+
+    @Test
+    @DisplayName("레시피는 재료 종류 수로 정렬하고, 제외 재료를 적용한 뒤 전체에서 세 편까지 고른다")
+    void recipeSourcesRankDistinctTermsAndExcludeBeforeLimiting() {
+        var indexOps = operations.indexOps(RecipeSource.class);
+        indexOps.create();
+        indexOps.putMapping(Document.parse("""
+            {"properties":{"recipeId":{"type":"keyword"},
+                           "title":{"type":"text","analyzer":"nori"},
+                           "ingredientsText":{"type":"text","analyzer":"nori"},
+                           "steps":{"type":"text","analyzer":"nori"}}}
+            """));
+        var a = recipe("A", "감자 요리", "소금 1g");
+        var noServings = new RecipeSource("0", "고구마 요리", "고구마 200g", List.of("끓인다."),
+            "https://example.org/recipes/0", "테스트 출처", "mfds", "02", 1, null, null);
+        var onionInStep = new RecipeSource("1", "감자 요리", "감자 100g", List.of("양파를 다진다."),
+            "https://example.org/recipes/1", "테스트 출처", "mfds", "02", 2, null, null);
+        operations.save(List.of(noServings, onionInStep, a, recipe("B", "감자 요리", "감자 100g"),
+            recipe("C", "구이", "감자 50g"), recipe("D", "찜", "감자 150g"),
+            recipe("02", "배추 두부 요리", "배추 200g"), recipe("W", "곁들임", "배추 10g, 두부 30g"),
+            recipe("X", "양파 요리", "감자 100g, 양파 1개"),
+            recipe("Y", "양파 요리", "감자 100g, 양파 1개"),
+            recipe("Z", "양파 요리", "감자 100g, 양파 1개")));
+        indexOps.refresh();
+        var sources = new RecipeSourceSearch(operations);
+
+        assertThat(sources.search(List.of("감자", " 감자 ", "양파"), List.of()))
+            .extracting(RecipeSource::recipeId).containsExactly("X", "Y", "Z");
+        assertThat(sources.search(List.of("감자", "양파"), List.of("양파")))
+            .extracting(RecipeSource::recipeId).containsExactly("B", "C", "D");
+        assertThat(sources.search(List.of("감자", " 감자 ", "고구마"), List.of()))
+            .extracting(RecipeSource::recipeId).containsExactly("0", "1", "B");
+        assertThat(sources.search(List.of("배추", "두부"), List.of()))
+            .extracting(RecipeSource::recipeId).containsExactly("W", "02");
+        assertThat(sources.search(List.of("배추"), List.of(), List.of("두부")))
+            .extracting(RecipeSource::recipeId).containsExactly("W");
+        assertThat(sources.search(List.of("감자"), List.of(), List.of("두부"))).isEmpty();
+        assertThat(sources.search(List.of("미나리"), List.of())).isEmpty();
+        assertThat(sources.search(List.of("양파"), List.of("양파"))).isEmpty();
+        assertThat(sources.search(List.of("감자", "양파"), List.of(), List.of(), "X"))
+            .extracting(RecipeSource::recipeId).containsExactly("Y", "Z", "1");
+        assertThat(sources.search(List.of("감자", "양파"), List.of("양파"), List.of("감자"), "B"))
+            .extracting(RecipeSource::recipeId).containsExactly("C", "D");
+        assertThat(sources.findById("A")).contains(a);
+        assertThat(sources.findById("0")).contains(noServings);
+        assertThat(sources.findById("없는-ID")).isEmpty();
+    }
+
+    /** 상품 문서와 별개인 테스트 컨테이너 레시피 색인에 원문을 넣는다. */
+    private static RecipeSource recipe(String id, String title, String ingredientsText) {
+        return new RecipeSource(id, title, ingredientsText, List.of("재료를 씻는다.", "끓인다."),
+            "https://example.org/recipes/" + id, "테스트 출처", "forest", "01", 1, 2, "조리 팁");
+    }
+
     private void refresh() {
         operations.indexOps(ProductDocument.class).refresh();
     }
 
     private static ProductIndexRequest product(String name, String status) {
         return new ProductIndexRequest(
-            UUID.randomUUID(), name, UUID.randomUUID(), "AGRI_X", "과일", 1000L, status, Instant.now());
+            UUID.randomUUID(), name, UUID.randomUUID(), "AGRI_X", "과일", 1000L, status, Instant.now(), null);
     }
 
     /**

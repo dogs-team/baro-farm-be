@@ -108,7 +108,9 @@ public class ProductReindexService {
             product.categoryName(),
             product.price(),
             product.productStatus(),
-            product.updatedAt() == null ? null : product.updatedAt().atZone(ZoneId.systemDefault()).toInstant());
+            product.updatedAt() == null ? null : product.updatedAt().atZone(ZoneId.systemDefault()).toInstant(),
+            product.description() == null || product.description().matches("로컬 개발용 도매 자료 등록 행 [0-9]+")
+                ? null : product.description());
     }
 
     /**

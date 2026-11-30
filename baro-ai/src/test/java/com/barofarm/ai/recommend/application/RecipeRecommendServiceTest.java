@@ -1,182 +1,259 @@
 package com.barofarm.ai.recommend.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.barofarm.ai.common.exception.GlobalExceptionHandler;
 import com.barofarm.ai.recommend.application.dto.RecipeRecommendReason;
-import com.barofarm.ai.recommend.application.dto.RecipeRecommendResponse;
-import com.barofarm.ai.recommend.domain.CandidateRecipePlan;
+import com.barofarm.ai.recommend.domain.RecipeSource;
 import com.barofarm.ai.recommend.infrastructure.client.CartClient;
 import com.barofarm.ai.recommend.infrastructure.client.dto.CartInfo;
 import com.barofarm.ai.recommend.infrastructure.client.dto.CartItemInfo;
-import com.barofarm.ai.recommend.infrastructure.llm.RecipeCandidateGenerator;
+import com.barofarm.ai.recommend.infrastructure.elasticsearch.RecipeSourceSearch;
+import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding;
+import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.CartProduct;
+import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.Choice;
+import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.EvidenceField;
+import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.Ingredient;
+import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.IngredientState;
+import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.Intent;
+import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.Interpretation;
+import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.Item;
+import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.ItemState;
+import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.Status;
+import com.barofarm.ai.recommend.presentation.RecommendationController;
 import com.barofarm.ai.search.application.ProductSearchService;
 import com.barofarm.ai.search.application.dto.product.ProductSummaryResponse;
 import com.barofarm.ai.search.domain.ProductDocument;
 import com.barofarm.dto.ResponseDto;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-/**
- * 레시피를 만들지 못한 5가지 상황이 각각 다른 이유 코드로 나가는지, 정상 경로에서 부족 재료 상품 조회가
- * 한 번의 multi-search로 끝나는지 고정한다. 외부 의존(장바구니 Feign·ES·LLM)은 전부 mock이다.
- */
 class RecipeRecommendServiceTest {
+    private static final UUID USER = UUID.randomUUID();
+    private static final UUID POTATO = UUID.randomUUID();
+    private static final RecipeSource SOURCE = new RecipeSource("E:1", "감자국", "감자 1개, 새우젓 1큰술",
+        List.of("감자를 썬다.", "새우젓을 넣고 끓인다."), "https://example.org", "제공처", "expert", "hash", 1, null, null);
+    private final CartClient cart = mock(CartClient.class);
+    private final ProductSearchService products = mock(ProductSearchService.class);
+    private final RecipeGrounding grounding = mock(RecipeGrounding.class);
+    private final RecipeSourceSearch sources = mock(RecipeSourceSearch.class);
+    private final RecipeRecommendService service = new RecipeRecommendService(cart, products, grounding, sources,
+        new RecommendationMetrics(new SimpleMeterRegistry()));
+    private final List<CartProduct> actual = List.of(new CartProduct(POTATO.toString(), "감자 1kg", "감자·고구마", null));
+    private final Item potato = new Item(POTATO.toString(), ItemState.KNOWN, "감자", EvidenceField.NAME, "감자");
 
-    private static final UUID USER_ID = UUID.randomUUID();
-
-    private CartClient cartClient;
-    private ProductSearchService productSearchService;
-    private RecipeCandidateGenerator generator;
-    private RecipeRecommendService service;
-
-    @BeforeEach
-    void setUp() {
-        cartClient = mock(CartClient.class);
-        productSearchService = mock(ProductSearchService.class);
-        generator = mock(RecipeCandidateGenerator.class);
-
-        service = new RecipeRecommendService(cartClient, productSearchService, generator,
-            new RecommendationMetrics(new SimpleMeterRegistry()));
+    @Test
+    void invalidOrUnavailableCartSkipsModel() {
+        when(cart.getCart(USER)).thenReturn(ResponseDto.ok(null), ResponseDto.ok(new CartInfo(List.of(
+            new CartItemInfo(null, "감자"))))).thenThrow(new IllegalStateException("shopping down"));
+        assertThat(service.recommendFromCartWithMissing(USER).reason()).isEqualTo(RecipeRecommendReason.EMPTY_CART);
+        assertThat(service.recommendFromCartWithMissing(USER).reason()).isEqualTo(RecipeRecommendReason.NO_ELIGIBLE_ITEMS);
+        assertThat(service.recommendFromCartWithMissing(USER).reason()).isEqualTo(RecipeRecommendReason.UPSTREAM_ERROR);
+        verifyNoInteractions(products, sources, grounding);
     }
 
     @Test
-    @DisplayName("장바구니 서비스 호출이 실패하면 UPSTREAM_ERROR — 사용자 상태가 아니라 외부 장애다")
-    void upstreamFailure_isUpstreamError() {
-        when(cartClient.getCart(USER_ID)).thenThrow(new RuntimeException("connection refused"));
-
-        RecipeRecommendResponse response = service.recommendFromCartWithMissing(USER_ID);
-
-        assertThat(response.reason()).isEqualTo(RecipeRecommendReason.UPSTREAM_ERROR);
-        assertThat(response.recipeName()).isEmpty();
-        verify(generator, never()).generateRecipe(anyList());
+    void noIdentifiedItemAndAllItemsExcludedSkipSecondCall() {
+        fillCart();
+        var msgs = List.of("감자 빼줘", "집에 두부 있어");
+        interpretation(Intent.RECOMMEND, msgs, List.of(new Item(POTATO.toString(), ItemState.UNKNOWN, "", EvidenceField.NONE, "")), List.of());
+        assertThat(service.recommend(USER, msgs, null).reason()).isEqualTo(RecipeRecommendReason.NO_IDENTIFIED_INGREDIENT);
+        interpretation(Intent.RECOMMEND, msgs, List.of(potato), List.of("감자"));
+        assertThat(service.recommend(USER, msgs, null).reason()).isEqualTo(RecipeRecommendReason.NO_CONDITION_MATCH);
+        verifyNoInteractions(sources);
+        verify(grounding, never()).choose(anyList(), anyList(), any(), anyList());
     }
 
     @Test
-    @DisplayName("장바구니가 없거나 비어 있으면 EMPTY_CART")
-    void emptyCart_isEmptyCart() {
-        when(cartClient.getCart(USER_ID)).thenReturn(ResponseDto.ok(new CartInfo(List.of())));
-
-        assertThat(service.recommendFromCartWithMissing(USER_ID).reason())
-            .isEqualTo(RecipeRecommendReason.EMPTY_CART);
-
-        when(cartClient.getCart(USER_ID)).thenReturn(ResponseDto.ok(null));
-
-        assertThat(service.recommendFromCartWithMissing(USER_ID).reason())
-            .isEqualTo(RecipeRecommendReason.EMPTY_CART);
+    void firstRecommendationUsesRawCartAndSourceEvenWithoutPriorIngredientIndex() {
+        fillCart();
+        var intent = interpretation(Intent.RECOMMEND, List.of(), List.of(potato), List.of());
+        when(sources.search(List.of("감자"), List.of(), List.of())).thenReturn(List.of(SOURCE));
+        when(grounding.choose(actual, List.of(), intent, List.of(SOURCE))).thenReturn(Optional.of(choice()));
+        var result = service.recommendFromCartWithMissing(USER);
+        assertThat(result.reason()).isEqualTo(RecipeRecommendReason.OK);
+        assertThat(result.source().recipeId()).isEqualTo(SOURCE.recipeId());
+        assertThat(result.ingredients()).isEqualTo(SOURCE.ingredientsText());
+        assertThat(result.evidenceSteps().get(0).text()).isEqualTo(SOURCE.steps().get(1));
+        assertThat(result.instructions()).contains("1. 감자를 썬다.", "2. 새우젓을 넣고 끓인다.");
+        assertThat(result.ownedIngredients()).containsExactly("감자");
+        assertThat(result.missingCoreIngredients()).isEmpty();
+        assertThat(result.ingredientMatches()).hasSize(2);
+        assertThat(result.missingRecommendations()).isEmpty();
+        verify(products).searchPurchaseCandidates(List.of("새우젓"), 2);
     }
 
     @Test
-    @DisplayName("상품 식별자가 없는 항목뿐이면 NO_ELIGIBLE_ITEMS — 조회할 대상이 없다")
-    void noIdentifiableItems_isNoEligibleItems() {
-        // 2026-09-09까지는 "제외 카테고리" 필터가 이 이유 코드를 내는 주된 경로였는데,
-        // 그 목록이 계속 비어 있어 죽은 분기였다. 지금 남은 도달 경로는 이것 하나다.
-        when(cartClient.getCart(USER_ID)).thenReturn(ResponseDto.ok(new CartInfo(List.of(
-            new CartItemInfo(null, "식별자 없는 상품")))));
-
-        assertThat(service.recommendFromCartWithMissing(USER_ID).reason())
-            .isEqualTo(RecipeRecommendReason.NO_ELIGIBLE_ITEMS);
-        verify(productSearchService, never()).findByIds(anyList());
+    void productMatchIsLinkedAndProductSearchFailurePreservesRecipe() {
+        fillCart();
+        var intent = interpretation(Intent.CURRENT_RECIPE, List.of("이 요리에는 뭐가 들어가?"), List.of(potato), List.of());
+        when(sources.findById(SOURCE.recipeId())).thenReturn(Optional.of(SOURCE));
+        when(grounding.choose(anyList(), anyList(), eq(intent), eq(List.of(SOURCE)))).thenReturn(Optional.of(choice()));
+        var sku = food(UUID.randomUUID(), "젓갈/새우젓", "젓갈");
+        when(grounding.confirmPurchases(anyList())).thenReturn(Map.of("m1", List.of(sku.getProductId().toString())));
+        when(products.searchPurchaseCandidates(List.of("새우젓"), 2)).thenReturn(List.of(List.of(sku)))
+            .thenThrow(new IllegalStateException("product ES down"));
+        var first = service.recommend(USER, List.of("이 요리에는 뭐가 들어가?"), SOURCE.recipeId());
+        assertThat(first.missingRecommendations().get(0).products()).containsExactly(ProductSummaryResponse.from(sku));
+        var retry = service.recommend(USER, List.of("이 요리에는 뭐가 들어가?"), SOURCE.recipeId());
+        assertThat(retry.source().recipeId()).isEqualTo(SOURCE.recipeId());
+        assertThat(retry.missingRecommendations()).isEmpty();
+        verify(sources, never()).search(anyList(), anyList(), anyList());
     }
 
     @Test
-    @DisplayName("상품 문서에 재료명이 없으면 INGREDIENTS_NOT_INDEXED — 재색인이 필요하다는 신호")
-    void noIngredientName_isNotIndexed() {
-        UUID productId = UUID.randomUUID();
-        when(cartClient.getCart(USER_ID)).thenReturn(ResponseDto.ok(new CartInfo(List.of(
-            new CartItemInfo(productId, "곰곰 대란 30구")))));
-        stubOwnedDocuments(document(productId, ""));
-
-        assertThat(service.recommendFromCartWithMissing(USER_ID).reason())
-            .isEqualTo(RecipeRecommendReason.INGREDIENTS_NOT_INDEXED);
-        verify(generator, never()).generateRecipe(anyList());
+    void noCandidateSkipsSecondCallAndBadModelAnswersAreDistinctFromNoMatch() {
+        fillCart();
+        var intent = interpretation(Intent.RECOMMEND, List.of(), List.of(potato), List.of());
+        when(sources.search(List.of("감자"), List.of(), List.of())).thenReturn(List.of(), List.of(SOURCE));
+        assertThat(service.recommendFromCartWithMissing(USER).reason()).isEqualTo(RecipeRecommendReason.NO_RECIPE_MATCH);
+        verify(grounding, never()).choose(anyList(), anyList(), any(), anyList());
+        when(grounding.choose(actual, List.of(), intent, List.of(SOURCE))).thenReturn(Optional.empty(),
+            Optional.of(new Choice(Status.NO_MATCH, "", List.of(), "", List.of())));
+        assertThat(service.recommendFromCartWithMissing(USER).reason()).isEqualTo(RecipeRecommendReason.GENERATION_FAILED);
+        assertThat(service.recommendFromCartWithMissing(USER).reason()).isEqualTo(RecipeRecommendReason.NO_CONDITION_MATCH);
     }
 
     @Test
-    @DisplayName("LLM이 레시피를 못 만들면 GENERATION_FAILED — 보유 재료는 채워서 돌려준다")
-    void generationFailed_keepsOwnedIngredients() {
-        UUID egg = UUID.randomUUID();
-        when(cartClient.getCart(USER_ID)).thenReturn(ResponseDto.ok(new CartInfo(List.of(
-            new CartItemInfo(egg, "곰곰 대란 30구")))));
-        stubOwnedDocuments(document(egg, "계란"));
-        when(generator.generateRecipe(anyList())).thenReturn(Optional.empty());
-
-        RecipeRecommendResponse response = service.recommendFromCartWithMissing(USER_ID);
-
-        assertThat(response.reason()).isEqualTo(RecipeRecommendReason.GENERATION_FAILED);
-        assertThat(response.ownedIngredients()).containsExactly("계란");
-        verify(productSearchService, never()).searchByKeywords(anyList(), anyInt());
+    void chatRequiresGatewayIdentity() throws Exception {
+        var controller = new RecommendationController(mock(PersonalizedRecommendService.class),
+            service, mock(SimilarProductRecommendService.class));
+        var mvc = MockMvcBuilders.standaloneSetup(controller).setControllerAdvice(new GlobalExceptionHandler())
+            .addPlaceholderValue("api.v1", "/api/v1").build();
+        String route = "/api/v1/recommendations/recipes/{id}/chat";
+        String body = "{\"messages\":[\"양파를 빼줘\"]}";
+        mvc.perform(post(route, USER).contentType("application/json").content(body)).andExpect(status().isBadRequest());
+        mvc.perform(post(route, USER).header("X-User-Id", UUID.randomUUID()).contentType("application/json").content(body))
+            .andExpect(status().isForbidden());
+        mvc.perform(post(route, USER).header("X-User-Id", USER).contentType("application/json").content("{\"messages\":[]}"))
+            .andExpect(status().isBadRequest());
+        verifyNoInteractions(cart);
     }
 
     @Test
-    @DisplayName("정상 경로 — OK, 부족 재료 전부를 한 번의 multi-search로 조회하고 상품이 있는 재료만 카드가 된다")
-    void happyPath_searchesMissingIngredientsOnce() {
-        UUID egg = UUID.randomUUID();
-        UUID zucchini = UUID.randomUUID();
-        when(cartClient.getCart(USER_ID)).thenReturn(ResponseDto.ok(new CartInfo(List.of(
-            new CartItemInfo(egg, "곰곰 대란 30구"),
-            new CartItemInfo(zucchini, "애호박 1개")))));
-        stubOwnedDocuments(document(egg, "계란"), document(zucchini, "애호박"));
+    void explicitRequestForAnotherDishExcludesTheDisplayedRecipeBeforeSelection() {
+        fillCart();
+        var previous = new RecipeSource("E:0", "감자볶음", "감자 1개", List.of("감자를 볶는다."),
+            "https://example.org/previous", "제공처", "expert", "hash", 0, null, null);
+        for (String request : List.of("양파 빼고 다른 요리 추천해 줘", "다른 레시피도 보여줘", "다른 메뉴는?")) {
+            var messages = List.of("프라이팬 없이", request);
+            // 모델이 직전 원문 질문으로 분류해도 명시적으로 다른 요리를 요청하면 새 후보를 찾는다.
+            Intent classification = request.endsWith("?") ? Intent.RECOMMEND : Intent.CURRENT_RECIPE;
+            var intent = interpretation(classification, messages, List.of(potato), List.of("양파"));
+            when(sources.findById("E:0")).thenReturn(Optional.of(previous));
+            when(grounding.choose(actual, messages, intent, List.of(previous))).thenReturn(Optional.of(
+                new Choice(Status.MATCH, "E:0", List.of(1), "직전 요리", choice().ingredients())));
+            when(sources.search(List.of("감자"), List.of("양파"), List.of(), "E:0")).thenReturn(List.of(SOURCE));
+            when(grounding.choose(actual, messages, intent, List.of(SOURCE))).thenReturn(Optional.of(choice()));
 
-        when(generator.generateRecipe(List.of("계란", "애호박"))).thenReturn(Optional.of(new CandidateRecipePlan(
-            "애호박 계란국", List.of("계란", "애호박", "대파", "새우젓"), "1. 끓인다",
-            List.of("계란", "애호박"), List.of("대파", "새우젓"))));
-
-        ProductSummaryResponse scallion = new ProductSummaryResponse(UUID.randomUUID(), "대파 1단", "채소", 2000L);
-        when(productSearchService.searchByKeywords(List.of("대파", "새우젓"), 2))
-            .thenReturn(List.of(List.of(scallion), List.of()));
-
-        RecipeRecommendResponse response = service.recommendFromCartWithMissing(USER_ID);
-
-        assertThat(response.reason()).isEqualTo(RecipeRecommendReason.OK);
-        assertThat(response.recipeName()).isEqualTo("애호박 계란국");
-        assertThat(response.ownedIngredients()).containsExactly("계란", "애호박");
-        assertThat(response.missingCoreIngredients()).containsExactly("대파", "새우젓");
-        // 새우젓은 상품이 0건이라 카드가 빠지되 부족 재료 목록에는 남는다
-        assertThat(response.missingRecommendations()).hasSize(1);
-        assertThat(response.missingRecommendations().get(0).ingredientName()).isEqualTo("대파");
-        assertThat(response.missingRecommendations().get(0).products().get(0).productName()).isEqualTo("대파 1단");
-        verify(productSearchService, times(1)).searchByKeywords(anyList(), anyInt());
+            assertThat(service.recommend(USER, messages, "E:0").source()).isNotNull()
+                .extracting(s -> s.recipeId()).isEqualTo("E:1");
+        }
     }
 
     @Test
-    @DisplayName("부족 재료 상품 검색이 실패해도 레시피 본문은 살리고 카드만 비운다")
-    void productSearchFailure_keepsRecipe() {
-        UUID egg = UUID.randomUUID();
-        when(cartClient.getCart(USER_ID)).thenReturn(ResponseDto.ok(new CartInfo(List.of(
-            new CartItemInfo(egg, "곰곰 대란 30구")))));
-        stubOwnedDocuments(document(egg, "계란"));
-        when(generator.generateRecipe(anyList())).thenReturn(Optional.of(new CandidateRecipePlan(
-            "계란찜", List.of("계란", "대파"), "1. 찐다", List.of("계란"), List.of("대파"))));
-        when(productSearchService.searchByKeywords(anyList(), anyInt())).thenThrow(new RuntimeException("es down"));
-
-        RecipeRecommendResponse response = service.recommendFromCartWithMissing(USER_ID);
-
-        assertThat(response.reason()).isEqualTo(RecipeRecommendReason.OK);
-        assertThat(response.recipeName()).isEqualTo("계란찜");
-        assertThat(response.missingCoreIngredients()).containsExactly("대파");
-        assertThat(response.missingRecommendations()).isEmpty();
+    void followingQuestionAboutOtherIngredientsUsesTheCurrentDish() {
+        fillCart();
+        var messages = List.of("다른 레시피 보여줘", "이 요리에는 다른 재료도 들어가?");
+        var intent = interpretation(Intent.CURRENT_RECIPE, messages, List.of(potato), List.of());
+        when(sources.findById(SOURCE.recipeId())).thenReturn(Optional.of(SOURCE));
+        when(grounding.choose(actual, messages, intent, List.of(SOURCE))).thenReturn(Optional.of(choice()));
+        assertThat(service.recommend(USER, messages, SOURCE.recipeId()).source().recipeId())
+            .isEqualTo(SOURCE.recipeId());
     }
 
-    // ---- helpers ----
+    @Test
+    @org.junit.jupiter.api.DisplayName("현재 판매 상품을 조회할 수 없으면 저장된 장바구니 이름으로 추천하지 않는다")
+    void cartNameAloneCannotRestoreAnUnavailableProduct() {
+        when(cart.getCart(USER)).thenReturn(ResponseDto.ok(new CartInfo(List.of(new CartItemInfo(POTATO, "제주 햇감자 1kg")))));
+        when(products.findByIds(List.of(POTATO))).thenReturn(List.of());
 
-    private static ProductDocument document(UUID productId, String ingredientName) {
-        return new ProductDocument(productId, "상품", null, "AGRI_X", "카테고리", 1000L, "ON_SALE",
-            null, ingredientName, null);
+        var result = service.recommendFromCartWithMissing(USER);
+
+        assertThat(result.reason()).isEqualTo(RecipeRecommendReason.NO_ELIGIBLE_ITEMS);
+        verifyNoInteractions(grounding);
     }
 
-    private void stubOwnedDocuments(ProductDocument... documents) {
-        when(productSearchService.findByIds(anyList())).thenReturn(List.of(documents));
+    @Test
+    @org.junit.jupiter.api.DisplayName("새우젓 검색에 김치와 새우살만 있으면 부족 재료 원문과 레시피를 남기고 카드를 비운다")
+    void unconfirmedSearchHitsDoNotBecomePurchaseCards() {
+        fillCart();
+        var intent = interpretation(Intent.RECOMMEND, List.of(), List.of(potato), List.of());
+        when(sources.search(List.of("감자"), List.of(), List.of())).thenReturn(List.of(SOURCE));
+        when(grounding.choose(actual, List.of(), intent, List.of(SOURCE))).thenReturn(Optional.of(choice()));
+        var kimchi = food(UUID.randomUUID(), "새우젓으로 맛낸 김치", "조림·밑반찬");
+        var shrimp = food(UUID.randomUUID(), "손질 새우살", "새우·게");
+        when(products.searchPurchaseCandidates(List.of("새우젓"), 2)).thenReturn(List.of(List.of(kimchi, shrimp)));
+
+        var result = service.recommendFromCartWithMissing(USER);
+
+        assertThat(result.source().recipeId()).isEqualTo(SOURCE.recipeId());
+        verify(grounding).confirmPurchases(anyList());
+        assertThat(result.ingredients()).contains("새우젓 1큰술");
+        assertThat(result.missingRecommendations()).isEmpty();
+    }
+
+    @Test
+    @org.junit.jupiter.api.DisplayName("장바구니 상품 하나를 조회할 수 없으면 감자 요리는 추천하고 새우젓 보유 여부는 미확인으로 남긴다")
+    void unresolvedCartProductMakesOtherwiseMissingIngredientUncertain() {
+        UUID unresolved = UUID.randomUUID();
+        var items = List.of(new CartItemInfo(POTATO, "감자 1kg"), new CartItemInfo(unresolved, "새우젓 300g"));
+        when(cart.getCart(USER)).thenReturn(ResponseDto.ok(new CartInfo(items)));
+        when(products.findByIds(List.of(POTATO, unresolved))).thenReturn(List.of(food(POTATO, "감자 1kg", "감자·고구마")));
+        var intent = interpretation(Intent.RECOMMEND, List.of(), List.of(potato), List.of());
+        when(sources.search(List.of("감자"), List.of(), List.of())).thenReturn(List.of(SOURCE));
+        when(grounding.choose(actual, List.of(), intent, List.of(SOURCE))).thenReturn(Optional.of(choice()));
+        var candidate = food(UUID.randomUUID(), "저염 새우젓 500g", "젓갈");
+        when(products.searchPurchaseCandidates(List.of("새우젓"), 2)).thenReturn(List.of(List.of(candidate)));
+        when(grounding.confirmPurchases(anyList())).thenReturn(Map.of("m1", List.of(candidate.getProductId().toString())));
+
+        var result = service.recommendFromCartWithMissing(USER);
+
+        assertThat(result.reason()).isEqualTo(RecipeRecommendReason.OK);
+        assertThat(result.source().recipeId()).isEqualTo(SOURCE.recipeId());
+        assertThat(result.ingredientMatches()).filteredOn(match -> match.sourceText().equals("새우젓 1큰술"))
+            .singleElement().satisfies(match -> {
+                assertThat(match.state()).isEqualTo("UNCERTAIN");
+                assertThat(match.searchTerm()).isEmpty();
+            });
+        assertThat(result.missingRecommendations()).isEmpty();
+    }
+
+    private void fillCart() {
+        when(cart.getCart(USER)).thenReturn(ResponseDto.ok(new CartInfo(List.of(new CartItemInfo(POTATO, "감자 1kg")))));
+        when(products.findByIds(List.of(POTATO))).thenReturn(List.of(food(POTATO, "감자 1kg", "감자·고구마")));
+    }
+
+    private static ProductDocument food(UUID id, String name, String category) {
+        return new ProductDocument(id, name, UUID.randomUUID(), "SHOP_X", category, 1000L, "ON_SALE",
+            Instant.EPOCH, null, null);
+    }
+
+    private Interpretation interpretation(Intent intent, List<String> messages, List<Item> items, List<String> excluded) {
+        var result = new Interpretation(intent, items, excluded, List.of(), List.of(), List.of());
+        when(grounding.interpret(actual, messages)).thenReturn(Optional.of(result));
+        return result;
+    }
+
+    private Choice choice() {
+        return new Choice(Status.MATCH, SOURCE.recipeId(), List.of(2), "감자를 쓸 수 있어요.", List.of(
+            new Ingredient("감자 1개", POTATO.toString(), IngredientState.IN_CART, ""),
+            new Ingredient("새우젓 1큰술", "", IngredientState.NOT_FOUND_IN_CART, "새우젓")));
     }
 }

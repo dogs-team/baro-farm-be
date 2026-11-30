@@ -20,6 +20,9 @@ import org.springframework.http.HttpStatus;
 @AllArgsConstructor
 public enum RecommendErrorCode implements BaseErrorCode {
 
+    EMPTY_CHAT_MESSAGE(HttpStatus.BAD_REQUEST, "현재 대화의 사용자 발화를 입력해 주세요."),
+    MISSING_CHAT_IDENTITY(HttpStatus.BAD_REQUEST, "인증된 사용자 헤더가 필요합니다."),
+
     /** 추천 개수(topK)가 1 미만이거나 50을 초과한 경우. 상한은 VectorRecommendPipeline.MAX_TOP_K와 같이 움직인다 */
     INVALID_TOP_K(HttpStatus.BAD_REQUEST, "추천 개수는 1 이상 50 이하여야 합니다."),
 

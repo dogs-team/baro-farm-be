@@ -10,6 +10,13 @@ baro:
   ai:
     admin-token: ${BARO_AI_ADMIN_TOKEN:}
 
+# baro-common의 행동 이력 발행기(@TrackHistory → cart-events·order-events)를 끈다. baro-ai는 이 이벤트를
+# 받는 쪽이라 발행하는 곳이 없다. 켜 두면 발행기가 KafkaTemplate을 하나만 기대하는데 baro-ai에는
+# DLT용 2개와 리뷰 요약용 1개가 있어 어느 것을 쓸지 못 정하고 앱이 기동하지 못한다(2026-09-22 로컬 재현).
+history:
+  log:
+    enabled: false
+
 spring:
   application:
     name: ai-service
@@ -46,6 +53,13 @@ spring:
       client:
         config:
           shopping-service:
+            url: ${SHOPPING_SERVICE_URL:http://baro-shopping:8080}
+            connectTimeout: 1000
+            readTimeout: 3000
+          # 재색인용 상품 목록 클라이언트(ProductCatalogClient). Feign은 이 설정을 서비스 이름이 아니라
+          # contextId로 찾으므로 같은 서비스를 불러도 키가 따로 있어야 한다. 값은 위와 같게 유지한다.
+          # 이 키가 없으면 주소를 못 찾아 로드밸런서를 찾다가 앱이 기동하지 못한다(2026-09-22 로컬 재현).
+          productCatalogClient:
             url: ${SHOPPING_SERVICE_URL:http://baro-shopping:8080}
             connectTimeout: 1000
             readTimeout: 3000

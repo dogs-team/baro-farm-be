@@ -11,6 +11,21 @@ import static org.mockito.Mockito.verify;
 import com.barofarm.ai.common.llm.LlmCallKind;
 import com.barofarm.ai.common.llm.LlmGateway;
 import com.barofarm.ai.recommend.domain.CandidateRecipePlan;
+import com.barofarm.ai.recommend.domain.RecipeSource;
+import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.CartProduct;
+import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.Choice;
+import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.EvidenceField;
+import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.Ingredient;
+import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.IngredientState;
+import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.Intent;
+import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.Interpretation;
+import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.Item;
+import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.ItemState;
+import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.PurchaseGroup;
+import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.PurchaseMatch;
+import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.PurchaseResult;
+import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.PurchaseSelection;
+import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.Status;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -86,5 +101,228 @@ class RecipeCandidateGeneratorTest {
         generator.generateRecipe(List.of("계란"));
 
         verify(gateway).call(eq(LlmCallKind.INTERACTIVE), anyString(), eq(RecipeCandidateDrafts.class), eq(null));
+    }
+
+    private final RecipeGrounding grounding = new RecipeGrounding(gateway);
+    private final List<CartProduct> cart = List.of(new CartProduct("A", "골든에그 4kg", "감자·고구마", "속이 노란 감자입니다."));
+    private final Item potato = new Item("A", ItemState.KNOWN, "감자", EvidenceField.DESCRIPTION, "감자입니다.");
+    private final List<String> messages = List.of("집에 두부도 있어");
+    private final Interpretation interpreted = new Interpretation(Intent.RECOMMEND, List.of(potato),
+        List.of(), List.of("두부"), List.of(), List.of());
+    private final RecipeSource source = new RecipeSource("R", "감자 조림", "감자 100g, 두부 50g, 새우젓 1큰술, 김치 5g",
+        List.of("감자와 두부를 끓인다.", "새우젓을 넣는다."), "https://example.org/recipe", "출처", "test",
+        "hash", 1, null, null);
+    private final Ingredient anchor = new Ingredient("감자 100g", "A", IngredientState.IN_CART, "");
+
+    @Test
+    @DisplayName("실제 설명을 근거로 쓰고 응답의 누락·중복·추가 상품 ID를 거절한다")
+    void groundingUsesEvidenceFromTheSpecificListingAndChecksEveryCartId() {
+        reply(Interpretation.class, interpreted);
+        assertThat(grounding.interpret(cart, messages)).contains(interpreted);
+        assertThat(interpreted.cartTerms()).containsExactly("감자");
+
+        var conflict = new Item("A", ItemState.KNOWN, "계란", EvidenceField.DESCRIPTION, "달걀입니다.");
+        reply(Interpretation.class, interpretation(List.of(conflict)));
+        assertThat(grounding.interpret(cart, List.of())).get().satisfies(it -> {
+            assertThat(it.cartTerms()).isEmpty();
+            assertThat(it.items().get(0).state()).isEqualTo(ItemState.UNKNOWN);
+        });
+        for (var invalid : List.of(interpretation(List.of(potato, potato)), interpretation(List.of()),
+            interpretation(List.of(new Item("가짜ID", ItemState.KNOWN, "감자", EvidenceField.DESCRIPTION, "감자입니다."))))) {
+            reply(Interpretation.class, invalid);
+            assertThat(grounding.interpret(cart, List.of())).isEmpty();
+        }
+        reply(Interpretation.class, interpreted);
+        assertThat(grounding.interpret(cart, List.of("안녕"))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("원문의 새우젓을 새우로 줄이면 그 구매 카드만 비운다")
+    void groundingClearsOnlyTheUnjustifiedPurchaseTermAndRetainsTheSource() {
+        var shrimp = new Ingredient("새우젓 1큰술", "", IngredientState.NOT_FOUND_IN_CART, "새우");
+        var tofu = new Ingredient("두부 50g", "", IngredientState.AT_HOME, "");
+        var kimchi = new Ingredient("김치 5g", "", IngredientState.NOT_FOUND_IN_CART, "김치");
+        reply(Choice.class, choice(List.of(anchor, tofu, shrimp, kimchi)));
+        assertThat(grounding.choose(cart, messages, interpreted, List.of(source))).get().satisfies(chosen -> {
+            assertThat(chosen.ingredients()).containsExactly(anchor, tofu,
+                new Ingredient("새우젓 1큰술", "", IngredientState.NOT_FOUND_IN_CART, ""), kimchi);
+            assertThat(chosen.stepNumbers()).containsExactly(1);
+        });
+    }
+
+    @Test
+    @DisplayName("후보 밖 ID·허위 인용·중복 재료와 실제 장바구니 근거가 없는 응답을 거절한다")
+    void groundingRejectsInventedQuotesIdsAndOverlappingIngredientClaims() {
+        for (var invalid : List.of(
+            new Choice(Status.MATCH, "다른원문", List.of(1), "답", List.of(anchor)),
+            new Choice(Status.MATCH, "R", List.of(3), "답", List.of(anchor)),
+            choice(List.of(new Ingredient("감자 1톤", "A", IngredientState.IN_CART, ""))),
+            choice(List.of(anchor, new Ingredient("김", "", IngredientState.NOT_FOUND_IN_CART, "김"))),
+            choice(List.of(anchor, new Ingredient("감자", "", IngredientState.NOT_FOUND_IN_CART, "감자"))),
+            choice(List.of(anchor, new Ingredient("두부 50g", "A", IngredientState.IN_CART, ""))),
+            choice(List.of(new Ingredient("두부 50g", "", IngredientState.AT_HOME, ""))),
+            new Choice(Status.NO_MATCH, "R", List.of(), "", List.of()))) {
+            reply(Choice.class, invalid);
+            assertThat(grounding.choose(cart, messages, interpreted, List.of(source))).isEmpty();
+        }
+    }
+
+    @Test
+    @DisplayName("필요 없다고 한 믹서를 원문 단계에서 쓰면 요리를 보류한다")
+    void groundingAbstainsWhenExcludedEquipmentIsUsedInAStep() {
+        var request = new Interpretation(Intent.RECOMMEND, List.of(potato), List.of(),
+            List.of(), List.of(), List.of("믹서"));
+        var usesMixer = new RecipeSource("R", "감자 수프", "감자 100g", List.of("믹서로 간다."),
+            "https://example.org/recipe", "출처", "test", "hash", 1, null, null);
+        reply(Choice.class, choice(List.of(anchor)));
+        assertThat(grounding.choose(cart, List.of("믹서 없이"), request, List.of(usesMixer)))
+            .contains(new Choice(Status.NO_MATCH, "", List.of(), "", List.of()));
+    }
+
+    @Test
+    @DisplayName("같은 인용에 두 재료를 담거나 분량만 인용한 응답을 거절한다")
+    void groundingRejectsJoinedIngredientsAndQuantityOnlyQuotes() {
+        var wrongAnchor = new Ingredient("감자 100g, 두부 50g", "A", IngredientState.IN_CART, "");
+        var amount = new Ingredient("100g", "", IngredientState.UNCERTAIN, "");
+        for (var ingredients : List.of(List.of(wrongAnchor), List.of(anchor, amount))) {
+            reply(Choice.class, choice(ingredients));
+            assertThat(grounding.choose(cart, messages, interpreted, List.of(source))).isEmpty();
+        }
+    }
+
+    @Test
+    @DisplayName("상품 이름의 줄바꿈·중괄호는 프롬프트의 구조를 바꾸지 않는다")
+    void groundingKeepsUntrustedTextInTheDataArray() {
+        grounding.interpret(List.of(new CartProduct("A", "감자\n{판매자메모}", "감자·고구마", "")), List.of("{요구}"));
+        var captured = ArgumentCaptor.forClass(String.class);
+        verify(gateway).call(eq(LlmCallKind.INTERACTIVE), captured.capture(), eq(Interpretation.class), eq(0.0));
+        assertThat(captured.getValue()).contains("\"rawName\":\"감자\\n{판매자메모}\"", "[\"{요구}\"]");
+    }
+
+    @Test
+    @DisplayName("나열된 재료에서 새우젓을 응답하지 않으면 원문 표기로 추가하고 구매 카드를 비운다")
+    void missingListedIngredientIsUncertain() {
+        var raw = sourceWithIngredients("감자 1개, 새우젓 1큰술");
+        var owned = new Ingredient("감자 1개", "A", IngredientState.IN_CART, "");
+        reply(Choice.class, choice(List.of(owned)));
+
+        assertThat(grounding.choose(cart, messages, interpreted, List.of(raw))).get()
+            .extracting(Choice::ingredients).isEqualTo(List.of(owned,
+                new Ingredient("새우젓 1큰술", "", IngredientState.UNCERTAIN, "")));
+    }
+
+    @Test
+    @DisplayName("그룹·괄호 설명·천 단위 숫자와 자유 문장을 새 재료로 분리하지 않는다")
+    void missingListedIngredientsRespectQuantitiesGroupsAndFreeText() {
+        var raw = sourceWithIngredients("[주재료]\n감자 1,000g(껍질 제거, 물기 제거)\n"
+            + "양념: 간장 1큰술, 후추 약간\n두 재료를 섞어 취향에 따라 간한다, 남으면 추가로 1큰술");
+        var owned = new Ingredient("감자 1,000g(껍질 제거, 물기 제거)", "A", IngredientState.IN_CART, "");
+        reply(Choice.class, choice(List.of(owned)));
+
+        assertThat(grounding.choose(cart, messages, interpreted, List.of(raw))).get()
+            .extracting(Choice::ingredients).isEqualTo(List.of(owned,
+                new Ingredient("간장 1큰술", "", IngredientState.UNCERTAIN, ""),
+                new Ingredient("후추 약간", "", IngredientState.UNCERTAIN, "")));
+    }
+
+    @Test
+    @DisplayName("선택하지 않은 후보 제목까지 답변에 소개하면 한 편도 노출하지 않는다")
+    void otherCandidateTitleInAnswerAbstains() {
+        var alternative = candidateWithTitle("고구마 강정");
+        for (String answer : List.of("감자 조림을 추천해요. 고구마 강정도 만들 수 있어요.",
+            "다른 후보는 고구마 강정이에요.")) {
+            var response = new Choice(Status.MATCH, source.recipeId(), List.of(1), answer, List.of(anchor));
+            reply(Choice.class, response);
+            assertThat(grounding.choose(cart, messages, interpreted, List.of(source, alternative))).isEmpty();
+        }
+    }
+
+    @Test
+    @DisplayName("선택한 원문 제목·재료·단계와 겹치거나 더 긴 단어의 일부인 후보명은 허용한다")
+    void sourceOverlapAndPartialTitleDoNotRejectGroundedAnswer() {
+        var selected = new RecipeSource("R", "감자 조림 정식", "감자 100g, 김치 5g",
+            List.of("매실 청을 한 숟가락 넣는다.", "감자전병을 곁들인다."),
+            "https://example.org/recipe", "개발용 출처", "test", "hash", 11, null, null);
+        String answer = "감자 조림 정식에는 김치와 매실 청을 쓰고 감자전병을 곁들여요.";
+        for (String title : List.of("감자 조림 정식", "감자 조림", "김치", "매실 청", "감자전")) {
+            var response = new Choice(Status.MATCH, selected.recipeId(), List.of(1, 2), answer, List.of(anchor));
+            reply(Choice.class, response);
+            assertThat(grounding.choose(cart, messages, interpreted, List.of(selected, candidateWithTitle(title))))
+                .get().extracting(Choice::answer).isEqualTo(answer);
+        }
+    }
+
+    @Test
+    @DisplayName("판매자 설명에 인용한 구절이 있으면 감자로 확인하고 설명이 없으면 같은 상품명을 보류한다")
+    void interpretationChecksDescriptionOnTheSameProduct() {
+        var withoutDescription = new CartProduct("A", "골든에그 4kg", "감자·고구마", "");
+        var withDescription = new CartProduct("B", "골든에그 4kg", "감자·고구마", "속이 노란 감자입니다.");
+        var invented = new Item("A", ItemState.KNOWN, "감자", EvidenceField.DESCRIPTION, "속이 노란 감자입니다.");
+        var grounded = new Item("B", ItemState.KNOWN, "감자", EvidenceField.DESCRIPTION, "속이 노란 감자입니다.");
+        reply(Interpretation.class, interpretation(List.of(invented, grounded)));
+
+        assertThat(grounding.interpret(List.of(withoutDescription, withDescription), List.of())).get()
+            .satisfies(result -> {
+                assertThat(result.items()).filteredOn(item -> item.state() == ItemState.KNOWN)
+                    .extracting(Item::productId).containsExactly("B");
+                assertThat(result.cartTerms()).containsExactly("감자");
+            });
+    }
+
+    @Test
+    @DisplayName("여러 재료를 함께 확인하면 같은 재료의 후보에서 원문 인용이 확인된 상품만 연결한다")
+    void purchaseEvidenceBelongsToBothIngredientAndProduct() {
+        var salt = new CartProduct("s1", "[강경] 저염 새우젓 500g", "젓갈", "");
+        var kimchi = new CartProduct("s2", "새우젓으로 맛낸 김치", "김치", "");
+        var tofu = new CartProduct("t1", "순두부 400g", "두부", "");
+        var groups = List.of(
+            new PurchaseGroup("m1", "새우젓", List.of(salt, kimchi)),
+            new PurchaseGroup("m2", "순두부", List.of(tofu)));
+        var valid = new PurchaseMatch("s1", EvidenceField.NAME, "저염 새우젓");
+        var anotherProductQuote = new PurchaseMatch("s2", EvidenceField.NAME, "저염 새우젓");
+        var anotherIngredientCandidate = new PurchaseMatch("s1", EvidenceField.NAME, "저염 새우젓");
+        var unknownId = new PurchaseMatch("t2", EvidenceField.NAME, "순두부");
+        reply(PurchaseSelection.class, new PurchaseSelection(List.of(
+            new PurchaseResult("m1", List.of(valid, anotherProductQuote)),
+            new PurchaseResult("m2", List.of(anotherIngredientCandidate, unknownId)))));
+
+        var matches = grounding.confirmPurchases(groups);
+
+        assertThat(matches.getOrDefault("m1", List.of())).containsExactly("s1");
+        assertThat(matches.getOrDefault("m2", List.of())).isEmpty();
+    }
+
+    @Test
+    @DisplayName("구매 판정에 요청한 재료 ID가 두 번 나오면 그 재료에 카드를 연결하지 않는다")
+    void repeatedIngredientIdCannotAuthorizePurchaseCards() {
+        var salt = new CartProduct("s1", "저염 새우젓 500g", "젓갈", "");
+        var group = new PurchaseGroup("m1", "새우젓", List.of(salt));
+        var match = new PurchaseMatch("s1", EvidenceField.NAME, "저염 새우젓");
+        var result = new PurchaseResult("m1", List.of(match));
+        reply(PurchaseSelection.class, new PurchaseSelection(List.of(result, result)));
+
+        assertThat(grounding.confirmPurchases(List.of(group)).getOrDefault("m1", List.of())).isEmpty();
+    }
+
+    private static RecipeSource candidateWithTitle(String title) {
+        return new RecipeSource("ALT", title, "고구마 100g", List.of("익힌다."),
+            "https://example.org/alternative", "개발용 출처", "test", "hash", 12, null, null);
+    }
+
+    private static RecipeSource sourceWithIngredients(String ingredients) {
+        return new RecipeSource("R", "감자 요리", ingredients, List.of("감자를 익힌다."),
+            "https://example.org/recipe", "개발용 출처", "test", "hash", 2, null, null);
+    }
+
+    private static Interpretation interpretation(List<Item> items) {
+        return new Interpretation(Intent.RECOMMEND, items, List.of(), List.of(), List.of(), List.of());
+    }
+
+    private static Choice choice(List<Ingredient> ingredients) {
+        return new Choice(Status.MATCH, "R", List.of(1), "원문의 첫 단계예요.", ingredients);
+    }
+
+    private <T> void reply(Class<T> type, T value) {
+        doReturn(Optional.of(value)).when(gateway).call(eq(LlmCallKind.INTERACTIVE), anyString(), eq(type), any());
     }
 }

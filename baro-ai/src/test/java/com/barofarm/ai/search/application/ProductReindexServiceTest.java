@@ -49,7 +49,7 @@ class ProductReindexServiceTest {
         UUID productId = UUID.randomUUID();
         LocalDateTime changedAt = LocalDateTime.of(2026, 9, 1, 12, 0);
         stubCatalog(new CatalogProduct(
-            productId, "제주 감귤 3kg", UUID.randomUUID(), "AGRI_FRUIT", "제철 과일", 12000L, "ON_SALE", changedAt));
+            productId, "제주 감귤 3kg", UUID.randomUUID(), "AGRI_FRUIT", "제철 과일", 12000L, "ON_SALE", changedAt, "제주에서 재배한 감귤입니다."));
 
         var result = service.reindexPage(0, 20);
 
@@ -59,6 +59,7 @@ class ProductReindexServiceTest {
         ProductIndexRequest request = captor.getValue().get(0);
         assertThat(request.productId()).isEqualTo(productId);
         assertThat(request.productName()).isEqualTo("제주 감귤 3kg");
+        assertThat(request.description()).isEqualTo("제주에서 재배한 감귤입니다.");
         assertThat(request.status()).isEqualTo("ON_SALE");
         // 상류는 시간대 없는 시각을 주므로 서버 시간대를 붙여 절대 시각으로 바꾼다
         assertThat(request.updatedAt()).isEqualTo(changedAt.atZone(java.time.ZoneId.systemDefault()).toInstant());
@@ -71,7 +72,7 @@ class ProductReindexServiceTest {
     @DisplayName("상품 식별자가 없는 항목은 색인하지 않는다 — 덮어쓸 대상을 특정할 수 없다")
     void reindexPage_skipsProductsWithoutId() {
         stubCatalog(new CatalogProduct(
-            null, "식별자 없음", null, "AGRI_X", "과일", 1000L, "ON_SALE", LocalDateTime.now()));
+            null, "식별자 없음", null, "AGRI_X", "과일", 1000L, "ON_SALE", LocalDateTime.now(), null));
 
         assertThat(service.reindexPage(0, 20).indexed()).isZero();
     }
@@ -104,7 +105,7 @@ class ProductReindexServiceTest {
     void reindexPage_rejectsConcurrentRun() {
         UUID productId = UUID.randomUUID();
         stubCatalog(new CatalogProduct(
-            productId, "사과", null, "AGRI_X", "과일", 1000L, "ON_SALE", LocalDateTime.now()));
+            productId, "사과", null, "AGRI_X", "과일", 1000L, "ON_SALE", LocalDateTime.now(), null));
 
         // 색인이 도는 도중에 같은 서비스를 다시 부르는 상황을 만든다
         when(indexService.indexProducts(anyList())).thenAnswer(invocation -> {
@@ -121,7 +122,7 @@ class ProductReindexServiceTest {
     @DisplayName("한 번 끝나면 잠금이 풀려 다음 페이지를 이어서 부를 수 있다")
     void reindexPage_releasesLockAfterRun() {
         stubCatalog(new CatalogProduct(
-            UUID.randomUUID(), "사과", null, "AGRI_X", "과일", 1000L, "ON_SALE", LocalDateTime.now()));
+            UUID.randomUUID(), "사과", null, "AGRI_X", "과일", 1000L, "ON_SALE", LocalDateTime.now(), null));
 
         service.reindexPage(0, 20);
 

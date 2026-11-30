@@ -2,6 +2,8 @@ package com.barofarm.ai.search.domain;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import lombok.Getter;
 import org.springframework.data.annotation.Id;
@@ -23,7 +25,7 @@ import org.springframework.data.elasticsearch.annotations.Setting;
  * - price: 가격 범위 검색 및 정렬용 Long 필드
  * - status: 현재 판매 상태 (ON_SALE, DISCOUNTED 상태만 검색 및 추천에 노출)
  * - updatedAt: 최신순 정렬(2순위)에 쓰는 이벤트 발행 시각 — 상품이 바뀐 시각이 아니다
- * - ingredientName: 레시피 추천을 위해 상품 색인 시점에 사전 추출된 요리 재료 표준명
+ * - description: 판매자가 제공한 설명. 모델이 재료를 해석할 때만 읽는다.
  * - vector: Google Gemini 임베딩 모델로 생성된 768차원 dense_vector (`script_score` 코사인 유사도 검색용)
  */
 @Getter
@@ -40,8 +42,19 @@ public class ProductDocument {
      */
     public static final List<String> PURCHASABLE_STATUSES = List.of("ON_SALE", "DISCOUNTED");
 
+    /** 상품별 쇼핑 분류표의 식품 중분류. 카테고리를 확인하지 못한 상품은 레시피 판단에서 보류한다. */
+    public static final Set<String> RECIPE_FOOD_CATEGORIES = Set.of(
+        "감자·고구마", "건어물·과메기", "건채소·건나물", "고구마 간식", "고추·피망·파프리카", "고춧가루", "곶감·건과일", "과일청",
+        "구운란·가공란", "국·탕", "귤·만감류", "김·미역·다시마", "깨·견과", "나물", "냉동과일", "단감·홍시", "달걀·기타 알", "닭고기",
+        "당근·무·뿌리채소", "대추·매실·기타 과일", "돼지고기", "딸기·베리류", "배추·양배추·브로콜리", "버섯", "복숭아·자두·살구", "사과·배",
+        "상추·깻잎·샐러드채소", "새우·게", "생선", "소고기", "소금", "수박·참외·멜론", "시금치·부추·잎채소", "쌀·현미·찹쌀", "액젓",
+        "양념육·가공육", "양파·마늘·파·생강", "오렌지·레몬·자몽", "오리고기", "오이·가지·호박", "오징어·주꾸미", "옥수수·아스파라거스",
+        "인삼·수삼", "잡곡", "절임배추", "젓갈", "조개·전복·기타 해산물", "조림·밑반찬", "콩·팥", "키위·열대과일", "토마토·방울토마토",
+        "포도", "혼합과일");
+
     /** 상품 고유 식별자 (Elasticsearch 문서의 @Id) */
     @Id
+    @Field(type = FieldType.Keyword)
     private UUID productId;
 
     /**
@@ -81,7 +94,7 @@ public class ProductDocument {
     @Field(type = FieldType.Keyword)
     private UUID productCategoryId;
 
-    /** 상품 카테고리 코드. 검색의 카테고리 필터에 쓴다 (레시피 추천의 제외 카테고리 판정은 2026-09-09에 지웠다) */
+    /** 상품 카테고리 코드. 검색의 카테고리 필터에 쓴다 */
     @Field(type = FieldType.Keyword)
     private String productCategoryCode;
 
@@ -98,16 +111,39 @@ public class ProductDocument {
     private String status;
 
     /** baro-shopping이 상품 이벤트를 발행한 시각. 검색 결과 최신순 정렬(2순위)의 기준이다. */
-    @Field(type = FieldType.Date, format = DateFormat.date_time)
+    @Field(type = FieldType.Date, format = {DateFormat.date_time, DateFormat.date_time_no_millis})
     private Instant updatedAt;
 
-    /** 색인 시점에 LLM으로 정규화하여 저장한 요리 재료 표준명 (레시피 추천 시 즉시 조회됨) */
+    /** 판매자 설명은 원문 근거 확인에만 사용한다. */
+    @Field(type = FieldType.Text, index = false)
+    private String description;
+
     @Field(type = FieldType.Keyword)
-    private String ingredientName;
+    private String sourceHash;
+
+    @Field(type = FieldType.Integer)
+    private Integer sourceRow;
 
     /** Google Gemini 임베딩 모델로 생성된 768차원 상품 임베딩 벡터. 유사 상품·개인화 추천의 코사인 유사도 계산에 쓴다. */
     @Field(type = FieldType.Dense_Vector, dims = 768)
     private float[] vector;
+
+    /** 가격·재고 갱신에서도 같은 상품의 수집 원본을 찾을 수 있게 한다. */
+    public void retainSourceFrom(ProductDocument previous) {
+        if (previous != null && previous.sourceHash != null && Objects.equals(productName, previous.productName)
+            && Objects.equals(productCategoryCode, previous.productCategoryCode)
+            && Objects.equals(productCategoryName, previous.productCategoryName)) {
+            sourceHash = previous.sourceHash;
+            sourceRow = previous.sourceRow;
+        }
+    }
+
+    /** 실제 판매 식품으로 확인한 문서만 장바구니 해석 및 구매 후보 확인에 보낸다. */
+    public boolean isPurchasableFood() {
+        return productId != null && productName != null && !productName.isBlank()
+            && price != null && price >= 0 && status != null && PURCHASABLE_STATUSES.contains(status)
+            && productCategoryName != null && RECIPE_FOOD_CATEGORIES.contains(productCategoryName);
+    }
 
     public ProductDocument() {
     }
@@ -122,7 +158,7 @@ public class ProductDocument {
         Long price,
         String status,
         Instant updatedAt,
-        String ingredientName,
+        String description,
         float[] vector) {
         this.productId = productId;
         this.productName = productName;
@@ -132,7 +168,7 @@ public class ProductDocument {
         this.price = price;
         this.status = status;
         this.updatedAt = updatedAt;
-        this.ingredientName = ingredientName;
+        this.description = description;
         this.vector = vector;
     }
 }

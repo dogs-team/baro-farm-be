@@ -16,6 +16,8 @@ import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -35,6 +37,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class RecommendationController {
 
+    /** 현재 대화에서 주고받은 사용자 발화와 직전에 보여 준 공개 원문 식별자. */
+    public record ChatRequest(List<String> messages, String currentRecipeId) { }
+
     /**
      * 게이트웨이가 토큰을 검증한 뒤 넣어 주는 사용자 식별자 헤더.
      *
@@ -50,6 +55,23 @@ public class RecommendationController {
 
     /** 상품 벡터 기반 유사 상품 추천 서비스 */
     private final SimilarProductRecommendService similarProductRecommendService;
+
+    @Operation(summary = "장바구니 레시피 후속 질문",
+        description = "현재 대화의 사용자 발화와 최신 장바구니로 원문 레시피를 확인한다.")
+    @PostMapping("/recipes/{userId}/chat")
+    public ResponseDto<RecipeRecommendResponse> chat(
+        @PathVariable UUID userId,
+        @Parameter(required = true) @RequestHeader(value = AUTHENTICATED_USER_HEADER, required = false)
+        UUID authenticatedUserId,
+        @RequestBody ChatRequest request
+    ) {
+        verifyRecipeOwner(userId, authenticatedUserId);
+        if (request.messages() == null || request.messages().isEmpty()
+            || request.messages().stream().anyMatch(m -> m == null || m.isBlank())) {
+            throw new CustomException(RecommendErrorCode.EMPTY_CHAT_MESSAGE);
+        }
+        return ResponseDto.ok(recipeRecommendService.recommend(userId, request.messages(), request.currentRecipeId()));
+    }
 
     /**
      * 특정 사용자의 취향 벡터를 기반으로 개인화된 상품 목록을 조회합니다.
@@ -84,15 +106,16 @@ public class RecommendationController {
      */
     @Operation(
         summary = "사용자의 장바구니 기반 레시피 추천",
-        description = "사용자의 실제 장바구니 상품을 기반으로 맞춤 레시피를 추천하고, 부족한 핵심 재료에 대한 상품 추천을 제공"
+        description = "장바구니 재료를 쓰는 원문 한 편과 출처·조리 단계·확인된 구매 상품을 제공"
     )
     @GetMapping("/recipes/{userId}")
     public ResponseDto<RecipeRecommendResponse> recommendFromCartWithMissing(
         @Parameter(description = "사용자 ID", example = "550e8400-e29b-41d4-a716-446655440000")
         @PathVariable UUID userId,
-        @RequestHeader(value = AUTHENTICATED_USER_HEADER, required = false) UUID authenticatedUserId
+        @Parameter(required = true) @RequestHeader(value = AUTHENTICATED_USER_HEADER, required = false)
+        UUID authenticatedUserId
     ) {
-        verifyOwner(userId, authenticatedUserId);
+        verifyRecipeOwner(userId, authenticatedUserId);
 
         RecipeRecommendResponse result = recipeRecommendService.recommendFromCartWithMissing(userId);
         return ResponseDto.ok(result);
@@ -105,8 +128,7 @@ public class RecommendationController {
      * @param topK      추천받을 유사 상품 수 (기본값: 3개)
      * @return 유사 상품 추천 응답 DTO 목록
      */
-    @Operation(
-        summary = "특정 상품과 유사한 상품 추천",
+    @Operation(summary = "특정 상품과 유사한 상품 추천",
         description = "상품 상세 페이지 등에서 사용. 상품의 임베딩 벡터를 기반으로 유사도가 높은 다른 상품들을 추천"
     )
     @GetMapping("/similar/{productId}")
@@ -139,5 +161,11 @@ public class RecommendationController {
         if (authenticatedUserId != null && !authenticatedUserId.equals(pathUserId)) {
             throw new CustomException(RecommendErrorCode.USER_MISMATCH);
         }
+    }
+    private void verifyRecipeOwner(UUID userId, UUID authenticatedUserId) {
+        if (authenticatedUserId == null) {
+            throw new CustomException(RecommendErrorCode.MISSING_CHAT_IDENTITY);
+        }
+        verifyOwner(userId, authenticatedUserId);
     }
 }

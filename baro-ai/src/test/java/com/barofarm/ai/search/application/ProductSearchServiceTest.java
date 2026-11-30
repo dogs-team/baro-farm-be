@@ -13,7 +13,6 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.barofarm.ai.search.application.dto.product.ProductSearchRequest;
-import com.barofarm.ai.search.application.dto.product.ProductSummaryResponse;
 import com.barofarm.ai.search.domain.ProductDocument;
 import com.barofarm.ai.search.exception.SearchErrorCode;
 import com.barofarm.exception.CustomException;
@@ -96,14 +95,14 @@ class ProductSearchServiceTest {
     // ---- multi-search (cart-recipe/005 A-2) ----
 
     @Test
-    @DisplayName("searchByKeywords — 키워드 3개면 쿼리 3개를 multiSearch 한 번으로 보내고 search는 부르지 않는다")
-    void searchByKeywords_usesSingleMultiSearch() {
+    @DisplayName("searchPurchaseCandidates — 키워드 3개면 쿼리 3개를 multiSearch 한 번으로 보내고 search는 부르지 않는다")
+    void searchPurchaseCandidates_usesSingleMultiSearch() {
         // hits()가 안에서 mock을 stub하므로 when(...) 인자 안에서 만들면 Mockito가 중첩 stubbing으로 본다 — 먼저 만든다
         List<SearchHits<ProductDocument>> perKeyword =
             List.of(hits(document("대파 1단")), hits(), hits(document("새우젓 500g")));
         when(operations.multiSearch(anyList(), eq(ProductDocument.class))).thenReturn(perKeyword);
 
-        List<List<ProductSummaryResponse>> result = service.searchByKeywords(List.of("대파", "겨자", "새우젓"), 2);
+        List<List<ProductDocument>> result = service.searchPurchaseCandidates(List.of("대파", "겨자", "새우젓"), 2);
 
         @SuppressWarnings("unchecked")
         ArgumentCaptor<List<? extends Query>> captor = ArgumentCaptor.forClass(List.class);
@@ -112,59 +111,48 @@ class ProductSearchServiceTest {
         assertThat(captor.getValue()).hasSize(3);
 
         assertThat(result).hasSize(3);
-        assertThat(result.get(0)).extracting(ProductSummaryResponse::productName).containsExactly("대파 1단");
+        assertThat(result.get(0)).extracting(ProductDocument::getProductName).containsExactly("대파 1단");
         assertThat(result.get(1)).isEmpty();
-        assertThat(result.get(2)).extracting(ProductSummaryResponse::productName).containsExactly("새우젓 500g");
+        assertThat(result.get(2)).extracting(ProductDocument::getProductName).containsExactly("새우젓 500g");
     }
 
     @Test
-    @DisplayName("searchByKeywords — 색인해 둔 재료명(ingredientName) 정확 일치 절을 상품명보다 높은 가중치로 넣는다")
-    void searchByKeywords_includesIngredientNameTermClause() {
-        // 이 절이 빠지면 상품명이 재료를 다른 말로 부르는 상품(한우 등심 300g ← 소고기)을 영영 못 찾는다.
-        // 감사 cart-recipe/006 A-1이 "검증 방법"으로 고정하기로 한 계약이다.
+    @DisplayName("구매 후보는 판매 중 식품 카테고리 내에서 원상품명을 검색한다")
+    void searchPurchaseCandidates_matchesOriginalProductNames() {
         List<SearchHits<ProductDocument>> perKeyword = List.of(hits());
         when(operations.multiSearch(anyList(), eq(ProductDocument.class))).thenReturn(perKeyword);
 
-        service.searchByKeywords(List.of("소고기"), 2);
+        service.searchPurchaseCandidates(List.of("소고기"), 2);
 
         @SuppressWarnings("unchecked")
         ArgumentCaptor<List<? extends Query>> captor = ArgumentCaptor.forClass(List.class);
         verify(operations).multiSearch(captor.capture(), eq(ProductDocument.class));
 
         NativeQuery built = (NativeQuery) captor.getValue().get(0);
-        List<co.elastic.clients.elasticsearch._types.query_dsl.Query> shoulds =
-            built.getQuery().bool().should();
-
-        var term = shoulds.stream()
-            .filter(co.elastic.clients.elasticsearch._types.query_dsl.Query::isTerm)
-            .map(co.elastic.clients.elasticsearch._types.query_dsl.Query::term)
-            .filter(t -> "ingredientName".equals(t.field()))
-            .findFirst();
-
-        assertThat(term).as("ingredientName term 절이 있어야 한다").isPresent();
-        assertThat(term.get().value().stringValue()).isEqualTo("소고기");
-        assertThat(term.get().boost())
-            .as("상품명 정확 문구 매칭(2.0)보다 높아야 정답이 1위로 온다")
-            .isNotNull().isGreaterThan(2.0f);
+        var match = built.getQuery().bool().must().getFirst().match();
+        assertThat(match.field()).isEqualTo("productName");
+        assertThat(match.query().stringValue()).isEqualTo("소고기");
+        assertThat(built.getQuery().bool().filter()).filteredOn(f -> f.isTerms())
+            .extracting(f -> f.terms().field()).contains("productCategoryName", "status");
     }
 
     @Test
-    @DisplayName("searchByKeywords — 결과 수가 키워드 수와 다르면(배치 내 부분 실패) 전부 빈 목록으로 맞춘다")
-    void searchByKeywords_partialFailure_returnsEmptyPerKeyword() {
+    @DisplayName("searchPurchaseCandidates — 결과 수가 키워드 수와 다르면(배치 내 부분 실패) 전부 빈 목록으로 맞춘다")
+    void searchPurchaseCandidates_partialFailure_returnsEmptyPerKeyword() {
         // Spring Data ES는 실패한 항목을 빼고 자리를 당기므로 2개만 돌아온 상황
         List<SearchHits<ProductDocument>> shorter = List.of(hits(document("대파 1단")), hits(document("새우젓 500g")));
         when(operations.multiSearch(anyList(), eq(ProductDocument.class))).thenReturn(shorter);
 
-        List<List<ProductSummaryResponse>> result = service.searchByKeywords(List.of("대파", "겨자", "새우젓"), 2);
+        List<List<ProductDocument>> result = service.searchPurchaseCandidates(List.of("대파", "겨자", "새우젓"), 2);
 
         assertThat(result).hasSize(3);
         assertThat(result).allSatisfy(perKeyword -> assertThat(perKeyword).isEmpty());
     }
 
     @Test
-    @DisplayName("searchByKeywords — 빈 목록이면 ES를 부르지 않는다")
-    void searchByKeywords_emptyKeywordsSkipsEs() {
-        assertThat(service.searchByKeywords(List.of(), 2)).isEmpty();
+    @DisplayName("searchPurchaseCandidates — 빈 목록이면 ES를 부르지 않는다")
+    void searchPurchaseCandidates_emptyKeywordsSkipsEs() {
+        assertThat(service.searchPurchaseCandidates(List.of(), 2)).isEmpty();
         verify(operations, never()).multiSearch(anyList(), eq(ProductDocument.class));
     }
 
@@ -175,7 +163,7 @@ class ProductSearchServiceTest {
     }
 
     private static ProductDocument document(String name) {
-        return new ProductDocument(UUID.randomUUID(), name, null, "AGRI_X", "채소", 1000L, "ON_SALE",
+        return new ProductDocument(UUID.randomUUID(), name, null, "CAT", "젓갈", 1000L, "ON_SALE",
             null, "", null);
     }
 
