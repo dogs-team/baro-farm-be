@@ -2,9 +2,9 @@
 
 이 저장소의 **모든 마크다운 문서가 어디에 쌓이고 어떤 형식을 따르는지**를 한 곳에 모은 표다. 스킬이 자동으로 만드는 산출물뿐 아니라 사람이 직접 쓰는 문서도 전부 포함한다 — 어느 쪽이든 `baro-ai/docs/` 밖에 두거나 등록부에 없는 형식으로 쓰지 않는다. 새 문서를 쓸 때는 여기서 유형을 찾아 해당 템플릿을 복사하고, 새 산출물을 만드는 스킬을 추가할 때는 여기에 행을 먼저 추가한다.
 
-문서 루트는 **`baro-ai/docs/`** 하나다(`harness-map.md`의 `{{문서 루트}}` 슬롯). 저장소 루트 `docs/`는 5인 공용 영역이고 `deny-out-of-scope-write.sh`가 쓰기를 차단하므로, 이 하네스가 만드는 산출물은 예외 없이 `baro-ai/docs/` 아래에 둔다.
+AI 모듈의 문서는 `baro-ai/docs/` 아래에 둔다.
 
-유형 판정 순서와 문장·구조 작성 기준은 [`.claude/rules/doc-writing.md`](../../../.claude/rules/doc-writing.md)가 SSOT다.
+유형 판정 순서와 문장·구조 작성 기준은 [문서 작성 기준](https://github.com/chhezue/Superchaeyeons/blob/01bcbd32a3a2dcdfb07cffd390c13057a5a4c0d1/plugin/rules/doc-writing.md)가 SSOT다.
 
 ## 언제 이 문서를 보는가
 
@@ -16,29 +16,26 @@
 
 | 산출물 | 만드는 것 | 저장 경로 | 유형 | 템플릿 |
 |--------|-----------|-----------|------|--------|
-| 기능 스펙 | `specify` · `defer` 스킬 | `docs/specs/{unit}/{kebab-case}.md` (`{unit}` = 작업 단위 폴더, [`specs/README.md`](../specs/README.md)) | 참조 | [`reference-doc.md`](reference-doc.md) |
-| 아키텍처 감사 | `safe-refactor` 스킬 (Audit 단계) | `docs/audits/{unit}/{NNN}-{kebab-topic}.md` (작업 단위 안에서 001부터 증가, 규칙은 [`audits/README.md`](../audits/README.md)) | 문제 해결 | [`how-to-doc.md`](how-to-doc.md) |
-| 모듈 전체 감사 | 사용자 요청 시 수동 작성(`safe-refactor` 절차 준용) | `audits/full-module/{NNN}-*.md` | 문제 해결 | [`how-to-doc.md`](how-to-doc.md) — 단 **A/B/C/D 대신 P0~P3**을 쓰고 절 구성도 자체적이다. 작업 단위 하나가 아니라 모듈 전부를 비교하는 감사라 항목별 승인이 아니라 우선순위 배열이 목적이기 때문이다(2026-09-08 신설) |
+| 기능 스펙 | `write-spec` 스킬 | `docs/specs/{unit}/{kebab-case}.md` (`{unit}` = 작업 단위 폴더, [`specs/README.md`](../specs/README.md)) | 참조 | [`reference-doc.md`](reference-doc.md) |
+| 아키텍처 감사 | `refactor-safely` 스킬 (Audit 단계) | `docs/audits/{unit}/{NNN}-{kebab-topic}.md` (작업 단위 안에서 001부터 증가, 규칙은 [`audits/README.md`](../audits/README.md)) | 문제 해결 | [`how-to-doc.md`](how-to-doc.md) |
+| 모듈 전체 감사 | 사용자 요청 시 수동 작성(`refactor-safely` 절차 준용) | `audits/full-module/{NNN}-*.md` | 문제 해결 | [`how-to-doc.md`](how-to-doc.md) — 단 **A/B/C/D 대신 P0~P3**을 쓰고 절 구성도 자체적이다. 작업 단위 하나가 아니라 모듈 전부를 비교하는 감사라 항목별 승인이 아니라 우선순위 배열이 목적이기 때문이다(2026-09-08 신설) |
 | 측정 보고서 | 사용자 승인 후 수동 작성(골든셋 등 Before/After 측정 결과) | `docs/audits/{unit}/{NNN}-{kebab-topic}.md` — 감사와 같은 번호 체계를 쓰되 A/B/C/D 분류 대신 결과·해석 구조 | 설명 | [`explanation-doc.md`](explanation-doc.md) |
-| 리팩터 반영 이력 | `safe-refactor` 스킬 (G4 Report) | `docs/audits/{unit}/refactor-log.md` | 참조 | [`reference-doc.md`](reference-doc.md) |
-| 하네스 회고 백로그 | `retro` 스킬 | `docs/audits/harness-retro.md` | 참조 | [`reference-doc.md`](reference-doc.md) |
+| 리팩터 반영 이력 | `refactor-safely` 스킬 (G4 Report) | `docs/audits/{unit}/refactor-log.md` | 참조 | [`reference-doc.md`](reference-doc.md) |
 | 미결 항목 색인 | 사용자 승인 후 수동 작성(리팩터 라운드 종료 시 갱신) | `docs/audits/open-items.md` | 참조 | [`reference-doc.md`](reference-doc.md) |
 | 아키텍처 결정 (ADR) | 사용자 승인 후 수동 작성 | `docs/decisions/{번호}-{kebab-case}.md` | 설명 | [`explanation-doc.md`](explanation-doc.md) |
-| 제품 범위·용어 | 사용자 승인 후 수동 작성 | `docs/product/mvp.md` · `glossary.md` | 참조 | [`reference-doc.md`](reference-doc.md) |
+| 제품 범위·용어 | 사용자 승인 후 수동 작성 | `docs/product/mvp.md` · `glossary.md` · `catalog-categories.md` | 참조 | [`reference-doc.md`](reference-doc.md) |
 | 클라이언트 전제 | 사용자 승인 후 수동 작성 | `docs/product/platform.md` | 설명 | [`explanation-doc.md`](explanation-doc.md) |
-| 하네스 설계 배경 | 사용자 승인 후 수동 작성 | `docs/harness/` · `docs/harness-engineering.md` | 설명 | [`explanation-doc.md`](explanation-doc.md) |
 | 온보딩·개념 입문 | (아직 없음) | `docs/` | 학습 | [`learning-doc.md`](learning-doc.md) |
 | ES 인덱스 매핑 | 사용자 승인 후 수동 작성 | `docs/ELASTICSEARCH_SEARCH_EMBEDDING_ARCHITECTURE.md` | 참조 | [`reference-doc.md`](reference-doc.md) |
 | 임베딩 입출력 예시 | 사용자 승인 후 수동 작성 | `docs/EMBEDDING_EXAMPLE.md` | 참조 | [`reference-doc.md`](reference-doc.md) |
 | 리뷰 분석 로드맵 (팀원 소유) | 팀원 작성 | `docs/REVIEW_ANALYSIS_PHASES.md` | 설명 | [`explanation-doc.md`](explanation-doc.md) — 이 하네스가 고치지 않는다 |
 | 인계 문서 | 사용자 승인 후 수동 작성(세션을 넘길 때 미해결 문제를 모음) | `docs/audits/{unit}/{NNN}-*-handoff.md` — 감사 번호 체계를 쓰되 A/B/C/D가 아니라 "측정된 사실 / 근거 없는 것 / 결론 난 것 / 선택지" 구성 | 참조 | [`reference-doc.md`](reference-doc.md) |
-| 기능·기술 문서 (주제별) | 사용자 승인 후 수동 작성 | `docs/features/{unit}.md` — 절 구성·참고 자료는 [`features/README.md`](../features/README.md) | 설명 (Google 설계 문서의 목표·비목표·대안·교차 관심사 절을 더함) | [`explanation-doc.md`](explanation-doc.md) 골격 + `features/README.md` 절 표 |
+| 기능·기술 문서 (주제별) | 사용자 승인 후 수동 작성 | `docs/features/{unit}.md` — 기능 목록은 [`features/README.md`](../features/README.md) | 설명 (Google 설계 문서의 목표·비목표·대안·교차 관심사 절을 더함) | [`explanation-doc.md`](explanation-doc.md) 골격 |
 | 기술 비교·분석 메모 | 사용자 승인 후 수동 작성 | `docs/audits/{주제}.md` (예: `ssoss-llm-comparison.md`) | 설명 | [`explanation-doc.md`](explanation-doc.md) |
 | 모듈 README·폴더 인덱스 | 사용자 승인 후 수동 작성 | `docs/README.md` · 하위 `README.md` | 참조(인덱스) | [`reference-doc.md`](reference-doc.md) |
 
 **저장소 밖에 두는 산출물.** 포트폴리오 자료(`baro-ai/docs/portfolio/`)는 개인 자료라 `.gitignore`로 저장소에서 제외한다 — 케이스 스터디·문제별 슬라이드·최종 덱·선정본이 여기 속하며, 이 등록부는 그 형식을 관리하지 않는다. 로컬에는 남아 있고, 형식은 그 폴더의 `README.md`가 스스로 정의한다.
 
-**마크다운을 만들지 않는 것들.** 등록된 훅 4개 중 셋은 stderr 메시지만 내보내고, `auto-format-java.sh`는 `.java` 파일을 포맷할 뿐 문서를 만들지 않는다. `preflight`·`debug` 스킬과 `doc-reviewer`·`spring-reviewer`·`researcher` 에이전트는 결과를 채팅으로만 보고한다. 이들의 결과를 문서로 남겨야 한다고 판단되면 위 등록부에 행을 추가하는 것이 먼저다 — 임의 경로에 파일을 만들지 않는다.
 
 ## 유형별 템플릿
 
@@ -63,6 +60,4 @@ toss의 [테크니컬 라이팅 가이드](https://github.com/toss/technical-wri
 
 ## 관련 문서
 
-- [`.claude/rules/doc-writing.md`](../../../.claude/rules/doc-writing.md) — 유형 판정·정보 구조·문장 기준
-- [`.claude/rules/harness-map.md`](../../../.claude/rules/harness-map.md) — `{{문서 루트}}` 등 경로 슬롯
-- [`.claude/agents/doc-reviewer.md`](../../../.claude/agents/doc-reviewer.md) — 문서 품질 리뷰 기준
+- [문서 작성 기준](https://github.com/chhezue/Superchaeyeons/blob/01bcbd32a3a2dcdfb07cffd390c13057a5a4c0d1/plugin/rules/doc-writing.md) — 유형 판정·정보 구조·문장 기준

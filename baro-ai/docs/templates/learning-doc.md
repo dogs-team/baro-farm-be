@@ -6,7 +6,7 @@
 
 지금 이 유형에 해당하는 문서는 `baro-ai/docs/`에 없다. 온보딩 문서가 필요해지면 기존 문서에 섞지 말고 이 템플릿으로 새로 만든다.
 
-유형 판정과 작성 기준: [`.claude/rules/doc-writing.md`](../../../.claude/rules/doc-writing.md) · 어떤 산출물이 어떤 유형인지: [`README.md`](README.md)
+유형 판정과 작성 기준: [문서 작성 기준](https://github.com/chhezue/Superchaeyeons/blob/01bcbd32a3a2dcdfb07cffd390c13057a5a4c0d1/plugin/rules/doc-writing.md) · 어떤 산출물이 어떤 유형인지: [`README.md`](README.md)
 
 ## 골격
 

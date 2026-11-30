@@ -4,7 +4,7 @@
 
 독자는 이미 배경을 알고 있고 **특정 값 하나**를 찾으러 온다. 그러므로 설명보다 **찾기 쉬운 구조**가 우선이다 — 표를 먼저 두고, 서술은 표가 답하지 못하는 것만 남긴다.
 
-유형 판정과 작성 기준: [`.claude/rules/doc-writing.md`](../../../.claude/rules/doc-writing.md) · 어떤 산출물이 어떤 유형인지: [`README.md`](README.md)
+유형 판정과 작성 기준: [문서 작성 기준](https://github.com/chhezue/Superchaeyeons/blob/01bcbd32a3a2dcdfb07cffd390c13057a5a4c0d1/plugin/rules/doc-writing.md) · 어떤 산출물이 어떤 유형인지: [`README.md`](README.md)
 
 ## 골격
 
@@ -38,7 +38,7 @@
 
 ## 작업 산출물로 쓸 때
 
-### 기능 스펙 (`docs/specs/{domain}/{kebab-case}.md` — `specify`·`defer` 스킬)
+### 기능 스펙 (`docs/specs/{domain}/{kebab-case}.md` — `write-spec` 스킬)
 
 스펙은 "구현·리뷰·테스트가 근거로 삼는 계약값 모음"이라 참조 유형이다. `## 목표`가 개요를, 요구사항·API·데이터 모델 표가 항목 목록을, 검증 시나리오가 예시를 대신한다.
 
@@ -67,7 +67,7 @@
 
 ## 변경 범위 (기존 Approved 스펙을 amend할 때만 — 신규 스펙이면 이 절 삭제)
 
-기존 계약 대비 **무엇이 바뀌는지**를 명시적으로 표시한다(산문으로 흩어놓지 않는다). `REMOVED`에 적은 항목은 `core-guardrails.md` STOP §4에 따라 **같은 PR에서 실제로 삭제**해야 하고, 완료 기준에 삭제 확인 체크박스를 추가한다.
+기존 계약 대비 **무엇이 바뀌는지**를 명시적으로 표시한다(산문으로 흩어놓지 않는다). `REMOVED`에 적은 항목은 `core-stop-conditions.md`에 따라 **같은 PR에서 실제로 삭제**해야 하고, 완료 기준에 삭제 확인 체크박스를 추가한다.
 
 ### ADDED
 
@@ -171,7 +171,7 @@
 | YYYY-MM-DD | 초안 |
 ```
 
-### 리팩터 반영 이력 (`docs/audits/{domain}/refactor-log.md` — `safe-refactor` 스킬 G4)
+### 리팩터 반영 이력 (`docs/audits/{domain}/refactor-log.md` — `refactor-safely` 스킬 G4)
 
 감사에서 승인된 항목을 실제로 반영한 기록이다. 라운드별 이력을 찾으러 오는 문서라 참조 유형이며, **날짜 섹션부터 시작하지 않는다** — 개요가 먼저다. 한 날짜 절은 아래 H3 다섯 개로 구성한다(2026-09-04 기준 `recommend`·`search`·`cross-cutting` 로그가 전부 이 구조라 템플릿을 관행에 맞췄다). "왜 문제였나"는 비전공자용 쉬운 설명(`core-reporting.md`)이고, 그 아래 표·목록은 개발자 참조용이라 코드 식별자를 그대로 쓴다 — 두 독자를 절로 나눠 한 문서에서 같이 만족시킨다.
 
@@ -216,12 +216,6 @@
 
 - [잠정값·미확인 사항·후속 후보. 없으면 "없음"]
 ```
-
-### 하네스 회고 백로그 (`docs/audits/harness-retro.md` — `retro` 스킬)
-
-규칙·스킬·에이전트·훅이 놓친 것을 쌓는 목록이다. 항목을 찾아보러 오는 문서라 참조 유형이고, 승인된 항목만 append한다.
-
-채움 예를 따로 두지 않는다 — 항목 형식은 `harness-retro.md`에 이미 쌓인 기존 항목을 따르는 것이 SSOT이기 때문이다(`retro` 스킬 6단계).
 
 ## 체크리스트
 

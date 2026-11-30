@@ -4,7 +4,7 @@
 
 독자는 조급하다. 그러므로 **증상 → 조치 → 확인** 순서를 지키고, 배경 설명은 조치 뒤로 미룬다. 원인을 모른 채 따라 해도 문제가 풀리도록 쓴다.
 
-유형 판정과 작성 기준: [`.claude/rules/doc-writing.md`](../../../.claude/rules/doc-writing.md) · 어떤 산출물이 어떤 유형인지: [`README.md`](README.md)
+유형 판정과 작성 기준: [문서 작성 기준](https://github.com/chhezue/Superchaeyeons/blob/01bcbd32a3a2dcdfb07cffd390c13057a5a4c0d1/plugin/rules/doc-writing.md) · 어떤 산출물이 어떤 유형인지: [`README.md`](README.md)
 
 ## 골격
 
@@ -51,7 +51,7 @@
 
 ## 작업 산출물로 쓸 때
 
-### 아키텍처 감사 (`docs/audits/{domain}/{NNN}-{kebab-topic}.md` — `safe-refactor` 스킬)
+### 아키텍처 감사 (`docs/audits/{domain}/{NNN}-{kebab-topic}.md` — `refactor-safely` 스킬)
 
 감사는 "이 도메인에 무슨 문제가 있고 어떻게 고칠 것인가"를 다루므로 문제 해결 유형이다. 개요가 증상을, `## 범위`가 먼저 확인할 것을, A/B/C/D 분류가 원인별 조치를, 각 항목의 검증 방법이 해결 확인을 대신한다. "그래도 안 되면"에 해당하는 것은 마지막 `## 판단이 서지 않는 항목` 절이다 — 감사자가 결론을 내리지 못한 것을 삼켜버리지 않고 사용자에게 넘기는 자리다.
 
@@ -67,7 +67,7 @@
 
 - 패키지: `com.barofarm.ai.{domain}` (+ 하위 패키지 나열)
 - 감사자: 서브에이전트 (`Agent` 툴, 읽기 전용)
-- 기준: `audit-checklist.md` 1~16항목(baro-ai는 16번 LLM·프롬프트 포함), `core-guardrails.md` ⛔ STOP
+- 기준: `audit-checklist.md` 1~16항목(baro-ai는 16번 LLM·프롬프트 포함), `core-stop-conditions.md` ⛔ STOP
 - `baro-ai-performance-refactor.md`가 활성화된 동안에는 근거 기준(적극적 증거 필수)이 이 문서 전체에 적용된다 — 아래 A 항목의 "근거" 필드는 생략할 수 없다
 
 ## ✅ A. 반드시 수정해야 하는 사항

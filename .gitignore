@@ -87,3 +87,20 @@ baro-auth/.env
 
 .gradle-user-home/
 .gradle-local/
+
+# Personal agent configuration and local harness tools
+/.agents/
+/.claude/
+/.codex/
+/AGENTS.md
+/baro-ai/AGENTS.md
+/baro-ai/AGENTS.template.md
+/scripts/dev.conf
+/scripts/format-baro-java.sh
+/baro-ai/docs/harness/
+/baro-ai/docs/harness-engineering.md
+/baro-ai/docs/audits/harness-retro.md
+
+# Personal interview notes and Python bytecode
+/baro-ai/docs/reports/cart-recipe-interview.md
+__pycache__/
