@@ -6,3 +6,5 @@
 - 파일명: `{번호}-{kebab-case}.md` (예: `001-db-engine.md`)
 - 한 번 `확정`된 결정은 새 결정으로만 뒤집는다 — 조용히 수정하지 않는다
 - `core-guardrails.md` ⛔ §1이 이 폴더를 구현보다 우선하는 근거로 삼는다
+
+2026년 9월에 채택한 [상품 색인 시 재료명 추출](002-ingredient-name-at-index-time.md)은 11월에 대체되었다. 현재 장바구니 추천은 [요청 시 재료 해석과 원문 검색](../specs/cart-recipe/recipe-retrieval-evaluation.md)을 따른다.

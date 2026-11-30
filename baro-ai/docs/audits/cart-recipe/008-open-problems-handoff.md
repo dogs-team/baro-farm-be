@@ -210,14 +210,14 @@ seed를 못 쓰니(§2-1) 결정성의 유일한 수단이다. §3과 독립적�
 
 ## 6. 고쳐야 할 문서
 
-**2026-09-09 전부 반영했다.** 파생 인용([`open-items.md`](../open-items.md) B-13, [`goldenset/README.md`](../../../scripts/goldenset/README.md), [`harness-retro.md`](../harness-retro.md))도 같이 고쳤다. 아래 표는 무엇이 틀렸었는지의 기록이다.
+**2026-09-09 전부 반영했다.** 파생 인용([`open-items.md`](../open-items.md) B-13, [`goldenset/README.md`](../../../scripts/goldenset/README.md))도 같이 고쳤다. 아래 표는 무엇이 틀렸었는지의 기록이다.
 
 | 파일 | 무엇이 틀렸나 (→ 어떻게 고쳤나) |
 |---|---|
 | [`specs/.../pantry-staples-and-catalog-coverage.md`](../../specs/cart-recipe/pantry-staples-and-catalog-coverage.md) | "카탈로그에 자리가 없으니 지금은 팔지 않는다"를 사실로 단정. 판매 품목 SSOT가 없다는 것이 실제 상태다. 갈래 B의 수치 전부 → 정정 callout·상태줄·리스크 행 추가, 단정을 "Level 1 칸이 없다"로 좁힘. 같은 날 카테고리 기준 재측정으로 값이 거의 그대로 나와 수치마다 **[종류 수준]** 표시로 통일 |
 | [`classify_missing.py`](../../../scripts/goldenset/classify_missing.py) | 손으로 적은 `PRODUCE`/`SEASONING` 목록이 어떤 실물도 근거로 삼지 않는다. 이 스크립트가 낸 모든 비율이 같은 문제를 물려받는다 → 같은 날 사용자 결정으로 **카테고리 매핑 방식으로 교체**(§3 결정). 매핑 코드가 SQL에 실재하는지 실행마다 검사 |
 | [`003`](003-pantry-staples-and-variants.md) | 규칙 4 위반율을 "현행 프롬프트의 성질"처럼 읽히게 서술 — 실제로는 목록을 넓힌 실험 팔의 결과 → 정정 callout, 소제목·문장을 "넓힌 팔"로 한정, 현행 위반 1/42 명시 |
-| [`.claude/agents/researcher.md`](../../../../.claude/agents/researcher.md) | Spring AI를 `1.0.0-M5`로 전제(3곳). 실제는 `1.1.8` GA. **조사 에이전트 2개가 이 문구 때문에 잘못된 전제로 출발했다.** → 사용자 승인(2026-09-09) 후 3곳을 1.1.8로 고치고 `build.gradle` `springAiVersion`을 SSOT로 가리키게 함 |
+| `researcher.md`(당시 프로젝트 지침) | Spring AI를 `1.0.0-M5`로 전제(3곳). 실제는 `1.1.8` GA. **조사 에이전트 2개가 이 문구 때문에 잘못된 전제로 출발했다.** → 사용자 승인(2026-09-09) 후 3곳을 1.1.8로 고치고 `build.gradle` `springAiVersion`을 SSOT로 가리키게 함 |
 
 ---
 
@@ -240,7 +240,7 @@ python3 baro-ai/scripts/goldenset/classify_missing.py <raw.jsonl>
 - [`full-module/004-measured-open-questions.md`](../full-module/004-measured-open-questions.md) — 규칙 3 A/B의 판정 규칙과 사람 채점 결과
 - [`002-goldenset-before-after.md`](002-goldenset-before-after.md) — 골든셋 15종·5축 합격 기준의 출처
 - [`006-missing-ingredient-product-match.md`](006-missing-ingredient-product-match.md) — 부족 재료로 상품을 찾는 검색 경로
-- [`specs/cart-recipe/recipe-recommendation.md`](../../specs/cart-recipe/recipe-recommendation.md) — 현재 동작 SSOT
+- [`specs/cart-recipe/recipe-recommendation.md`](https://github.com/dogs-team/baro-farm-be/blob/e29c81936ab74638f7a198de1c0c19c1461655ed/baro-ai/docs/specs/cart-recipe/recipe-recommendation.md) — 감사 당시 자유 생성 계약
 
 ## 변경 이력
 

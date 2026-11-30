@@ -113,6 +113,6 @@ Before는 같은 장바구니에서 "보리삼계탕"·"소고기보리국"을 �
 ## 관련 문서
 
 - [`recipe-quality-redesign.md`](../../specs/cart-recipe/recipe-quality-redesign.md) — 이 측정의 근거 스펙(골든셋·합격 기준 5축)
-- [`recipe-recommendation.md`](../../specs/cart-recipe/recipe-recommendation.md) — 현재 동작 SSOT. Java 반영 시 갱신 대상
+- [`recipe-recommendation.md`](https://github.com/dogs-team/baro-farm-be/blob/e29c81936ab74638f7a198de1c0c19c1461655ed/baro-ai/docs/specs/cart-recipe/recipe-recommendation.md) — 감사 당시 자유 생성 계약. Java 반영 시 갱신 대상
 - [`scripts/goldenset/README.md`](../../../scripts/goldenset/README.md) — 실행 방법·운영 코드와 맞춰 둔 값
 - [`001-cart-integration-and-request-path.md`](001-cart-integration-and-request-path.md) — 장바구니 연동 감사

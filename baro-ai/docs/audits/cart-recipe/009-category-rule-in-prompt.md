@@ -132,7 +132,7 @@
 |---|---|
 | 규칙 4 문구 교체 + Javadoc 정책 4 | `RecipeCandidateGenerator.buildRecipeCandidateTemplate` |
 | 골든셋 사본 동기화 + 바꾸기 전 프롬프트를 `no-category-rule` 팔로 보존 | `scripts/goldenset/prompts.py` |
-| 현행 서술 갱신 | [`specs/cart-recipe/recipe-recommendation.md`](../../specs/cart-recipe/recipe-recommendation.md) 용어 표 · [`pantry-staples-and-catalog-coverage.md`](../../specs/cart-recipe/pantry-staples-and-catalog-coverage.md) 갈래 A 후속 · [`recipe-quality-redesign.md`](../../specs/cart-recipe/recipe-quality-redesign.md) · [`features/cart-recipe.md`](../../features/cart-recipe.md) · 포트폴리오 케이스 스터디 결정 C(저장소 밖) · [`glossary.md`](../../product/glossary.md) |
+| 현행 서술 갱신 | [`specs/cart-recipe/recipe-recommendation.md`](https://github.com/dogs-team/baro-farm-be/blob/e29c81936ab74638f7a198de1c0c19c1461655ed/baro-ai/docs/specs/cart-recipe/recipe-recommendation.md) 용어 표 · [`pantry-staples-and-catalog-coverage.md`](../../specs/cart-recipe/pantry-staples-and-catalog-coverage.md) 갈래 A 후속 · [`recipe-quality-redesign.md`](../../specs/cart-recipe/recipe-quality-redesign.md) · [`features/cart-recipe.md`](../../features/cart-recipe.md) · 포트폴리오 케이스 스터디 결정 C(저장소 밖) · [`glossary.md`](../../product/glossary.md) |
 | 테스트 | `./gradlew :baro-ai:test` 81건 통과(프롬프트는 문자열이라 직접 검증하는 테스트는 없다 — 골든셋이 담당) |
 | 사람 채점 | 사용자, 2026-09-09. 64줄(실행 84건) × 3축 전부 O, 지목 3줄은 위 표. 기록은 아티팩트 "골든셋 채점대"의 데이터베이스 |
 
@@ -152,4 +152,4 @@ python3 baro-ai/scripts/goldenset/compare_arms_sheet.py <전.jsonl> <후.jsonl> 
 - [`008-open-problems-handoff.md`](008-open-problems-handoff.md) — 이 변경의 계기(§2)와 판매 품목 SSOT 결정(§3)
 - [`003-pantry-staples-and-variants.md`](003-pantry-staples-and-variants.md) — 목록을 넓히는 방식이 실패한 기록
 - [`specs/cart-recipe/pantry-staples-and-catalog-coverage.md`](../../specs/cart-recipe/pantry-staples-and-catalog-coverage.md) — 갈래 A·B와 이번 후속
-- [`specs/cart-recipe/recipe-recommendation.md`](../../specs/cart-recipe/recipe-recommendation.md) — 현재 동작 SSOT
+- [`specs/cart-recipe/recipe-recommendation.md`](https://github.com/dogs-team/baro-farm-be/blob/e29c81936ab74638f7a198de1c0c19c1461655ed/baro-ai/docs/specs/cart-recipe/recipe-recommendation.md) — 감사 당시 자유 생성 계약

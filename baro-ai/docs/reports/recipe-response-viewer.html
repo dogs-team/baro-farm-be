@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>바로팜 · 장바구니 추천 확인</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:#1c2d27;background:#f5f5ef;font:16px/1.65 'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all}header{background:#173e34;color:#fff;padding:32px max(6vw,calc((100vw - 1010px)/2)) 36px}header p{color:#daeadd;margin:4px 0}h1{font-size:clamp(28px,4vw,46px);line-height:1.15;margin:.3em 0}main{max-width:1050px;margin:26px auto;padding:0 20px 64px}nav{display:flex;flex-wrap:wrap;gap:16px;margin:0 0 24px}a{color:#126048;text-underline-offset:4px}section{scroll-margin-top:16px}h2{font-size:24px;margin:24px 0 8px}h3{font-size:20px;margin:4px 0}.live,article{background:#fff;border:1px solid #d3ddd4;border-radius:14px;padding:clamp(16px,3vw,28px);margin:12px 0}.meta,.cart{font-size:14px;color:#4d6158}.meta{font-weight:650}button,input{font:inherit;border-radius:8px;padding:9px 15px}button{background:#185747;color:white;border:0;cursor:pointer}button:disabled{opacity:.5;cursor:default}input{border:1px solid #a7b8ae;flex:1;min-width:150px}.formrow,.cards{display:flex;gap:10px;flex-wrap:wrap}.cards a{background:#edf4ed;border-radius:6px;padding:6px 10px}blockquote,#answer:not(:empty){background:#eef5ed;border-left:4px solid #4d825e;padding:12px 18px;margin:12px 0}pre{background:#f4f5f3;padding:14px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 ui-monospace,monospace}summary{cursor:pointer;color:#175a47;font-weight:650}details{margin:10px 0}.wrap,#answer{white-space:pre-wrap}button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ae7118;outline-offset:3px}#status{min-height:1.6em;color:#4d6158}p{margin:.55em 0}code{font-size:.9em} [hidden]{display:none!important}
+</style></head><body><header><p>바로팜 / 장바구니 레시피</p><h1>추천 응답 확인</h1><p>고사리 한 상품으로 첫 추천을 받고, 조건을 바꿔 답을 비교해 보세요.</p></header>
+<main><nav><a href="#live">직접 요청</a><a href="#archive">저장된 실제 응답</a><a href="#infra">서버와 데이터</a></nav>
+<section id="live" class="live"><h2>직접 요청</h2><p>로컬 쇼핑 DB에 ‘고사리/건고사리’ 한 건을 담은 임시 장바구니를 만들고, 요청이 끝나면 정리합니다. 버튼을 누를 때 실제 Gemini를 사용합니다.</p>
+<div id="offline"><a href="http://127.0.0.1:18107/">로컬 실행 화면 열기 ↗</a></div>
+<div id="interactive" hidden><button id="start" type="button">첫 추천 받기</button><div id="answer" aria-live="polite"></div><form id="form" hidden><label for="message">같은 대화에서 조건 추가</label><div class="formrow"><input id="message" required placeholder="예: 양파 없이 다른 요리로 추천해 줘"><button id="send">보내기</button></div></form><p id="status" role="status"></p><details id="last" hidden><summary>방금 받은 원문·근거·구매 카드와 전체 JSON</summary><pre id="json"></pre></details></div>
+<details><summary>확인 화면 다시 켜기</summary><p>로컬 Docker의 쇼핑·AI·DB·검색 서버를 실행한 상태에서, 저장소 루트에서 아래 명령을 실행하고 이 화면을 엽니다.</p><pre>python3 baro-ai/scripts/cartrecipe/response_viewer.py</pre></details></section>
+<section id="archive"><h2>저장된 실제 응답</h2><p>2026년 11월 30일 상품 통합 전에 받은 응답입니다. 첫 두 건은 18097에서 이어진 대화이고, 나머지는 18096의 평가 기록입니다. 응답 JSON에는 당시 상품 ID가 들어 있습니다. 파일만 열어도 읽을 수 있습니다.</p>
+<nav><a href="#case-0">첫 추천</a><a href="#case-1">양파 없이 다른 요리</a><a href="#case-2">구매 카드</a><a href="#case-3">맞는 원문 없음</a><a href="#case-4">생성 실패</a></nav><article id="case-0"><div class="meta">이전 빌드 · 18097　/　4.87초</div>
+<h3>첫 추천 · 고사리나물</h3><p class="cart">장바구니　고사리/건고사리</p>
+<p>장바구니 첫 추천 요청</p>
+<blockquote>고사리를 활용하여 간단하게 만들 수 있는 고사리나물 레시피를 추천합니다.</blockquote>
+
+<p><a href="https://www.data.go.kr/data/15050910/fileData.do" target="_blank" rel="noreferrer">원문 제공처 ↗</a>　푸드조아</p>
+
+<details><summary>원문 재료와 조리 순서</summary><p class="wrap">말린 고사리 100g,  다시마 우려낸 물 ⅓컵, 국간장 1작은술, 올리브유1큰술, 깨소금1큰술, 참기름1큰술</p><p class="wrap">1. 마른 고사리를 하룻밤 정도 미리 물에 불려두세요~
+2. 어느정도 부드러워진 고사리는 남비에 넣고 알맞게 무를때까지 삶아주세요.
+3. 질긴 부분은 손질을 하고 알맞은 크기로 잘라 올리브유에 볶다가 다시마 우려낸 물을 자작하게 붓고 중간불에 한번 조려줍니다.
+4. 수분이 어느 정도 졸아들면 국간장으로 간을 하고 깨소금과 참기름을 넣어 한번 뒤적거려주면 됩니다. 다진마늘을 넣어도 좋지만 안넣어도 맛나답니다~^^</p></details>
+<details><summary>보낸 요청과 실제 응답 JSON</summary><p>GET /api/v1/recommendations/recipes/{userId} · HTTP 200</p><pre>{
+  &quot;status&quot;: 200,
+  &quot;data&quot;: {
+    &quot;reason&quot;: &quot;OK&quot;,
+    &quot;recipeName&quot;: &quot;고사리나물&quot;,
+    &quot;ownedIngredients&quot;: [
+      &quot;고사리&quot;
+    ],
+    &quot;missingCoreIngredients&quot;: [],
+    &quot;missingRecommendations&quot;: [],
+    &quot;instructions&quot;: &quot;1. 마른 고사리를 하룻밤 정도 미리 물에 불려두세요~\n2. 어느정도 부드러워진 고사리는 남비에 넣고 알맞게 무를때까지 삶아주세요.\n3. 질긴 부분은 손질을 하고 알맞은 크기로 잘라 올리브유에 볶다가 다시마 우려낸 물을 자작하게 붓고 중간불에 한번 조려줍니다.\n4. 수분이 어느 정도 졸아들면 국간장으로 간을 하고 깨소금과 참기름을 넣어 한번 뒤적거려주면 됩니다. 다진마늘을 넣어도 좋지만 안넣어도 맛나답니다~^^&quot;,
+    &quot;source&quot;: {
+      &quot;recipeId&quot;: &quot;EXPERT:29b6a3e5caca7d0e9e4c724fc6f38d90ed2927ceb840e46a068cc770d2008874&quot;,
+      &quot;sourceKind&quot;: &quot;expert&quot;,
+      &quot;url&quot;: &quot;https://www.data.go.kr/data/15050910/fileData.do&quot;,
+      &quot;credit&quot;: &quot;푸드조아&quot;,
+      &quot;servingCount&quot;: null
+    },
+    &quot;ingredients&quot;: &quot;말린 고사리 100g,  다시마 우려낸 물 ⅓컵, 국간장 1작은술, 올리브유1큰술, 깨소금1큰술, 참기름1큰술&quot;,
+    &quot;ingredientMatches&quot;: [
+      {
+        &quot;sourceText&quot;: &quot;말린 고사리 100g&quot;,
+        &quot;cartId&quot;: &quot;4da83018-aaec-524c-8ebd-10fa7bd6c84a&quot;,
+        &quot;state&quot;: &quot;IN_CART&quot;,
+        &quot;searchTerm&quot;: &quot;&quot;
+      },
+      {
+        &quot;sourceText&quot;: &quot;국간장 1작은술&quot;,
+        &quot;cartId&quot;: &quot;&quot;,
+        &quot;state&quot;: &quot;UNCERTAIN&quot;,
+        &quot;searchTerm&quot;: &quot;&quot;
+      },
+      {
+        &quot;sourceText&quot;: &quot;올리브유1큰술&quot;,
+        &quot;cartId&quot;: &quot;&quot;,
+        &quot;state&quot;: &quot;UNCERTAIN&quot;,
+        &quot;searchTerm&quot;: &quot;&quot;
+      },
+      {
+        &quot;sourceText&quot;: &quot;깨소금1큰술&quot;,
+        &quot;cartId&quot;: &quot;&quot;,
+        &quot;state&quot;: &quot;UNCERTAIN&quot;,
+        &quot;searchTerm&quot;: &quot;&quot;
+      },
+      {
+        &quot;sourceText&quot;: &quot;참기름1큰술&quot;,
+        &quot;cartId&quot;: &quot;&quot;,
+        &quot;state&quot;: &quot;UNCERTAIN&quot;,
+        &quot;searchTerm&quot;: &quot;&quot;
+      }
+    ],
+    &quot;evidenceSteps&quot;: [
+      {
+        &quot;number&quot;: 1,
+        &quot;text&quot;: &quot;마른 고사리를 하룻밤 정도 미리 물에 불려두세요~&quot;
+      },
+      {
+        &quot;number&quot;: 2,
+        &quot;text&quot;: &quot;어느정도 부드러워진 고사리는 남비에 넣고 알맞게 무를때까지 삶아주세요.&quot;
+      },
+      {
+        &quot;number&quot;: 3,
+        &quot;text&quot;: &quot;질긴 부분은 손질을 하고 알맞은 크기로 잘라 올리브유에 볶다가 다시마 우려낸 물을 자작하게 붓고 중간불에 한번 조려줍니다.&quot;
+      },
+      {
+        &quot;number&quot;: 4,
+        &quot;text&quot;: &quot;수분이 어느 정도 졸아들면 국간장으로 간을 하고 깨소금과 참기름을 넣어 한번 뒤적거려주면 됩니다. 다진마늘을 넣어도 좋지만 안넣어도 맛나답니다~^^&quot;
+      }
+    ],
+    &quot;answer&quot;: &quot;고사리를 활용하여 간단하게 만들 수 있는 고사리나물 레시피를 추천합니다.&quot;
+  },
+  &quot;message&quot;: null
+}</pre></details></article>
+<article id="case-1"><div class="meta">이전 빌드 · 18097　/　2.81초</div>
+<h3>양파 없이 다른 요리 · 콩나물잡채</h3><p class="cart">장바구니　고사리/건고사리</p>
+<p>“양파 없이 다른 요리로 추천해 줘”</p>
+<blockquote>양파가 들어가지 않는 콩나물잡채를 추천합니다.</blockquote>
+
+<p><a href="https://www.data.go.kr/data/15050910/fileData.do" target="_blank" rel="noreferrer">원문 제공처 ↗</a>　푸드인코리아</p>
+
+<details><summary>원문 재료와 조리 순서</summary><p class="wrap">콩나물 2 00g, 무 100g, 당근 ½개, 고사리 50g, 도라지 50g, 배 ½개 , 잣가루 1큰술, 실고추 약간</p><p class="wrap">1. 콩나물을 머리와 꼬리를 잘라내고 끓는 물에 소금을 약간 넣어 삶는다.
+2. 도라지는 잘게 찢어 소금을 약간 넣고 주물러 씻은 다음 물기를 꼭 짜 놓는다.
+3. 고사리는 줄기의 딱딱한 부분은 떼어내고 길이 5㎝ 정도로 잘라 삶아 놓는다.
+4. 배는 껍질을 벗기고 납작납작하게 썰어 놓는다.
+5. 파는 채 썰고, 마늘은 다져 놓는다.
+6. 무와 당근은 채 썰어 놓는다.
+7. 준비해 놓은 재료에 양념을 넣고 잘 버무려서 소금으로 간을 맞춘다.
+8. 그릇에 담아 실고추를 얹고 잣가루를 뿌려서 낸다.</p></details>
+<details><summary>보낸 요청과 실제 응답 JSON</summary><p>POST /api/v1/recommendations/recipes/{userId}/chat · HTTP 200</p><pre>{
+  &quot;messages&quot;: [
+    &quot;양파 없이 다른 요리로 추천해 줘&quot;
+  ],
+  &quot;currentRecipeId&quot;: &quot;EXPERT:29b6a3e5caca7d0e9e4c724fc6f38d90ed2927ceb840e46a068cc770d2008874&quot;
+}</pre><pre>{
+  &quot;status&quot;: 200,
+  &quot;data&quot;: {
+    &quot;reason&quot;: &quot;OK&quot;,
+    &quot;recipeName&quot;: &quot;콩나물잡채&quot;,
+    &quot;ownedIngredients&quot;: [
+      &quot;고사리&quot;
+    ],
+    &quot;missingCoreIngredients&quot;: [],
+    &quot;missingRecommendations&quot;: [],
+    &quot;instructions&quot;: &quot;1. 콩나물을 머리와 꼬리를 잘라내고 끓는 물에 소금을 약간 넣어 삶는다.\n2. 도라지는 잘게 찢어 소금을 약간 넣고 주물러 씻은 다음 물기를 꼭 짜 놓는다.\n3. 고사리는 줄기의 딱딱한 부분은 떼어내고 길이 5㎝ 정도로 잘라 삶아 놓는다.\n4. 배는 껍질을 벗기고 납작납작하게 썰어 놓는다.\n5. 파는 채 썰고, 마늘은 다져 놓는다.\n6. 무와 당근은 채 썰어 놓는다.\n7. 준비해 놓은 재료에 양념을 넣고 잘 버무려서 소금으로 간을 맞춘다.\n8. 그릇에 담아 실고추를 얹고 잣가루를 뿌려서 낸다.&quot;,
+    &quot;source&quot;: {
+      &quot;recipeId&quot;: &quot;EXPERT:489444b21b79ed7718ec6c84169881d7b639155dc36fa608d5af03ab120bbbfd&quot;,
+      &quot;sourceKind&quot;: &quot;expert&quot;,
+      &quot;url&quot;: &quot;https://www.data.go.kr/data/15050910/fileData.do&quot;,
+      &quot;credit&quot;: &quot;푸드인코리아&quot;,
+      &quot;servingCount&quot;: null
+    },
+    &quot;ingredients&quot;: &quot;콩나물 2 00g, 무 100g, 당근 ½개, 고사리 50g, 도라지 50g, 배 ½개 , 잣가루 1큰술, 실고추 약간&quot;,
+    &quot;ingredientMatches&quot;: [
+      {
+        &quot;sourceText&quot;: &quot;고사리 50g&quot;,
+        &quot;cartId&quot;: &quot;4da83018-aaec-524c-8ebd-10fa7bd6c84a&quot;,
+        &quot;state&quot;: &quot;IN_CART&quot;,
+        &quot;searchTerm&quot;: &quot;&quot;
+      },
+      {
+        &quot;sourceText&quot;: &quot;무 100g&quot;,
+        &quot;cartId&quot;: &quot;&quot;,
+        &quot;state&quot;: &quot;UNCERTAIN&quot;,
+        &quot;searchTerm&quot;: &quot;&quot;
+      },
+      {
+        &quot;sourceText&quot;: &quot;도라지 50g&quot;,
+        &quot;cartId&quot;: &quot;&quot;,
+        &quot;state&quot;: &quot;UNCERTAIN&quot;,
+        &quot;searchTerm&quot;: &quot;&quot;
+      },
+      {
+        &quot;sourceText&quot;: &quot;잣가루 1큰술&quot;,
+        &quot;cartId&quot;: &quot;&quot;,
+        &quot;state&quot;: &quot;UNCERTAIN&quot;,
+        &quot;searchTerm&quot;: &quot;&quot;
+      },
+      {
+        &quot;sourceText&quot;: &quot;실고추 약간&quot;,
+        &quot;cartId&quot;: &quot;&quot;,
+        &quot;state&quot;: &quot;UNCERTAIN&quot;,
+        &quot;searchTerm&quot;: &quot;&quot;
+      }
+    ],
+    &quot;evidenceSteps&quot;: [
+      {
+        &quot;number&quot;: 1,
+        &quot;text&quot;: &quot;콩나물을 머리와 꼬리를 잘라내고 끓는 물에 소금을 약간 넣어 삶는다.&quot;
+      },
+      {
+        &quot;number&quot;: 2,
+        &quot;text&quot;: &quot;도라지는 잘게 찢어 소금을 약간 넣고 주물러 씻은 다음 물기를 꼭 짜 놓는다.&quot;
+      },
+      {
+        &quot;number&quot;: 3,
+        &quot;text&quot;: &quot;고사리는 줄기의 딱딱한 부분은 떼어내고 길이 5㎝ 정도로 잘라 삶아 놓는다.&quot;
+      },
+      {
+        &quot;number&quot;: 4,
+        &quot;text&quot;: &quot;배는 껍질을 벗기고 납작납작하게 썰어 놓는다.&quot;
+      },
+      {
+        &quot;number&quot;: 5,
+        &quot;text&quot;: &quot;파는 채 썰고, 마늘은 다져 놓는다.&quot;
+      },
+      {
+        &quot;number&quot;: 6,
+        &quot;text&quot;: &quot;무와 당근은 채 썰어 놓는다.&quot;
+      },
+      {
+        &quot;number&quot;: 7,
+        &quot;text&quot;: &quot;준비해 놓은 재료에 양념을 넣고 잘 버무려서 소금으로 간을 맞춘다.&quot;
+      },
+      {
+        &quot;number&quot;: 8,
+        &quot;text&quot;: &quot;그릇에 담아 실고추를 얹고 잣가루를 뿌려서 낸다.&quot;
+      }
+    ],
+    &quot;answer&quot;: &quot;양파가 들어가지 않는 콩나물잡채를 추천합니다.&quot;
+  },
+  &quot;message&quot;: null
+}</pre></details></article>
+<article id="case-2"><div class="meta">이전 평가 서버 · 18096　/　2.96초</div>
+<h3>구매 카드 · 갈치생강구이</h3><p class="cart">장바구니　고등어/망치고등어 / 제주어가 은갈치 특대(1마리당 400g이상) 4마리</p>
+<p>“양파 없이 다른 요리로 추천해 줘”</p>
+<blockquote>양파가 들어가지 않는 갈치생강구이를 추천해 드립니다.</blockquote>
+
+<p><a href="https://www.data.go.kr/data/15050910/fileData.do" target="_blank" rel="noreferrer">원문 제공처 ↗</a>　</p>
+<p>당시에는 ‘생강/생강(일반)’이 두 판매 건으로 조회됐습니다. 현재 쇼핑 DB에는 같은 판매명의 대표 상품 한 건이 있습니다.</p><div class="cards"><a href="http://127.0.0.1:18083/api/v1/products/18d993b7-a35d-5160-b410-a433ea06d33a" target="_blank" rel="noreferrer">현재 대표 상품 · 생강/생강(일반) 상세 ↗</a></div>
+<details><summary>원문 재료와 조리 순서</summary><p class="wrap">갈치 1마리, 생강 1톨, 레몬즙 1큰술, 소금？후춧가루 약간씩, 포도씨유 1큰술</p><p class="wrap">1. 갈치는 비늘을 긁어내고 머리와고리, 지느러미를 정리한 후 배를약간 갈라 내장을 빼고     옅은 소금물에 흔들어 씻어 4cm 길이로 토막 낸다.
+2. 생강은 얄팍하게 슬라이스하고 갈치에 레몬과 소금, 후춧가루를 뿌려 잠시 재운다.
+3. 팬에 포도씨유을 두르고 달군 후에 생강을 올려 구워 향이 나면 갈치를 넣고 굽는다.
+4. 생각의 향이 밴 갈치는 앞뒤로 노릇하게 구워낸다.</p></details>
+<details><summary>보낸 요청과 실제 응답 JSON</summary><p>POST /api/v1/recommendations/recipes/{userId}/chat · HTTP 200</p><pre>{
+  &quot;messages&quot;: [
+    &quot;양파 없이 다른 요리로 추천해 줘&quot;
+  ],
+  &quot;currentRecipeId&quot;: &quot;EXPERT:653a6e5d182183678f666ece41dc5009b95b4db2b17073cea998ab431f9bb9c4&quot;
+}</pre><pre>{
+  &quot;status&quot;: 200,
+  &quot;data&quot;: {
+    &quot;reason&quot;: &quot;OK&quot;,
+    &quot;recipeName&quot;: &quot;갈치생강구이&quot;,
+    &quot;ownedIngredients&quot;: [
+      &quot;갈치&quot;
+    ],
+    &quot;missingCoreIngredients&quot;: [],
+    &quot;missingRecommendations&quot;: [
+      {
+        &quot;ingredientName&quot;: &quot;생강 1톨&quot;,
+        &quot;products&quot;: [
+          {
+            &quot;productId&quot;: &quot;049cf53e-c13b-5463-9dd0-90cd8c879b59&quot;,
+            &quot;productName&quot;: &quot;생강/생강(일반)&quot;,
+            &quot;productCategoryName&quot;: &quot;생강&quot;,
+            &quot;price&quot;: 65000
+          },
+          {
+            &quot;productId&quot;: &quot;05f7f3eb-362a-59b9-b940-a7598f558e36&quot;,
+            &quot;productName&quot;: &quot;생강/생강(일반)&quot;,
+            &quot;productCategoryName&quot;: &quot;생강&quot;,
+            &quot;price&quot;: 171491600
+          }
+        ]
+      }
+    ],
+    &quot;instructions&quot;: &quot;1. 갈치는 비늘을 긁어내고 머리와고리, 지느러미를 정리한 후 배를약간 갈라 내장을 빼고     옅은 소금물에 흔들어 씻어 4cm 길이로 토막 낸다.\n2. 생강은 얄팍하게 슬라이스하고 갈치에 레몬과 소금, 후춧가루를 뿌려 잠시 재운다.\n3. 팬에 포도씨유을 두르고 달군 후에 생강을 올려 구워 향이 나면 갈치를 넣고 굽는다.\n4. 생각의 향이 밴 갈치는 앞뒤로 노릇하게 구워낸다.&quot;,
+    &quot;source&quot;: {
+      &quot;recipeId&quot;: &quot;EXPERT:1cba09b91a5b0491e13bff37fac44c6eb6d1d3f0145a7d7433d4011cd6707af2&quot;,
+      &quot;sourceKind&quot;: &quot;expert&quot;,
+      &quot;url&quot;: &quot;https://www.data.go.kr/data/15050910/fileData.do&quot;,
+      &quot;credit&quot;: &quot;&quot;,
+      &quot;servingCount&quot;: null
+    },
+    &quot;ingredients&quot;: &quot;갈치 1마리, 생강 1톨, 레몬즙 1큰술, 소금？후춧가루 약간씩, 포도씨유 1큰술&quot;,
+    &quot;ingredientMatches&quot;: [
+      {
+        &quot;sourceText&quot;: &quot;갈치 1마리&quot;,
+        &quot;cartId&quot;: &quot;58681a08-59ab-52e9-ae06-6c7ddda2ac2a&quot;,
+        &quot;state&quot;: &quot;IN_CART&quot;,
+        &quot;searchTerm&quot;: &quot;&quot;
+      },
+      {
+        &quot;sourceText&quot;: &quot;생강 1톨&quot;,
+        &quot;cartId&quot;: &quot;&quot;,
+        &quot;state&quot;: &quot;NOT_FOUND_IN_CART&quot;,
+        &quot;searchTerm&quot;: &quot;생강&quot;
+      },
+      {
+        &quot;sourceText&quot;: &quot;레몬즙 1큰술&quot;,
+        &quot;cartId&quot;: &quot;&quot;,
+        &quot;state&quot;: &quot;NOT_FOUND_IN_CART&quot;,
+        &quot;searchTerm&quot;: &quot;레몬즙&quot;
+      },
+      {
+        &quot;sourceText&quot;: &quot;소금？후춧가루 약간씩&quot;,
+        &quot;cartId&quot;: &quot;&quot;,
+        &quot;state&quot;: &quot;NOT_FOUND_IN_CART&quot;,
+        &quot;searchTerm&quot;: &quot;&quot;
+      },
+      {
+        &quot;sourceText&quot;: &quot;포도씨유 1큰술&quot;,
+        &quot;cartId&quot;: &quot;&quot;,
+        &quot;state&quot;: &quot;NOT_FOUND_IN_CART&quot;,
+        &quot;searchTerm&quot;: &quot;포도씨유&quot;
+      }
+    ],
+    &quot;evidenceSteps&quot;: [
+      {
+        &quot;number&quot;: 1,
+        &quot;text&quot;: &quot;갈치는 비늘을 긁어내고 머리와고리, 지느러미를 정리한 후 배를약간 갈라 내장을 빼고     옅은 소금물에 흔들어 씻어 4cm 길이로 토막 낸다.&quot;
+      },
+      {
+        &quot;number&quot;: 2,
+        &quot;text&quot;: &quot;생강은 얄팍하게 슬라이스하고 갈치에 레몬과 소금, 후춧가루를 뿌려 잠시 재운다.&quot;
+      },
+      {
+        &quot;number&quot;: 3,
+        &quot;text&quot;: &quot;팬에 포도씨유을 두르고 달군 후에 생강을 올려 구워 향이 나면 갈치를 넣고 굽는다.&quot;
+      },
+      {
+        &quot;number&quot;: 4,
+        &quot;text&quot;: &quot;생각의 향이 밴 갈치는 앞뒤로 노릇하게 구워낸다.&quot;
+      }
+    ],
+    &quot;answer&quot;: &quot;양파가 들어가지 않는 갈치생강구이를 추천해 드립니다.&quot;
+  },
+  &quot;message&quot;: null
+}</pre></details></article>
+<article id="case-3"><div class="meta">이전 평가 서버 · 18096　/　1.27초</div>
+<h3>맞는 원문 없음</h3><p class="cart">장바구니　멜론/네트계</p>
+<p>장바구니 첫 추천 요청</p>
+<blockquote>장바구니 재료와 겹치는 레시피를 찾지 못했어요.</blockquote>
+
+
+
+
+<details><summary>보낸 요청과 실제 응답 JSON</summary><p>GET /api/v1/recommendations/recipes/{userId} · HTTP 200</p><pre>{
+  &quot;status&quot;: 200,
+  &quot;data&quot;: {
+    &quot;reason&quot;: &quot;NO_RECIPE_MATCH&quot;,
+    &quot;recipeName&quot;: &quot;&quot;,
+    &quot;ownedIngredients&quot;: [],
+    &quot;missingCoreIngredients&quot;: [],
+    &quot;missingRecommendations&quot;: [],
+    &quot;instructions&quot;: &quot;&quot;,
+    &quot;source&quot;: null,
+    &quot;ingredients&quot;: &quot;&quot;,
+    &quot;ingredientMatches&quot;: [],
+    &quot;evidenceSteps&quot;: [],
+    &quot;answer&quot;: &quot;장바구니 재료와 겹치는 레시피를 찾지 못했어요.&quot;
+  },
+  &quot;message&quot;: null
+}</pre></details></article>
+<article id="case-4"><div class="meta">이전 평가 서버 · 18096　/　3.88초</div>
+<h3>생성 실패</h3><p class="cart">장바구니　고사리/건고사리</p>
+<p>“양파 없이 다른 요리로 추천해 줘”</p>
+<blockquote>이번에는 원문에 근거한 답변을 만들지 못했어요.</blockquote>
+<p>두 번째 모델 호출에서 제공자가 503을 반환한 사례야.</p>
+
+
+
+<details><summary>보낸 요청과 실제 응답 JSON</summary><p>POST /api/v1/recommendations/recipes/{userId}/chat · HTTP 200</p><pre>{
+  &quot;messages&quot;: [
+    &quot;양파 없이 다른 요리로 추천해 줘&quot;
+  ],
+  &quot;currentRecipeId&quot;: &quot;EXPERT:29b6a3e5caca7d0e9e4c724fc6f38d90ed2927ceb840e46a068cc770d2008874&quot;
+}</pre><pre>{
+  &quot;status&quot;: 200,
+  &quot;data&quot;: {
+    &quot;reason&quot;: &quot;GENERATION_FAILED&quot;,
+    &quot;recipeName&quot;: &quot;&quot;,
+    &quot;ownedIngredients&quot;: [],
+    &quot;missingCoreIngredients&quot;: [],
+    &quot;missingRecommendations&quot;: [],
+    &quot;instructions&quot;: &quot;&quot;,
+    &quot;source&quot;: null,
+    &quot;ingredients&quot;: &quot;&quot;,
+    &quot;ingredientMatches&quot;: [],
+    &quot;evidenceSteps&quot;: [],
+    &quot;answer&quot;: &quot;이번에는 원문에 근거한 답변을 만들지 못했어요.&quot;
+  },
+  &quot;message&quot;: null
+}</pre></details></article></section>
+<section id="infra" class="live"><h2>서버와 데이터</h2><p>원본 MySQL에 상품·레시피를 보존하고, 상품은 쇼핑 MySQL에 재고·카테고리와 함께 등록합니다. Elasticsearch는 같은 상품 ID로 검색 문서를 보관하며 레시피 원문은 별도 인덱스에서 찾습니다.</p><p>도매 파일에는 같은 한라봉도 ‘감귤’ 또는 ‘만감’으로 기록돼 있습니다. 상품별 쇼핑 분류에서는 고객이 두 품목의 생과를 같은 매대에서 찾아볼 수 있습니다. 쇼핑 DB와 검색 문서는 상품 ID와 하위 카테고리 ID를 공유합니다.</p><p><a href="http://127.0.0.1:18097/swagger-ui/index.html">최신 백엔드 API 열기 ↗</a></p></section></main>
+<script>
+const el=id=>document.getElementById(id);
+if(location.origin==="http://127.0.0.1:18107"){
+  el("offline").hidden=true; el("interactive").hidden=false;
+}
+let messages=[], currentRecipeId=null;
+async function ask(message){
+  const next=message?[...messages,message]:[];
+  const request={messages:next,currentRecipeId:message?currentRecipeId:null};
+  el("start").disabled=el("send").disabled=el("message").disabled=true;
+  el("status").textContent="쇼핑 장바구니를 확인하고 레시피를 찾고 있습니다…";
+  try{
+    const res=await fetch("/demo",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(request)});
+    if(!res.ok)throw Error("로컬 서비스 연결을 확인해 주세요. HTTP "+res.status);
+    const wire=await res.json(), data=wire.data;
+    messages=next;
+    currentRecipeId=data.source?.recipeId || request.currentRecipeId;
+    const reasons={GENERATION_FAILED:"모델 답을 만들거나 검증하지 못했습니다.",NO_RECIPE_MATCH:"이번 조건에 맞는 원문 후보를 찾지 못했습니다.",NO_CONDITION_MATCH:"후보 원문에서 요청 조건을 확인할 수 없었습니다."};
+    el("answer").textContent=[message?"요청 · "+message:"첫 추천",data.recipeName,data.answer||reasons[data.reason]||data.reason].filter(Boolean).join("\n");
+    el("status").textContent="HTTP "+res.status+" · "+data.reason;
+    el("json").textContent=JSON.stringify(wire,null,2); el("last").hidden=false;
+    el("form").hidden=false;el("start").textContent="새 대화로 첫 추천 받기";el("message").value="";
+  }catch(err){el("status").textContent=err.message;}
+  finally{el("start").disabled=el("send").disabled=el("message").disabled=false;}
+}
+el("start").onclick=()=>ask(null);
+el("form").onsubmit=event=>{event.preventDefault();const text=el("message").value.trim();if(text)ask(text);};
+</script></body></html>

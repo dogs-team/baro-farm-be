@@ -1,6 +1,6 @@
 # Keyword-search Refactor Log
 
-키워드 검색 작업 단위에서 근거 기반 성능 리팩토링([`baro-ai-performance-refactor.md`](../../../../.claude/rules/baro-ai-performance-refactor.md)) 이니셔티브로 실제 반영한 변경 이력이다. 무엇을 고쳤고 어떻게 검증했는지 날짜순으로 남긴다. 감사 결과 원본은 같은 폴더의 `001-*.md`에 있다.
+키워드 검색 작업 단위에서 근거 기반 성능 리팩토링(`baro-ai-performance-refactor.md`(당시 프로젝트 지침)) 이니셔티브로 실제 반영한 변경 이력이다. 무엇을 고쳤고 어떻게 검증했는지 날짜순으로 남긴다. 감사 결과 원본은 같은 폴더의 `001-*.md`에 있다.
 
 ## 2026-09-07 — 검색 API에서 기록 경로 제거 (감사 taste-vector/005 연동)
 

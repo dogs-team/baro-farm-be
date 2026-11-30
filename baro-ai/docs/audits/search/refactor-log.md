@@ -1,6 +1,6 @@
 # Search Refactor Log
 
-`search` 도메인에서 근거 기반 성능 리팩토링([`baro-ai-performance-refactor.md`](../../../../.claude/rules/baro-ai-performance-refactor.md)) 이니셔티브로 실제 반영한 변경 이력이다. 무엇을 고쳤고 어떻게 검증했는지 날짜순으로 남긴다.
+`search` 도메인에서 근거 기반 성능 리팩토링(`baro-ai-performance-refactor.md`(당시 프로젝트 지침)) 이니셔티브로 실제 반영한 변경 이력이다. 무엇을 고쳤고 어떻게 검증했는지 날짜순으로 남긴다.
 
 ## 2026-09-04 — 자동완성 캐시 활성화
 

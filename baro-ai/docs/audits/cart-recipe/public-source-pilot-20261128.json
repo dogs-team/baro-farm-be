@@ -1,0 +1,604 @@
+{
+  "purpose": "개발용 실물 예시. 상품은 여러 표기와 같은 품종의 용량 차이를 설명하도록 골랐다. 품목과 품종은 판매 자료의 값이다. 평가 정답이나 비공개 시험 표본으로 쓰지 않는다.",
+  "recipe_overlap_probe": {
+    "purpose": "실제 도매 상품을 조합해 만든 개발 장바구니다. 고객의 주문 기록은 포함하지 않는다. 네 레시피에서 대표 재료를 골라 원문 표기대로 고정했다. 후보는 한 재료라도 완전히 일치하는 원문이다. 판매 품목은 비교용이며 현행 LLM 출력이 아니다.",
+    "core_terms_by_recipe": {
+      "28": [
+        "연두부",
+        "칵테일새우",
+        "달걀"
+      ],
+      "29": [
+        "조선부추",
+        "날콩가루"
+      ],
+      "31": [
+        "방울토마토",
+        "양파",
+        "부추"
+      ],
+      "32": [
+        "오이",
+        "순두부",
+        "사과"
+      ]
+    },
+    "basket_source_rows": [
+      [
+        12,
+        835
+      ],
+      [
+        1323
+      ],
+      [
+        798,
+        800
+      ],
+      [
+        196266
+      ],
+      [
+        218,
+        950
+      ],
+      [
+        126,
+        211
+      ]
+    ]
+  },
+  "wholesale": {
+    "provider": "한국농수산식품유통공사",
+    "source": "https://www.data.go.kr/data/15151266/fileData.do",
+    "file_id": "FILE_000000007622418",
+    "raw_sha256": "c3d8bb41500f4915d2172f9909ef4de5d1d57990ccfabe8635034ea1b8be2f09",
+    "encoding": "cp949",
+    "rows": 237308,
+    "distinct_exact_titles": 21676,
+    "distinct_listed_items": 162,
+    "row_numbering": "헤더를 제외한 CSV 레코드 순번, 1부터 시작",
+    "examples": [
+      {
+        "row": 12,
+        "title": "사과/후지",
+        "listed_item": "사과",
+        "listed_variety": "후지"
+      },
+      {
+        "row": 113,
+        "title": "사과(아오리)",
+        "listed_item": "사과",
+        "listed_variety": "아오리"
+      },
+      {
+        "row": 117,
+        "title": "감자/수미",
+        "listed_item": "감자",
+        "listed_variety": "수미"
+      },
+      {
+        "row": 123,
+        "title": "양파/깐양파",
+        "listed_item": "양파",
+        "listed_variety": "깐양파"
+      },
+      {
+        "row": 124,
+        "title": "마늘/깐마늘 대서",
+        "listed_item": "마늘",
+        "listed_variety": "깐마늘 대서"
+      },
+      {
+        "row": 126,
+        "title": "오이/취청",
+        "listed_item": "오이",
+        "listed_variety": "취청"
+      },
+      {
+        "row": 127,
+        "title": "오이/백다다기",
+        "listed_item": "오이",
+        "listed_variety": "백다다기"
+      },
+      {
+        "row": 142,
+        "title": "대파/대파(일반)",
+        "listed_item": "대파",
+        "listed_variety": "대파(일반)"
+      },
+      {
+        "row": 173,
+        "title": "[특화상품 25-9호]마늘/대서",
+        "listed_item": "마늘",
+        "listed_variety": "햇마늘 대서"
+      },
+      {
+        "row": 190,
+        "title": "특화상품 25-9호 깐마늘",
+        "listed_item": "마늘",
+        "listed_variety": "깐마늘 대서"
+      },
+      {
+        "row": 192,
+        "title": "시금치/시금치(일반)",
+        "listed_item": "시금치",
+        "listed_variety": "시금치(일반)"
+      },
+      {
+        "row": 211,
+        "title": "양파/양파(일반)",
+        "listed_item": "양파",
+        "listed_variety": "양파(일반)"
+      },
+      {
+        "row": 218,
+        "title": "미니오이 2kg",
+        "listed_item": "오이",
+        "listed_variety": "미니오이"
+      },
+      {
+        "row": 248,
+        "title": "사과/로얄부사",
+        "listed_item": "사과",
+        "listed_variety": "로얄부사"
+      },
+      {
+        "row": 416,
+        "title": "양파/만생양파",
+        "listed_item": "양파",
+        "listed_variety": "만생양파"
+      },
+      {
+        "row": 783,
+        "title": "감자 3kg",
+        "listed_item": "감자",
+        "listed_variety": "기타"
+      },
+      {
+        "row": 788,
+        "title": "감자 5kg",
+        "listed_item": "감자",
+        "listed_variety": "기타"
+      },
+      {
+        "row": 793,
+        "title": "감자 10kg",
+        "listed_item": "감자",
+        "listed_variety": "기타"
+      },
+      {
+        "row": 798,
+        "title": "골든에그 4kg",
+        "listed_item": "감자",
+        "listed_variety": "기타"
+      },
+      {
+        "row": 800,
+        "title": "골든에그 5kg",
+        "listed_item": "감자",
+        "listed_variety": "기타"
+      },
+      {
+        "row": 835,
+        "title": "백다다기오이 2kg",
+        "listed_item": "오이",
+        "listed_variety": "백다다기"
+      },
+      {
+        "row": 950,
+        "title": "국내산깐마늘대",
+        "listed_item": "마늘",
+        "listed_variety": "깐마늘 대서"
+      },
+      {
+        "row": 1323,
+        "title": "양파15kg 5줄 ",
+        "listed_item": "양파",
+        "listed_variety": "양파(일반)"
+      },
+      {
+        "row": 1879,
+        "title": "대파/깐대파",
+        "listed_item": "대파",
+        "listed_variety": "깐대파"
+      },
+      {
+        "row": 3081,
+        "title": "대파 10단",
+        "listed_item": "대파",
+        "listed_variety": "대파(일반)"
+      },
+      {
+        "row": 41765,
+        "title": "시금치 1kg",
+        "listed_item": "시금치",
+        "listed_variety": "시금치(일반)"
+      },
+      {
+        "row": 47473,
+        "title": "시금치 500g",
+        "listed_item": "시금치",
+        "listed_variety": "시금치(일반)"
+      },
+      {
+        "row": 77801,
+        "title": "새우/분홍새우",
+        "listed_item": "새우",
+        "listed_variety": "분홍새우"
+      },
+      {
+        "row": 196266,
+        "title": "새우/흰다리새우",
+        "listed_item": "새우",
+        "listed_variety": "흰다리새우"
+      }
+    ],
+    "lexical_baseline": {
+      "reference": "판매자가 기록한 품목과 일치하는지 비교했다. 품목이 요리 재료와 다를 수 있으며, 포함 여부는 정답 품목을 미리 알고 검사한 값이다.",
+      "reproduce": "python3 baro-ai/scripts/goldenset/measure_title_baseline.py <원본 CSV 경로>",
+      "counts": {
+        "source_rows": {
+          "compared": 237308,
+          "item_appears_in_title": 216861,
+          "quantity_removed_and_slash_prefix_exact": 184967,
+          "quantity_removed_exact": 3693,
+          "title_exact": 552
+        },
+        "distinct_title_item_pairs": {
+          "compared": 21710,
+          "item_appears_in_title": 14670,
+          "quantity_removed_and_slash_prefix_exact": 3737,
+          "quantity_removed_exact": 231,
+          "title_exact": 22
+        },
+        "development_examples": {
+          "compared": 29,
+          "item_appears_in_title": 27,
+          "quantity_removed_and_slash_prefix_exact": 21,
+          "quantity_removed_exact": 7,
+          "title_exact": 0
+        }
+      }
+    },
+    "gemini_title_only_pilot": {
+      "experiment_date": "2026-11-28",
+      "models": {
+        "gemini-3.5-flash-lite": 29
+      },
+      "temperature": 0,
+      "prompt_file": "baro-ai/src/main/java/com/barofarm/ai/search/infrastructure/llm/ProductIngredientNormalizer.java",
+      "prompt_source_sha256": "88171d52ff7077eb7e10df027b152529734d7edf9848be760022c3b3ef1996c9",
+      "category_input": "(카테고리 없음)",
+      "reason": "판매 품목이 정답으로 유출되는 것을 막기 위해 공개 원상품명만 사용했다. 운영은 카테고리가 있으면 함께 입력한다.",
+      "completed": 29,
+      "answers_equal_listed_item": 26,
+      "empty_answer_count": 0,
+      "answers": [
+        {
+          "row": 12,
+          "answer": "사과"
+        },
+        {
+          "row": 113,
+          "answer": "사과"
+        },
+        {
+          "row": 117,
+          "answer": "감자"
+        },
+        {
+          "row": 123,
+          "answer": "양파"
+        },
+        {
+          "row": 124,
+          "answer": "마늘"
+        },
+        {
+          "row": 126,
+          "answer": "취청오이"
+        },
+        {
+          "row": 127,
+          "answer": "오이"
+        },
+        {
+          "row": 142,
+          "answer": "대파"
+        },
+        {
+          "row": 173,
+          "answer": "마늘"
+        },
+        {
+          "row": 190,
+          "answer": "마늘"
+        },
+        {
+          "row": 192,
+          "answer": "시금치"
+        },
+        {
+          "row": 211,
+          "answer": "양파"
+        },
+        {
+          "row": 218,
+          "answer": "오이"
+        },
+        {
+          "row": 248,
+          "answer": "사과"
+        },
+        {
+          "row": 416,
+          "answer": "양파"
+        },
+        {
+          "row": 783,
+          "answer": "감자"
+        },
+        {
+          "row": 788,
+          "answer": "감자"
+        },
+        {
+          "row": 793,
+          "answer": "감자"
+        },
+        {
+          "row": 798,
+          "answer": "계란"
+        },
+        {
+          "row": 800,
+          "answer": "계란"
+        },
+        {
+          "row": 835,
+          "answer": "오이"
+        },
+        {
+          "row": 950,
+          "answer": "마늘"
+        },
+        {
+          "row": 1323,
+          "answer": "양파"
+        },
+        {
+          "row": 1879,
+          "answer": "대파"
+        },
+        {
+          "row": 3081,
+          "answer": "대파"
+        },
+        {
+          "row": 41765,
+          "answer": "시금치"
+        },
+        {
+          "row": 47473,
+          "answer": "시금치"
+        },
+        {
+          "row": 77801,
+          "answer": "새우"
+        },
+        {
+          "row": 196266,
+          "answer": "새우"
+        }
+      ],
+      "development_basket_matches": [
+        {
+          "basket_source_rows": [
+            12,
+            835
+          ],
+          "candidate_ids": [
+            "32"
+          ]
+        },
+        {
+          "basket_source_rows": [
+            1323
+          ],
+          "candidate_ids": [
+            "31"
+          ]
+        },
+        {
+          "basket_source_rows": [
+            798,
+            800
+          ],
+          "candidate_ids": []
+        },
+        {
+          "basket_source_rows": [
+            196266
+          ],
+          "candidate_ids": []
+        },
+        {
+          "basket_source_rows": [
+            218,
+            950
+          ],
+          "candidate_ids": [
+            "32"
+          ]
+        },
+        {
+          "basket_source_rows": [
+            126,
+            211
+          ],
+          "candidate_ids": [
+            "31"
+          ]
+        }
+      ],
+      "scope": "개발 표본 판매 품목과의 문자열 일치 및 네 레시피의 대표 재료와의 일치이다. 전체 Elasticsearch 검색, 추천 적합성, 비공개 테스트 성적은 측정하지 않았다."
+    }
+  },
+  "recipes": {
+    "provider": "식품의약품안전처",
+    "source": "https://www.data.go.kr/data/15060073/openapi.do",
+    "sample_url": "https://openapi.foodsafetykorea.go.kr/api/sample/COOKRCP01/json/1/5",
+    "total_reported": 1156,
+    "rows": [
+      {
+        "source_id": "28",
+        "title": "새우 두부 계란찜",
+        "ingredient_text": "새우두부계란찜\n연두부 75g(3/4모), 칵테일새우 20g(5마리), 달걀 30g(1/2개), 생크림 13g(1큰술), 설탕 5g(1작은술), 무염버터 5g(1작은술)\n고명\n시금치 10g(3줄기)",
+        "steps": [
+          {
+            "n": 1,
+            "text": "1. 손질된 새우를 끓는 물에 데쳐 건진다.a"
+          },
+          {
+            "n": 2,
+            "text": "2. 연두부, 달걀, 생크림, 설탕에 녹인 무염버터를 믹서에 넣고 간 뒤 새우(1)를 함께 섞어 그릇에 담는다.b"
+          },
+          {
+            "n": 3,
+            "text": "3. 시금치를 잘게 다져 혼합물 그릇(2)에 뿌리고 찜기에 넣고 중간 불에서 10분 정도 찐다.c"
+          }
+        ]
+      },
+      {
+        "source_id": "29",
+        "title": "부추 콩가루 찜",
+        "ingredient_text": "[1인분]조선부추 50g, 날콩가루 7g(1⅓작은술)\n·양념장 : 저염간장 3g(2/3작은술), 다진 대파 5g(1작은술), 다진 마늘 2g(1/2쪽), 고춧가루 2g(1/3작은술), 요리당 2g(1/3작은술), 참기름 2g(1/3작은술), 참깨 약간",
+        "steps": [
+          {
+            "n": 1,
+            "text": "1. 부추는 깨끗이 씻어 물기를 제거하고, 5cm 길이로 썰고 부추에 날콩가루를 넣고 고루 섞이도록 버무린다."
+          },
+          {
+            "n": 2,
+            "text": "2. 찜기에 면보를 깔고 부추를 넣은 후 김이 오르게 쪄서 파랗게 익힌다."
+          },
+          {
+            "n": 3,
+            "text": "3. 저염간장에 다진 대파, 다진 마늘, 고춧가루, 요리당 , 참기름, 참깨를 섞어 양념장을 만들고 찐 부추는 그릇에 담아낸다."
+          }
+        ]
+      },
+      {
+        "source_id": "31",
+        "title": "방울토마토 소박이",
+        "ingredient_text": "●방울토마토 소박이 : \n방울토마토 150g(5개), 양파 10g(3×1cm), 부추 10g(5줄기)\n●양념장 : \n고춧가루 4g(1작은술), 멸치액젓 3g(2/3작은술), 다진 마늘 2.5g(1/2쪽), 매실액 2g(1/3작은술), 설탕 2g(1/3작은술), 물 2ml(1/3작은술), 통깨 약간",
+        "steps": [
+          {
+            "n": 1,
+            "text": "1. 물기를 빼고 2cm 정도의 크기로 썰은 부추와 양파를 양념장에 섞어 양념속을 만든다."
+          },
+          {
+            "n": 2,
+            "text": "2. 깨끗이 씻은 방울토마토는 꼭지를 떼고 윗부분에 칼로 십자모양으로 칼집을 낸다."
+          },
+          {
+            "n": 3,
+            "text": "3. 칼집을 낸 방울토마토에 양념속을 사이사이에 넣어 버무린다."
+          }
+        ]
+      },
+      {
+        "source_id": "32",
+        "title": "순두부 사과 소스 오이무침",
+        "ingredient_text": "●오이무침 :\n오이 70g(1/3개), 다진 땅콩 10g(1큰술)\n●순두부사과 소스 : \n순두부 40g(1/8봉지), 사과 50g(1/3개)",
+        "steps": [
+          {
+            "n": 1,
+            "text": "1. 사과, 순두부를 믹서에 넣고 곱게 갈아 소스를 만든다."
+          },
+          {
+            "n": 2,
+            "text": "2. 오이는 소금으로 문질러 씻어 반을 갈라 씨를 제거하고 어슷썰기를 한다."
+          },
+          {
+            "n": 3,
+            "text": "3. 썰어 놓은 오이에 순두부사과 소스를 넣고 버무린 후 다진 땅콩을 뿌려 마무리 한다."
+          }
+        ]
+      },
+      {
+        "source_id": "33",
+        "title": "사과 새우 북엇국",
+        "ingredient_text": "북엇국\n북어채 25g(15개), 새우 10g(3마리), 사과 30g(1/5개), 양파 40g(1/4개),\n표고버섯 20g(2장), 물 300ml(1½컵)",
+        "steps": [
+          {
+            "n": 2,
+            "text": "2. 북어채를 잘게 손으로 찢어 찬물에 헹구어 준비한 후 양파, 표고버섯, 사과는 채 썰고 새우는 등쪽의 두세 마디에 꼬챙이를 넣어 내장을 뺀 후 헹군다."
+          },
+          {
+            "n": 3,
+            "text": "3. 찬물에 북어채, 새우, 표고버섯, 양파를 넣고 20분 정도 끓인 후 사과를 넣어 북어의 씁쓸한 맛을 없앤다."
+          },
+          {
+            "n": 5,
+            "text": "5. 그릇에 담아낸다."
+          }
+        ]
+      }
+    ],
+    "step_numbering": "n은 값이 있는 식약처 MANUAL 필드의 번호다. 번호를 다시 매기지 않았다.",
+    "step_gaps": [
+      {
+        "source_id": "33",
+        "present": [
+          2,
+          3,
+          5
+        ],
+        "missing": [
+          1,
+          4
+        ]
+      }
+    ],
+    "development_conversation": {
+      "cart_example": [
+        "방울토마토",
+        "양파",
+        "오이",
+        "사과"
+      ],
+      "candidate_ids": [
+        "31",
+        "32"
+      ],
+      "turns": [
+        {
+          "message": "프라이팬 없이",
+          "compatible_ids": [
+            "31",
+            "32"
+          ]
+        },
+        {
+          "message": "양파도 빼줘",
+          "compatible_ids": [
+            "32"
+          ],
+          "excluded": [
+            {
+              "source_id": "31",
+              "reason": "재료 목록과 1단계의 양념속에 양파가 들어간다.",
+              "manual_fields": [
+                1
+              ]
+            }
+          ]
+        }
+      ],
+      "evidence_for_32": "1단계에서 믹서로 소스를 만들고 2단계에서 오이를 씻어 썰고 3단계에서 소스와 버무린다. 재료 목록에 양파가 없다.",
+      "scope": "두 원문의 재료와 조리 단계로 작성한 개발용 기대 결과다. 챗봇 실측값이 아니다."
+    }
+  }
+}

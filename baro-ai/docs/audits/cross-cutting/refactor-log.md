@@ -1,6 +1,6 @@
 # Cross-cutting Refactor Log
 
-도메인에 속하지 않는 공유 인프라(`com.barofarm.ai.config`와 그 인프라를 쓰는 호출부)에서 근거 기반 성능 리팩토링([`baro-ai-performance-refactor.md`](../../../../.claude/rules/baro-ai-performance-refactor.md)) 이니셔티브로 실제 반영한 변경 이력이다. 무엇을 고쳤고 어떻게 검증했는지 날짜순으로 남긴다. 감사 결과 원본은 [`001-llm-call-infra.md`](001-llm-call-infra.md)에 있다.
+도메인에 속하지 않는 공유 인프라(`com.barofarm.ai.config`와 그 인프라를 쓰는 호출부)에서 근거 기반 성능 리팩토링(`baro-ai-performance-refactor.md`(당시 프로젝트 지침)) 이니셔티브로 실제 반영한 변경 이력이다. 무엇을 고쳤고 어떻게 검증했는지 날짜순으로 남긴다. 감사 결과 원본은 [`001-llm-call-infra.md`](001-llm-call-infra.md)에 있다.
 
 ## 2026-09-07 — 사실이 아닌 주석·쓰기 전용 필드·도달 불가 코드 정리 (감사 003 A-1·B-1~B-5)
 
@@ -209,7 +209,7 @@ review 소유 파일의 중복 설정 3건(`@EnableKafka` 중복, 본문이 빈 
 ### 무엇을 바꿨나
 
 - **코드만 읽어도 흐름이 잡히게 했다** — 클래스·필드·메서드에 Javadoc을 빠짐없이 달고, 긴 메서드 본문은 `// [1단계: …]` 구획으로 나눴다. record 컴포넌트는 `@param`으로 의미를 적었다.
-- **규칙과의 충돌을 규칙 쪽에서 정리했다** — [`java-comments.md`](../../../../.claude/rules/java-comments.md)의 "쓰지 않음" 목록(단순 `@param`/`@return`, 필드명과 겹치는 설명, Controller에서 Service 설명 반복, 자명한 1라이너 생략)과 어긋나는 방식이다. 사용자가 baro-ai에서는 이 스타일을 유지하기로 결정해 규칙에 baro-ai 예외 절을 명시했다. 다른 모듈에는 적용하지 않는다.
+- **규칙과의 충돌을 규칙 쪽에서 정리했다** — `java-comments.md`(당시 프로젝트 지침)의 "쓰지 않음" 목록(단순 `@param`/`@return`, 필드명과 겹치는 설명, Controller에서 Service 설명 반복, 자명한 1라이너 생략)과 어긋나는 방식이다. 사용자가 baro-ai에서는 이 스타일을 유지하기로 결정해 규칙에 baro-ai 예외 절을 명시했다. 다른 모듈에는 적용하지 않는다.
 - **사실과 달라진 곳 10건을 되돌렸다** — 아래 표.
 
 > 아래 표는 개발자 참조용이다. 쉬운 설명은 바로 위 절에 있다.
@@ -459,3 +459,38 @@ review 소유 파일의 중복 설정 3건(`@EnableKafka` 중복, 본문이 빈 
 
 2026-09-08 절의 "요청 경로는 3초에 끊고 재시도하지 않는다"는 이 변경으로 비로소 사실이 됐다. 그전 상태의 근거(google-genai 1.37.0 `ApiClient.createHttpClient`·`RetryInterceptor` 바이트코드)는 `cart-recipe/010` A-1.
 
+
+## 2026-09-22 — 앱이 기동하지 못하던 설정 결함 2건 수정
+
+**계기:** 취향 벡터 가중 평균을 로컬에서 확인하려고 앱을 띄우다 드러났다([`taste-vector/refactor-log.md`](../taste-vector/refactor-log.md) 2026-09-22). 감사 문서 없이 버그 트랙으로 처리했고, 두 건 모두 매번 재현돼 사용자 결정으로 설정을 고쳤다.
+
+### 왜 문제였나 (쉬운 말로)
+
+**앱이 아예 뜨지 않았다.** k8s 설정(`k8s/apps/baro-ai/`)에도 빠진 값을 채우는 항목이 없어, 지금 코드로 만든 이미지는 배포 환경에서도 같은 이유로 뜨지 않는다(설정 파일로 확인, 배포해 보지는 않았다). 두 결함이 겹쳐 있었는데, 앞의 것이 먼저 앱을 멈춰서 뒤의 것은 앞의 것을 고친 뒤에야 보였다. baro-ai 테스트에는 앱 전체를 띄우는 테스트가 없어 테스트는 계속 통과하고 있었다.
+
+1. **재색인용 상품 목록 클라이언트가 주소를 못 찾았다.** 이 클라이언트는 같은 서비스를 부르는 장바구니 클라이언트와 이름이 겹치지 않게 별도 식별자(`contextId`)를 받는다. 그런데 Feign은 주소·타임아웃 설정도 그 식별자 이름으로 찾는다. 설정에는 서비스 이름(`shopping-service`) 키만 있어서, 이 클라이언트는 주소가 없는 것으로 보고 서비스 목록 조회기(로드밸런서)를 찾다가 멈췄다. 코드 주석은 "두 클라이언트가 같은 설정을 공유한다"고 적고 있었는데 사실이 아니었다.
+2. **baro-common의 행동 이력 발행기가 Kafka 발행 도구를 고르지 못했다.** 이 발행기는 장바구니·주문 모듈이 행동을 보낼 때 쓰는 것이라 baro-ai에는 필요 없다(baro-ai는 받는 쪽이다). 그런데 자동으로 켜지고, 발행 도구(`KafkaTemplate`)가 딱 하나 있다고 가정한다. 2026-09-08에 실패 메시지 보존용 도구가 2개 추가되면서 3개가 됐고, 어느 것을 쓸지 정하지 못해 기동이 멈췄다. 감사 [`002`](002-dependencies-config-and-dead-code.md) C-3이 "지금은 빈 2개가 노는 것 외 비용이 없다"며 미뤄 둔 항목이 이 변경으로 기동 실패가 된 것이다.
+
+### 무엇을 바꿨나
+
+| 무엇 | Before | After |
+|------|--------|-------|
+| `spring.cloud.openfeign.client.config` | `shopping-service` 키 하나 | `productCatalogClient` 키를 같은 값(주소·연결 1초·읽기 3초)으로 추가 |
+| `ProductCatalogClient` 주석 | "타임아웃은 두 클라이언트가 같은 설정을 공유" | 설정을 `contextId`로 찾으므로 키를 따로 둔다 |
+| `history.log.enabled` | 없음 → 기본값 `true`로 발행기·AOP 빈 생성 | `false` — baro-ai에서 발행기를 만들지 않는다. baro-common 코드는 건드리지 않았다 |
+
+### 바꾼 파일
+
+- `src/main/resources/application.yml`
+- `search/infrastructure/client/ProductCatalogClient.java` — 주석만
+
+### 검증
+
+- **재현:** 변경 전 코드로 `bootRun`하면 첫 번째는 `IllegalStateException: No Feign Client for loadBalancing defined`, 첫 번째를 고친 뒤에는 `No qualifying bean of type 'KafkaTemplate<?, ?>' available: expected single matching bean but found 3`로 멈췄다. 원인은 spring-cloud-openfeign 4.3.0 `FeignClientFactoryBean.isUrlAvailableInConfig(contextId)`로 확인했다
+- **수정 후:** 같은 명령으로 기동되고 컨슈머 4개가 파티션을 받았다. 이 상태에서 취향 벡터 로컬 확인(시나리오 9개)을 돌렸다
+- `./gradlew :baro-ai:test` 98건 통과, `./gradlew :baro-ai:build -x test`(정적 검사) 통과
+
+### 남긴 것
+
+- **앱 전체를 띄우는 테스트가 없다.** 이번 두 결함은 "기동만 해 봐도" 잡히는 종류였다. 기동 확인 테스트를 둘지는 사용자 결정이다(테스트 도입은 코드 변경이 끝난 뒤로 미룬 상태)
+- **재색인 API 실동작은 여전히 미검증이다.** 주소를 찾게 됐을 뿐, `baro-shopping`을 띄워 실제로 불러 보지는 않았다

@@ -22,10 +22,12 @@
 
 | 작업 단위 | 건수 | 어디에 |
 |-----------|------|--------|
-| 취향 벡터 | 8 | [`specs/taste-vector/taste-vector-pipeline.md`](../specs/taste-vector/taste-vector-pipeline.md) |
+| 취향 벡터 | 8 → 4 | [`specs/taste-vector/taste-vector-pipeline.md`](../specs/taste-vector/taste-vector-pipeline.md) |
 | 임베딩 유사도 검색 | 6 | [`specs/vector-similarity/vector-similarity-search.md`](../specs/vector-similarity/vector-similarity-search.md) |
 | 키워드 검색 | 6 | [`specs/keyword-search/product-search-and-autocomplete.md`](../specs/keyword-search/product-search-and-autocomplete.md) |
-| 장바구니 레시피 | 6 | [`specs/cart-recipe/recipe-recommendation.md`](../specs/cart-recipe/recipe-recommendation.md) |
+| 장바구니 레시피 | 6 | [당시 자유 생성 계약](https://github.com/dogs-team/baro-farm-be/blob/e29c81936ab74638f7a198de1c0c19c1461655ed/baro-ai/docs/specs/cart-recipe/recipe-recommendation.md) · [현재 원문 추천 계약](../specs/cart-recipe/recipe-retrieval-evaluation.md) |
+
+취향 벡터는 2026-09-22에 가중 평균 계산과 행동 로그 문서 ID 형식을 로컬에서 확인해 4건이 남았다 — [`taste-vector/refactor-log.md`](taste-vector/refactor-log.md) 2026-09-22.
 
 ### A-2. 기동해야만 드러나는 확인 (남은 5건 — 2026-09-06에 6건, 2026-09-07에 11건 닫힘)
 
@@ -66,7 +68,7 @@
 
 **2026-09-06 해소.** 순수 계산·서비스 경계를 대상으로 테스트를 들였다(`./gradlew :baro-ai:test` 통과).
 
-**2026-09-08 추가 — Elasticsearch 통합 테스트 도입.** Testcontainers로 실물 ES를 띄우는 `ProductIndexAndSearchIntegrationTest`(3건)를 넣어, 상품 매핑 생성·형태소 검색·자동완성 접두어·벡터 후보 조회를 자동으로 확인한다. 이미지는 `docker/local/Dockerfile.es-nori`를 그대로 빌드해 쓰므로 로컬 확인 환경과 어긋나지 않는다. **A-1의 검색 경로 몫이 이것으로 대체된다.** 남은 것은 Kafka·Gemini가 필요한 확인이다. 기준은 [`.claude/rules/testing.md`](../../../.claude/rules/testing.md) — 그 문서의 "테스트를 처음 들일 때 그때 정한다" 문구는 2026-09-08에 실제 방식으로 대체해 해소했다.
+**2026-09-08 추가 — Elasticsearch 통합 테스트 도입.** Testcontainers로 실물 ES를 띄우는 `ProductIndexAndSearchIntegrationTest`(3건)를 넣어, 상품 매핑 생성·형태소 검색·자동완성 접두어·벡터 후보 조회를 자동으로 확인한다. 이미지는 `docker/local/Dockerfile.es-nori`를 그대로 빌드해 쓰므로 로컬 확인 환경과 어긋나지 않는다. **A-1의 검색 경로 몫이 이것으로 대체된다.** 남은 것은 Kafka·Gemini가 필요한 확인이다. 테스트 도입 당시의 검증 범위는 [통합 확인 기록](keyword-search/003-local-integration-verification.md)에 남겼다.
 
 쓰이지 않던 `src/test/resources/application-test.yml`은 2026-09-05에 지웠으므로, 테스트를 들일 때 새로 만든다.
 
@@ -101,10 +103,10 @@
 | ~~C-2 상태·가격만 바뀐 수정에도 임베딩·LLM을 다시 부르는 것~~ | **닫힘(2026-09-08)** — 빈도를 재지 않고도 닫혔다. 색인 전에 기존 문서를 읽어, 무거운 값의 **입력이 그대로면** 다시 만들지 않고 옮겨 쓴다. 판정 조건은 값마다 다르다 — 임베딩은 상품명만 보므로 이름이 같으면 되고, 재료명은 상품명과 카테고리를 함께 보므로 카테고리까지 같아야 한다(리뷰에서 잡힌 구분이다) | [`audits/keyword-search/refactor-log.md`](keyword-search/refactor-log.md) 2026-09-08 |
 | C-3 | 검색 히트가 10,000건을 넘을 때 총계가 잘리는 것 | 상품 총수 | [`audits/keyword-search/001`](keyword-search/001-query-path.md) 판단 항목 3 |
 | C-4 | 장바구니 조회 읽기 상한이 적절한지 | `baro-shopping` 정상 응답 시간 | [`audits/cart-recipe/refactor-log.md`](cart-recipe/refactor-log.md) "남긴 것" |
-| C-5 | 레시피 후보 채점식 삭제가 추천 품질에 미친 영향 | 삭제 전후 비교 자료 — **없다.** 삭제 전에도 후보별 점수를 로그로 남기지 않았다. 복원이 필요하면 [`audits/recommend/002`](recommend/002-recipe-scoring.md) C-1의 가중치를 쓴다 | [`specs/cart-recipe/recipe-recommendation.md`](../specs/cart-recipe/recipe-recommendation.md) 리스크 표 |
+| C-5 | 레시피 후보 채점식 삭제가 추천 품질에 미친 영향 | 삭제 전후 비교 자료 — **없다.** 삭제 전에도 후보별 점수를 로그로 남기지 않았다. 복원이 필요하면 [`audits/recommend/002`](recommend/002-recipe-scoring.md) C-1의 가중치를 쓴다 | [`specs/cart-recipe/recipe-recommendation.md`](https://github.com/dogs-team/baro-farm-be/blob/e29c81936ab74638f7a198de1c0c19c1461655ed/baro-ai/docs/specs/cart-recipe/recipe-recommendation.md) 리스크 표 |
 | ~~C-6 `quantity` 의미 차이~~ | **닫힘(2026-09-07)** — 취향 계산이 읽지 않게 된 데 이어, 같은 날 필드 자체를 로그 문서·수신 모델에서 지웠다 | [`audits/cross-cutting/003`](cross-cutting/003-stale-comments-and-write-only-fields.md) B-1 |
 | C-7 | `JsonData.of(float[])`가 스크립트 파라미터로 숫자 배열이 되는지 | 요청 본문 로그(로컬 ES 필요) — 확인되면 변환 코드를 지울 수 있다 | [`audits/vector-similarity/refactor-log.md`](vector-similarity/refactor-log.md) "남긴 것" |
-| C-8 | 챗봇의 목적·사용처 | 기획 결정 | [`specs/chat/chatbot.md`](../specs/chat/chatbot.md) |
+| C-8 | 챗봇의 목적·사용처 | 기획 결정 | [챗봇 기획 상태](../product/mvp.md) |
 | C-9 | 부족 재료로 상품이 실제로 몇 건 걸리는지 | **로컬 상품 시드는 2026-09-07에 갖췄다**(`scripts/localstub/seed_catalog.py`, 70건). 남은 것은 부족 재료 목록을 모아 걸리는 건수를 세는 것이다. 원래 적어 둔 조건은 이렇다 — 검색이 nori 형태소 분석과 오탈자 교정을 쓰므로 "다진마늘"로도 마늘 상품이 걸릴 수 있다. 그러면 [`003`](cart-recipe/003-pantry-staples-and-variants.md)의 "살 게 없는 추천 45%"가 과대평가가 된다 | [`audits/cart-recipe/003`](cart-recipe/003-pantry-staples-and-variants.md) 곁가지 |
 | ~~C-10 `categoryCode`를 계속 받을지~~ | **닫힘(2026-09-07)** — 사용자 승인으로 받지 않기로 했다. 저장·수신 양쪽에서 지웠고, 카테고리 선호가 필요해지면 그때 다시 넣는다(상류는 계속 보내고 있어 수신 모델에 한 줄 되살리면 된다) | [`audits/cross-cutting/003`](cross-cutting/003-stale-comments-and-write-only-fields.md) B-1 |
 | C-12 | Gemini 무료 티어 한도에서 전체 재색인이 가능한지 | 상품 총수·티어 결정. 실측: 임베딩 1건씩은 13회 뒤 429, 10건 묶음은 통과, 25건 이상 묶음은 분당 한도 초과 | [`audits/keyword-search/refactor-log.md`](keyword-search/refactor-log.md) 2026-09-06 M-3 |
@@ -136,8 +138,7 @@
 ## 관련 문서
 
 - [`audits/README.md`](README.md) — 감사 문서 규칙·번호 체계
-- [`audits/harness-retro.md`](harness-retro.md) — 하네스(규칙·스킬·훅) 개선 후보. 코드가 아니라 작업 방식의 결함을 다룬다
-- [`.claude/rules/core-scope.md`](../../../.claude/rules/core-scope.md) — `[미정]` 처리 원칙(원본 문서에 표기, 중앙 트래커 금지)
+- `core-scope.md`(당시 프로젝트 지침) — `[미정]` 처리 원칙(원본 문서에 표기, 중앙 트래커 금지)
 
 ## E. 모듈 전체 감사(2026-09-08~09)에서 나온 미결 — 측정으로 닫음
 

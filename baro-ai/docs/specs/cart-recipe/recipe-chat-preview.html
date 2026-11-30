@@ -1,0 +1,74 @@
+<section id="baro-recipe-scenes" aria-label="같은 장바구니로 보는 레시피 대화">
+  <label class="form-label">대화 장면
+    <select class="form-select">
+      <option value="basic">장바구니로 뭐 만들까?</option>
+      <option value="pan">프라이팬 없이 만들고 싶어</option>
+      <option value="onion">이어서 · 양파도 빼줘</option>
+      <option value="mixer">이어서 · 믹서도 없어</option>
+      <option value="new">새 대화 · 프라이팬 없이</option>
+      <option value="empty">빈 장바구니로 추천 요청</option>
+      <option value="error">원문 조회 중 장애 발생</option>
+    </select>
+  </label>
+  <div aria-live="polite">
+    <p><strong>장바구니</strong>　<span data-cart>방울토마토 1팩 · 부추 1단 · 깐양파 1망 · 국산 오이 5개 · 부사 사과 3kg</span></p>
+    <p><strong>1차 모델이 읽은 재료</strong>　<span data-terms>방울토마토 · 부추 · 양파 · 오이 · 사과</span></p>
+    <p><strong>적용 조건</strong>　<span data-condition>없음</span></p>
+    <table class="table table-sm" data-table><thead><tr><th scope="col">검색한 원문</th><th scope="col">조건과 재료 확인</th></tr></thead>
+      <tbody><tr><th scope="row">방울토마토 소박이</th><td data-first>원문에 나온 검색어 · 방울토마토, 부추, 양파</td></tr>
+      <tr><th scope="row">순두부 사과 소스 오이무침</th><td data-second>원문에 나온 검색어 · 오이, 사과</td></tr></tbody>
+    </table>
+    <div class="card"><strong>사용자 안내 예시</strong><p data-answer>방울토마토 소박이는 어때요? 담아 둔 방울토마토와 부추, 양파를 모두 쓸 수 있어요.</p></div>
+  </div>
+</section>
+<section aria-labelledby="skip-onions">
+  <h2 id="skip-onions">장바구니에 있는 양파를 빼 달라고 하면?</h2>
+  <p>첫 추천을 받은 뒤 “오늘은 양파 빼줘”라고 말한 상황이에요. 첫 추천과 후속 채팅에 적용하기로 확정한 규칙을 보여주는 화면 예시예요.</p>
+  <details open>
+    <summary>감자와 양파를 담았어요</summary>
+    <p><strong>나</strong>　오늘은 양파 빼줘.</p>
+    <p><strong>바로팜</strong>　김감자국은 어때요? 담아 둔 감자 1개를 쓰고 양파는 들어가지 않아요. 원문에는 김 1장과 청고추 반 개도 있어요.</p>
+    <p>양파는 장바구니에 그대로 있어요. 이번 요리에 쓸 재료에서만 빠져요.</p>
+  </details>
+  <details>
+    <summary>양파만 담았고 집에 두부가 있어요</summary>
+    <p><strong>나</strong>　양파는 빼줘. 집에 두부는 있어.</p>
+    <p><strong>바로팜</strong>　양파를 빼면 이번 장바구니에서 쓸 재료가 없어요. 다른 재료를 담으면 그 재료로 요리를 찾아드릴게요.</p>
+    <p>집에 있다고 말한 두부는 함께 쓸 수 있어요. 이번처럼 담아 둔 재료가 하나도 남지 않으면 요리는 추천하지 않아요.</p>
+  </details>
+</section>
+<script>
+(() => {
+  const root=document.getElementById('baro-recipe-scenes');
+  const select=root.querySelector('select');
+  const field=name=>root.querySelector('[data-'+name+']');
+  const cart=field('cart').textContent;
+  const terms=field('terms').textContent;
+  const pan=['프라이팬 제외','가능 · 양념속을 만들어 토마토에 채워요.','가능 · 소스를 갈아 오이와 버무려요.','방울토마토 소박이를 추천해요. 원문 1~3단계는 양념속을 만들고 토마토에 채우는 과정이에요.'];
+  const scenes={
+    basic:['없음',field('first').textContent,field('second').textContent,field('answer').textContent],
+    pan,
+    onion:['프라이팬 제외 · 양파 제외','제외 · 1단계에서 양파로 속을 만들어요.','가능 · 양파가 들어가지 않고 프라이팬도 쓰지 않아요.','오이무침은 어때요? 순두부와 사과를 믹서로 갈아 오이에 버무려요. 장바구니에서 순두부와 다진 땅콩은 확인되지 않아요.'],
+    mixer:['프라이팬 제외 · 양파 제외 · 믹서 제외','제외 · 1단계에 양파가 필요해요.','제외 · 1단계에서 믹서를 써요.','확인한 두 레시피 중에는 세 조건을 함께 만족하는 요리를 찾지 못했어요.'],
+    new:[...pan.slice(0,3),'이번 대화에서는 양파와 믹서를 쓸 수 있어요. 두 요리 모두 가능해요. 장바구니 재료 세 가지를 쓰는 방울토마토 소박이는 어때요?'],
+    empty:['없음','','','장바구니에 요리할 재료를 먼저 담아 주세요.'],
+    error:['프라이팬 제외','','','지금은 레시피 원문을 확인할 수 없어요. 잠시 후 다시 시도해 주세요.']
+  };
+  function show(key) {
+    if (!Object.prototype.hasOwnProperty.call(scenes,key)) key='basic';
+    select.value=key;
+    field('cart').textContent=key==='empty'?'비어 있음':cart;
+    field('terms').textContent=key==='empty'?'요청하지 않음':terms;
+    field('table').hidden=key==='empty'||key==='error';
+    ['condition','first','second','answer'].forEach((name,i)=>{field(name).textContent=scenes[key][i];});
+  }
+  show(window.openai?.widgetState?.modelContent?.scene);
+  select.addEventListener('change',()=>{
+    show(select.value);
+    window.openai?.setWidgetState?.({modelContent:{scene:select.value}})?.catch(()=>{});
+  });
+  window.addEventListener('openai:set_globals',event=>{
+    if(event.detail?.globals && 'widgetState' in event.detail.globals) show(event.detail.globals.widgetState?.modelContent?.scene);
+  });
+})();
+</script>

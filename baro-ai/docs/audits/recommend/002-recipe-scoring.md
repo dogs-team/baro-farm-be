@@ -9,7 +9,7 @@
 - 기준: `baro-ai-performance-refactor.md` 근거 기준, `core-guardrails.md` ⛔ STOP §1(문서·구현 정합)
 - 관련: [`recommend/001-llm-prompt-tuning.md`](001-llm-prompt-tuning.md)(같은 도메인 앞 라운드, 프롬프트 내용만 다뤘고 이 스코어링 로직은 범위 밖으로 명시했었다)
 
-**STOP §1(문서·구현 정합) 확인**: [`docs/specs/cart-recipe/recipe-recommendation.md`](../../specs/cart-recipe/recipe-recommendation.md)(2026-09-04 감사 당시 경로는 `specs/recommend/`)의 `## 비즈니스 규칙` 표(47-55줄)에 이 스코어링 가중치·정책이 빠져 있다. 24번째 줄에 "레시피 후보 생성 및 최적 후보 선택(`RecipeCandidates.chooseBest`)"이라는 완료 체크박스만 있고, "최적"의 정의(가중치·판매 기회 보너스)는 스펙 어디에도 없다. 스펙 헤더도 `> 관련 BR: N/A`(5줄)로 별도 BR(Business Rule) 문서가 없음을 명시한다 — 즉 이 계산식이 사실상 이 정책의 유일한 표현이고, 문서로 검증된 적이 없다.
+**STOP §1(문서·구현 정합) 확인**: [`docs/specs/cart-recipe/recipe-recommendation.md`](https://github.com/dogs-team/baro-farm-be/blob/e29c81936ab74638f7a198de1c0c19c1461655ed/baro-ai/docs/specs/cart-recipe/recipe-recommendation.md)(2026-09-04 감사 당시 경로는 `specs/recommend/`)의 `## 비즈니스 규칙` 표(47-55줄)에 이 스코어링 가중치·정책이 빠져 있다. 24번째 줄에 "레시피 후보 생성 및 최적 후보 선택(`RecipeCandidates.chooseBest`)"이라는 완료 체크박스만 있고, "최적"의 정의(가중치·판매 기회 보너스)는 스펙 어디에도 없다. 스펙 헤더도 `> 관련 BR: N/A`(5줄)로 별도 BR(Business Rule) 문서가 없음을 명시한다 — 즉 이 계산식이 사실상 이 정책의 유일한 표현이고, 문서로 검증된 적이 없다.
 
 ## ✅ A. 반드시 수정해야 하는 사항
 

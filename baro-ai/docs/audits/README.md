@@ -1,12 +1,11 @@
 # Audits — 감사·리팩터 기록
 
-`safe-refactor`(B 트랙)와 `retro`(하네스 회고)의 출력 위치. `{{감사 로그}}` 슬롯의 기본값. 폴더 이름은 2026-09-04부터 **작업 단위**(`taste-vector`·`cart-recipe`·`vector-similarity`·`keyword-search`·`cross-cutting`)를 쓴다. 그 전에 만든 `search/`·`recommend/` 폴더는 이력이라 그대로 두고, 아래 대응표로 어느 단위에 속하는지 본다.
+이 폴더에는 측정 당시의 코드와 데이터로 재현한 결과를 보관한다. 9월의 자유 생성 평가와 11월 원문 기반 추천은 서로 다른 구현이다. [현재 추천 흐름](../features/cart-recipe.md) · [1차 구현의 구매 카드 평가](../reports/purchase-card-evidence.md)
 
 | 파일 | 쓰는 스킬 |
 |------|-----------|
 | `{unit}/{NNN}-{kebab-topic}.md` | `safe-refactor` — 감사 결과. **단위 안에서 001부터 증가하는 번호 + 감사 범위**(예: `keyword-search/001-query-path.md`). `decisions/`의 번호 규칙과 같은 방식 |
 | `{unit}/refactor-log.md` | `safe-refactor` — 반영 이력 append. 단위당 1개, 각 절은 어느 감사(`001` 등)를 반영했는지 번호로 가리킨다 |
-| `harness-retro.md` | `retro` — 하네스 자체 개선 후보 |
 | `full-module/{NNN}-{kebab-topic}.md` | 작업 단위 하나가 아니라 **모듈 전체**를 한 번에 훑은 감사. 파일 번호 규칙(`001`부터)만 같고, 폴더 이름이 작업 단위가 아니며 분류도 A/B/C/D가 아니라 P0~P3이다 — 아래 절에 이유를 적었다 |
 | `{topic}-comparison.md` | 도메인 축이 아닌 **외부 저장소 비교 조사** — 감사에 쓸 근거를 모으는 배경 문서. A/B/C/D 분류를 강제하지 않는다(예: `ssoss-llm-comparison.md`) |
 
@@ -96,6 +95,5 @@ nori를 넣은 Elasticsearch 9.1.2와 Kafka로 앱을 띄워, 그동안 "기동�
 ## 관련 문서
 
 - [`open-items.md`](open-items.md) — 미결 항목 색인
-- [`harness-retro.md`](harness-retro.md) — 하네스 회고 백로그
 - [`../specs/README.md`](../specs/README.md) — 작업 단위 ↔ 코드 매핑
 - [`../templates/README.md`](../templates/README.md) — 감사·측정 보고서·인계 문서의 유형과 템플릿

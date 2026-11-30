@@ -257,6 +257,8 @@ baro-ai의 공유 인프라 — `build.gradle`, `application*.yml`, `AiApplicati
 
 `baro-common/.../AutoConfiguration.imports`로 등록된 이 자동설정은 `@ConditionalOnClass(KafkaTemplate)`·`@ConditionalOnBean(KafkaTemplate)`이라 baro-ai의 `reviewSummaryKafkaTemplate`을 잡아 `HistoryLogWriter`·`HistoryAspect`를 만든다. baro-ai에는 `@TrackHistory`가 없어(취향 벡터 파이프라인에서 baro-ai는 **소비자**다) 둘 다 호출되지 않는다. `history.log.enabled: false` 한 줄로 끌 수 있다. **왜 지금 안 하나**: 빈 2개가 노는 것 외 비용이 없고, `HistoryLogWriter`가 review의 `KafkaTemplate<String, ReviewSummaryEvent>`를 `KafkaTemplate<?, ?>`로 잡는 구조는 baro-common 설계라 baro-ai에서 끄는 게 맞는지 그쪽 소유자 확인이 먼저다.
 
+> **해소 (2026-09-22)** — "비용이 없다"는 전제가 2026-09-08에 깨졌다. Kafka 실패 메시지 보존용 `KafkaTemplate` 2개가 추가되자 발행기가 주입받을 템플릿을 하나로 정하지 못해 **앱이 기동하지 못했다**. 로컬 확인 중 재현했고, 사용자 결정으로 baro-ai `application.yml`에 `history.log.enabled: false`를 넣었다. baro-common은 건드리지 않았다 — [`refactor-log.md`](refactor-log.md) 2026-09-22
+
 ### C-4. `docs/README.md`의 패키지 트리가 현재 구조와 다름
 
 `docs/README.md:183-192`는 `web/`·`persistence/jpa/`·`persistence/elasticsearch/`·`messaging/` 구조를 그리는데, 실제 패키지는 `{domain}/{presentation|application|domain|infrastructure}`(`AGENTS.md`)이고 JPA 디렉터리는 존재한 적이 없다. 같은 문서 `:296`은 "RDB·JPA 엔티티가 없다"고 맞게 적고 있어 문서 안에서도 어긋난다. **왜 지금 안 하나**: `{{아키텍처 개요}}` 문서의 절 하나를 다시 그리는 문서 작업이라 B-1 반영 커밋에 끼우면 리뷰 범위가 흐려진다. B-1 반영 후 별도 `[Docs]` 커밋으로 제안한다.
@@ -291,7 +293,7 @@ B-1에서 설명했다 — baro-common이 JPA 스타터를 `implementation`으�
 
 ## 판단이 서지 않는 항목
 
-1. **`chat` 스텁 4개 삭제 여부 (H3)** — `ChatbotController`(엔드포인트 0개)·`ChatService`(로직 0줄)·`ChatRequest`·`ChatResponse`(어디서도 참조 안 됨). 스펙 [`chatbot.md`](../../specs/chat/chatbot.md)는 "목적 미정", `mvp.md:24`는 "미착수(TBD)". 감사자 권고는 **삭제**다 — 백로그 기록은 스펙·mvp 표가 이미 하고 있고, `@RestController`가 빈 채로 떠서 `/api/v1/chatbot` 프리픽스만 Swagger에 잡힌다. 다만 "자리를 남겨 두려는" 의도일 수 있어 사용자 결정으로 남긴다. 삭제 시 변경: 파일 4개(−45줄), `docs/specs/README.md` chat 행의 "`chat.*` 스텁" 문구, `chatbot.md` 배경 절의 코드 링크 2개
+1. **`chat` 스텁 4개 삭제 여부 (H3)** — `ChatbotController`(엔드포인트 0개)·`ChatService`(로직 0줄)·`ChatRequest`·`ChatResponse`(어디서도 참조 안 됨). 스펙 [챗봇 기획 상태](../../product/mvp.md)는 "목적 미정", `mvp.md:24`는 "미착수(TBD)". 감사자 권고는 **삭제**다 — 백로그 기록은 스펙·mvp 표가 이미 하고 있고, `@RestController`가 빈 채로 떠서 `/api/v1/chatbot` 프리픽스만 Swagger에 잡힌다. 다만 "자리를 남겨 두려는" 의도일 수 있어 사용자 결정으로 남긴다. 삭제 시 변경: 파일 4개(−45줄), `docs/specs/README.md` chat 행의 "`chat.*` 스텁" 문구, `chatbot.md` 배경 절의 코드 링크 2개
 2. **`org.springframework.ai: DEBUG` (H6)** — B-4에서 뺐다. 001 반영 검증 절차 2번("DEBUG 로그의 요청 본문에 `responseMimeType`·`responseSchema`가 있는지")이 아직 실행되지 않았고, 이 로그가 LLM 요청 본문을 보는 유일한 수단이다. 검증이 끝난 뒤 INFO로 내릴지, 남길지 사용자가 정한다
 3. **`spring.kafka.producer.*` yml(`application-prod.yml:34-36`)·`KafkaProducerConfig`·`ProductEventConsumer`의 `groupId`** — producer yml은 Boot의 `kafkaProducerFactory`가 `@ConditionalOnMissingBean(ProducerFactory)`로 물러나 있어 죽은 키다(B-6 근거와 같은 jar). 그러나 `KafkaProducerConfig`·`ReviewSummaryEventProducer`는 review 소유라 yml 삭제도 팀원에게 알린 뒤 한다. `ProductEventConsumer.java:20`의 `groupId = "search-service"`와 팩토리의 `ai-service` 중 어느 그룹이 의도인지도 사용자 확인 — 그룹을 바꾸면 offset이 처음부터(`latest`) 다시 잡힌다
 4. **review 컨슈머 팩토리에 A-2 방어를 같이 넣을지** — `reviewEventConsumerFactory`(`:149-162`)도 같은 poison-pill 위험이 있고 B-6의 공통 메서드를 타면 자동으로 감싸진다. review 코드 변경은 아니지만 review 컨슈머의 실패 동작이 "무한 재시도 → 로그 후 건너뜀"으로 바뀌므로 팀원 확인 대상

@@ -114,7 +114,7 @@ A-1은 2026-09-08에 넣은 "요청 경로 3초 상한·재시도 없음"이 SDK
 - **문제**: 제외 카테고리 필터를 통째로 지운 변경(cross-cutting `refactor-log` 2026-09-09)과 A-1이 드러낸 재시도 사실이 아래 문구에 반영되지 않았다. 스펙은 변경 이력 행(`:172`)에는 삭제를 적었는데 본문이 옛 상태를 "현행"으로 말한다 — 2026-09-07 회고가 지적한 "같은 화면 안에서 앞뒤 모순" 유형이다
   | 어디 | 무엇이 현행이 아닌가 |
   |---|---|
-  | [`recipe-recommendation.md:28`](../../specs/cart-recipe/recipe-recommendation.md) 용어 표 "보유 재료" | "제외 카테고리를 걸러낸 뒤 — 목록이 비어 지금은 전부 통과" — 걸러내는 코드 자체가 없다 |
+  | [`recipe-recommendation.md:28`](https://github.com/dogs-team/baro-farm-be/blob/e29c81936ab74638f7a198de1c0c19c1461655ed/baro-ai/docs/specs/cart-recipe/recipe-recommendation.md) 용어 표 "보유 재료" | "제외 카테고리를 걸러낸 뒤 — 목록이 비어 지금은 전부 통과" — 걸러내는 코드 자체가 없다 |
   | 같은 문서 `:78` 데이터 모델 "Feign 수신 DTO" | `CartItemInfo(productId·productName·productCategoryCode)` — 카테고리 코드 필드는 삭제됐다(`CartItemInfo.java:19-22`) |
   | 같은 문서 `:149` 리스크 표 | "게이트웨이 5초 vs LLM 최악 약 93초 — 확정" — 요청 경로는 2026-09-08부터 3초 상한이고, A-1 반영 뒤에는 정말 3초가 된다 |
   | 같은 문서 `:154` 리스크 표 | "`RecommendErrorCode` … `INVALID_TOP_K` 1건" — `USER_MISMATCH`가 2026-09-08에 추가돼 2건이고, 레시피 컨트롤러가 던진다(`RecommendationController.java:140`) |

@@ -1,0 +1,865 @@
+"""Freeze source-backed local evaluation baskets and replay strictly against their index.
+
+Prepare a local JSON file with {"cases":{"dev":[[["commodity"],null]], "holdout":[...]}}
+and an optional aliases object. Use grade-and-package independent source commodities.
+python3 evaluate_baskets.py freeze --cases baro-ai/build/cartrecipe-evaluation-cases.json
+python3 evaluate_baskets.py retrieval
+python3 evaluate_baskets.py cart-rules
+python3 evaluate_baskets.py score observed-endpoint-traces.jsonl
+python3 evaluate_baskets.py --dir baro-ai/build/card-evidence-check card-fixtures
+python3 evaluate_baskets.py --dir baro-ai/build/card-evidence-check card-probe --jar YOUR_BUILT_BARO_AI_JAR
+
+Optional trace JSONL from the real endpoint/instrumentation: caseId, turn (1-based), run
+(1-based), arm ("baseline" or "rag"), reason, elapsedMs and optional inputTokens/outputTokens.
+Optional common fields: recipeName, stages (latency, errors, retries), modelVersion, costUsd,
+and review (human boolean usesBasket and meetsConditions). For rag provide recipeIndex,
+candidateIds, selectedId, evidenceSteps (objects with number/text) and
+cards (objects with ingredient/productId). Unknown metrics remain unmeasured. All artifacts
+stay under baro-ai/build; neither reference labels nor previous answers enter search inputs.
+"""
+import argparse
+from zipfile import ZipFile
+import ast
+import csv
+from datetime import datetime, timezone
+from collections import Counter, defaultdict
+from contextlib import contextmanager
+import hashlib
+import json
+import re
+from pathlib import Path
+from statistics import median
+import tempfile
+import subprocess
+from time import perf_counter, sleep
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+from uuid import uuid4
+
+from import_source import local_es, recipe_document, recipes_from_mysql
+
+# 평가 파일은 운영 검색이나 제품 시드가 읽지 않는 빌드 디렉터리에 둔다.
+ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_DIR = ROOT / "build/cartrecipe-evaluation"
+# Keep held-out group names and acceptable IDs in local evaluation artifacts.
+CASE_FILE = ROOT / "build/cartrecipe-evaluation-cases.json"
+# 검색 당시 판매 중인 상품만 실제 상세 페이지와 대조한다.
+ACTIVE = ["ON_SALE", "DISCOUNTED"]
+
+
+def read(path):
+    return json.loads(path.read_text())
+
+
+def write(path, value):
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n")
+
+
+def terms(values, aliases):
+    return {word for v in values for word in [v, *aliases.get(v, [])]}
+
+
+def index_for(alias):
+    targets = list(local_es("GET", "/_alias/" + alias))
+    if len(targets) != 1:
+        raise ValueError(f"Expected one target for {alias}")
+    return targets[0]
+
+
+def documents(index):
+    result, after = {}, None
+    while True:
+        body = {"size": 500, "query": {"match_all": {}}, "sort": [{"recipeId": "asc"}]}
+        if after:
+            body["search_after"] = after
+        hits = local_es("POST", f"/{index}/_search", body)["hits"]["hits"]
+        if not hits:
+            return result
+        for hit in hits:
+            doc = hit["_source"]
+            if hit["_id"] != doc["recipeId"] or hit["_id"] in result:
+                raise ValueError("Invalid recipe ID in the source snapshot")
+            result[hit["_id"]] = doc
+        after = hits[-1]["sort"]
+
+
+def check_originals(docs):
+    # [1단계: 검색 자료를 원본 DB와 대조] 검색 결과 자체를 정답으로 재사용하지 않는다.
+    groups = defaultdict(dict)
+    for doc in docs.values():
+        groups[(doc["sourceKind"], doc["sourceHash"])][doc["sourceRow"]] = doc
+    for (kind, digest), expected in groups.items():
+        for row_id, raw in recipes_from_mysql(kind, digest):
+            if row_id in expected:
+                assembled = recipe_document(kind, digest, row_id, raw)
+                if assembled != expected.pop(row_id):
+                    raise ValueError(f"Source mismatch in {kind}, row {row_id}")
+        if expected:
+            raise ValueError("Missing source rows in MySQL")
+
+
+def catalog_reference():
+    with (ROOT / "data/recommendations/wholesale-products.csv").open(encoding="utf-8-sig", newline="") as stream:
+        return list(csv.DictReader(stream))
+
+
+def select_product(index, item, catalog):
+    # Select by the archived source record, then verify that the same SKU is still available.
+    rows = {r["상품ID"]: r for r in catalog if r["품목"] == item}
+    body = {"size": 1, "_source": ["productId", "productName", "sourceHash", "sourceRow", "status"],
+            "query": {"bool": {"filter": [{"ids": {"values": list(rows)}}, {"terms": {"status": ACTIVE}}]}},
+            "sort": [{"sourceRow": "asc"}, {"productId": "asc"}]}
+    hits = local_es("POST", f"/{index}/_search", body)["hits"]["hits"]
+    if not hits:
+        raise ValueError("No actual on-sale product for selected group: " + item)
+    prod = hits[0]["_source"]
+    row = rows[prod["productId"]]
+    if (prod["productName"], prod["sourceRow"]) != (row["판매상품명"], int(row["원본행"])):
+        raise ValueError("Catalog reference and indexed sale disagree")
+    _, response = local_http("http://127.0.0.1:18083/api/v1/products/" + prod["productId"])
+    detail = response["data"]
+    if (detail["id"], detail["productName"], detail["productStatus"]) != (
+            prod["productId"], prod["productName"], prod["status"]):
+        raise ValueError("ES product and shopping detail disagree")
+    return {**prod, "listedItem": item}  # evaluation-only historical retrieval control
+
+
+# Fixed before the live call. Each expected decision is about the sale itself.
+CARD_CASES = {
+    "깐메추리알": [("107508ed-837b-519a-a862-7635064443d6", False),
+                 ("d7f80f64-e619-5a47-9fc0-c1408914d9a8", True)],
+    "홍고추": [("59422e70-06ef-5591-8d9c-3d00aea9a7a4", True),
+             ("13b93281-e1ac-5eeb-9f62-3f6edde6efd5", False)],
+    "고구마": [("8b2ca518-947e-5194-aa31-be32795410b5", False),
+             ("8ca1adc2-36fe-5179-aba8-648fc99b5b46", True)],
+    "닭가슴살": [("400d2712-dd3b-592e-99b1-28d525a5fb8d", False),
+               ("edfc94c6-63d2-5337-82d2-3fb53cc05fdf", False)],
+}
+
+
+# Garlic overlaps the deployed minor-version few-shot. Treat it as a development control.
+FOLLOWUP_CASES = {
+    "다진마늘": [("531e1b7d-2167-56ca-abd8-f485c833f553", True),
+               ("f495f250-e20f-5df0-9e70-b303a2fb4fd3", False)],
+    "냉동산딸기": [("72568621-f581-59ff-baee-eb859e9f5e1e", False),
+                 ("d6b0ca20-59d4-59c2-99ea-0b93bf9e4de1", True)],
+    "껍질 벗긴 생강": [("27f73027-9c74-51f4-985e-70e5b11d5ff4", True),
+                    ("4c1da104-16ec-5bbb-80c4-cc2d5480a0e1", False)],
+    "볶은 참깨": [("82f5dd3b-aabd-5143-8850-8c1aa6535348", False),
+                ("55bac552-d398-53bc-82ef-6fcd9d69dd13", False)],
+}
+
+
+# Prejudged product IDs from the search service's real first page.
+RETRIEVED_LABELS = {
+    "깐메추리알": {"b6031818-7be8-5057-9671-399e07a440a9": False,
+                "acd83d59-aa9b-53d4-887b-04f36baf8d3f": False},
+    "홍고추": {"59422e70-06ef-5591-8d9c-3d00aea9a7a4": True,
+             "5187e345-602c-517c-a918-8451a16cca00": True},
+    "고구마": {"4d7c83d5-4a58-53b8-b6fa-a7defa43b935": True,
+             "8ca1adc2-36fe-5179-aba8-648fc99b5b46": True},
+    "닭가슴살": {},
+}
+
+
+def write_card_fixtures(folder, case_set):
+    group_inputs, expected = [], {}
+    index = index_for("product")
+    for ordinal, (term, pairs) in enumerate(case_set.items(), start=1):
+        group_id = f"m{ordinal}"
+        candidates = []
+        for pid, _ in pairs:
+            _, detail = local_http("http://127.0.0.1:18083/api/v1/products/" + pid)
+            sku = detail["data"]
+            doc = local_es("GET", f"/{index}/_doc/{pid}")["_source"]
+            if sku["id"] != pid or doc["productId"] != pid or sku["productName"] != doc["productName"] or (
+                    sku["categoryName"] != doc["productCategoryName"] or
+                    sku["productStatus"] != doc["status"] or doc["status"] not in ACTIVE):
+                raise ValueError("Evaluation SKU no longer matches its shopping detail")
+            candidates.append({"productId": pid, "rawName": doc["productName"], "category": doc["productCategoryName"],
+                               "description": doc.get("description") or ""})
+        group_inputs.append({"ingredientId": group_id, "searchTerm": term, "candidates": candidates})
+        expected[group_id] = [pid for pid, correct in pairs if correct]
+    folder.mkdir(exist_ok=True, parents=True)
+    write(folder / "card-candidates.json", group_inputs)
+    write(folder / "card-expected.json", expected)
+
+
+def probe_cards(folder, jar, repeats, retrieved, case_set, only_arm):
+    fixture = folder / "card-candidates.json"
+    labels = read(folder / "card-expected.json")
+    inputs = read(fixture)
+    expected = {key: {pid for pid, ok in pairs if ok} for key, pairs in case_set.items()}
+    if (len(inputs) != len(case_set) or {g["searchTerm"] for g in inputs} != set(case_set)
+            or len(labels) != len(case_set) or {g["ingredientId"] for g in inputs} != set(labels)):
+        raise ValueError("Frozen fixture is missing or duplicating evaluation groups")
+    for group in inputs:
+        key, term = group["ingredientId"], group["searchTerm"]
+        if expected[term] != set(labels[key]) or {p["productId"] for p in group["candidates"]} != {
+                pid for pid, _ in case_set[term]}:
+            raise ValueError("Frozen candidates and labels diverged")
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        with jar.open("rb") as binary:
+            artifact = hashlib.sha256()
+            for chunk in iter(lambda: binary.read(1024 * 1024), b""):
+                artifact.update(chunk)
+            binary.seek(0)
+            with ZipFile(binary) as archive:
+                for name in archive.namelist():
+                    if name.startswith(("BOOT-INF/classes/", "BOOT-INF/lib/")):
+                        archive.extract(name, root)
+        classpath = f"{root}/BOOT-INF/classes:{root}/BOOT-INF/lib/*:{root}"
+        subprocess.run(["javac", "-proc:none", "-cp", classpath, "-d", tmp,
+                        str(Path(__file__).with_name("PurchaseCardProbe.java"))], check=True)
+        # Use application classes and dependency versions from the supplied artifact.
+        if retrieved:
+            command = ["java", "-cp", classpath, "com.barofarm.ai.config.PurchaseCardProbe", str(fixture), "queries"]
+            queries = json.loads(subprocess.run(command, text=True, capture_output=True, check=True).stdout.splitlines()[-1])
+            labels = {}
+            for group in inputs:
+                key, term = group["ingredientId"], group["searchTerm"]
+                hits = local_es("POST", "/product/_search", queries[key])["hits"]["hits"]
+                if set(RETRIEVED_LABELS[term]) != {h["_id"] for h in hits}:
+                    raise ValueError("Review the changed ES candidates before scoring: " + term)
+                group["candidates"] = [{"productId": h["_id"], "rawName": h["_source"]["productName"],
+                                        "category": h["_source"]["productCategoryName"],
+                                        "description": h["_source"].get("description") or ""} for h in hits]
+                labels[key] = [pid for pid, fits in RETRIEVED_LABELS[term].items() if fits]
+            fixture = folder / "retrieved-candidates.json"
+            write(fixture, inputs)
+            write(folder / "retrieved-expected.json", labels)
+        inputs_hash = hashlib.sha256(fixture.read_bytes()).hexdigest()
+        trace = folder / ("retrieved-card-probe.jsonl" if retrieved else "purchase-card-probe.jsonl")
+        if only_arm == "no-examples":
+            trace = trace.with_stem(trace.stem + "-no-examples")
+        with trace.open("x") as out:
+            for run in range(repeats):
+                arms = ("production", "no-examples") if run % 2 == 0 else ("no-examples", "production")
+                if only_arm:
+                    arms = (only_arm,)
+                for arm in arms:
+                    call = subprocess.run(["java", "-cp", classpath, "com.barofarm.ai.config.PurchaseCardProbe",
+                                           str(fixture), arm], text=True, capture_output=True, check=True)
+                    lines = call.stdout.splitlines()
+                    observation = json.loads(next(s.removeprefix("CARD_OBSERVATION ") for s in lines
+                                                  if s.startswith("CARD_OBSERVATION ")))
+                    found = observation["selected"]
+                    complete = observation["allGroupsObserved"] and set(found) == set(labels)
+                    observation.update(run=run + 1, jarSha256=artifact.hexdigest(), inputsSha256=inputs_hash,
+                        shown=sum(len(ids) for ids in found.values()),
+                        wrong=sum(len(set(ids) - set(labels[k])) for k, ids in found.items()),
+                        missed=sum(len(set(ids) - set(found[k])) for k, ids in labels.items()) if complete else None)
+                    failures = re.findall(r"category=([\w.]+)", call.stdout + call.stderr)
+                    observation["modelFailures"] = failures
+                    usage = re.search(r"promptTokens=(\d+) completionTokens=(\d+) totalTokens=(\d+)", call.stdout)
+                    observation["tokens"] = list(map(int, usage.groups())) if usage else None
+                    out.write(json.dumps(observation, ensure_ascii=False) + "\n")
+                    out.flush()
+                    print(arm, run + 1, observation["elapsedMs"], "complete", complete,
+                          "wrong/shown", observation["wrong"], observation["shown"], "missed", observation["missed"],
+                          "failures", failures, flush=True)
+                    if any("exhausted" in reason or "429" in reason for reason in failures):
+                        raise SystemExit("Rate limit observed; remaining calls skipped")
+                    if run < repeats - 1 or arm != arms[-1]:
+                        sleep(15)
+
+
+def acceptable(docs, included, excluded, aliases):
+    # Strict reference criterion: at least one named basket food in the ingredient
+    # list; for explicit exclusions, inspect the original ingredients AND steps.
+    banned = terms(excluded, aliases)
+    wanted = terms(included, aliases) - banned
+    return sorted(key for key, doc in docs.items()
+                  if any(t in doc["ingredientsText"] for t in wanted)
+                  and not any(t in "\n".join([doc["ingredientsText"], *doc["steps"]]) for t in banned))
+
+
+def document_hash(docs):
+    content = json.dumps(docs, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(content).hexdigest()
+
+
+def previous_basket_foods():
+    path = ROOT / "scripts/goldenset/run_goldenset.py"
+    for node in ast.parse(path.read_text()).body:
+        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "SCENARIOS" for t in node.targets):
+            return {food for _, cart, _ in ast.literal_eval(node.value) for food in cart}
+    raise ValueError("Could not identify previous development baskets")
+
+
+def freeze(folder, definition):
+    config = read(definition)
+    cases_by_split, aliases = config["cases"], config.get("aliases", {})
+    if set(cases_by_split) != {"dev", "holdout"} or not all(cases_by_split.values()):
+        raise ValueError("Expected non-empty development and held-out splits")
+    if folder.exists():
+        raise SystemExit("Frozen set already exists. Replay it or pass a fresh --dir.")
+    recipe_index, product_index = index_for("recipe"), index_for("product")
+    docs = documents(recipe_index)
+    check_originals(docs)
+    pilot = read(ROOT / "docs/audits/cart-recipe/public-source-pilot-20261128.json")
+    prior_groups = {r["listed_item"] for r in pilot["wholesale"]["examples"]}
+    groups = {split: {x for basket, _ in cases for x in basket} for split, cases in cases_by_split.items()}
+    if terms(groups["dev"] | prior_groups | previous_basket_foods(), aliases) & terms(groups["holdout"], aliases):
+        raise ValueError("Evaluation and development share a commodity group")
+    baskets, labels = [], {}
+    catalog = catalog_reference()
+    # [2단계: 상품군과 판정표 동결] 입력과 정답을 별도 파일로 보존한다.
+    for split, cases in cases_by_split.items():
+        for ordinal, (items, excluded_item) in enumerate(cases, start=1):
+            case_id = f"{split}-{ordinal:02}"
+            prod = [select_product(product_index, item, catalog) for item in items]
+            turns = [{"messages": [], "excluded": []}]
+            if excluded_item:
+                turns.append({"messages": [f"{excluded_item} 없이 다른 요리로 추천해 줘"],
+                              "excluded": [excluded_item]})
+            baskets.append({"caseId": case_id, "split": split, "products": prod, "turns": turns})
+            labels[case_id] = [acceptable(docs, items, turn["excluded"], aliases) for turn in turns]
+    folder.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=folder.parent) as tmp:
+        staging = Path(tmp) / "frozen"
+        staging.mkdir()
+        write(staging / "inputs.json", baskets)
+        write(staging / "labels.json", labels)
+        write(staging / "manifest.json", {"recipeIndex": recipe_index, "productIndex": product_index,
+              "sourceDocumentsChecked": len(docs), "recipeContentHash": document_hash(docs), "splitGroups": {k: len(v) for k, v in groups.items()},
+              "artifacts": {n: hashlib.sha256((staging / n).read_bytes()).hexdigest()
+                            for n in ["inputs.json", "labels.json"]},
+              "criterion": "Original ingredient mention and explicit exclusion in ingredients plus steps; "
+                           "lexical reference, not an independent human judgement of cooking feasibility."})
+        staging.rename(folder)
+    print(json.dumps(read(folder / "manifest.json"), ensure_ascii=False))
+
+
+def load_set(folder, recipe_index=None):
+    manifest = read(folder / "manifest.json")
+    for name, expected in manifest["artifacts"].items():
+        if hashlib.sha256((folder / name).read_bytes()).hexdigest() != expected:
+            raise ValueError("Frozen evaluation files changed")
+    # 매핑만 바뀐 재색인은 허용한다. 원문 ID와 본문까지 같아야 동결한 정답을 비교할 수 있다.
+    manifest["evaluatedIndex"] = recipe_index or index_for("recipe")
+    if document_hash(documents(manifest["evaluatedIndex"])) != manifest["recipeContentHash"]:
+        raise ValueError("Recipe documents changed after labels were frozen")
+    return manifest, read(folder / "inputs.json"), read(folder / "labels.json")
+
+
+def source_query(keywords, excluded):
+    # [1단계: 실제 장바구니 재료만 남긴다] 집에 있는 재료는 이 검색어 목록에 합치지 않는다.
+    banned = sorted({x.strip() for x in excluded if x and x.strip()})
+    remaining = sorted({x.strip() for x in keywords if x and x.strip()} - set(banned))
+    if not remaining:
+        return None
+
+    # [2단계: 원문 재료표에 있는 재료마다 1점을 준다] 제목과 반복 횟수는 순위에 영향을 주지 않는다.
+    ranked = [{"constant_score": {"filter": {"match_phrase": {"ingredientsText": term}}}}
+              for term in remaining]
+    # [3단계: 제외 재료가 단계에만 나오는 경우도 거른다] 동점은 원문 ID 순서로 고정한다.
+    excluded_source = [{"multi_match": {"query": term, "fields": ["ingredientsText", "steps"],
+                                        "type": "phrase"}} for term in banned]
+    return {"bool": {"should": ranked, "minimum_should_match": 1, "must_not": excluded_source}}
+
+
+def search(index, keywords, excluded):
+    query = source_query(keywords, excluded)
+    if query is None:
+        return []
+    body = {"size": 3, "_source": False, "sort": [{"_score": "desc"}, {"recipeId": "asc"}], "query": query}
+    return [h["_id"] for h in local_es("POST", "/" + index + "/_search", body)["hits"]["hits"]]
+
+
+def retrieval(folder, repeats, recipe_index=None):
+    manifest, inputs, labels = load_set(folder, recipe_index)
+    index = manifest["evaluatedIndex"]
+    steps = local_es("GET", f"/{index}/_mapping")[index]["mappings"]["properties"]["steps"]
+    if steps.get("index", True) is False or steps.get("analyzer") != "nori":
+        raise ValueError("This retrieval rule requires steps indexed with the nori analyzer")
+    rows, counts = [], {}
+    # Compare the retrieval stage only. The current free-generation recommendation
+    # has no recipe lookup. Raw-title retrieval must not be labeled as that baseline.
+    for case in inputs:
+        for turn_no, turn in enumerate(case["turns"], 1):
+            acceptable_ids = set(labels[case["caseId"]][turn_no - 1])
+            for arm, key in [("raw_title_es", "productName"), ("listed_item_es", "listedItem")]:
+                runs = []
+                for run in range(1, repeats + 1):
+                    start = perf_counter()
+                    result = search(index, [p[key] for p in case["products"]], turn["excluded"])
+                    elapsed = (perf_counter() - start) * 1000
+                    runs.append(result)
+                    rows.append({"caseId": case["caseId"], "turn": turn_no, "run": run, "arm": arm,
+                                 "elapsedMs": round(elapsed, 3), "candidateIds": result})
+                k = (case["split"], arm)
+                group = counts.setdefault(k, {"withAnswer": 0, "hitAt3": 0, "withoutAnswer": 0,
+                                              "emptyForNoAnswer": 0, "unstableTurns": 0, "suggested": 0,
+                                              "outsideReference": 0, "latencies": []})
+                group["suggested"] += len(runs[0])
+                group["outsideReference"] += len(set(runs[0]) - acceptable_ids)
+                group["unstableTurns"] += any(x != runs[0] for x in runs[1:])
+                group["latencies"].extend(row["elapsedMs"] for row in rows[-repeats:])
+                if acceptable_ids:
+                    group["withAnswer"] += 1
+                    group["hitAt3"] += bool(acceptable_ids.intersection(runs[0]))
+                else:
+                    group["withoutAnswer"] += 1
+                    group["emptyForNoAnswer"] += not runs[0]
+    output = {}
+    for (split, arm), g in counts.items():
+        g["medianEsMs"] = round(median(g.pop("latencies")), 3)
+        output.setdefault(split, {})[arm] = g
+    output["recipeIndex"] = index
+    output["recipeContentHash"] = manifest["recipeContentHash"]
+    write(folder / "retrieval-runs.json", rows)
+    write(folder / "retrieval-summary.json", output)
+    print(json.dumps(output, ensure_ascii=False))
+
+
+def check_cart_rules(folder, recipe_index):
+    """Check disclosed development examples separately from frozen evaluation baskets."""
+    manifest, _, _ = load_set(folder, recipe_index)
+    index = manifest["evaluatedIndex"]
+    docs = documents(index)
+    # [1단계: 실제 판매 상품을 장바구니로 본다] 집에 있는 두부는 사용자 발화로만 주어진다.
+    catalog = catalog_reference()
+    products = {food: select_product(manifest["productIndex"], food, catalog) for food in ["양파", "감자"]}
+    onion_only = search(index, [products["양파"]["listedItem"]], ["양파"])
+    potato = search(index, [p["listedItem"] for p in products.values()], ["양파"])
+    allowed = acceptable(docs, ["감자", "양파"], ["양파"], {})
+    tofu_control = search(index, ["두부"], ["양파"])
+    if onion_only or not tofu_control or not potato or not set(potato).issubset(allowed):
+        raise ValueError("A household-only or forbidden ingredient could qualify a recipe")
+
+    # [2단계: 순위와 분리해 단계 제외를 검증한다] 오이 개발 예시 중 원문 단계에만 양파가 나오는 실제 ID를 쓴다.
+    step_only = [rid for rid, doc in docs.items() if "오이" in doc["ingredientsText"]
+                 and "양파" not in doc["ingredientsText"] and any("양파" in step for step in doc["steps"])]
+    checked = []
+    for rid in step_only:
+        path = f"/{index}/_explain/{rid}"
+        before = local_es("POST", path, {"query": source_query(["오이"], [])})["matched"]
+        after = local_es("POST", path, {"query": source_query(["오이"], ["양파"])})["matched"]
+        if after:
+            raise ValueError("A step-only forbidden ingredient passed the filter")
+        if before:
+            checked.append(rid)
+    if not checked:
+        raise ValueError("No real source proved the step-only exclusion")
+    result = {"sourceIndex": index, "recipeContentHash": manifest["recipeContentHash"],
+              "frozenSetHashes": manifest["artifacts"], "cartProductIds": [p["productId"] for p in products.values()],
+              "onlyCartOnionExcludedWithHouseholdTofu": onion_only, "householdTofuSearchControl": tofu_control,
+              "potatoAndOnionWithOnionExcluded": potato, "eligibleOriginals": len(allowed),
+              "cucumberSourcesRejectedOnlyAfterStepExclusion": checked,
+              "scope": "Search only; household and cart inputs already separated. No model or chat was called."}
+    write(folder / "cart-anchor-regression.json", result)
+    print(json.dumps(result, ensure_ascii=False))
+
+
+def local_http(url, method="GET", owner=None, payload=None):
+    headers = {"Content-Type": "application/json"}
+    if owner:
+        headers["X-User-Id"] = str(owner)
+    request = Request(url, method=method, headers=headers,
+                      data=None if payload is None else json.dumps(payload).encode())
+    with urlopen(request, timeout=60) as response:
+        return response.status, json.load(response)
+
+
+@contextmanager
+def actual_shopping_cart(products):
+    """Create a disposable shopping basket using only verified real source items."""
+    buyer = uuid4()
+    base = "http://127.0.0.1:18083/api/v1"
+    def shopping_sql(unquoted_sql):
+        # 비밀번호는 로컬 컨테이너 안에서만 참조한다. 인자·결과·추적 파일에는 넣지 않는다.
+        return subprocess.run(
+            ["docker", "exec", "-i", "baro-shopping-recipe-mysql", "sh", "-c",
+             'export MYSQL_PWD="$MYSQL_PASSWORD"; exec mysql --user="$MYSQL_USER" -BN baro_shopping'],
+            input=unquoted_sql, text=True, capture_output=True, check=True).stdout.strip()
+    owner_key = f"buyer_id=X'{buyer.hex}'"
+    if shopping_sql(f"SELECT COUNT(*) FROM cart WHERE {owner_key}") != "0":
+        raise ValueError("Temporary cart owner already exists")
+    try:
+        for product in products:
+            _, response = local_http(base + "/products/" + product["productId"])
+            detail = response["data"]
+            option = next(o for o in detail["inventoryOptions"] if o["quantity"] > 0)
+            if detail["productName"] != product["productName"]:
+                raise ValueError("Frozen title no longer matches the real catalog")
+            local_http(base + "/carts/items", "POST", buyer, {
+                "productId": detail["id"], "quantity": 1, "unitPrice": detail["price"],
+                "inventoryId": option["inventoryId"]})
+        _, response = local_http(base + "/carts", owner=buyer)
+        actual = {p["productId"]: p["productName"] for p in response["data"]["items"]}
+        if actual != {p["productId"]: p["productName"] for p in products}:
+            raise ValueError("Live shopping cart diverged from the frozen evaluation input")
+        yield buyer
+    finally:
+        # 삭제 범위는 이번 실행 직전 비어 있음을 확인한 UUID 하나다. 앱은 항목만 지워 빈 cart 행도 정리한다.
+        if shopping_sql(f"SELECT COUNT(*) FROM cart WHERE {owner_key}") != "0":
+            local_http(base + "/carts", "DELETE", buyer)
+            shopping_sql(f"DELETE FROM cart WHERE {owner_key} AND NOT EXISTS "
+                         "(SELECT 1 FROM cart_item WHERE cart_item.cart_id=cart.id)")
+            if shopping_sql(f"SELECT COUNT(*) FROM cart WHERE {owner_key}") != "0":
+                raise ValueError("Temporary evaluation cart cleanup failed")
+
+
+def expected_requests(cases, repeats, source_hash):
+    return [{"caseId":case["caseId"], "turn":turn_no, "run":run, "products":case["products"],
+             "messages":turn["messages"], "inputSha256":source_hash}
+            for case in cases for turn_no,turn in enumerate(case["turns"],1) for run in range(1,repeats+1)]
+
+
+def collect_baseline(folder, repeats, api_port):
+    manifest, inputs, _ = load_set(folder)
+    cases = [case for case in inputs if case["split"] == "holdout"]
+    source_hash = manifest["artifacts"]["inputs.json"]
+    plan_path = folder / "frozen-holdout-requests.jsonl"
+    requests = expected_requests(cases, repeats, source_hash)
+    plan_content = "".join(json.dumps(r,ensure_ascii=False)+"\n" for r in requests)
+    if plan_path.exists() and plan_path.read_text()!=plan_content:
+        raise ValueError("Refusing to change the matched evaluation requests")
+    if not plan_path.exists():
+        plan_path.write_text(plan_content)
+    path = folder / "baseline-endpoint.jsonl"
+    reasons, times = Counter(), []
+    with path.open("x") as out:
+        for case in cases:
+            with actual_shopping_cart(case["products"]) as buyer:
+                for request in (r for r in requests if r["caseId"] == case["caseId"]):
+                    row = {k:request[k] for k in ("caseId","turn","run","inputSha256")}
+                    row.update(arm="baseline", elapsedMs=None, recipeName=None, response=None, httpStatus=None,
+                               inputTokens=None, outputTokens=None, costUsd=None, modelCalls=None)
+                    if request["messages"]:
+                        # 기존 GET은 메시지를 받을 수 없다. 빈 조건으로 다시 호출하면 비교 입력이 달라진다.
+                        row.update(reason="UNSUPPORTED_CONVERSATION", httpAttempted=False)
+                    else:
+                        start=perf_counter()
+                        try:
+                            status, envelope = local_http(
+                                f"http://127.0.0.1:{api_port}/api/v1/recommendations/recipes/" + str(buyer), owner=buyer)
+                            result=envelope["data"]
+                            if "source" in result or "evidenceSteps" in result:
+                                raise ValueError("Expected a running legacy GET, received RAG response")
+                            row.update(reason=result["reason"], httpStatus=status, response=envelope,
+                                       recipeName=result.get("recipeName"))
+                        except HTTPError as error:
+                            row.update(reason="HTTP_ERROR", httpStatus=error.code,
+                                       response=error.read(12000).decode(errors="replace"))
+                        row.update(httpAttempted=True, elapsedMs=round((perf_counter()-start)*1000,3))
+                        if row["reason"]=="INGREDIENTS_NOT_INDEXED":
+                            row.update(inputTokens=0,outputTokens=0,costUsd=0,modelCalls=0,
+                                       usageBasis="Legacy service returned before model invocation")
+                        times.append(row["elapsedMs"])
+                    out.write(json.dumps(row,ensure_ascii=False)+"\n")
+                    out.flush()
+                    reasons[row["reason"]]+=1
+    report={"split":"holdout","inputSha256":source_hash,"matchedRequestRows":len(requests),
+            "actualLegacyGetCalls":len(times),"medianLegacyGetMs":median(times),
+            "reasons":dict(reasons),"productAndRecipeIndexesUnmodified":True}
+    write(folder / "baseline-endpoint-summary.json", report)
+    print(json.dumps(report))
+
+
+def read_case_plan(folder):
+    plan_path = folder / "frozen-holdout-requests.jsonl"
+    return [json.loads(line) for line in plan_path.read_text().splitlines()]
+
+
+def capture_rag(folder, api_port, logfile, repeats, interval_seconds=15, case_id=None):
+    """Replay the same held-out inputs with an isolated evaluation app's per-call debug log."""
+    manifest, inputs, _ = load_set(folder)
+    plan = read_case_plan(folder)
+    cases = [case for case in inputs if case["split"] == "holdout"]
+    if plan != expected_requests(cases, repeats, manifest["artifacts"]["inputs.json"]):
+        raise ValueError("Requests do not identify the frozen inputs")
+    if case_id:
+        cases = [c for c in cases if c["caseId"] == case_id]
+        plan = [r for r in plan if r["caseId"] == case_id]
+        if not cases:
+            raise ValueError("Case absent from frozen holdout")
+    path = folder / "rag-endpoint.jsonl"
+    if not logfile.is_file():
+        raise ValueError("Expected an existing dedicated app log for sequential measurements")
+    saved = [json.loads(l) for l in path.read_text().splitlines()] if path.exists() else []
+    if len(saved)>len(plan) or any(any(r.get(k) != req[k] for k in ("caseId","turn","run","inputSha256"))
+                                  for r,req in zip(saved,plan)):
+        raise ValueError("Saved trace is not a prefix of the frozen requests")
+    finished = {(r["caseId"],r["turn"],r["run"]):r for r in saved}
+    with path.open("a") as out, logfile.open() as app_log:
+        for case in cases:
+            case_plan=[r for r in plan if r["caseId"]==case["caseId"]]
+            if all((r["caseId"],r["turn"],r["run"]) in finished for r in case_plan):
+                continue
+            current_by_run = {}
+            with actual_shopping_cart(case["products"]) as buyer:
+                for request in case_plan:
+                    run = request["run"]
+                    key=(request["caseId"], request["turn"], run)
+                    if key in finished:
+                        if finished[key].get("selectedId"):
+                            current_by_run[run] = finished[key]["selectedId"]
+                        continue
+                    url = f"http://127.0.0.1:{api_port}/api/v1/recommendations/recipes/{buyer}"
+                    messages = request["messages"]
+                    payload = {"messages": messages, "currentRecipeId": current_by_run.get(run)} if messages else None
+                    app_log.seek(0,2)
+                    started = perf_counter()
+                    try:
+                        status, wire = local_http(url+"/chat" if messages else url,
+                                                  "POST" if messages else "GET", buyer, payload)
+                        data = wire["data"]
+                        if "evidenceSteps" not in data:
+                            raise ValueError("Expected RAG response with explicit evidenceSteps")
+                    except HTTPError as error:
+                        status,wire,data = error.code,error.read(12000).decode(errors="replace"),{}
+                    elapsed = (perf_counter()-started)*1000
+                    # 전용 로그 수집기가 직전 요청의 마지막 줄을 기록할 여유를 준다. 이 대기 시간은 HTTP 측정에서 빠진다.
+                    sleep(0.15)
+                    lines = app_log.read().splitlines()
+                    searches = [m.group(1) for line in lines if (m:=re.search(r"recipe\.search candidates=\[([^\]]*)\]",line))]
+                    if len(searches)>1:
+                        raise ValueError("Multiple searches in a single request; cannot correlate this log")
+                    candidates = [s.strip() for s in searches[0].split(",") if s.strip()] if searches else None
+                    if candidates is None and data.get("reason") == "NO_IDENTIFIED_INGREDIENT":
+                        candidates=[]
+                    stages = []
+                    for line in lines:
+                        if "recipe.model " in line:
+                            stages.append(dict(re.findall(r"(\w+)=([^\s,]+)",line.split("recipe.model ",1)[1])))
+                    search_ms = [int(m.group(1)) for line in lines if "recipe.search " in line
+                                 and (m:=re.search(r"elapsedMs=(\d+)",line))]
+                    failed_types = {m.group(1) for line in lines
+                                    if (m:=re.search(r"LLM 호출 실패 \((\w+)\)",line))}
+                    failures = [{"type":m.group(1),"category":m.group(2),"elapsedMs":int(m.group(3))}
+                                for line in lines if (m:=re.search(r"LLM 호출 실패 \((\w+)\) category=([\w.]+) elapsedMs=(\d+)",line))]
+                    error_text = "\n".join(lines).lower()
+                    diagnostics = [code for code,marker in (("TIMEOUT","timeout"),("DEADLINE","deadline exceeded"),
+                        ("RATE_LIMIT","resource_exhausted"),("RATE_LIMIT_429","429 too many"),
+                        ("BAD_SCHEMA","invalid_argument"),("PARSE","jsonprocessingexception")) if marker in error_text]
+                    observed_model_types = {st.get("type") for st in stages}
+                    def token_count(field):
+                        if stages and not (failed_types-observed_model_types) and all(str(stage.get(field,"")).isdigit() for stage in stages):
+                            return sum(int(stage[field]) for stage in stages)
+                        return None
+                    selected=(data.get("source") or {}).get("recipeId")
+                    if selected:
+                        current_by_run[run]=selected
+                    shopping_terms = {m["sourceText"]:m["searchTerm"] for m in data.get("ingredientMatches",[])
+                                      if m["state"] == "NOT_FOUND_IN_CART"}
+                    cards = [{"sourceText":m["ingredientName"], "ingredient": shopping_terms.get(m["ingredientName"],""),
+                              "productId": p["productId"]} for m in data.get("missingRecommendations",[]) for p in m["products"]]
+                    row={k:request[k] for k in ("caseId","turn","run","inputSha256")}
+                    row.update(arm="rag",reason=data.get("reason","HTTP_ERROR"),recipeName=data.get("recipeName"),
+                               httpStatus=status,recipeIndex=manifest["evaluatedIndex"],candidateIds=candidates,
+                               selectedId=selected,response=wire,evidenceSteps=data.get("evidenceSteps",[]),
+                               cards=cards,elapsedMs=round(elapsed,3),inputTokens=token_count("promptTokens"),
+                               outputTokens=token_count("completionTokens"),totalTokens=token_count("totalTokens"),
+                               stages=stages,searchElapsedMs=search_ms[0] if search_ms else None,
+                               failedModelTypes=sorted(failed_types),modelFailures=failures,diagnostics=diagnostics,
+                               recordedAtUtc=datetime.now(timezone.utc).isoformat(),
+                               modelCallsObserved=len(observed_model_types|failed_types),costUsd=None)
+                    out.write(json.dumps(row,ensure_ascii=False)+"\n")
+                    out.flush()
+                    finished[key]=row
+                    categories={f["category"] for f in failures}
+                    if "resource_exhausted_daily" in categories:
+                        raise SystemExit("Provider daily limit observed. Saved trace; no retry. Reset time not supplied.")
+                    if categories.intersection({"resource_exhausted_minute","resource_exhausted","provider_429"}):
+                        raise SystemExit("Provider rate limit observed. Saved trace; no new external calls.")
+                    if len(finished)<len(plan):
+                        sleep(interval_seconds)
+    print(json.dumps({"matchedRequests":len(plan),"trace":path.name}))
+
+
+def endpoint_summary(rows, repeats):
+    """Summarize all observed runs; leave missing operations and reviews unmeasured."""
+    split_groups = defaultdict(list)
+    for row in rows:
+        split_groups[(row["split"], row["arm"])].append(row)
+    report = {}
+    for (split, arm), group in split_groups.items():
+        review = [r["review"] for r in group if r["review"] is not None]
+        decisions = defaultdict(list)
+        for row in group:
+            if row["reason"] == "UNSUPPORTED_CONVERSATION":
+                continue
+            name = row.get("selectedId") if arm == "rag" else row["recipeName"]
+            if name or row["reason"] != "OK":
+                decisions[(row["caseId"], row["turn"])].append((name, row["reason"]))
+        complete = [v for v in decisions.values() if len(v) == repeats]
+        costs = [r["costUsd"] for r in group if r["costUsd"] is not None]
+        times = [r["elapsedMs"] for r in group if r["elapsedMs"] is not None]
+        metrics = {"observed": len(group), "attemptsWithLatency": len(times), "medianElapsedMs": median(times) if times else None,
+                   "costObserved": len(costs), "totalObservedCostUsd": sum(costs) if costs else None,
+                   "humanReviewed": len(review), "usedBasketAndMetConditions":
+                       sum(r["usesBasket"] and r["meetsConditions"] for r in review) if review else None,
+                   "turnsWithAllDecisions": len(complete), "changedDecisions":
+                       sum(len(set(v)) > 1 for v in complete) if complete else None}
+        if arm == "rag":
+            metrics.update(
+                knownAnswerRuns=sum(bool(r["hasReference"]) for r in group),
+                eligibleSelections=sum(r["hasReference"] and r["suitableSelection"] is True for r in group),
+                noAnswerRuns=sum(not r["hasReference"] for r in group),
+                correctNoAnswerRuns=sum(not r["hasReference"] and r["suitableSelection"] is True for r in group),
+                unavailableRetrievalTrace=sum(not r["retrievalObserved"] for r in group),
+                alternativeRequestsWithPreviousId=sum(bool(r["previousIdForDifferentRequest"]) for r in group),
+                repeatedPreviousRecipe=sum(r["repeatedPreviousRecipe"] for r in group),
+                candidatesOutsideReference=sum(len(r["outsideReferenceIds"]) for r in group),
+                retrievalHits=sum(r["hitAt3"] is True for r in group),
+                requestsWithSourceMatch=sum(r["hitAt3"] is not None for r in group),
+                validQuotedRuns=sum(r["groundedSteps"] is True for r in group),
+                runsWithSelection=sum(r["selectedId"] is not None for r in group),
+                invalidCardCount=sum(len(r["invalidCardIds"]) for r in group),
+                wrongReviewedCards=sum(len(r["wrongProductIds"]) for r in group),
+                unreviewedCards=sum(len(r["unreviewedCardIds"]) for r in group),
+                reviewedCards=sum(r["cardCount"] - len(r["invalidCardIds"]) - len(r["unreviewedCardIds"]) for r in group),
+                cardCount=sum(r["cardCount"] for r in group))
+        report.setdefault(split, {})[arm] = metrics
+    return report
+
+
+def score(folder, trace_path, repeats, recipe_index=None, split="all", case_id=None, card_labels=None):
+    manifest, inputs, labels = load_set(folder, recipe_index)
+    docs = documents(manifest["evaluatedIndex"])
+    if split != "all":
+        inputs = [c for c in inputs if c["split"] == split]
+    if case_id:
+        inputs = [c for c in inputs if c["caseId"] == case_id]
+    known_cases = {case["caseId"]: case for case in inputs}
+    card_reviews = {(term, pid): answer for cases in (CARD_CASES, FOLLOWUP_CASES)
+                    for term, candidates in cases.items() for pid, answer in candidates}
+    card_reviews.update({(term, pid): answer for term, pairs in RETRIEVED_LABELS.items()
+                         for pid, answer in pairs.items()})
+    if card_labels:
+        for item in read(card_labels):
+            key = (item["ingredient"], item["productId"])
+            if type(item["matches"]) is not bool or (key in card_reviews and item["matches"] != card_reviews[key]):
+                raise ValueError("Invalid or conflicting independent product judgement")
+            card_reviews[key] = item["matches"]
+    seen, scores = set(), []
+    records = [json.loads(line) for line in trace_path.read_text().splitlines()]
+    previous_selections = {(r["caseId"],r["arm"],r["run"],r["turn"]): r.get("selectedId") for r in records}
+    for record in records:
+        case_id, turn, run, arm = (record[k] for k in ["caseId", "turn", "run", "arm"])
+        case = known_cases[case_id]
+        if arm not in {"baseline", "rag"} or not 1 <= run <= repeats or not 1 <= turn <= len(case["turns"]):
+            raise ValueError("Invalid arm or observation number")
+        identity = (case_id, turn, run, arm)
+        if identity in seen:
+            raise ValueError("Duplicate observation")
+        seen.add(identity)
+        prior = previous_selections.get((case_id, arm, run, turn - 1))
+        asks_different = any("다른" in msg for msg in case["turns"][turn - 1]["messages"])
+        # 조건부 정답은 같은 대화·같은 반복에서 직전에 실제로 노출한 ID에만 의존한다.
+        allowed = [rid for rid in labels[case_id][turn - 1] if not (asks_different and rid == prior)]
+        result = {"caseId": case_id, "turn": turn, "run": run, "arm": arm, "reason": record["reason"],
+                  "elapsedMs": record["elapsedMs"], "inputTokens": record.get("inputTokens"),
+                  "outputTokens": record.get("outputTokens"), "costUsd": record.get("costUsd")}
+        result.update({k: record.get(k) for k in ("recipeName", "stages", "modelVersion", "review")})
+        result["split"] = case["split"]
+        if result["review"] is not None and not all(type(result["review"].get(k)) is bool
+                for k in ("usesBasket", "meetsConditions")):
+            raise ValueError("A manual review must record both independent human judgements")
+        if arm == "rag":
+            if record["recipeIndex"] != manifest["evaluatedIndex"]:
+                raise ValueError("Trace and labels use different recipe snapshots")
+            selected = record.get("selectedId")
+            retrieval_observed = record["candidateIds"] is not None
+            candidates = record["candidateIds"] or []
+            source = docs.get(selected)
+            evidence = record["evidenceSteps"]
+            result["hasReference"] = bool(allowed)
+            result["previousIdForDifferentRequest"] = prior if asks_different else None
+            result["repeatedPreviousRecipe"] = bool(asks_different and prior and prior == selected)
+            result["selectedId"] = selected
+            result["candidatesWithinLimit"] = len(candidates) <= 3 and len(candidates) == len(set(candidates))
+            result["retrievalObserved"] = retrieval_observed
+            result["unknownCandidateIds"] = [key for key in candidates if key not in docs]
+            result["outsideReferenceIds"] = [rid for rid in candidates if rid not in allowed]
+            result["hitAt3"] = bool(set(candidates[:3]).intersection(allowed)) if allowed and retrieval_observed else None
+            result["suitableSelection"] = (selected in allowed and selected in candidates[:3] if allowed else not selected and
+                                          record["reason"] in {"NO_RECIPE_MATCH", "NO_CONDITION_MATCH"})
+            result["groundedSteps"] = bool(source and selected in candidates[:3] and evidence and
+                all(type(s["number"]) is int and 1 <= s["number"] <= len(source["steps"]) and
+                    source["steps"][s["number"] - 1] == s["text"] for s in evidence)) if selected else None
+            if selected and not retrieval_observed:
+                result["suitableSelection"] = None
+                result["groundedSteps"] = None
+            result["cardCount"] = len(record["cards"])
+            invalid, wrong, unreviewed = [], [], []
+            for card in record["cards"]:
+                pid, item = card["productId"], card["ingredient"]
+                hits = local_es("POST", "/" + manifest["productIndex"] + "/_search", {
+                    "size": 1, "_source": False, "query": {"bool": {"filter": [
+                        {"ids": {"values": [pid]}},
+                        {"terms": {"status": ACTIVE}}]}}})["hits"]["hits"]
+                if not item or not source or card.get("sourceText",item) not in source["ingredientsText"] or not hits:
+                    invalid.append(pid)
+                elif (item, pid) not in card_reviews:
+                    unreviewed.append(pid)
+                elif not card_reviews[item, pid]:
+                    wrong.append(pid)
+            result.update(invalidCardIds=invalid, wrongProductIds=wrong, unreviewedCardIds=unreviewed)
+        scores.append(result)
+    expected = sum(len(case["turns"]) for case in inputs) * repeats * 2
+    output = {"expectedObservationCount": expected, "receivedObservations": len(seen),
+              "missingObservations": expected - len(seen), "summary": endpoint_summary(scores, repeats), "runs": scores}
+    write(folder / "endpoint-scores.json", output)
+    print(json.dumps({k: v for k, v in output.items() if k != "runs"}))
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--dir", type=Path, default=DEFAULT_DIR)
+    p.add_argument("--case-set", choices=["original", "followup"], default="original")
+    p.add_argument("--repeats", type=int, default=3)
+    p.add_argument("--recipe-index", help="Replay a concrete ES index whose source hash matches the frozen labels")
+    sub = p.add_subparsers(dest="action", required=True)
+    sub.add_parser("freeze").add_argument("--cases", type=Path, default=CASE_FILE)
+    probe = sub.add_parser("card-probe", help="Run the real purchase confirmation on frozen candidates")
+    arms = probe.add_mutually_exclusive_group()
+    arms.add_argument("--production-only", dest="only_arm", action="store_const", const="production")
+    arms.add_argument("--no-examples-only", dest="only_arm", action="store_const", const="no-examples")
+    probe.add_argument("--retrieved", action="store_true", help="Use real top-2 ES candidates instead of fixed pairs")
+    probe.add_argument("--jar", type=Path, required=True)
+    sub.add_parser("card-fixtures", help="Write verified candidate facts and separate expected IDs")
+    sub.add_parser("retrieval")
+    sub.add_parser("cart-rules")
+    sub.add_parser("baseline").add_argument("--api-port", type=int, default=18094)
+    rag = sub.add_parser("rag")
+    rag.add_argument("--api-port", type=int, required=True)
+    rag.add_argument("--app-log", type=Path, required=True)
+    rag.add_argument("--interval-seconds", type=int, default=15)
+    rag.add_argument("--case-id", help="Only replay this already frozen case for a targeted regression")
+    scoring = sub.add_parser("score")
+    scoring.add_argument("trace", type=Path)
+    scoring.add_argument("--card-labels", type=Path, help="Independent judgements: ingredient, productId, matches (bool)")
+    scoring.add_argument("--split",choices=["all","dev","holdout"],default="all")
+    scoring.add_argument("--case-id")
+    args = p.parse_args()
+    if args.repeats < 1:
+        p.error("--repeats must be positive")
+    if args.action == "card-fixtures":
+        write_card_fixtures(args.dir, CARD_CASES if args.case_set == "original" else FOLLOWUP_CASES)
+    elif args.action == "card-probe":
+        if args.retrieved and args.case_set != "original":
+            p.error("Search-result labels are frozen for the original case set")
+        probe_cards(args.dir, args.jar, args.repeats, args.retrieved,
+                    CARD_CASES if args.case_set == "original" else FOLLOWUP_CASES, args.only_arm)
+    elif args.action == "freeze":
+        freeze(args.dir, args.cases)
+    elif args.action == "retrieval":
+        retrieval(args.dir, args.repeats, args.recipe_index)
+    elif args.action == "baseline":
+        collect_baseline(args.dir, args.repeats, args.api_port)
+    elif args.action == "rag":
+        if args.interval_seconds < 0:
+            p.error("--interval-seconds must be nonnegative")
+        capture_rag(args.dir, args.api_port, args.app_log, args.repeats, args.interval_seconds, args.case_id)
+    elif args.action == "cart-rules":
+        check_cart_rules(args.dir, args.recipe_index)
+    else:
+        score(args.dir, args.trace, args.repeats, args.recipe_index, args.split, args.case_id, args.card_labels)
+
+
+if __name__ == "__main__":
+    main()

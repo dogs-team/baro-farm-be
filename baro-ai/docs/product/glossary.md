@@ -1,6 +1,6 @@
 # 용어집 — baro-ai
 
-baro-ai 코드·문서에서 반복해서 쓰는 도메인 용어의 SSOT. `harness-map.md`의 `{{용어집}}` 슬롯이 가리키는 문서다. 같은 개념을 문서마다 다른 말로 부르지 않기 위해 여기 기준으로 통일한다. 2026-09-04부터 용어를 **작업 단위**(취향 벡터·장바구니 레시피·임베딩 유사도 검색·키워드 검색)별로 묶었고, 다른 모듈이 정하는 전제(이벤트 발행 조건 등)도 baro-ai가 알아야 하는 만큼 함께 실었다.
+baro-ai 코드·문서에서 반복해서 쓰는 도메인 용어의 SSOT. 같은 개념을 문서마다 다른 말로 부르지 않기 위해 여기 기준으로 통일한다. 2026-09-04부터 용어를 **작업 단위**(취향 벡터·장바구니 레시피·임베딩 유사도 검색·키워드 검색)별로 묶었고, 다른 모듈이 정하는 전제(이벤트 발행 조건 등)도 baro-ai가 알아야 하는 만큼 함께 실었다.
 
 ## 언제 이 문서를 보는가
 
@@ -16,11 +16,11 @@ baro-ai 코드·문서에서 반복해서 쓰는 도메인 용어의 SSOT. `harn
 | 이벤트 봉투 (HistoryEnvelope) | `baro-common`이 Kafka로 보내는 `{event, ts, userId, payload}`. `cart-events`·`order-events`의 값 형식(JSON 문자열, 키는 userId) | `HistoryEnvelope`, `HistoryLogWriter` |
 | 상태 필터 | 검색·자동완성·벡터 검색이 공통으로 적용하는 `ON_SALE`·`DISCOUNTED`만 노출 조건 | `applyStatusFilter`, `buildBoolQuery` |
 | 상품 상태 (ProductStatus) | `ON_SALE`·`DISCOUNTED`·`SOLD_OUT`·`HIDDEN`·`DELETED`. 판매자 수정으로만 바뀌고 재고 0이 자동으로 `SOLD_OUT`을 만들지 않는다 | `baro-shopping` `ProductStatus` |
-| 카테고리 코드 | 3단계 22개(루트 `AGRI_DIRECT` 포함 — Level 1·2만 세면 21개), 전부 `AGRI_*`(농산물·축산물 계열). 리프 코드가 이벤트·문서의 `productCategoryCode` | `scripts/init-db/02-init-categories.sql` |
+| 카테고리 코드 | 고객이 같이 찾아볼 상품을 묶는 쇼핑 분류의 코드. 쇼핑 상품과 ES 검색 문서가 같은 하위 카테고리를 참조한다. | [실데이터 적재기](../../scripts/cartrecipe/prepare_catalog.py) |
 | dense_vector | Elasticsearch 벡터 필드 타입. baro-ai는 768차원 고정(2026-09-07 이전 1536) | `ProductDocument.vector` |
 | 코사인 유사도 | 두 벡터의 방향 유사도(−1~1). 벡터 후보 조회의 정렬 기준 | ES `script_score(cosineSimilarity)` |
 | topK | 추천 API가 최종 반환하는 개수. 후보는 이보다 넉넉히 가져온 뒤 카테고리 상한으로 줄인다(값: [`vector-similarity` 스펙](../specs/vector-similarity/vector-similarity-search.md) 비즈니스 규칙) | `RecommendationController` |
-| `X-User-Id` | 게이트웨이가 넣어 주기로 한 사용자 식별 헤더. prod 라우트에는 인증 필터가 없어 클라이언트 값이 그대로 전달(2026-09-08부터 추천 API는 이 헤더와 경로의 userId를 대조해 다르면 403으로 끊는다 — 다만 헤더가 아예 없으면 막지 않는다)된다 | `baro-gateway` `application-prod.yml`, [`platform.md`](platform.md) |
+| `X-User-Id` | 레시피 GET·채팅 POST에 필수인 사용자 헤더다. 개인화 GET은 헤더가 있으면 경로 ID와 대조한다. | [클라이언트 전제](platform.md) |
 | Sentiment · 베스트 리뷰 | review 도메인(팀원 소유) 용어 — `POSITIVE`/`NEGATIVE`/`MIXED`, 매일 배치로 갱신되는 대표 리뷰 목록 | `Sentiment.java`, `BestReviewListDocument` |
 
 ## 취향 벡터 (`taste-vector`)
@@ -42,15 +42,12 @@ baro-ai 코드·문서에서 반복해서 쓰는 도메인 용어의 SSOT. `harn
 
 | 용어 | 의미 | 코드/문서 근거 |
 |------|------|-----------------|
-| 요리 재료명 (ingredientName) | 상품명에서 브랜드·산지·수량·단위를 걷어낸 한 단어(예: "계란"). 상품 색인 시 LLM(Large Language Model, 거대 언어 모델)으로 1회 계산해 저장. 빈 값은 "아직 모른다"는 뜻이며 추천은 그 상품을 건너뛰고 재색인 대상으로 센다 | `ProductDocument.ingredientName`, [`decisions/002`](../decisions/002-ingredient-name-at-index-time.md) |
-| 보유 재료 | 장바구니 상품 중 `productId`가 있는 것들의 요리 재료명 집합(카테고리로 거르는 단계는 2026-09-09에 삭제). 레시피 후보 생성의 입력 | `RecipeRecommendService.loadOwnedIngredientNames` |
-| 레시피 제외 카테고리 | **폐지된 개념**(2026-09-09). 레시피 재료로 쓰지 않을 카테고리를 설정으로 관리했으나 2026-09-07부터 목록이 비어 있었고, 죽은 분기라 코드까지 지웠다 | — |
-| 레시피 후보 | LLM이 만드는 레시피. 2026-09-06부터 1개(응답은 배열, 이름이 있는 첫 항목을 쓴다) | `RecipeCandidateGenerator.generateRecipe` |
-| 핵심 재료 | 요리 정체성을 정하는 3~5개. "추가 재료"(`recipeIngredientsExtra`)는 2026-09-06에 삭제했다 | `recipeIngredientsCore` |
-| 판매 카테고리 규칙 | 프롬프트 규칙 4(2026-09-09~). 농산물·축산물 6종(지역 특산물 제외)만 판다고 알리고 그 밖(양념·장류·기름·가루·수산물·가공식품)은 핵심 재료에 넣지 않게 한다. 그전 이름은 "기본 양념 가정"(양념 7개만 나열) | `RecipeCandidateGenerator.buildRecipeCandidateTemplate` |
-| 종류 수준 / 상품 수준 | "판매 가능" 판정의 두 층. 종류 수준 = 그 재료가 들어갈 카테고리 칸이 있는가(카테고리 트리 기준, 지금 잴 수 있는 것). 상품 수준 = 그 상품을 실제로 파는가(상품 시드가 있어야 잴 수 있다) | `scripts/goldenset/classify_missing.py`, [`audits/cart-recipe/008`](../audits/cart-recipe/008-open-problems-handoff.md) §3 |
-| 부족 핵심 재료 | 핵심 재료 − 보유 재료. LLM 값을 버리고 서버가 정규화 비교로 다시 계산 | `CandidateRecipePlan.from`, `subtractNormalized` |
-| 후보 원본 | LLM이 돌려주는 그대로의 레시피 후보. 서버가 계산하는 보유·부족 재료 두 필드가 없다 | `RecipeCandidateDraft` |
+| 도매 품목 | 이번에 수집한 원본 파일의 `품목` 열. 자료를 추적하고 판매 상품을 쇼핑 카테고리로 분류할 때 참고한다. 추천 요청은 판매명과 쇼핑 카테고리를 읽는다. | [상품·분류 예시](catalog-categories.md) |
+| 구매 후보 | 레시피 원문의 부족 재료로 찾은 실제 판매 상품. 모델이 재료 자체를 파는 후보 ID와 판매명·설명의 인용을 반환하고 서버가 대조한다. | [구매 카드 판정](../specs/cart-recipe/cart-product-evidence.md) |
+| 보유 재료 | 장바구니 상품의 원판매명 또는 실제 설명에서 확인한 재료. 서버가 상품 ID와 근거 인용을 대조한 뒤 원문 재료표와 연결한다. 수량 충족 여부는 별개다. | `RecipeGrounding` |
+| 모델이 만드는 검색어 | 첫 호출은 장바구니 상품을 읽고 요리를 찾을 재료(예: 햇감자 1kg → 감자)를 뽑는다. 원문 선택 후에는 레시피 재료에서 살 상품을 찾을 말(예: 새우젓 1작은술 → 새우젓)을 뽑는다. | [추천 흐름](../features/cart-recipe.md) |
+| 레시피 후보 | 사용 가능한 장바구니 재료를 포함한 검색 원문 최대 세 편. 현재 요리에 대한 사실 질문일 때는 해당 원문 한 편을 다시 읽는다. | [레시피 흐름](../features/cart-recipe.md) |
+| 부족 재료 | 선택된 원문의 재료와 장바구니의 대조 결과. 보유 여부가 불확실하면 구매 검색을 생략한다. | `RecipeRecommendResponse.ingredientMatches` |
 | 장바구니 스냅샷 (CartInfo) | `baro-shopping` `GET /api/v1/carts`가 `ResponseDto`로 감싸 주는 장바구니. 항목 정보는 조회 시점 재조회, 실패 시 한글 폴백 문자열 | `CartClient`, `baro-shopping` `CartItemInfo` |
 
 ## 임베딩 유사도 검색 (`vector-similarity`)
@@ -67,7 +64,7 @@ baro-ai 코드·문서에서 반복해서 쓰는 도메인 용어의 SSOT. `harn
 
 | 용어 | 의미 | 코드/문서 근거 |
 |------|------|-----------------|
-| 색인 경로 | `product-events` 수신 → 기존 문서 조회(무엇이 바뀌었나) → 바뀐 것만 임베딩·재료명 → `product` 저장 | `ProductEventConsumer`, `ProductIndexService.indexProducts`(묶음) |
+| 색인 경로 | `product-events` 수신 → 기존 문서 조회(무엇이 바뀌었나) → 상품명이 바뀌었거나 벡터가 없으면 임베딩 → `product` 저장 | `ProductEventConsumer`, `ProductIndexService.indexProducts`(묶음) |
 | 재색인 | 상품을 `baro-shopping`에서 페이지 단위로 다시 읽어 색인하는 관리 작업. 매핑을 바꿔 인덱스를 새로 만든 뒤 채울 때 쓴다. 관리 토큰이 필요하고, 인덱스 삭제·생성은 사람이 한다 | `ProductReindexService`, `POST /api/v1/search/admin/reindex` |
 | 상품 이벤트 | `baro-shopping`이 생성·수정·삭제 트랜잭션 커밋 후 발행하는 `PRODUCT_CREATED/UPDATED/DELETED`. 키 없음, 수정은 diff 없이 항상 발행 | `ProductTransactionEventListener`, `ProductEventProducer` |
 | 정확 매칭 | `match_phrase` 절(slop·boost: `keyword-search` 스펙) | `applyExactMatch` |
@@ -79,7 +76,7 @@ baro-ai 코드·문서에서 반복해서 쓰는 도메인 용어의 SSOT. `harn
 ## 예시
 
 - "이 사용자의 **프로필 벡터**로 후보 15개를 뽑고 **카테고리 상한**으로 **topK**=5개를 골랐는데, **경험 상품** 2개는 처음부터 제외됐다."
-- "장바구니의 **보유 재료**가 계란·애호박·두부라서 LLM이 낸 **레시피 후보**가 '애호박 두부전'이고, 서버가 계산한 **부족 핵심 재료**는 2개다."
+- "사용자가 양파를 빼 달라고 하면 남은 장바구니 재료가 들어간 원문을 다시 찾아 **레시피 후보**로 제시한다."
 
 ## 관련 문서
 

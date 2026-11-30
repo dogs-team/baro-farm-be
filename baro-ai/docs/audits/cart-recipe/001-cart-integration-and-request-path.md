@@ -66,7 +66,7 @@
   - 커스텀 `Decoder` 없음: `grep -rn "feign.codec.Decoder\|ObjectMapper" baro-ai/src/main/java` 0건. `CartFeignConfig.java:7-13`은 `ErrorDecoder`만 등록한다
   - 기본 디코더가 모르는 속성을 무시한다는 사실: 위 "확인한 실물" 표 — `SpringDecoder` → Boot 자동설정 `MappingJackson2HttpMessageConverter` → `Jackson2ObjectMapperBuilder`가 `FAIL_ON_UNKNOWN_PROPERTIES=false`. baro-ai yml에 `spring.jackson.*` 재정의 없음(`grep -rn jackson baro-ai/src/main/resources` 0건). Jackson 2.19.4는 record를 canonical 생성자로 만들고, 없는 속성은 `null`로 넘긴다
   - 빈 응답으로 떨어지는 분기: `RecipeRecommendService.java:58-61` — `cart == null || cart.items() == null || cart.items().isEmpty()` → WARN + 빈 `RecipeRecommendResponse`
-  - 스펙도 이미 리스크로 기록: [`recipe-recommendation.md`](../../specs/cart-recipe/recipe-recommendation.md) 108·112·124줄
+  - 스펙도 이미 리스크로 기록: [`recipe-recommendation.md`](https://github.com/dogs-team/baro-farm-be/blob/e29c81936ab74638f7a198de1c0c19c1461655ed/baro-ai/docs/specs/cart-recipe/recipe-recommendation.md) 108·112·124줄
   - **불확실한 것**: 실제 HTTP 왕복은 이번 세션에서 실행하지 못했다(baro-shopping·MySQL 기동 필요). 위 근거 사슬은 전부 코드·jar로 확인한 것이고, 빠진 고리는 없다
 - **왜 문제인가**: 실제 사용자 경로(`GET /recipes/{userId}`)가 **항상** 빈 결과를 돌려준다. 실패가 200 + 빈 값으로 나가는 fail-safe 설계라 어디서도 에러로 보이지 않고, 로그에는 "장바구니가 비어있습니다"라는 사실과 다른 메시지만 남는다
 - **개선 방법**: `CartClient.getCart`의 반환 타입을 `ResponseDto<CartInfo>`로 바꾸고, `RecipeRecommendService.recommendFromCartWithMissing`에서 `.data()`를 꺼내 `recommendFromCart`에 넘긴다(`data`가 `null`이면 기존 `cart == null` 분기가 그대로 처리). 커스텀 `Decoder`는 만들지 않는다(D-4). `ResponseDto`는 `baro-common`에 이미 있어 새 타입이 필요 없다
