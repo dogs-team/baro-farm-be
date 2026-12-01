@@ -35,27 +35,18 @@ public final class ProductQueryFactory {
     private ProductQueryFactory() {
     }
 
-    /** 레시피에서 읽은 재료명으로 판매 식품의 원상품명을 검색한다. 최종 일치 여부는 후속 호출에서 확인한다. */
+    /** 일반 쇼핑 검색과 같은 순위에서 구매할 수 있는 식품만 후보로 가져온다. */
     public static NativeQuery purchaseCandidates(String term, Pageable pageable) {
-        return NativeQuery.builder()
-            .withQuery(q -> q.bool(b -> {
-                if (term == null || term.isBlank()) {
-                    return b.must(m -> m.matchNone(n -> n));
-                }
-                b.must(m -> m.match(mm -> mm.field("productName").query(term.strip()).operator(Operator.And)));
-                b.filter(f -> f.terms(t -> t.field("productCategoryName")
-                    .terms(v -> v.value(ProductDocument.RECIPE_FOOD_CATEGORIES.stream()
-                        .map(FieldValue::of).toList()))));
-                b.filter(f -> f.exists(e -> e.field("productId")));
-                applyPriceFilter(b, 0L, null);
-                applyStatusFilter(b);
-                return b;
-            }))
-            .withSort(s -> s.score(sc -> sc.order(SortOrder.Desc)))
-            .withSort(s -> s.field(f -> f.field("productId").order(SortOrder.Asc)))
-            .withSourceFilter(FetchSourceFilter.of(null, EXCLUDED_SOURCE_FIELDS))
-            .withPageable(pageable)
-            .build();
+        var query = new BoolQuery.Builder();
+        if (term == null || term.isBlank()) {
+            query.must(m -> m.matchNone(n -> n));
+        }
+        query.filter(f -> f.terms(t -> t.field("productCategoryName")
+            .terms(v -> v.value(ProductDocument.RECIPE_FOOD_CATEGORIES.stream()
+                .map(FieldValue::of).toList()))));
+        query.filter(f -> f.exists(e -> e.field("productId")));
+        applyPriceFilter(query, 0L, null);
+        return rankedProducts(query, term, pageable);
     }
 
     /**
@@ -74,25 +65,20 @@ public final class ProductQueryFactory {
      * 상품 검색 쿼리를 만듭니다.
      */
     public static NativeQuery buildSearchQuery(ProductSearchRequest request, Pageable pageable) {
+        var query = new BoolQuery.Builder();
+        applyCategoryFilter(query, request.categoryCodes());
+        applyPriceFilter(query, request.priceMin(), request.priceMax());
+        return rankedProducts(query, request.keyword(), pageable);
+    }
+
+    private static NativeQuery rankedProducts(BoolQuery.Builder query, String keyword, Pageable pageable) {
+        applyStatusFilter(query);
+        if (keyword != null && !keyword.isBlank()) {
+            applyKeywordShouldClauses(query, keyword);
+            query.minimumShouldMatch("1");
+        }
         return NativeQuery.builder()
-                .withQuery(q -> q.bool(b -> {
-
-                    // 키워드가 입력된 경우 3중 가중치 매칭 조건을 should 절에 등록
-                    if (request.keyword() != null && !request.keyword().isBlank()) {
-                        applyKeywordShouldClauses(b, request.keyword());
-
-                        // should 절에 등록된 조건 중 최소 1개 이상 만족하는 상품만 검색 대상에 포함
-                        b.minimumShouldMatch("1");
-                    }
-                    // 판매 상태 필터 (ON_SALE, DISCOUNTED)
-                    applyStatusFilter(b);
-                    // 카테고리 다중 선택 필터
-                    applyCategoryFilter(b, request.categoryCodes());
-                    // 가격 범위 필터 (priceMin ~ priceMax)
-                    applyPriceFilter(b, request.priceMin(), request.priceMax());
-
-                    return b;
-                }))
+                .withQuery(query.build()._toQuery())
                 // 정렬 조건: 1순위 검색 관련도 점수(_score 내림차순), 2순위 최신 등록/수정일(updatedAt 내림차순)
                 .withSort(s -> s.score(sc -> sc.order(SortOrder.Desc)))
                 .withSort(s -> s.field(f -> f.field("updatedAt").order(SortOrder.Desc)))

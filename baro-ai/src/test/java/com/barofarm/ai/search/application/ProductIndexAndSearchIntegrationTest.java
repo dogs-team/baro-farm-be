@@ -201,6 +201,26 @@ class ProductIndexAndSearchIntegrationTest {
     }
 
     @Test
+    void purchaseCandidatesRespectShoppingTieOrder() {
+        var oldest = new UUID(0, 1);
+        var middle = new UUID(0, 2);
+        var newest = new UUID(0, 3);
+        var category = UUID.randomUUID();
+        var day = Instant.parse("2026-01-01T00:00:00Z");
+        indexService.indexProducts(List.of(
+            new ProductIndexRequest(oldest, "새우젓", category, "FISH", "젓갈", 5000L, "ON_SALE", day, null),
+            new ProductIndexRequest(middle, "새우젓", category, "FISH", "젓갈", 5000L, "ON_SALE", day.plusSeconds(1), null),
+            new ProductIndexRequest(newest, "새우젓", category, "FISH", "젓갈", 5000L, "ON_SALE",
+                day.plusSeconds(2), null)));
+        refresh();
+        assertThat(searchService.search(new ProductSearchRequest("새우젓", null, null, null), 0, 2).content())
+            .extracting(ProductSummaryResponse::productId).containsExactly(newest, middle);
+        assertThat(searchService.searchPurchaseCandidates(List.of("새우젓"), 2)).singleElement()
+            .satisfies(cards -> assertThat(cards).extracting(ProductDocument::getProductId)
+                .containsExactly(newest, middle));
+    }
+
+    @Test
     @DisplayName("구매 후보는 판매 식품 중 원상품명이 맞는 상품을 찾고 비식품은 후보 개수에서 제외한다")
     void purchaseCandidatesSearchFoodProductTitles() {
         indexService.indexProducts(List.of(

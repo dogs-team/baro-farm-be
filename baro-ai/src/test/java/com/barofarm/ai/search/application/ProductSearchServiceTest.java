@@ -129,9 +129,9 @@ class ProductSearchServiceTest {
         verify(operations).multiSearch(captor.capture(), eq(ProductDocument.class));
 
         NativeQuery built = (NativeQuery) captor.getValue().get(0);
-        var match = built.getQuery().bool().must().getFirst().match();
-        assertThat(match.field()).isEqualTo("productName");
-        assertThat(match.query().stringValue()).isEqualTo("소고기");
+        assertThat(built.getQuery().bool().should()).anyMatch(clause -> clause.isMatch()
+            && clause.match().field().equals("productName")
+            && clause.match().query().stringValue().equals("소고기"));
         assertThat(built.getQuery().bool().filter()).filteredOn(f -> f.isTerms())
             .extracting(f -> f.terms().field()).contains("productCategoryName", "status");
     }
