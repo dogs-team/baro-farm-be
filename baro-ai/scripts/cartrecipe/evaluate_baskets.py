@@ -137,7 +137,7 @@ CARD_CASES = {
 }
 
 
-# Garlic overlaps the deployed minor-version few-shot. Treat it as a development control.
+# Garlic was included in the phase-one few-shot. Keep it as a development control.
 FOLLOWUP_CASES = {
     "다진마늘": [("531e1b7d-2167-56ca-abd8-f485c833f553", True),
                ("f495f250-e20f-5df0-9e70-b303a2fb4fd3", False)],
@@ -150,6 +150,11 @@ FOLLOWUP_CASES = {
 }
 
 
+FISH_RECIPE_ID = "EXPERT:1cba09b91a5b0491e13bff37fac44c6eb6d1d3f0145a7d7433d4011cd6707af2"
+FISH_CASES = {"생강": [("d8d6c484-428a-56cc-867a-6f310509c306", True),
+                      ("18d993b7-a35d-5160-b410-a433ea06d33a", True)]}
+
+
 # Prejudged product IDs from the search service's real first page.
 RETRIEVED_LABELS = {
     "깐메추리알": {"b6031818-7be8-5057-9671-399e07a440a9": False,
@@ -158,8 +163,94 @@ RETRIEVED_LABELS = {
              "5187e345-602c-517c-a918-8451a16cca00": True},
     "고구마": {"4d7c83d5-4a58-53b8-b6fa-a7defa43b935": True,
              "8ca1adc2-36fe-5179-aba8-648fc99b5b46": True},
-    "닭가슴살": {},
+    "닭가슴살": {"26fbc805-3d6d-5a52-8b71-a138432fb54d": True,
+               "17bf718f-2377-5f8f-a8dd-80786024068f": False},
 }
+
+
+# The source pairs above record the original direct-purchase labels. These changes
+# describe acceptable substitutes before suppressing them when a direct option exists.
+CONDITIONAL_CARDS = {
+    "깐메추리알": {"b6031818-7be8-5057-9671-399e07a440a9", "acd83d59-aa9b-53d4-887b-04f36baf8d3f"},
+    "다진마늘": {"f495f250-e20f-5df0-9e70-b303a2fb4fd3"},
+    "볶은 참깨": {"82f5dd3b-aabd-5143-8850-8c1aa6535348"},
+}
+
+
+def expected_cards(term, pairs, ready_only):
+    direct = {pid: "DIRECT" for pid, fits in pairs if fits}
+    if direct or (ready_only and term == "깐메추리알"):
+        return direct
+    return {pid: "CONDITIONAL" for pid, _ in pairs if pid in CONDITIONAL_CARDS.get(term, set())}
+
+
+def card_metrics(expected, selected):
+    shown = sum(len(cards) for cards in selected.values())
+    wrong, missed, wrong_fit, missing_note, wrong_check = 0, 0, 0, 0, 0
+    for key, wanted in expected.items():
+        found = {card["productId"]: card for card in selected[key]}
+        wrong += len(found.keys() - wanted.keys())
+        missed += len(wanted.keys() - found.keys())
+        for pid in wanted.keys() & found.keys():
+            wrong_fit += found[pid].get("fit") != wanted[pid]
+            missing_note += found[pid].get("fit") == "CONDITIONAL" and not (found[pid].get("note") or "").strip()
+            # Each conditional label in this fixture concerns preparation (peeling or roasting).
+            if wanted[pid] == "CONDITIONAL" and found[pid].get("fit") == "CONDITIONAL":
+                wrong_check += found[pid].get("check") != "PREPARATION"
+    return {"shown": shown, "wrong": wrong, "missed": missed, "wrongFit": wrong_fit,
+            "missingNote": missing_note, "wrongCheck": wrong_check}
+
+
+def server_only_cards(groups, restricted_terms):
+    # Comparison policy frozen before inference. The fixture supplies the explicit
+    # ingredient scope; this measures product matching, not chat interpretation.
+    output = {}
+    for group in groups:
+        term = group["searchTerm"]
+        output[group["ingredientId"]] = [
+            {"productId": p["productId"], "fit": "DIRECT"} for p in group["candidates"]
+            if term not in restricted_terms and term in [part.strip() for part in p["rawName"].split("/")]
+        ]
+    return output
+
+
+def purchase_trace(groups, observation):
+    raw = observation["modelOutput"]
+    results = (raw or {}).get("results") or []
+    model = {g["ingredientId"]: g["matches"] for g in results if g and g.get("ingredientId")}
+    trace = []
+    for group in groups:
+        key = group["ingredientId"]
+        accepted = {card["productId"]: card for card in observation["selected"].get(key, [])}
+        matches = model.get(key) or []
+        for candidate in group["candidates"]:
+            pid = candidate["productId"]
+            returned = [m for m in matches if m and m.get("productId") == pid]
+            if not raw:
+                outcome = "no_parsed_model_response"
+            elif not observation["allGroupsObserved"]:
+                outcome = "server_rejected_group_contract"
+            elif pid in accepted:
+                outcome = "shown"
+            elif not returned:
+                outcome = "model_omitted"
+            elif len(returned) > 1:
+                outcome = "server_rejected_duplicate"
+            else:
+                match = returned[0]
+                fit, check = match.get("fit"), match.get("check")
+                quote = match.get("evidence") or ""
+                if fit is None or check is None or ((fit == "DIRECT") != (check == "NONE")):
+                    outcome = "server_rejected_fit_check"
+                elif match.get("evidenceField") != "NAME" or not quote.strip() or quote not in candidate["rawName"]:
+                    outcome = "server_rejected_evidence"
+                elif fit == "CONDITIONAL" and any(c["fit"] == "DIRECT" for c in accepted.values()):
+                    outcome = "server_preferred_direct"
+                else:
+                    outcome = "server_rejected_unclassified"
+            trace.append({"ingredientId": key, "productId": pid, "modelFits": [m.get("fit") for m in returned],
+                          "finalFit": accepted.get(pid, {}).get("fit"), "outcome": outcome})
+    return trace
 
 
 def write_card_fixtures(folder, case_set):
@@ -176,28 +267,36 @@ def write_card_fixtures(folder, case_set):
                     sku["categoryName"] != doc["productCategoryName"] or
                     sku["productStatus"] != doc["status"] or doc["status"] not in ACTIVE):
                 raise ValueError("Evaluation SKU no longer matches its shopping detail")
-            candidates.append({"productId": pid, "rawName": doc["productName"], "category": doc["productCategoryName"],
-                               "description": doc.get("description") or ""})
+            candidates.append({"productId": pid, "rawName": doc["productName"], "category": doc["productCategoryName"]})
         group_inputs.append({"ingredientId": group_id, "searchTerm": term, "candidates": candidates})
-        expected[group_id] = [pid for pid, correct in pairs if correct]
+        expected[group_id] = expected_cards(term, pairs, False)
     folder.mkdir(exist_ok=True, parents=True)
+    if case_set == FISH_CASES:
+        source = local_es("GET", f"/recipe/_doc/{FISH_RECIPE_ID}")["_source"]
+        if source["title"] != "갈치생강구이" or "생강 1톨" not in source["ingredientsText"] or not source["steps"] or not all(source["steps"]):
+            raise ValueError("The recipe or its ginger ingredient changed")
+        write(folder / "card-recipe.json", {key: source[key] for key in ("recipeId", "title", "ingredientsText", "steps")})
     write(folder / "card-candidates.json", group_inputs)
     write(folder / "card-expected.json", expected)
 
 
-def probe_cards(folder, jar, repeats, retrieved, case_set, only_arm):
+def probe_cards(folder, jar, repeats, retrieved, case_set, ready_only):
     fixture = folder / "card-candidates.json"
     labels = read(folder / "card-expected.json")
     inputs = read(fixture)
-    expected = {key: {pid for pid, ok in pairs if ok} for key, pairs in case_set.items()}
+    recipe = read(folder / "card-recipe.json") if case_set == FISH_CASES else {}
+    expected = {term: expected_cards(term, pairs, False) for term, pairs in case_set.items()}
     if (len(inputs) != len(case_set) or {g["searchTerm"] for g in inputs} != set(case_set)
             or len(labels) != len(case_set) or {g["ingredientId"] for g in inputs} != set(labels)):
         raise ValueError("Frozen fixture is missing or duplicating evaluation groups")
     for group in inputs:
         key, term = group["ingredientId"], group["searchTerm"]
-        if expected[term] != set(labels[key]) or {p["productId"] for p in group["candidates"]} != {
+        if expected[term] != labels[key] or {p["productId"] for p in group["candidates"]} != {
                 pid for pid, _ in case_set[term]}:
             raise ValueError("Frozen candidates and labels diverged")
+    messages = ["메추리알은 손질 없이 바로 쓸 수 있게 이미 껍질을 벗긴 상품만 보여줘."] if ready_only else []
+    suffix = "-ready" if ready_only else ""
+    labels = {g["ingredientId"]: expected_cards(g["searchTerm"], case_set[g["searchTerm"]], ready_only) for g in inputs}
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         with jar.open("rb") as binary:
@@ -223,46 +322,51 @@ def probe_cards(folder, jar, repeats, retrieved, case_set, only_arm):
                 if set(RETRIEVED_LABELS[term]) != {h["_id"] for h in hits}:
                     raise ValueError("Review the changed ES candidates before scoring: " + term)
                 group["candidates"] = [{"productId": h["_id"], "rawName": h["_source"]["productName"],
-                                        "category": h["_source"]["productCategoryName"],
-                                        "description": h["_source"].get("description") or ""} for h in hits]
-                labels[key] = [pid for pid, fits in RETRIEVED_LABELS[term].items() if fits]
+                                        "category": h["_source"]["productCategoryName"]} for h in hits]
+                labels[key] = expected_cards(term, RETRIEVED_LABELS[term].items(), ready_only)
             fixture = folder / "retrieved-candidates.json"
             write(fixture, inputs)
-            write(folder / "retrieved-expected.json", labels)
+        raw_search = {g["ingredientId"]: [{"productId": p["productId"], "fit": "DIRECT"}
+                                          for p in g["candidates"]] for g in inputs}
+        # The service sends only nonempty groups to the model. Empty results are known from search.
+        active = [group for group in inputs if group["candidates"]]
+        active_ids = {group["ingredientId"] for group in active}
+        prefix = "retrieved" if retrieved else "fixed"
+        fixture = folder / f"{prefix}{suffix}-model-input.json"
+        write(fixture, active)
+        write(folder / f"{prefix}{suffix}-expected.json", labels)
+        no_model = card_metrics(labels, raw_search)
+        server_started = perf_counter()
+        server = server_only_cards(inputs, {"깐메추리알"} if ready_only else set())
+        server_ms = (perf_counter() - server_started) * 1000
+        server_metrics = card_metrics(labels, server)
         inputs_hash = hashlib.sha256(fixture.read_bytes()).hexdigest()
-        trace = folder / ("retrieved-card-probe.jsonl" if retrieved else "purchase-card-probe.jsonl")
-        if only_arm == "no-examples":
-            trace = trace.with_stem(trace.stem + "-no-examples")
+        trace = folder / f"{prefix}{suffix}-card-probe.jsonl"
         with trace.open("x") as out:
             for run in range(repeats):
-                arms = ("production", "no-examples") if run % 2 == 0 else ("no-examples", "production")
-                if only_arm:
-                    arms = (only_arm,)
-                for arm in arms:
-                    call = subprocess.run(["java", "-cp", classpath, "com.barofarm.ai.config.PurchaseCardProbe",
-                                           str(fixture), arm], text=True, capture_output=True, check=True)
-                    lines = call.stdout.splitlines()
-                    observation = json.loads(next(s.removeprefix("CARD_OBSERVATION ") for s in lines
-                                                  if s.startswith("CARD_OBSERVATION ")))
-                    found = observation["selected"]
-                    complete = observation["allGroupsObserved"] and set(found) == set(labels)
-                    observation.update(run=run + 1, jarSha256=artifact.hexdigest(), inputsSha256=inputs_hash,
-                        shown=sum(len(ids) for ids in found.values()),
-                        wrong=sum(len(set(ids) - set(labels[k])) for k, ids in found.items()),
-                        missed=sum(len(set(ids) - set(found[k])) for k, ids in labels.items()) if complete else None)
-                    failures = re.findall(r"category=([\w.]+)", call.stdout + call.stderr)
-                    observation["modelFailures"] = failures
-                    usage = re.search(r"promptTokens=(\d+) completionTokens=(\d+) totalTokens=(\d+)", call.stdout)
-                    observation["tokens"] = list(map(int, usage.groups())) if usage else None
-                    out.write(json.dumps(observation, ensure_ascii=False) + "\n")
-                    out.flush()
-                    print(arm, run + 1, observation["elapsedMs"], "complete", complete,
-                          "wrong/shown", observation["wrong"], observation["shown"], "missed", observation["missed"],
-                          "failures", failures, flush=True)
-                    if any("exhausted" in reason or "429" in reason for reason in failures):
-                        raise SystemExit("Rate limit observed; remaining calls skipped")
-                    if run < repeats - 1 or arm != arms[-1]:
-                        sleep(15)
+                command = ["java", "-cp", classpath, "com.barofarm.ai.config.PurchaseCardProbe",
+                           str(fixture), json.dumps(messages, ensure_ascii=False), json.dumps(recipe.get("steps", []), ensure_ascii=False)]
+                call = subprocess.run(command, text=True, capture_output=True, check=True)
+                observation = json.loads(next(line.removeprefix("CARD_OBSERVATION ") for line in call.stdout.splitlines()
+                                              if line.startswith("CARD_OBSERVATION ")))
+                selected = observation["selected"]
+                complete = observation["allGroupsObserved"] and set(selected) == active_ids
+                observation.update(run=run + 1, jarSha256=artifact.hexdigest(), inputsSha256=inputs_hash,
+                                   policy="v2-three-fields-shopping-search", rawCandidatesAsDirect=no_model, sourceRecipe=recipe,
+                                   serverOnly=server, serverMetrics=server_metrics, serverMs=server_ms,
+                                   candidateTrace=purchase_trace(inputs, observation))
+                observation["metrics"] = card_metrics(labels, {key: selected.get(key, []) for key in labels}) if complete else None
+                failures = re.findall(r"category=([\w.]+)", call.stdout + call.stderr)
+                observation["modelFailures"] = failures
+                usage = re.search(r"promptTokens=(\d+) completionTokens=(\d+) totalTokens=(\d+)", call.stdout)
+                observation["tokens"] = list(map(int, usage.groups())) if usage else None
+                out.write(json.dumps(observation, ensure_ascii=False) + "\n")
+                out.flush()
+                print(prefix, run + 1, observation["elapsedMs"], observation["metrics"], failures, flush=True)
+                if any("exhausted" in reason or "429" in reason for reason in failures):
+                    raise SystemExit("Rate limit observed; remaining calls skipped")
+                if run < repeats - 1:
+                    sleep(15)
 
 
 def acceptable(docs, included, excluded, aliases):
@@ -645,8 +749,13 @@ def capture_rag(folder, api_port, logfile, repeats, interval_seconds=15, case_id
                         current_by_run[run]=selected
                     shopping_terms = {m["sourceText"]:m["searchTerm"] for m in data.get("ingredientMatches",[])
                                       if m["state"] == "NOT_FOUND_IN_CART"}
-                    cards = [{"sourceText":m["ingredientName"], "ingredient": shopping_terms.get(m["ingredientName"],""),
-                              "productId": p["productId"]} for m in data.get("missingRecommendations",[]) for p in m["products"]]
+                    cards = []
+                    for group in data.get("missingRecommendations", []):
+                        source_text = group["ingredientName"]
+                        ref = {"sourceText": source_text, "ingredient": shopping_terms.get(source_text, "")}
+                        cards.extend({**ref, "fit": "DIRECT", "productId": p["productId"]} for p in group["products"])
+                        cards.extend({**ref, "fit": "CONDITIONAL", "productId": c["product"]["productId"],
+                                      "note": c["note"]} for c in group.get("conditionalProducts", []))
                     row={k:request[k] for k in ("caseId","turn","run","inputSha256")}
                     row.update(arm="rag",reason=data.get("reason","HTTP_ERROR"),recipeName=data.get("recipeName"),
                                httpStatus=status,recipeIndex=manifest["evaluatedIndex"],candidateIds=candidates,
@@ -794,7 +903,10 @@ def score(folder, trace_path, repeats, recipe_index=None, split="all", case_id=N
                         {"terms": {"status": ACTIVE}}]}}})["hits"]["hits"]
                 if not item or not source or card.get("sourceText",item) not in source["ingredientsText"] or not hits:
                     invalid.append(pid)
-                elif (item, pid) not in card_reviews:
+                elif card.get("fit") == "CONDITIONAL" and not (card.get("note") or "").strip():
+                    invalid.append(pid)
+                # The direct-purchase label cannot judge a contextual alternative in an endpoint trace.
+                elif card.get("fit") == "CONDITIONAL" or (item, pid) not in card_reviews:
                     unreviewed.append(pid)
                 elif not card_reviews[item, pid]:
                     wrong.append(pid)
@@ -810,15 +922,13 @@ def score(folder, trace_path, repeats, recipe_index=None, split="all", case_id=N
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--dir", type=Path, default=DEFAULT_DIR)
-    p.add_argument("--case-set", choices=["original", "followup"], default="original")
+    p.add_argument("--case-set", choices=["original", "followup", "recipe"], default="original")
     p.add_argument("--repeats", type=int, default=3)
     p.add_argument("--recipe-index", help="Replay a concrete ES index whose source hash matches the frozen labels")
     sub = p.add_subparsers(dest="action", required=True)
     sub.add_parser("freeze").add_argument("--cases", type=Path, default=CASE_FILE)
     probe = sub.add_parser("card-probe", help="Run the real purchase confirmation on frozen candidates")
-    arms = probe.add_mutually_exclusive_group()
-    arms.add_argument("--production-only", dest="only_arm", action="store_const", const="production")
-    arms.add_argument("--no-examples-only", dest="only_arm", action="store_const", const="no-examples")
+    probe.add_argument("--ready-only", action="store_true", help="Require already peeled quail eggs")
     probe.add_argument("--retrieved", action="store_true", help="Use real top-2 ES candidates instead of fixed pairs")
     probe.add_argument("--jar", type=Path, required=True)
     sub.add_parser("card-fixtures", help="Write verified candidate facts and separate expected IDs")
@@ -838,13 +948,15 @@ def main():
     args = p.parse_args()
     if args.repeats < 1:
         p.error("--repeats must be positive")
+    case_set = {"original": CARD_CASES, "followup": FOLLOWUP_CASES, "recipe": FISH_CASES}[args.case_set]
     if args.action == "card-fixtures":
-        write_card_fixtures(args.dir, CARD_CASES if args.case_set == "original" else FOLLOWUP_CASES)
+        write_card_fixtures(args.dir, case_set)
     elif args.action == "card-probe":
+        if args.ready_only and args.case_set != "original":
+            p.error("--ready-only requires a case set containing quail eggs")
         if args.retrieved and args.case_set != "original":
             p.error("Search-result labels are frozen for the original case set")
-        probe_cards(args.dir, args.jar, args.repeats, args.retrieved,
-                    CARD_CASES if args.case_set == "original" else FOLLOWUP_CASES, args.only_arm)
+        probe_cards(args.dir, args.jar, args.repeats, args.retrieved, case_set, args.ready_only)
     elif args.action == "freeze":
         freeze(args.dir, args.cases)
     elif args.action == "retrieval":

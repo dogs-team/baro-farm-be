@@ -4,16 +4,18 @@ import co.elastic.clients.elasticsearch.core.SearchRequest;
 import co.elastic.clients.json.jackson.JacksonJsonpMapper;
 import com.barofarm.ai.common.llm.LlmCallKind;
 import com.barofarm.ai.common.llm.LlmGateway;
-import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.PurchaseGroup;
 import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding;
+import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.PurchaseGroup;
 import com.barofarm.ai.search.infrastructure.elasticsearch.ProductQueryFactory;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import io.micrometer.observation.ObservationRegistry;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.io.StringWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -27,6 +29,22 @@ import org.springframework.data.domain.PageRequest;
 
 /** Opt-in local probe. The input contains only product facts, never expected matches. */
 public class PurchaseCardProbe {
+    private static class RecordingGateway extends LlmGateway {
+        private RecipeGrounding.PurchaseSelection modelOutput;
+
+        RecordingGateway(ChatClient client, MeterRegistry registry) {
+            super(client, client, registry);
+        }
+
+        @Override
+        public <T> Optional<T> call(LlmCallKind kind, String prompt, Class<T> type, Double temperature) {
+            Optional<T> result = super.call(kind, prompt, type, temperature);
+            result.filter(RecipeGrounding.PurchaseSelection.class::isInstance)
+                .map(RecipeGrounding.PurchaseSelection.class::cast).ifPresent(value -> modelOutput = value);
+            return result;
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         ((ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory.getLogger(LlmGateway.class))
             .setLevel(ch.qos.logback.classic.Level.DEBUG);
@@ -39,7 +57,7 @@ public class PurchaseCardProbe {
                 var q = ProductQueryFactory.purchaseCandidates(group.searchTerm(), PageRequest.of(0, 2));
                 var request = SearchRequest.of(b -> b.query(q.getQuery()).sort(q.getSortOptions()).size(2)
                     .source(source -> source.filter(f -> f.includes(
-                        "productId", "productName", "productCategoryName", "description"))));
+                        "productId", "productName", "productCategoryName"))));
                 try (var buffer = new StringWriter(); var generator = mapper.jsonProvider().createGenerator(buffer)) {
                     request.serialize(generator, mapper);
                     generator.flush();
@@ -57,28 +75,21 @@ public class PurchaseCardProbe {
             var chat = config.interactiveChatClient(client, ToolCallingManager.builder().build(),
                 new DefaultListableBeanFactory().getBeanProvider(ObservationRegistry.class), environment);
             var meter = new SimpleMeterRegistry();
-            var gateway = new LlmGateway(chat, chat, meter) {
-                @Override
-                public <T> Optional<T> call(LlmCallKind kind, String prompt, Class<T> type, Double temperature) {
-                    if ("no-examples".equals(args[1])) {
-                        int first = prompt.indexOf("\n예시:");
-                        int data = prompt.lastIndexOf("\n{\"ingredients\":");
-                        if (first < 0 || data <= first) {
-                            throw new IllegalStateException("Inspect the changed examples before comparing the prompts");
-                        }
-                        prompt = prompt.substring(0, first) + prompt.substring(data);
-                    } else if (!"production".equals(args[1])) {
-                        throw new IllegalArgumentException("Unknown comparison arm");
-                    }
-                    return super.call(kind, prompt, type, temperature);
-                }
-            };
+            var gateway = new RecordingGateway(chat, meter);
+            List<String> messages = json.readValue(args[1], new TypeReference<List<String>>() { });
+            List<String> recipeSteps = json.readValue(args[2], new TypeReference<List<String>>() { });
             long start = System.nanoTime();
-            var ids = new RecipeGrounding(gateway).confirmPurchases(cases);
+            var selected = new RecipeGrounding(gateway).confirmPurchases(cases, messages, recipeSteps);
+            // note() is the same server-rendered text the purchase response displays.
+            var cards = new LinkedHashMap<String, List<Map<String, Object>>>();
+            selected.forEach((id, matches) -> cards.put(id, matches.stream().map(match -> Map.<String, Object>of(
+                "productId", match.productId(), "fit", match.fit(), "check", match.check(), "note", match.note(),
+                "evidence", match.evidence(), "evidenceField", match.evidenceField())).toList()));
             System.out.println("CARD_OBSERVATION " + json.writeValueAsString(Map.of(
-                "arm", args[1], "elapsedMs", (System.nanoTime() - start) / 1_000_000,
+                "messages", messages, "elapsedMs", (System.nanoTime() - start) / 1_000_000,
                 "model", environment.getRequiredProperty("spring.ai.google.genai.chat.options.model"),
-                "allGroupsObserved", ids.size() == cases.size(), "selected", ids)));
+                "allGroupsObserved", selected.size() == cases.size(), "selected", cards,
+                "modelOutput", json.valueToTree(gateway.modelOutput))));
         }
     }
 }

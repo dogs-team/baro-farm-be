@@ -7,8 +7,12 @@
 <main><nav><a href="#live">직접 요청</a><a href="#archive">저장된 실제 응답</a><a href="#infra">서버와 데이터</a></nav>
 <section id="live" class="live"><h2>직접 요청</h2><p>로컬 쇼핑 DB에 ‘고사리/건고사리’ 한 건을 담은 임시 장바구니를 만들고, 요청이 끝나면 정리합니다. 버튼을 누를 때 실제 Gemini를 사용합니다.</p>
 <div id="offline"><a href="http://127.0.0.1:18107/">로컬 실행 화면 열기 ↗</a></div>
-<div id="interactive" hidden><button id="start" type="button">첫 추천 받기</button><div id="answer" aria-live="polite"></div><form id="form" hidden><label for="message">같은 대화에서 조건 추가</label><div class="formrow"><input id="message" required placeholder="예: 양파 없이 다른 요리로 추천해 줘"><button id="send">보내기</button></div></form><p id="status" role="status"></p><details id="last" hidden><summary>방금 받은 원문·근거·구매 카드와 전체 JSON</summary><pre id="json"></pre></details></div>
+<div id="interactive" hidden><button id="start" type="button">첫 추천 받기</button><div id="answer" aria-live="polite"></div><div id="purchases"></div><form id="form" hidden><label for="message">같은 대화에서 조건 추가</label><div class="formrow"><input id="message" required placeholder="예: 양파 없이 다른 요리로 추천해 줘"><button id="send">보내기</button></div></form><p id="status" role="status"></p><details id="last" hidden><summary>방금 받은 원문·근거·구매 카드와 전체 JSON</summary><pre id="json"></pre></details></div>
 <details><summary>확인 화면 다시 켜기</summary><p>로컬 Docker의 쇼핑·AI·DB·검색 서버를 실행한 상태에서, 저장소 루트에서 아래 명령을 실행하고 이 화면을 엽니다.</p><pre>python3 baro-ai/scripts/cartrecipe/response_viewer.py</pre></details></section>
+<section class="live" aria-labelledby="example-title"><h2 id="example-title">다진 마늘이 부족할 때</h2><p>아래는 구매 카드의 표시 예시입니다. 판매 상품과 대화 조건을 바꾸어 결과를 비교할 수 있습니다.</p>
+<label for="sample">검색 결과와 요청</label>
+<select id="sample"><option value="direct">다진마늘과 깐마늘이 모두 있음</option><option value="conditional">깐마늘만 있음 · 직접 다져도 됨</option><option value="excluded">깐마늘만 있음 · “다진 상품만 보여줘”</option></select>
+<div id="sampleCards" aria-live="polite"></div></section>
 <section id="archive"><h2>저장된 실제 응답</h2><p>2026년 11월 30일 상품 통합 전에 받은 응답입니다. 첫 두 건은 18097에서 이어진 대화이고, 나머지는 18096의 평가 기록입니다. 응답 JSON에는 당시 상품 ID가 들어 있습니다. 파일만 열어도 읽을 수 있습니다.</p>
 <nav><a href="#case-0">첫 추천</a><a href="#case-1">양파 없이 다른 요리</a><a href="#case-2">구매 카드</a><a href="#case-3">맞는 원문 없음</a><a href="#case-4">생성 실패</a></nav><article id="case-0"><div class="meta">이전 빌드 · 18097　/　4.87초</div>
 <h3>첫 추천 · 고사리나물</h3><p class="cart">장바구니　고사리/건고사리</p>
@@ -365,12 +369,52 @@
   },
   &quot;message&quot;: null
 }</pre></details></article></section>
-<section id="infra" class="live"><h2>서버와 데이터</h2><p>원본 MySQL에 상품·레시피를 보존하고, 상품은 쇼핑 MySQL에 재고·카테고리와 함께 등록합니다. Elasticsearch는 같은 상품 ID로 검색 문서를 보관하며 레시피 원문은 별도 인덱스에서 찾습니다.</p><p>도매 파일에는 같은 한라봉도 ‘감귤’ 또는 ‘만감’으로 기록돼 있습니다. 상품별 쇼핑 분류에서는 고객이 두 품목의 생과를 같은 매대에서 찾아볼 수 있습니다. 쇼핑 DB와 검색 문서는 상품 ID와 하위 카테고리 ID를 공유합니다.</p><p><a href="http://127.0.0.1:18097/swagger-ui/index.html">최신 백엔드 API 열기 ↗</a></p></section></main>
+<section id="infra" class="live"><h2>서버와 데이터</h2><p>원본 MySQL에 상품·레시피를 보존하고, 상품은 쇼핑 MySQL에 재고·카테고리와 함께 등록합니다. Elasticsearch는 같은 상품 ID로 검색 문서를 보관하며 레시피 원문은 별도 인덱스에서 찾습니다.</p><p>도매 파일에는 같은 한라봉도 ‘감귤’ 또는 ‘만감’으로 기록돼 있습니다. 상품별 쇼핑 분류에서는 고객이 두 품목의 생과를 같은 매대에서 찾아볼 수 있습니다. 쇼핑 DB와 검색 문서는 상품 ID와 하위 카테고리 ID를 공유합니다.</p><p><a href="http://127.0.0.1:18097/swagger-ui/index.html">18097 개발 서버의 API 문서 열기 ↗</a></p></section></main>
 <script>
 const el=id=>document.getElementById(id);
 if(location.origin==="http://127.0.0.1:18107"){
   el("offline").hidden=true; el("interactive").hidden=false;
 }
+function drawPurchases(target,ingredients,groups){
+  const block=document.createDocumentFragment();
+  for(const ingredient of ingredients.filter(item=>item.state==="NOT_FOUND_IN_CART")){
+    const title=document.createElement("h3");
+    title.textContent="부족한 재료 · "+ingredient.sourceText;
+    block.append(title);
+    const group=groups.find(item=>item.ingredientName===ingredient.sourceText);
+    const direct=group?.products||[], alternatives=group?.conditionalProducts||[];
+    const rows=direct.length?direct.map(product=>({product})):alternatives;
+    if(rows.length){
+      const list=document.createElement("ul");
+      for(const {product,note} of rows){
+        const row=document.createElement("li");
+        if(product.productId){
+          const link=document.createElement("a");
+          link.href="http://127.0.0.1:18083/api/v1/products/"+encodeURIComponent(product.productId);
+          link.target="_blank"; link.rel="noreferrer"; link.textContent=product.productName;
+          row.append(link);
+        }else{
+          row.append(product.productName);
+        }
+        if(note)row.append(" · "+note);
+        list.append(row);
+      }
+      block.append(list);
+    }
+  }
+  target.replaceChildren(block);
+}
+function showExample(){
+  const name="다진 마늘 1큰술";
+  const group={ingredientName:name,products:[],conditionalProducts:[]};
+  if(el("sample").value==="direct")group.products.push({productName:"다진마늘"});
+  if(el("sample").value==="conditional")group.conditionalProducts.push({
+    product:{productName:"깐마늘"},note:"상품 상세에서 손질 상태를 확인해 주세요."
+  });
+  drawPurchases(el("sampleCards"),[{sourceText:name,state:"NOT_FOUND_IN_CART"}],[group]);
+}
+el("sample").onchange=showExample;
+showExample();
 let messages=[], currentRecipeId=null;
 async function ask(message){
   const next=message?[...messages,message]:[];
@@ -385,6 +429,7 @@ async function ask(message){
     currentRecipeId=data.source?.recipeId || request.currentRecipeId;
     const reasons={GENERATION_FAILED:"모델 답을 만들거나 검증하지 못했습니다.",NO_RECIPE_MATCH:"이번 조건에 맞는 원문 후보를 찾지 못했습니다.",NO_CONDITION_MATCH:"후보 원문에서 요청 조건을 확인할 수 없었습니다."};
     el("answer").textContent=[message?"요청 · "+message:"첫 추천",data.recipeName,data.answer||reasons[data.reason]||data.reason].filter(Boolean).join("\n");
+    drawPurchases(el("purchases"),data.ingredientMatches||[],data.missingRecommendations||[]);
     el("status").textContent="HTTP "+res.status+" · "+data.reason;
     el("json").textContent=JSON.stringify(wire,null,2); el("last").hidden=false;
     el("form").hidden=false;el("start").textContent="새 대화로 첫 추천 받기";el("message").value="";
