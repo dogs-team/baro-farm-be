@@ -1,6 +1,7 @@
 package com.barofarm.ai.recommend.application;
 
 import com.barofarm.ai.recommend.application.dto.IngredientRecommendResponse;
+import com.barofarm.ai.recommend.application.dto.IngredientRecommendResponse.ConditionalProduct;
 import com.barofarm.ai.recommend.application.dto.RecipeRecommendReason;
 import com.barofarm.ai.recommend.application.dto.RecipeRecommendResponse;
 import com.barofarm.ai.recommend.application.dto.RecipeRecommendResponse.EvidenceStep;
@@ -16,7 +17,9 @@ import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.Ingredient;
 import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.IngredientState;
 import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.Intent;
 import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.ItemState;
+import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.PurchaseFit;
 import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.PurchaseGroup;
+import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.PurchaseMatch;
 import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.Status;
 import com.barofarm.ai.search.application.ProductSearchService;
 import com.barofarm.ai.search.application.dto.product.ProductSummaryResponse;
@@ -27,6 +30,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -130,12 +134,12 @@ public class RecipeRecommendService {
             return RecipeRecommendResponse.empty(RecipeRecommendReason.NO_CONDITION_MATCH);
         }
         return candidates.stream().filter(r -> r.recipeId().equals(choice.get().recipeId())).findFirst()
-            .map(source -> result(source, choice.get(), intent, documents.keySet().containsAll(ids)))
+            .map(source -> result(source, choice.get(), intent, documents.keySet().containsAll(ids), messages))
             .orElseGet(() -> RecipeRecommendResponse.empty(RecipeRecommendReason.GENERATION_FAILED));
     }
 
     private RecipeRecommendResponse result(RecipeSource source, Choice choice, RecipeGrounding.Interpretation intent,
-                                           boolean allProductsFound) {
+                                           boolean allProductsFound, List<String> messages) {
         // 조회되지 않은 상품이 그 재료일 수 있어, 부족하다는 판정과 구매 검색어를 함께 보류한다.
         var ingredients = choice.ingredients().stream().map(item ->
             !allProductsFound && item.state() == IngredientState.NOT_FOUND_IN_CART
@@ -151,11 +155,13 @@ public class RecipeRecommendService {
             .mapToObj(i -> (i + 1) + ". " + source.steps().get(i)).collect(Collectors.joining("\n"));
         // 세 제공처의 공통 필드에는 주재료 표시가 없어 기존 핵심 목록을 임의로 채우지 않는다.
         return new RecipeRecommendResponse(RecipeRecommendReason.OK, source.title(), owned, List.of(),
-            purchaseCards(ingredients), instructions, RecipeRecommendResponse.Source.from(source),
+            purchaseCards(ingredients, messages, source.steps()), instructions,
+            RecipeRecommendResponse.Source.from(source),
             source.ingredientsText(), matches, steps, choice.answer());
     }
 
-    private List<IngredientRecommendResponse> purchaseCards(List<Ingredient> ingredients) {
+    private List<IngredientRecommendResponse> purchaseCards(List<Ingredient> ingredients, List<String> messages,
+                                                           List<String> steps) {
         var missing = ingredients.stream().filter(i -> i.state() == IngredientState.NOT_FOUND_IN_CART
             && !i.searchTerm().isBlank()).toList();
         if (missing.isEmpty()) {
@@ -178,15 +184,28 @@ public class RecipeRecommendService {
             if (groups.isEmpty()) {
                 return List.of();
             }
-            var matches = grounding.confirmPurchases(groups);
+            var matches = grounding.confirmPurchases(groups, messages, steps);
             var cards = new ArrayList<IngredientRecommendResponse>();
             for (int i = 0; i < hits.size(); i++) {
-                var ids = matches.getOrDefault("m" + (i + 1), List.of());
-                var confirmed = hits.get(i).stream().filter(ProductDocument::isPurchasableFood)
-                    .filter(doc -> ids.contains(doc.getProductId().toString()))
-                    .map(ProductSummaryResponse::from).toList();
-                if (!confirmed.isEmpty()) {
-                    cards.add(new IngredientRecommendResponse(missing.get(i).sourceText(), confirmed));
+                var byProductId = matches.getOrDefault("m" + (i + 1), List.of()).stream()
+                    .collect(Collectors.toMap(PurchaseMatch::productId, Function.identity()));
+                var direct = new ArrayList<ProductSummaryResponse>();
+                var conditional = new ArrayList<ConditionalProduct>();
+                for (var doc : hits.get(i)) {
+                    var match = byProductId.get(doc.getProductId().toString());
+                    if (match == null || !doc.isPurchasableFood()) {
+                        continue;
+                    }
+                    var product = ProductSummaryResponse.from(doc);
+                    if (match.fit() == PurchaseFit.DIRECT) {
+                        direct.add(product);
+                    } else {
+                        conditional.add(new ConditionalProduct(product, match.note()));
+                    }
+                }
+                if (!direct.isEmpty() || !conditional.isEmpty()) {
+                    cards.add(new IngredientRecommendResponse(missing.get(i).sourceText(), direct,
+                        direct.isEmpty() ? conditional : List.of()));
                 }
             }
             return cards;
@@ -197,7 +216,6 @@ public class RecipeRecommendService {
     }
 
     private static CartProduct modelProduct(ProductDocument doc) {
-        return new CartProduct(doc.getProductId().toString(), doc.getProductName(), doc.getProductCategoryName(),
-            doc.getDescription());
+        return new CartProduct(doc.getProductId().toString(), doc.getProductName(), doc.getProductCategoryName());
     }
 }

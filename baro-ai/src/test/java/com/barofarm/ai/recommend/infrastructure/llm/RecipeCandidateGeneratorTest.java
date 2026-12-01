@@ -21,6 +21,8 @@ import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.Intent;
 import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.Interpretation;
 import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.Item;
 import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.ItemState;
+import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.PurchaseCheck;
+import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.PurchaseFit;
 import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.PurchaseGroup;
 import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.PurchaseMatch;
 import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.PurchaseResult;
@@ -103,9 +105,16 @@ class RecipeCandidateGeneratorTest {
         verify(gateway).call(eq(LlmCallKind.INTERACTIVE), anyString(), eq(RecipeCandidateDrafts.class), eq(null));
     }
 
+    @Test
+    void modelProductContainsOnlyApprovedFields() {
+        assertThat(java.util.Arrays.stream(CartProduct.class.getRecordComponents())
+            .map(java.lang.reflect.RecordComponent::getName).toList())
+            .containsExactlyInAnyOrder("productId", "rawName", "category");
+    }
+
     private final RecipeGrounding grounding = new RecipeGrounding(gateway);
-    private final List<CartProduct> cart = List.of(new CartProduct("A", "골든에그 4kg", "감자·고구마", "속이 노란 감자입니다."));
-    private final Item potato = new Item("A", ItemState.KNOWN, "감자", EvidenceField.DESCRIPTION, "감자입니다.");
+    private final List<CartProduct> cart = List.of(new CartProduct("A", "햇감자 4kg", "감자·고구마"));
+    private final Item potato = new Item("A", ItemState.KNOWN, "감자", EvidenceField.NAME, "햇감자");
     private final List<String> messages = List.of("집에 두부도 있어");
     private final Interpretation interpreted = new Interpretation(Intent.RECOMMEND, List.of(potato),
         List.of(), List.of("두부"), List.of(), List.of());
@@ -115,20 +124,20 @@ class RecipeCandidateGeneratorTest {
     private final Ingredient anchor = new Ingredient("감자 100g", "A", IngredientState.IN_CART, "");
 
     @Test
-    @DisplayName("실제 설명을 근거로 쓰고 응답의 누락·중복·추가 상품 ID를 거절한다")
+    @DisplayName("판매명을 근거로 쓰고 응답의 누락·중복·추가 상품 ID를 거절한다")
     void groundingUsesEvidenceFromTheSpecificListingAndChecksEveryCartId() {
         reply(Interpretation.class, interpreted);
         assertThat(grounding.interpret(cart, messages)).contains(interpreted);
         assertThat(interpreted.cartTerms()).containsExactly("감자");
 
-        var conflict = new Item("A", ItemState.KNOWN, "계란", EvidenceField.DESCRIPTION, "달걀입니다.");
+        var conflict = new Item("A", ItemState.KNOWN, "계란", EvidenceField.NAME, "달걀");
         reply(Interpretation.class, interpretation(List.of(conflict)));
         assertThat(grounding.interpret(cart, List.of())).get().satisfies(it -> {
             assertThat(it.cartTerms()).isEmpty();
             assertThat(it.items().get(0).state()).isEqualTo(ItemState.UNKNOWN);
         });
         for (var invalid : List.of(interpretation(List.of(potato, potato)), interpretation(List.of()),
-            interpretation(List.of(new Item("가짜ID", ItemState.KNOWN, "감자", EvidenceField.DESCRIPTION, "감자입니다."))))) {
+            interpretation(List.of(new Item("가짜ID", ItemState.KNOWN, "감자", EvidenceField.NAME, "햇감자"))))) {
             reply(Interpretation.class, invalid);
             assertThat(grounding.interpret(cart, List.of())).isEmpty();
         }
@@ -193,10 +202,11 @@ class RecipeCandidateGeneratorTest {
     @Test
     @DisplayName("상품 이름의 줄바꿈·중괄호는 프롬프트의 구조를 바꾸지 않는다")
     void groundingKeepsUntrustedTextInTheDataArray() {
-        grounding.interpret(List.of(new CartProduct("A", "감자\n{판매자메모}", "감자·고구마", "")), List.of("{요구}"));
+        grounding.interpret(List.of(new CartProduct("A", "감자\n{판매자메모}", "감자·고구마")), List.of("{요구}"));
         var captured = ArgumentCaptor.forClass(String.class);
         verify(gateway).call(eq(LlmCallKind.INTERACTIVE), captured.capture(), eq(Interpretation.class), eq(0.0));
-        assertThat(captured.getValue()).contains("\"rawName\":\"감자\\n{판매자메모}\"", "[\"{요구}\"]");
+        assertThat(captured.getValue()).doesNotContain("description", "identityFacts", "DESCRIPTION")
+            .contains("\"rawName\":\"감자\\n{판매자메모}\"", "[\"{요구}\"]");
     }
 
     @Test
@@ -253,55 +263,87 @@ class RecipeCandidateGeneratorTest {
     }
 
     @Test
-    @DisplayName("판매자 설명에 인용한 구절이 있으면 감자로 확인하고 설명이 없으면 같은 상품명을 보류한다")
-    void interpretationChecksDescriptionOnTheSameProduct() {
-        var withoutDescription = new CartProduct("A", "골든에그 4kg", "감자·고구마", "");
-        var withDescription = new CartProduct("B", "골든에그 4kg", "감자·고구마", "속이 노란 감자입니다.");
-        var invented = new Item("A", ItemState.KNOWN, "감자", EvidenceField.DESCRIPTION, "속이 노란 감자입니다.");
-        var grounded = new Item("B", ItemState.KNOWN, "감자", EvidenceField.DESCRIPTION, "속이 노란 감자입니다.");
-        reply(Interpretation.class, interpretation(List.of(invented, grounded)));
+    @DisplayName("넓은 카테고리와 판매명에 없는 인용만으로 골든에그를 감자로 확정하지 않는다")
+    void categoryAloneCannotGroundTheProduct() {
+        var ambiguous = new CartProduct("A", "골든에그 4kg", "감자·고구마");
+        var invented = new Item("A", ItemState.KNOWN, "감자", EvidenceField.NAME, "감자");
+        reply(Interpretation.class, interpretation(List.of(invented)));
 
-        assertThat(grounding.interpret(List.of(withoutDescription, withDescription), List.of())).get()
+        assertThat(grounding.interpret(List.of(ambiguous), List.of())).get()
             .satisfies(result -> {
-                assertThat(result.items()).filteredOn(item -> item.state() == ItemState.KNOWN)
-                    .extracting(Item::productId).containsExactly("B");
-                assertThat(result.cartTerms()).containsExactly("감자");
+                assertThat(result.items().getFirst().state()).isEqualTo(ItemState.UNKNOWN);
+                assertThat(result.cartTerms()).isEmpty();
             });
     }
 
     @Test
     @DisplayName("여러 재료를 함께 확인하면 같은 재료의 후보에서 원문 인용이 확인된 상품만 연결한다")
     void purchaseEvidenceBelongsToBothIngredientAndProduct() {
-        var salt = new CartProduct("s1", "[강경] 저염 새우젓 500g", "젓갈", "");
-        var kimchi = new CartProduct("s2", "새우젓으로 맛낸 김치", "김치", "");
-        var tofu = new CartProduct("t1", "순두부 400g", "두부", "");
+        var salt = new CartProduct("s1", "[강경] 저염 새우젓 500g", "젓갈");
+        var kimchi = new CartProduct("s2", "새우젓으로 맛낸 김치", "김치");
+        var tofu = new CartProduct("t1", "순두부 400g", "두부");
         var groups = List.of(
             new PurchaseGroup("m1", "새우젓", List.of(salt, kimchi)),
             new PurchaseGroup("m2", "순두부", List.of(tofu)));
-        var valid = new PurchaseMatch("s1", EvidenceField.NAME, "저염 새우젓");
-        var anotherProductQuote = new PurchaseMatch("s2", EvidenceField.NAME, "저염 새우젓");
-        var anotherIngredientCandidate = new PurchaseMatch("s1", EvidenceField.NAME, "저염 새우젓");
-        var unknownId = new PurchaseMatch("t2", EvidenceField.NAME, "순두부");
+        var valid = new PurchaseMatch("s1", EvidenceField.NAME, "저염 새우젓", PurchaseFit.DIRECT, PurchaseCheck.NONE);
+        var anotherProductQuote = new PurchaseMatch("s2", EvidenceField.NAME, "저염 새우젓", PurchaseFit.DIRECT, PurchaseCheck.NONE);
+        var anotherIngredientCandidate = new PurchaseMatch("s1", EvidenceField.NAME, "저염 새우젓", PurchaseFit.DIRECT, PurchaseCheck.NONE);
+        var unknownId = new PurchaseMatch("t2", EvidenceField.NAME, "순두부", PurchaseFit.DIRECT, PurchaseCheck.NONE);
         reply(PurchaseSelection.class, new PurchaseSelection(List.of(
             new PurchaseResult("m1", List.of(valid, anotherProductQuote)),
             new PurchaseResult("m2", List.of(anotherIngredientCandidate, unknownId)))));
 
-        var matches = grounding.confirmPurchases(groups);
+        var matches = grounding.confirmPurchases(groups, List.of(), List.of());
 
-        assertThat(matches.getOrDefault("m1", List.of())).containsExactly("s1");
+        assertThat(matches.getOrDefault("m1", List.of())).containsExactly(valid);
         assertThat(matches.getOrDefault("m2", List.of())).isEmpty();
     }
 
     @Test
     @DisplayName("구매 판정에 요청한 재료 ID가 두 번 나오면 그 재료에 카드를 연결하지 않는다")
     void repeatedIngredientIdCannotAuthorizePurchaseCards() {
-        var salt = new CartProduct("s1", "저염 새우젓 500g", "젓갈", "");
+        var salt = new CartProduct("s1", "저염 새우젓 500g", "젓갈");
         var group = new PurchaseGroup("m1", "새우젓", List.of(salt));
-        var match = new PurchaseMatch("s1", EvidenceField.NAME, "저염 새우젓");
+        var match = new PurchaseMatch("s1", EvidenceField.NAME, "저염 새우젓", PurchaseFit.DIRECT, PurchaseCheck.NONE);
         var result = new PurchaseResult("m1", List.of(match));
         reply(PurchaseSelection.class, new PurchaseSelection(List.of(result, result)));
 
-        assertThat(grounding.confirmPurchases(List.of(group)).getOrDefault("m1", List.of())).isEmpty();
+        assertThat(grounding.confirmPurchases(List.of(group), List.of(), List.of()).getOrDefault("m1", List.of())).isEmpty();
+    }
+
+    @Test
+    void purchasePromptOmitsWorkedProductExamples() {
+        var group = new PurchaseGroup("m1", "순두부", List.of(new CartProduct("t1", "순두부 400g", "두부")));
+        grounding.confirmPurchases(List.of(group), List.of("바로 쓸 수 있는 상품만"), List.of("순두부를 넣는다."));
+        var prompt = ArgumentCaptor.forClass(String.class);
+        verify(gateway).call(eq(LlmCallKind.INTERACTIVE), prompt.capture(),
+            eq(PurchaseSelection.class), eq(0.0));
+        assertThat(prompt.getValue()).contains("순두부 400g", "바로 쓸 수 있는 상품만", "순두부를 넣는다.")
+            .doesNotContain("예시:", "마늘", "description", "identityFacts", "DESCRIPTION");
+    }
+
+    @Test
+    void directMatchWinsWithinItsIngredientAndConditionalRequiresANote() {
+        var mince = new CartProduct("g", "다진마늘", "마늘");
+        var garlic = new CartProduct("w", "깐마늘", "마늘");
+        var egg = new CartProduct("e", "메추리알", "알류");
+        var groups = List.of(new PurchaseGroup("m1", "다진마늘", List.of(mince, garlic)),
+            new PurchaseGroup("m2", "깐메추리알", List.of(egg)),
+            new PurchaseGroup("m3", "깐메추리알", List.of(egg)));
+        var direct = new PurchaseMatch("g", EvidenceField.NAME, "다진마늘", PurchaseFit.DIRECT, PurchaseCheck.NONE);
+        var prep = new PurchaseMatch("w", EvidenceField.NAME, "깐마늘", PurchaseFit.CONDITIONAL,
+            PurchaseCheck.PREPARATION);
+        var check = new PurchaseMatch("e", EvidenceField.NAME, "메추리알", PurchaseFit.CONDITIONAL,
+            PurchaseCheck.PREPARATION);
+        var noNote = new PurchaseMatch("e", EvidenceField.NAME, "메추리알", PurchaseFit.CONDITIONAL, PurchaseCheck.NONE);
+        reply(PurchaseSelection.class, new PurchaseSelection(List.of(
+            new PurchaseResult("m1", List.of(prep, direct)), new PurchaseResult("m2", List.of(check)),
+            new PurchaseResult("m3", List.of(noNote)))));
+        var matches = grounding.confirmPurchases(groups, List.of(), List.of());
+        assertThat(matches.get("m1")).containsExactly(direct);
+        assertThat(matches.get("m2")).containsExactly(check);
+        assertThat(check.note()).isEqualTo("상품 상세에서 손질 상태를 확인해 주세요.");
+        assertThat(matches.get("m3")).isEmpty();
     }
 
     private static RecipeSource candidateWithTitle(String title) {

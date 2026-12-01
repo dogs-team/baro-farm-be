@@ -32,7 +32,7 @@
 | `price` | `long` | |
 | `status` | `keyword` | 구매 가능 상태는 `ProductDocument.PURCHASABLE_STATUSES`(`ON_SALE`·`DISCOUNTED`) |
 | `updatedAt` | `date` | 이벤트가 실어 보낸 값(발행 시각). 정렬 2순위 |
-| `description` | `text`, 색인 제외 | 수신한 판매자 설명을 근거 인용에 사용할 때만 읽는다. 도매 파일의 등록 행 번호는 설명으로 보내지 않는다. |
+| `description` | `text`, 색인 제외 | 쇼핑 서비스에서 받은 설명을 보관한다. 장바구니 레시피 모델 입력에서는 제외한다. 도매 파일의 등록 행 번호는 설명으로 보내지 않는다. |
 | `sourceHash`, `sourceRow` | `keyword`, `integer` | 수집 스냅샷과 원본 행 번호. 원상품명은 원본에 적힌 그대로 저장한다. |
 | `vector` | `dense_vector`, `dims=768` | Gemini `gemini-embedding-001` 출력 차원 768 고정 — [`audits/vector-similarity/003`](audits/vector-similarity/003-embedding-dims-and-candidate-multiplier.md). 차원을 바꾸면 인덱스 재생성·전량 재색인 |
 

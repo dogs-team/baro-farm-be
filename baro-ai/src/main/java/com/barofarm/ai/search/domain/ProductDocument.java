@@ -114,7 +114,7 @@ public class ProductDocument {
     @Field(type = FieldType.Date, format = {DateFormat.date_time, DateFormat.date_time_no_millis})
     private Instant updatedAt;
 
-    /** 판매자 설명은 원문 근거 확인에만 사용한다. */
+    /** 쇼핑 서비스에서 제공한 판매자 설명. */
     @Field(type = FieldType.Text, index = false)
     private String description;
 
