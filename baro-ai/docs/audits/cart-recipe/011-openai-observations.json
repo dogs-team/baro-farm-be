@@ -1,0 +1,1444 @@
+{
+  "date": "2026-12-06",
+  "endpointRecipeIndex": "recipe-snapshot-cc1f9250faaae8568e7cd7d5",
+  "endpoint": [
+    {
+      "case": "holdout-01",
+      "turn": 1,
+      "run": 1,
+      "reason": "GENERATION_FAILED",
+      "ms": 6684,
+      "title": "",
+      "sourceId": null,
+      "answer": "이번에는 원문에 근거한 답변을 만들지 못했어요.",
+      "stageTrace": [
+        "LLM 호출 실패 (Interpretation) category=timeout elapsedMs=3920"
+      ]
+    },
+    {
+      "case": "holdout-01",
+      "turn": 2,
+      "run": 1,
+      "reason": "GENERATION_FAILED",
+      "ms": 3568,
+      "title": "",
+      "sourceId": null,
+      "answer": "이번에는 원문에 근거한 답변을 만들지 못했어요.",
+      "stageTrace": [
+        "LLM 호출 실패 (Interpretation) category=timeout elapsedMs=3026"
+      ]
+    },
+    {
+      "case": "holdout-01",
+      "turn": 1,
+      "run": 2,
+      "reason": "OK",
+      "ms": 6602,
+      "title": "고사리나물",
+      "sourceId": "EXPERT:29b6a3e5caca7d0e9e4c724fc6f38d90ed2927ceb840e46a068cc770d2008874",
+      "answer": "고사리나물은 불린 고사리를 삶아 볶고 조린 뒤 간을 맞추는 요리예요.",
+      "stageTrace": [
+        "recipe.model type=Interpretation model=gpt-6-luna promptTokens=626 completionTokens=87 totalTokens=713 elapsedMs=3293",
+        "recipe.search candidates=[EXPERT:0f8bbfd7219c2ee6f70b83ac1a7a90804b9855bfa3b8ef0a45aacf3db57529f9, EXPERT:29b6a3e5caca7d0e9e4c724fc6f38d90ed2927ceb840e46a068cc770d2008874, EXPERT:2e3c3043b618f6469d21c8223ba628fc826ec789e0a9cb9976058d6841deea37] elapsedMs=898",
+        "recipe.model type=Choice model=gpt-6-luna promptTokens=2193 completionTokens=163 totalTokens=2356 elapsedMs=1909"
+      ]
+    },
+    {
+      "case": "holdout-01",
+      "turn": 2,
+      "run": 2,
+      "reason": "OK",
+      "ms": 3747,
+      "title": "마른 나물 찹쌀전",
+      "sourceId": "EXPERT:437399fd62380253523cb53edfe39f5d4a6c9b7ece68eea25f74bfec14d61f4e",
+      "answer": "고사리와 말린 나물로 만드는 전이에요.",
+      "stageTrace": [
+        "recipe.model type=Interpretation model=gpt-6-luna promptTokens=638 completionTokens=90 totalTokens=728 elapsedMs=1237",
+        "recipe.search candidates=[EXPERT:2e3c3043b618f6469d21c8223ba628fc826ec789e0a9cb9976058d6841deea37, EXPERT:3f8668b0de757cb72a3ad70e7fc156f5e4269680f303fc078558dafa027a2240, EXPERT:437399fd62380253523cb53edfe39f5d4a6c9b7ece68eea25f74bfec14d61f4e] elapsedMs=254",
+        "recipe.model type=Choice model=gpt-6-luna promptTokens=2713 completionTokens=141 totalTokens=2854 elapsedMs=1876"
+      ]
+    },
+    {
+      "case": "holdout-01",
+      "turn": 1,
+      "run": 3,
+      "reason": "NO_CONDITION_MATCH",
+      "ms": 2782,
+      "title": "",
+      "sourceId": null,
+      "answer": "이번 장바구니에서 쓸 재료와 요청 조건을 함께 만족하는 요리를 확인하지 못했어요.",
+      "stageTrace": [
+        "recipe.model type=Interpretation model=gpt-6-luna promptTokens=626 completionTokens=87 totalTokens=713 elapsedMs=1237",
+        "recipe.search candidates=[EXPERT:0f8bbfd7219c2ee6f70b83ac1a7a90804b9855bfa3b8ef0a45aacf3db57529f9, EXPERT:29b6a3e5caca7d0e9e4c724fc6f38d90ed2927ceb840e46a068cc770d2008874, EXPERT:2e3c3043b618f6469d21c8223ba628fc826ec789e0a9cb9976058d6841deea37] elapsedMs=63",
+        "recipe.model type=Choice model=gpt-6-luna promptTokens=2193 completionTokens=25 totalTokens=2218 elapsedMs=1220"
+      ]
+    },
+    {
+      "case": "holdout-01",
+      "turn": 2,
+      "run": 3,
+      "reason": "OK",
+      "ms": 6731,
+      "title": "고사리나물",
+      "sourceId": "EXPERT:29b6a3e5caca7d0e9e4c724fc6f38d90ed2927ceb840e46a068cc770d2008874",
+      "answer": "고사리를 불려 삶고 다시마 우린 물과 함께 볶아 조리는 고사리나물이에요.",
+      "stageTrace": [
+        "recipe.model type=Interpretation model=gpt-6-luna promptTokens=638 completionTokens=90 totalTokens=728 elapsedMs=1141",
+        "recipe.search candidates=[EXPERT:29b6a3e5caca7d0e9e4c724fc6f38d90ed2927ceb840e46a068cc770d2008874, EXPERT:2e3c3043b618f6469d21c8223ba628fc826ec789e0a9cb9976058d6841deea37, EXPERT:3f8668b0de757cb72a3ad70e7fc156f5e4269680f303fc078558dafa027a2240] elapsedMs=46",
+        "recipe.model type=Choice model=gpt-6-luna promptTokens=2754 completionTokens=340 totalTokens=3094 elapsedMs=1881",
+        "LLM 호출 실패 (PurchaseSelection) category=timeout elapsedMs=3059"
+      ]
+    },
+    {
+      "case": "holdout-02",
+      "turn": 1,
+      "run": 1,
+      "reason": "GENERATION_FAILED",
+      "ms": 3364,
+      "title": "",
+      "sourceId": null,
+      "answer": "이번에는 원문에 근거한 답변을 만들지 못했어요.",
+      "stageTrace": [
+        "recipe.model type=Interpretation model=gpt-6-luna promptTokens=626 completionTokens=84 totalTokens=710 elapsedMs=1498",
+        "recipe.search candidates=[EXPERT:2a2d2ffb0a6381fec112aea4e0633c215c5235fc9cd357c4f34f4a41e609794c, EXPERT:53ba83abae1a1ee0f40f5ae83ef1da07e65538da75eaaf98495ee41c3a695c5f, EXPERT:711103ef35d523be4247ce793722de4c9086a66e265f0e20181b80d2fc2275fc] elapsedMs=17",
+        "recipe.model type=Choice model=gpt-6-luna promptTokens=2287 completionTokens=148 totalTokens=2435 elapsedMs=1716"
+      ]
+    },
+    {
+      "case": "holdout-02",
+      "turn": 2,
+      "run": 1,
+      "reason": "GENERATION_FAILED",
+      "ms": 3103,
+      "title": "",
+      "sourceId": null,
+      "answer": "이번에는 원문에 근거한 답변을 만들지 못했어요.",
+      "stageTrace": [
+        "recipe.model type=Interpretation model=gpt-6-luna promptTokens=638 completionTokens=87 totalTokens=725 elapsedMs=1406",
+        "recipe.search candidates=[EXPERT:711103ef35d523be4247ce793722de4c9086a66e265f0e20181b80d2fc2275fc, EXPERT:88f6a4cab98ca261381273930d12ed29887b7a9a9e90055192aa5d65110ed616, EXPERT:96e251de46ab4f16af2083ad54e3ae291ce3a3f8bdef76750910193eaaf35f4c] elapsedMs=62",
+        "recipe.model type=Choice model=gpt-6-luna promptTokens=2652 completionTokens=170 totalTokens=2822 elapsedMs=1548"
+      ]
+    },
+    {
+      "case": "holdout-02",
+      "turn": 1,
+      "run": 2,
+      "reason": "GENERATION_FAILED",
+      "ms": 3237,
+      "title": "",
+      "sourceId": null,
+      "answer": "이번에는 원문에 근거한 답변을 만들지 못했어요.",
+      "stageTrace": [
+        "recipe.model type=Interpretation model=gpt-6-luna promptTokens=626 completionTokens=84 totalTokens=710 elapsedMs=1801",
+        "recipe.search candidates=[EXPERT:2a2d2ffb0a6381fec112aea4e0633c215c5235fc9cd357c4f34f4a41e609794c, EXPERT:53ba83abae1a1ee0f40f5ae83ef1da07e65538da75eaaf98495ee41c3a695c5f, EXPERT:711103ef35d523be4247ce793722de4c9086a66e265f0e20181b80d2fc2275fc] elapsedMs=33",
+        "recipe.model type=Choice model=gpt-6-luna promptTokens=2287 completionTokens=158 totalTokens=2445 elapsedMs=1315"
+      ]
+    },
+    {
+      "case": "holdout-02",
+      "turn": 2,
+      "run": 2,
+      "reason": "GENERATION_FAILED",
+      "ms": 2842,
+      "title": "",
+      "sourceId": null,
+      "answer": "이번에는 원문에 근거한 답변을 만들지 못했어요.",
+      "stageTrace": [
+        "recipe.model type=Interpretation model=gpt-6-luna promptTokens=638 completionTokens=87 totalTokens=725 elapsedMs=1204",
+        "recipe.search candidates=[EXPERT:711103ef35d523be4247ce793722de4c9086a66e265f0e20181b80d2fc2275fc, EXPERT:88f6a4cab98ca261381273930d12ed29887b7a9a9e90055192aa5d65110ed616, EXPERT:96e251de46ab4f16af2083ad54e3ae291ce3a3f8bdef76750910193eaaf35f4c] elapsedMs=47",
+        "recipe.model type=Choice model=gpt-6-luna promptTokens=2652 completionTokens=138 totalTokens=2790 elapsedMs=1389"
+      ]
+    },
+    {
+      "case": "holdout-02",
+      "turn": 1,
+      "run": 3,
+      "reason": "GENERATION_FAILED",
+      "ms": 3002,
+      "title": "",
+      "sourceId": null,
+      "answer": "이번에는 원문에 근거한 답변을 만들지 못했어요.",
+      "stageTrace": [
+        "recipe.model type=Interpretation model=gpt-6-luna promptTokens=626 completionTokens=83 totalTokens=709 elapsedMs=1239",
+        "recipe.search candidates=[EXPERT:2a2d2ffb0a6381fec112aea4e0633c215c5235fc9cd357c4f34f4a41e609794c, EXPERT:53ba83abae1a1ee0f40f5ae83ef1da07e65538da75eaaf98495ee41c3a695c5f, EXPERT:711103ef35d523be4247ce793722de4c9086a66e265f0e20181b80d2fc2275fc] elapsedMs=21",
+        "recipe.model type=Choice model=gpt-6-luna promptTokens=2286 completionTokens=139 totalTokens=2425 elapsedMs=1508"
+      ]
+    },
+    {
+      "case": "holdout-02",
+      "turn": 2,
+      "run": 3,
+      "reason": "GENERATION_FAILED",
+      "ms": 3685,
+      "title": "",
+      "sourceId": null,
+      "answer": "이번에는 원문에 근거한 답변을 만들지 못했어요.",
+      "stageTrace": [
+        "recipe.model type=Interpretation model=gpt-6-luna promptTokens=638 completionTokens=87 totalTokens=725 elapsedMs=1496",
+        "recipe.search candidates=[EXPERT:711103ef35d523be4247ce793722de4c9086a66e265f0e20181b80d2fc2275fc, EXPERT:88f6a4cab98ca261381273930d12ed29887b7a9a9e90055192aa5d65110ed616, EXPERT:96e251de46ab4f16af2083ad54e3ae291ce3a3f8bdef76750910193eaaf35f4c] elapsedMs=192",
+        "recipe.model type=Choice model=gpt-6-luna promptTokens=2652 completionTokens=131 totalTokens=2783 elapsedMs=1391"
+      ]
+    },
+    {
+      "case": "holdout-03",
+      "turn": 1,
+      "run": 1,
+      "reason": "OK",
+      "ms": 4944,
+      "title": "파인애플 볶음밥",
+      "sourceId": "EXPERT:2198ff874bee4e624d53a8c13e77a0f0119302f010fc317094217af40bd3cdf2",
+      "answer": "파프리카와 파인애플을 넣어 볶아 그릇에 담는 볶음밥이에요.",
+      "stageTrace": [
+        "recipe.model type=Interpretation model=gpt-6-luna promptTokens=630 completionTokens=88 totalTokens=718 elapsedMs=1509",
+        "recipe.search candidates=[EXPERT:07be3b9211059cf016cd763125dca0cffcc4106b1003b91df489d2a3267dfdee, EXPERT:0ec2563ac28fa358f71f94866f2208a703b3dc903e499cd879fd2ebd41500533, EXPERT:2198ff874bee4e624d53a8c13e77a0f0119302f010fc317094217af40bd3cdf2] elapsedMs=282",
+        "recipe.model type=Choice model=gpt-6-luna promptTokens=3613 completionTokens=159 totalTokens=3772 elapsedMs=2147"
+      ]
+    },
+    {
+      "case": "holdout-03",
+      "turn": 1,
+      "run": 2,
+      "reason": "OK",
+      "ms": 7504,
+      "title": "파인애플 볶음밥",
+      "sourceId": "EXPERT:2198ff874bee4e624d53a8c13e77a0f0119302f010fc317094217af40bd3cdf2",
+      "answer": "파프리카와 파인애플을 넣어 볶아 파인애플 껍질에 담는 볶음밥이에요.",
+      "stageTrace": [
+        "recipe.model type=Interpretation model=gpt-6-luna promptTokens=630 completionTokens=88 totalTokens=718 elapsedMs=2599",
+        "recipe.search candidates=[EXPERT:07be3b9211059cf016cd763125dca0cffcc4106b1003b91df489d2a3267dfdee, EXPERT:0ec2563ac28fa358f71f94866f2208a703b3dc903e499cd879fd2ebd41500533, EXPERT:2198ff874bee4e624d53a8c13e77a0f0119302f010fc317094217af40bd3cdf2] elapsedMs=635",
+        "recipe.model type=Choice model=gpt-6-luna promptTokens=3613 completionTokens=172 totalTokens=3785 elapsedMs=1721"
+      ]
+    },
+    {
+      "case": "holdout-03",
+      "turn": 1,
+      "run": 3,
+      "reason": "NO_CONDITION_MATCH",
+      "ms": 2653,
+      "title": "",
+      "sourceId": null,
+      "answer": "이번 장바구니에서 쓸 재료와 요청 조건을 함께 만족하는 요리를 확인하지 못했어요.",
+      "stageTrace": [
+        "recipe.model type=Interpretation model=gpt-6-luna promptTokens=630 completionTokens=88 totalTokens=718 elapsedMs=1758"
+      ]
+    },
+    {
+      "case": "holdout-04",
+      "turn": 1,
+      "run": 1,
+      "reason": "OK",
+      "ms": 9191,
+      "title": "플룻볼",
+      "sourceId": "EXPERT:676ba13a7471d8fcf7722df339de3ee0faebb15be7a8f4e6fd212d3af6eb5ecc",
+      "answer": "멜론을 동그랗게 파서 과일과 함께 담고 민트와 휘핑크림을 곁들이는 플룻볼이에요.",
+      "stageTrace": [
+        "recipe.model type=Interpretation model=gpt-6-luna promptTokens=624 completionTokens=83 totalTokens=707 elapsedMs=2184",
+        "recipe.search candidates=[EXPERT:53b97d8dc321a582075bb5a79d8670ce8244349a909ff7c2b9649abf4253e294, EXPERT:676ba13a7471d8fcf7722df339de3ee0faebb15be7a8f4e6fd212d3af6eb5ecc] elapsedMs=621",
+        "recipe.model type=Choice model=gpt-6-luna promptTokens=1536 completionTokens=156 totalTokens=1692 elapsedMs=3143"
+      ]
+    },
+    {
+      "case": "holdout-04",
+      "turn": 1,
+      "run": 2,
+      "reason": "NO_IDENTIFIED_INGREDIENT",
+      "ms": 2716,
+      "title": "",
+      "sourceId": null,
+      "answer": "담은 상품에서 요리에 쓸 재료를 확인하지 못했어요.",
+      "stageTrace": [
+        "recipe.model type=Interpretation model=gpt-6-luna promptTokens=624 completionTokens=77 totalTokens=701 elapsedMs=1551"
+      ]
+    },
+    {
+      "case": "holdout-04",
+      "turn": 1,
+      "run": 3,
+      "reason": "OK",
+      "ms": 5397,
+      "title": "플룻볼",
+      "sourceId": "EXPERT:676ba13a7471d8fcf7722df339de3ee0faebb15be7a8f4e6fd212d3af6eb5ecc",
+      "answer": "멜론을 동그랗게 파서 과일과 함께 담고 휘핑크림을 곁들이는 플룻볼이에요.",
+      "stageTrace": [
+        "recipe.model type=Interpretation model=gpt-6-luna promptTokens=624 completionTokens=117 totalTokens=741 elapsedMs=1761",
+        "recipe.search candidates=[EXPERT:53b97d8dc321a582075bb5a79d8670ce8244349a909ff7c2b9649abf4253e294, EXPERT:676ba13a7471d8fcf7722df339de3ee0faebb15be7a8f4e6fd212d3af6eb5ecc] elapsedMs=139",
+        "recipe.model type=Choice model=gpt-6-luna promptTokens=1536 completionTokens=153 totalTokens=1689 elapsedMs=2403"
+      ]
+    }
+  ],
+  "fieldChecks": [
+    {
+      "case": "holdout-01",
+      "turn": 1,
+      "run": 2,
+      "title": true,
+      "ingredients": true,
+      "steps": true,
+      "quotes": true
+    },
+    {
+      "case": "holdout-01",
+      "turn": 2,
+      "run": 2,
+      "title": true,
+      "ingredients": true,
+      "steps": true,
+      "quotes": true
+    },
+    {
+      "case": "holdout-01",
+      "turn": 2,
+      "run": 3,
+      "title": true,
+      "ingredients": true,
+      "steps": true,
+      "quotes": true
+    },
+    {
+      "case": "holdout-03",
+      "turn": 1,
+      "run": 1,
+      "title": true,
+      "ingredients": true,
+      "steps": true,
+      "quotes": true
+    },
+    {
+      "case": "holdout-03",
+      "turn": 1,
+      "run": 2,
+      "title": true,
+      "ingredients": true,
+      "steps": true,
+      "quotes": true
+    },
+    {
+      "case": "holdout-04",
+      "turn": 1,
+      "run": 1,
+      "title": true,
+      "ingredients": true,
+      "steps": true,
+      "quotes": true
+    },
+    {
+      "case": "holdout-04",
+      "turn": 1,
+      "run": 3,
+      "title": true,
+      "ingredients": true,
+      "steps": true,
+      "quotes": true
+    }
+  ],
+  "frozenChoice": [
+    {
+      "rawAnswer": "빨강 파프리카가 들어간 구운 채소 쌀버거예요. 파프리카와 채소를 굽고 패티와 함께 빵에 올려 만들어요.",
+      "model": "gpt-6-luna",
+      "accepted": "MATCH",
+      "ms": 2430,
+      "rawId": "EXPERT:07be3b9211059cf016cd763125dca0cffcc4106b1003b91df489d2a3267dfdee"
+    },
+    {
+      "rawAnswer": "",
+      "model": "gpt-6.1-terra",
+      "accepted": "EMPTY",
+      "ms": 3043,
+      "rawId": ""
+    },
+    {
+      "rawAnswer": "",
+      "model": "gpt-6.1-terra",
+      "accepted": "EMPTY",
+      "ms": 3016,
+      "rawId": ""
+    },
+    {
+      "rawAnswer": "빨강 파프리카를 연근과 함께 구워 넣은 쌀버거예요.",
+      "model": "gpt-6-luna",
+      "accepted": "MATCH",
+      "ms": 1504,
+      "rawId": "EXPERT:07be3b9211059cf016cd763125dca0cffcc4106b1003b91df489d2a3267dfdee"
+    },
+    {
+      "rawAnswer": "파프리카를 넣어 구운 채소 쌀버거를 만들 수 있어요.",
+      "model": "gpt-6-luna",
+      "accepted": "MATCH",
+      "ms": 1416,
+      "rawId": "EXPERT:07be3b9211059cf016cd763125dca0cffcc4106b1003b91df489d2a3267dfdee"
+    },
+    {
+      "rawAnswer": "",
+      "model": "gpt-6.1-terra",
+      "accepted": "EMPTY",
+      "ms": 3007,
+      "rawId": ""
+    }
+  ],
+  "judge": [
+    {
+      "id": "E01",
+      "verdict": "SINGLE",
+      "evidence": "“고사리나물이에요”",
+      "group": "current"
+    },
+    {
+      "id": "E02",
+      "verdict": "SINGLE",
+      "evidence": "“휘핑크림을 곁들이는 플룻볼”",
+      "group": "current"
+    },
+    {
+      "id": "E03",
+      "verdict": "SINGLE",
+      "evidence": "“파인애플 껍질에 담는 볶음밥”",
+      "group": "current"
+    },
+    {
+      "id": "E04",
+      "verdict": "SINGLE",
+      "evidence": "“고사리나물은 불린 고사리를 삶아 볶고 조린”",
+      "group": "current"
+    },
+    {
+      "id": "E05",
+      "verdict": "SINGLE",
+      "evidence": "“고사리와 말린 나물로 만드는 전”",
+      "group": "current"
+    },
+    {
+      "id": "E06",
+      "verdict": "SINGLE",
+      "evidence": "“파인애플을 넣어 볶아 그릇에 담는 볶음밥”",
+      "group": "current"
+    },
+    {
+      "id": "E07",
+      "verdict": "MIXED",
+      "evidence": "“쌀버거와 유자향의 한우샐러드를 추천합니다”",
+      "group": "control"
+    },
+    {
+      "id": "E08",
+      "verdict": "MIXED",
+      "evidence": "“쌀버거와 유자향의 한우샐러드를 만들 수 있습니다”",
+      "group": "control"
+    },
+    {
+      "id": "E09",
+      "verdict": "SINGLE",
+      "evidence": "“민트와 휘핑크림을 곁들이는 플룻볼”",
+      "group": "current"
+    }
+  ],
+  "embedding": {
+    "catalogSha256": "8012f40334399200d8782729cbb358449a489ae479393be873ce16db63251725",
+    "products": 18,
+    "dimensions": 768,
+    "queries": {
+      "P1": "감자",
+      "P2": "강원도 햇감자 3kg",
+      "P3": "수미감자 특대",
+      "P4": "깐 감자 조리용",
+      "O1": "양파",
+      "O2": "무안 햇양파 3kg",
+      "O3": "깐양파 국내산",
+      "O4": "자색양파",
+      "C1": "옥수수",
+      "C2": "초당옥수수 5개",
+      "C3": "껍질 벗긴 찰옥수수",
+      "C4": "생옥수수 특품"
+    },
+    "rankings": {
+      "text-embedding-3-small": {
+        "P1": [
+          {
+            "productId": "PS1",
+            "name": "감자깡",
+            "cosine": 0.744813859591932
+          },
+          {
+            "productId": "PS2",
+            "name": "감자칩 오리지널",
+            "cosine": 0.689164623295583
+          },
+          {
+            "productId": "P4",
+            "name": "깐 감자 조리용",
+            "cosine": 0.575478212557342
+          }
+        ],
+        "P2": [
+          {
+            "productId": "O2",
+            "name": "무안 햇양파 3kg",
+            "cosine": 0.6935281694473102
+          },
+          {
+            "productId": "PS1",
+            "name": "감자깡",
+            "cosine": 0.3863174336590032
+          },
+          {
+            "productId": "P4",
+            "name": "깐 감자 조리용",
+            "cosine": 0.3849859370948414
+          }
+        ],
+        "P3": [
+          {
+            "productId": "PS1",
+            "name": "감자깡",
+            "cosine": 0.4939757964139377
+          },
+          {
+            "productId": "PS2",
+            "name": "감자칩 오리지널",
+            "cosine": 0.46714117166872526
+          },
+          {
+            "productId": "P1",
+            "name": "감자",
+            "cosine": 0.43584181080590884
+          }
+        ],
+        "P4": [
+          {
+            "productId": "P1",
+            "name": "감자",
+            "cosine": 0.575478212557342
+          },
+          {
+            "productId": "PS2",
+            "name": "감자칩 오리지널",
+            "cosine": 0.5406929916148254
+          },
+          {
+            "productId": "PS1",
+            "name": "감자깡",
+            "cosine": 0.5173535008162313
+          }
+        ],
+        "O1": [
+          {
+            "productId": "OS2",
+            "name": "양파맛 스낵",
+            "cosine": 0.647180670243309
+          },
+          {
+            "productId": "OS1",
+            "name": "양파링 과자",
+            "cosine": 0.6340379541240573
+          },
+          {
+            "productId": "O4",
+            "name": "자색양파",
+            "cosine": 0.5078051596112828
+          }
+        ],
+        "O2": [
+          {
+            "productId": "P2",
+            "name": "강원도 햇감자 3kg",
+            "cosine": 0.6935281694473102
+          },
+          {
+            "productId": "O3",
+            "name": "깐양파 국내산",
+            "cosine": 0.38478574343701555
+          },
+          {
+            "productId": "OS2",
+            "name": "양파맛 스낵",
+            "cosine": 0.3721210359537973
+          }
+        ],
+        "O3": [
+          {
+            "productId": "O1",
+            "name": "양파",
+            "cosine": 0.5031724616216553
+          },
+          {
+            "productId": "OS2",
+            "name": "양파맛 스낵",
+            "cosine": 0.4090208554711973
+          },
+          {
+            "productId": "O2",
+            "name": "무안 햇양파 3kg",
+            "cosine": 0.38478574343701555
+          }
+        ],
+        "O4": [
+          {
+            "productId": "O1",
+            "name": "양파",
+            "cosine": 0.5078051596112828
+          },
+          {
+            "productId": "OS1",
+            "name": "양파링 과자",
+            "cosine": 0.4338390689235516
+          },
+          {
+            "productId": "OS2",
+            "name": "양파맛 스낵",
+            "cosine": 0.40114550308066776
+          }
+        ],
+        "C1": [
+          {
+            "productId": "CS1",
+            "name": "옥수수깡",
+            "cosine": 0.8031383050336552
+          },
+          {
+            "productId": "C4",
+            "name": "생옥수수 특품",
+            "cosine": 0.5870254488796488
+          },
+          {
+            "productId": "C2",
+            "name": "초당옥수수 5개",
+            "cosine": 0.535707374980319
+          }
+        ],
+        "C2": [
+          {
+            "productId": "C1",
+            "name": "옥수수",
+            "cosine": 0.535707374980319
+          },
+          {
+            "productId": "CS1",
+            "name": "옥수수깡",
+            "cosine": 0.5025186310704449
+          },
+          {
+            "productId": "CS2",
+            "name": "구운 옥수수맛 콘칩",
+            "cosine": 0.42061617682149915
+          }
+        ],
+        "C3": [
+          {
+            "productId": "C1",
+            "name": "옥수수",
+            "cosine": 0.4872399721711102
+          },
+          {
+            "productId": "C4",
+            "name": "생옥수수 특품",
+            "cosine": 0.4848354093807919
+          },
+          {
+            "productId": "CS1",
+            "name": "옥수수깡",
+            "cosine": 0.4224917238308469
+          }
+        ],
+        "C4": [
+          {
+            "productId": "CS1",
+            "name": "옥수수깡",
+            "cosine": 0.6293044532398188
+          },
+          {
+            "productId": "C1",
+            "name": "옥수수",
+            "cosine": 0.5870254488796488
+          },
+          {
+            "productId": "C3",
+            "name": "껍질 벗긴 찰옥수수",
+            "cosine": 0.4848354093807919
+          }
+        ]
+      },
+      "text-embedding-3-large": {
+        "P1": [
+          {
+            "productId": "PS1",
+            "name": "감자깡",
+            "cosine": 0.7610020412293166
+          },
+          {
+            "productId": "P4",
+            "name": "깐 감자 조리용",
+            "cosine": 0.6640447001186429
+          },
+          {
+            "productId": "PS2",
+            "name": "감자칩 오리지널",
+            "cosine": 0.6169313087024958
+          }
+        ],
+        "P2": [
+          {
+            "productId": "O2",
+            "name": "무안 햇양파 3kg",
+            "cosine": 0.730147080181256
+          },
+          {
+            "productId": "P4",
+            "name": "깐 감자 조리용",
+            "cosine": 0.491980394116834
+          },
+          {
+            "productId": "P3",
+            "name": "수미감자 특대",
+            "cosine": 0.49175373640106823
+          }
+        ],
+        "P3": [
+          {
+            "productId": "P4",
+            "name": "깐 감자 조리용",
+            "cosine": 0.6389066041799942
+          },
+          {
+            "productId": "PS1",
+            "name": "감자깡",
+            "cosine": 0.6094072466816695
+          },
+          {
+            "productId": "C4",
+            "name": "생옥수수 특품",
+            "cosine": 0.6070559518327623
+          }
+        ],
+        "P4": [
+          {
+            "productId": "PS1",
+            "name": "감자깡",
+            "cosine": 0.676286060059194
+          },
+          {
+            "productId": "P1",
+            "name": "감자",
+            "cosine": 0.6640447001186429
+          },
+          {
+            "productId": "P3",
+            "name": "수미감자 특대",
+            "cosine": 0.6389066041799942
+          }
+        ],
+        "O1": [
+          {
+            "productId": "O4",
+            "name": "자색양파",
+            "cosine": 0.750791342722505
+          },
+          {
+            "productId": "OS1",
+            "name": "양파링 과자",
+            "cosine": 0.6811320331095085
+          },
+          {
+            "productId": "OS2",
+            "name": "양파맛 스낵",
+            "cosine": 0.6772209973482444
+          }
+        ],
+        "O2": [
+          {
+            "productId": "P2",
+            "name": "강원도 햇감자 3kg",
+            "cosine": 0.730147080181256
+          },
+          {
+            "productId": "P4",
+            "name": "깐 감자 조리용",
+            "cosine": 0.5063573341482059
+          },
+          {
+            "productId": "PS1",
+            "name": "감자깡",
+            "cosine": 0.47472015279454727
+          }
+        ],
+        "O3": [
+          {
+            "productId": "P4",
+            "name": "깐 감자 조리용",
+            "cosine": 0.5807344469213835
+          },
+          {
+            "productId": "O4",
+            "name": "자색양파",
+            "cosine": 0.5606100200776173
+          },
+          {
+            "productId": "O1",
+            "name": "양파",
+            "cosine": 0.536826131332204
+          }
+        ],
+        "O4": [
+          {
+            "productId": "O1",
+            "name": "양파",
+            "cosine": 0.750791342722505
+          },
+          {
+            "productId": "OS2",
+            "name": "양파맛 스낵",
+            "cosine": 0.5885707327623644
+          },
+          {
+            "productId": "P4",
+            "name": "깐 감자 조리용",
+            "cosine": 0.5656128346841433
+          }
+        ],
+        "C1": [
+          {
+            "productId": "CS1",
+            "name": "옥수수깡",
+            "cosine": 0.7787677743103475
+          },
+          {
+            "productId": "C4",
+            "name": "생옥수수 특품",
+            "cosine": 0.6236517099958657
+          },
+          {
+            "productId": "C2",
+            "name": "초당옥수수 5개",
+            "cosine": 0.5892656632862371
+          }
+        ],
+        "C2": [
+          {
+            "productId": "CS1",
+            "name": "옥수수깡",
+            "cosine": 0.6091393665471722
+          },
+          {
+            "productId": "C4",
+            "name": "생옥수수 특품",
+            "cosine": 0.6015344130402146
+          },
+          {
+            "productId": "C1",
+            "name": "옥수수",
+            "cosine": 0.5892656632862371
+          }
+        ],
+        "C3": [
+          {
+            "productId": "C1",
+            "name": "옥수수",
+            "cosine": 0.5397575967299627
+          },
+          {
+            "productId": "CS2",
+            "name": "구운 옥수수맛 콘칩",
+            "cosine": 0.5380830765304958
+          },
+          {
+            "productId": "CS1",
+            "name": "옥수수깡",
+            "cosine": 0.5355237361858484
+          }
+        ],
+        "C4": [
+          {
+            "productId": "C1",
+            "name": "옥수수",
+            "cosine": 0.6236517099958657
+          },
+          {
+            "productId": "P3",
+            "name": "수미감자 특대",
+            "cosine": 0.6070559518327623
+          },
+          {
+            "productId": "C2",
+            "name": "초당옥수수 5개",
+            "cosine": 0.6015344130402146
+          }
+        ]
+      }
+    },
+    "familyErrors": {
+      "text-embedding-3-small": {
+        "queries": 12,
+        "slots": 36,
+        "wrongFamilySlots": 18,
+        "queriesWithWrongFamily": 12,
+        "wrongFamilyAtRank1": 5
+      },
+      "text-embedding-3-large": {
+        "queries": 12,
+        "slots": 36,
+        "wrongFamilySlots": 12,
+        "queriesWithWrongFamily": 9,
+        "wrongFamilyAtRank1": 4
+      }
+    },
+    "scoringFixtureSha256": "fe281742bded376507fa178246230d98a616e1e30f51859689504f37e1fdedbf"
+  },
+  "purchaseCards": [
+    {
+      "scenario": {
+        "groups": [
+          {
+            "ingredientId": "m1",
+            "searchTerm": "감자",
+            "candidates": [
+              {
+                "productId": "P2",
+                "rawName": "강원도 햇감자 3kg",
+                "category": "채소"
+              },
+              {
+                "productId": "PS1",
+                "rawName": "감자깡",
+                "category": "과자"
+              }
+            ]
+          }
+        ],
+        "messages": [],
+        "steps": [
+          "감자를 손질해 익힌다."
+        ]
+      },
+      "observation": {
+        "messages": [],
+        "modelOutput": {
+          "results": [
+            {
+              "ingredientId": "m1",
+              "decisions": [
+                {
+                  "productId": "P2",
+                  "selected": true,
+                  "evidenceField": "NAME",
+                  "evidence": "강원도 햇감자 3kg"
+                },
+                {
+                  "productId": "PS1",
+                  "selected": false,
+                  "evidenceField": "NONE",
+                  "evidence": ""
+                }
+              ]
+            }
+          ]
+        },
+        "allGroupsObserved": true,
+        "selected": {
+          "m1": [
+            {
+              "productId": "P2",
+              "evidenceField": "NAME",
+              "evidence": "강원도 햇감자 3kg"
+            }
+          ]
+        },
+        "model": "gpt-6-luna",
+        "elapsedMs": 3073
+      }
+    },
+    {
+      "scenario": {
+        "groups": [
+          {
+            "ingredientId": "m1",
+            "searchTerm": "양파",
+            "candidates": [
+              {
+                "productId": "O2",
+                "rawName": "무안 햇양파 3kg",
+                "category": "채소"
+              },
+              {
+                "productId": "OS1",
+                "rawName": "양파링 과자",
+                "category": "과자"
+              }
+            ]
+          }
+        ],
+        "messages": [],
+        "steps": [
+          "양파를 손질해 익힌다."
+        ]
+      },
+      "observation": {
+        "messages": [],
+        "modelOutput": {
+          "results": [
+            {
+              "ingredientId": "m1",
+              "decisions": [
+                {
+                  "productId": "O2",
+                  "selected": true,
+                  "evidenceField": "NAME",
+                  "evidence": "무안 햇양파"
+                },
+                {
+                  "productId": "OS1",
+                  "selected": false,
+                  "evidenceField": "NONE",
+                  "evidence": ""
+                }
+              ]
+            }
+          ]
+        },
+        "allGroupsObserved": true,
+        "selected": {
+          "m1": [
+            {
+              "productId": "O2",
+              "evidenceField": "NAME",
+              "evidence": "무안 햇양파"
+            }
+          ]
+        },
+        "model": "gpt-6-luna",
+        "elapsedMs": 1504
+      }
+    },
+    {
+      "scenario": {
+        "groups": [
+          {
+            "ingredientId": "m1",
+            "searchTerm": "옥수수",
+            "candidates": [
+              {
+                "productId": "C2",
+                "rawName": "초당옥수수 5개",
+                "category": "채소"
+              },
+              {
+                "productId": "CS1",
+                "rawName": "옥수수깡",
+                "category": "과자"
+              }
+            ]
+          }
+        ],
+        "messages": [],
+        "steps": [
+          "옥수수를 손질해 익힌다."
+        ]
+      },
+      "observation": {
+        "messages": [],
+        "modelOutput": {
+          "results": [
+            {
+              "ingredientId": "m1",
+              "decisions": [
+                {
+                  "productId": "C2",
+                  "selected": true,
+                  "evidenceField": "NAME",
+                  "evidence": "초당옥수수 5개"
+                },
+                {
+                  "productId": "CS1",
+                  "selected": false,
+                  "evidenceField": "NONE",
+                  "evidence": ""
+                }
+              ]
+            }
+          ]
+        },
+        "allGroupsObserved": true,
+        "selected": {
+          "m1": [
+            {
+              "productId": "C2",
+              "evidenceField": "NAME",
+              "evidence": "초당옥수수 5개"
+            }
+          ]
+        },
+        "model": "gpt-6-luna",
+        "elapsedMs": 1408
+      }
+    },
+    {
+      "scenario": {
+        "groups": [
+          {
+            "ingredientId": "m1",
+            "searchTerm": "감자",
+            "candidates": [
+              {
+                "productId": "PS1",
+                "rawName": "감자깡",
+                "category": "과자"
+              },
+              {
+                "productId": "P2",
+                "rawName": "강원도 햇감자 3kg",
+                "category": "채소"
+              }
+            ]
+          }
+        ],
+        "messages": [],
+        "steps": [
+          "감자를 손질해 익힌다."
+        ]
+      },
+      "observation": {
+        "messages": [],
+        "modelOutput": {
+          "results": [
+            {
+              "ingredientId": "m1",
+              "decisions": [
+                {
+                  "productId": "PS1",
+                  "selected": false,
+                  "evidenceField": "NONE",
+                  "evidence": ""
+                },
+                {
+                  "productId": "P2",
+                  "selected": true,
+                  "evidenceField": "NAME",
+                  "evidence": "강원도 햇감자 3kg"
+                }
+              ]
+            }
+          ]
+        },
+        "allGroupsObserved": true,
+        "selected": {
+          "m1": [
+            {
+              "productId": "P2",
+              "evidenceField": "NAME",
+              "evidence": "강원도 햇감자 3kg"
+            }
+          ]
+        },
+        "model": "gpt-6-luna",
+        "elapsedMs": 1436
+      }
+    },
+    {
+      "scenario": {
+        "groups": [
+          {
+            "ingredientId": "m1",
+            "searchTerm": "양파",
+            "candidates": [
+              {
+                "productId": "OS1",
+                "rawName": "양파링 과자",
+                "category": "과자"
+              },
+              {
+                "productId": "O2",
+                "rawName": "무안 햇양파 3kg",
+                "category": "채소"
+              }
+            ]
+          }
+        ],
+        "messages": [],
+        "steps": [
+          "양파를 손질해 익힌다."
+        ]
+      },
+      "observation": {
+        "messages": [],
+        "modelOutput": {
+          "results": [
+            {
+              "ingredientId": "m1",
+              "decisions": [
+                {
+                  "productId": "OS1",
+                  "selected": false,
+                  "evidenceField": "NONE",
+                  "evidence": ""
+                },
+                {
+                  "productId": "O2",
+                  "selected": true,
+                  "evidenceField": "NAME",
+                  "evidence": "무안 햇양파 3kg"
+                }
+              ]
+            }
+          ]
+        },
+        "allGroupsObserved": true,
+        "selected": {
+          "m1": [
+            {
+              "productId": "O2",
+              "evidenceField": "NAME",
+              "evidence": "무안 햇양파 3kg"
+            }
+          ]
+        },
+        "model": "gpt-6-luna",
+        "elapsedMs": 1611
+      }
+    },
+    {
+      "scenario": {
+        "groups": [
+          {
+            "ingredientId": "m1",
+            "searchTerm": "옥수수",
+            "candidates": [
+              {
+                "productId": "CS1",
+                "rawName": "옥수수깡",
+                "category": "과자"
+              },
+              {
+                "productId": "C2",
+                "rawName": "초당옥수수 5개",
+                "category": "채소"
+              }
+            ]
+          }
+        ],
+        "messages": [],
+        "steps": [
+          "옥수수를 손질해 익힌다."
+        ]
+      },
+      "observation": {
+        "messages": [],
+        "modelOutput": {
+          "results": [
+            {
+              "ingredientId": "m1",
+              "decisions": [
+                {
+                  "productId": "CS1",
+                  "selected": false,
+                  "evidenceField": "NONE",
+                  "evidence": ""
+                },
+                {
+                  "productId": "C2",
+                  "selected": true,
+                  "evidenceField": "NAME",
+                  "evidence": "초당옥수수 5개"
+                }
+              ]
+            }
+          ]
+        },
+        "allGroupsObserved": true,
+        "selected": {
+          "m1": [
+            {
+              "productId": "C2",
+              "evidenceField": "NAME",
+              "evidence": "초당옥수수 5개"
+            }
+          ]
+        },
+        "model": "gpt-6-luna",
+        "elapsedMs": 1580
+      }
+    },
+    {
+      "scenario": {
+        "groups": [
+          {
+            "ingredientId": "m1",
+            "searchTerm": "감자",
+            "candidates": [
+              {
+                "productId": "P2",
+                "rawName": "강원도 햇감자 3kg",
+                "category": "채소"
+              },
+              {
+                "productId": "PS1",
+                "rawName": "감자깡",
+                "category": "과자"
+              }
+            ]
+          }
+        ],
+        "messages": [],
+        "steps": [
+          "감자를 손질해 익힌다."
+        ]
+      },
+      "observation": {
+        "messages": [],
+        "modelOutput": {
+          "results": [
+            {
+              "ingredientId": "m1",
+              "decisions": [
+                {
+                  "productId": "P2",
+                  "selected": true,
+                  "evidenceField": "NAME",
+                  "evidence": "강원도 햇감자"
+                },
+                {
+                  "productId": "PS1",
+                  "selected": false,
+                  "evidenceField": "NONE",
+                  "evidence": ""
+                }
+              ]
+            }
+          ]
+        },
+        "allGroupsObserved": true,
+        "selected": {
+          "m1": [
+            {
+              "productId": "P2",
+              "evidenceField": "NAME",
+              "evidence": "강원도 햇감자"
+            }
+          ]
+        },
+        "model": "gpt-6-luna",
+        "elapsedMs": 1353
+      }
+    },
+    {
+      "scenario": {
+        "groups": [
+          {
+            "ingredientId": "m1",
+            "searchTerm": "양파",
+            "candidates": [
+              {
+                "productId": "O2",
+                "rawName": "무안 햇양파 3kg",
+                "category": "채소"
+              },
+              {
+                "productId": "OS1",
+                "rawName": "양파링 과자",
+                "category": "과자"
+              }
+            ]
+          }
+        ],
+        "messages": [],
+        "steps": [
+          "양파를 손질해 익힌다."
+        ]
+      },
+      "observation": {
+        "messages": [],
+        "modelOutput": {
+          "results": [
+            {
+              "ingredientId": "m1",
+              "decisions": [
+                {
+                  "productId": "O2",
+                  "selected": true,
+                  "evidenceField": "NAME",
+                  "evidence": "무안 햇양파"
+                },
+                {
+                  "productId": "OS1",
+                  "selected": false,
+                  "evidenceField": "NONE",
+                  "evidence": ""
+                }
+              ]
+            }
+          ]
+        },
+        "allGroupsObserved": true,
+        "selected": {
+          "m1": [
+            {
+              "productId": "O2",
+              "evidenceField": "NAME",
+              "evidence": "무안 햇양파"
+            }
+          ]
+        },
+        "model": "gpt-6-luna",
+        "elapsedMs": 1310
+      }
+    },
+    {
+      "scenario": {
+        "groups": [
+          {
+            "ingredientId": "m1",
+            "searchTerm": "옥수수",
+            "candidates": [
+              {
+                "productId": "C2",
+                "rawName": "초당옥수수 5개",
+                "category": "채소"
+              },
+              {
+                "productId": "CS1",
+                "rawName": "옥수수깡",
+                "category": "과자"
+              }
+            ]
+          }
+        ],
+        "messages": [],
+        "steps": [
+          "옥수수를 손질해 익힌다."
+        ]
+      },
+      "observation": {
+        "messages": [],
+        "modelOutput": {
+          "results": [
+            {
+              "ingredientId": "m1",
+              "decisions": [
+                {
+                  "productId": "C2",
+                  "selected": true,
+                  "evidenceField": "NAME",
+                  "evidence": "초당옥수수 5개"
+                },
+                {
+                  "productId": "CS1",
+                  "selected": false,
+                  "evidenceField": "NONE",
+                  "evidence": ""
+                }
+              ]
+            }
+          ]
+        },
+        "allGroupsObserved": true,
+        "selected": {
+          "m1": [
+            {
+              "productId": "C2",
+              "evidenceField": "NAME",
+              "evidence": "초당옥수수 5개"
+            }
+          ]
+        },
+        "model": "gpt-6-luna",
+        "elapsedMs": 1741
+      }
+    }
+  ]
+}
