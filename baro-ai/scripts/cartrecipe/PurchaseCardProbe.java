@@ -19,23 +19,19 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.model.tool.ToolCallingManager;
-import org.springframework.beans.factory.support.DefaultListableBeanFactory;
-import org.springframework.boot.env.YamlPropertySourceLoader;
 import org.springframework.core.env.StandardEnvironment;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.domain.PageRequest;
 
-/** 구매 후보 판정을 재현하는 로컬 측정기. 당시 Gemini 설정을 제공하는 JAR로 별도 컴파일하며 입력과 정답을 분리한다. */
+/** 구매 후보 판정을 재현하는 로컬 측정기. 현재 OpenAI 설정을 제공하는 JAR로 별도 컴파일하며 입력과 정답을 분리한다. */
 public class PurchaseCardProbe {
-    /** 과거 Gemini 평가 JAR의 관문을 감싸 서버 검증 전 모델 응답을 기록한다. */
+    /** OpenAI 평가 JAR의 관문을 감싸 서버 검증 전 모델 응답을 기록한다. */
     private static class RecordingGateway extends LlmGateway {
         /** 이번 실행에서 파싱된 원래 판정. 최종 구매 목록과 대조해 모델 거절과 서버 거절을 구분한다. */
         private RecipeGrounding.PurchaseSelection modelOutput;
 
         /** 평가 JAR의 클라이언트와 호출 지표를 그대로 사용한다. */
-        RecordingGateway(ChatClient client, MeterRegistry registry, StandardEnvironment environment) {
-            super(client, client, registry, environment);
+        RecordingGateway(ChatClient client, MeterRegistry registry) {
+            super(client, client, registry);
         }
 
         /** 일반 호출 결과를 그대로 반환하면서 구매 판정 응답만 관측값으로 보관한다. */
@@ -72,24 +68,17 @@ public class PurchaseCardProbe {
             return;
         }
         var environment = new StandardEnvironment();
-        new YamlPropertySourceLoader().load("application", new ClassPathResource("application.yml"))
-            .forEach(environment.getPropertySources()::addLast);
-        var config = new LlmClientConfig();
-        try (var client = config.interactiveGenAiClient(environment)) {
-            var chat = config.interactiveChatClient(client, ToolCallingManager.builder().build(),
-                new DefaultListableBeanFactory().getBeanProvider(ObservationRegistry.class), environment);
-            var meter = new SimpleMeterRegistry();
-            var gateway = new RecordingGateway(chat, meter, environment);
-            if ("series".equals(args[1])) {
-                for (var request : json.readValue(input, new TypeReference<List<Scenario>>() { })) {
-                    observe(json, gateway, environment, request);
-                }
-            } else {
-                observe(json, gateway, environment, new Scenario(
-                    json.readValue(input, new TypeReference<List<PurchaseGroup>>() { }),
-                    json.readValue(args[1], new TypeReference<List<String>>() { }),
-                    json.readValue(args[2], new TypeReference<List<String>>() { })));
+        var chat = new LlmClientConfig().openAiInteractiveChatClient(environment, ObservationRegistry.NOOP);
+        var gateway = new RecordingGateway(chat, new SimpleMeterRegistry());
+        if ("series".equals(args[1])) {
+            for (var request : json.readValue(input, new TypeReference<List<Scenario>>() { })) {
+                observe(json, gateway, request);
             }
+        } else {
+            observe(json, gateway, new Scenario(
+                json.readValue(input, new TypeReference<List<PurchaseGroup>>() { }),
+                json.readValue(args[1], new TypeReference<List<String>>() { }),
+                json.readValue(args[2], new TypeReference<List<String>>() { })));
         }
     }
 
@@ -97,14 +86,14 @@ public class PurchaseCardProbe {
     private record Scenario(List<PurchaseGroup> groups, List<String> messages, List<String> steps) {}
 
     /** 한 시나리오를 실행하고 모델 응답, 서버가 채택한 상품, 소요 시간을 측정용 JSON 한 줄로 출력한다. */
-    private static void observe(ObjectMapper json, RecordingGateway gateway, StandardEnvironment environment,
+    private static void observe(ObjectMapper json, RecordingGateway gateway,
                                 Scenario request) throws Exception {
         gateway.modelOutput = null;
         long start = System.nanoTime();
-        var selected = new RecipeGrounding(gateway).confirmPurchases(request.groups(), request.messages(), request.steps());
+        var selected = new RecipeGrounding(gateway, "").confirmPurchases(request.groups(), request.messages(), request.steps());
         System.out.println("CARD_OBSERVATION " + json.writeValueAsString(Map.of(
             "messages", request.messages(), "elapsedMs", (System.nanoTime() - start) / 1_000_000,
-            "model", environment.getRequiredProperty("spring.ai.google.genai.chat.options.model"),
+            "model", LlmClientConfig.RECIPE_MODEL,
             "allGroupsObserved", selected.size() == request.groups().size(), "selected", selected,
             "modelOutput", json.valueToTree(gateway.modelOutput))));
     }

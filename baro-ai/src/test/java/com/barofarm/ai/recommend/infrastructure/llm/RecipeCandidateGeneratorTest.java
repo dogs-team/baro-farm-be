@@ -112,7 +112,7 @@ class RecipeCandidateGeneratorTest {
             .containsExactlyInAnyOrder("productId", "rawName", "category");
     }
 
-    private final RecipeGrounding grounding = new RecipeGrounding(gateway);
+    private final RecipeGrounding grounding = new RecipeGrounding(gateway, "gpt-6.1-terra");
     private final List<CartProduct> cart = List.of(new CartProduct("A", "햇감자 4kg", "감자·고구마"));
     private final Item potato = new Item("A", ItemState.KNOWN, "감자", EvidenceField.NAME, "햇감자");
     private final List<String> messages = List.of("집에 두부도 있어");
@@ -158,6 +158,36 @@ class RecipeCandidateGeneratorTest {
         reply(Choice.class, choice(List.of(anchor, missing, uncertain, atHome)));
         assertThat(grounding.choose(mixedCart, messages, request, List.of(source))).get()
             .extracting(Choice::ingredients).isEqualTo(List.of(anchor, missing, uncertain, atHome));
+    }
+
+    @Test
+    void multilineSourceStepHasOneExplicitEvidenceNumber() throws Exception {
+        var recipe = new RecipeSource("R", "감자", "감자 100g", List.of("감자를 씻는다.\n감자를 익힌다."),
+            "", "", "test", "hash", 1, null, null);
+        reply(Choice.class, choice(List.of(anchor)));
+        grounding.choose(cart, List.of(), interpretation(List.of(potato)), List.of(recipe));
+
+        var prompt = ArgumentCaptor.forClass(String.class);
+        verify(gateway).callInteractive(prompt.capture(), eq(Choice.class), eq("gpt-6.1-terra"));
+        String input = prompt.getValue();
+        var candidates = new com.fasterxml.jackson.databind.ObjectMapper()
+            .readTree(input.substring(input.lastIndexOf("\n후보 ") + "\n후보 ".length()));
+        var steps = candidates.get(0).get(3);
+        assertThat(steps.size()).isOne();
+        assertThat(steps.get(0).path("number").asInt()).isOne();
+        assertThat(steps.get(0).path("text").asText()).isEqualTo(recipe.steps().getFirst());
+    }
+
+    @Test
+    void freshCornMatchesKernelsButNotStarchOrSnacks() {
+        var products = List.of(new CartProduct("C", "옥수수/단옥수수", "옥수수·아스파라거스"));
+        var intent = interpretation(List.of(new Item("C", ItemState.KNOWN, "옥수수", EvidenceField.NAME, "옥수수")));
+        for (String quote : List.of("옥수수알 30g", "강원도찰옥수수 알맹이 80g", "옥수수전분 1작은술", "옥수수 전분 1작은술", "옥수수깡 30g")) {
+            var recipe = sourceWithIngredients(quote);
+            reply(Choice.class, choice(List.of(new Ingredient(quote, "C", IngredientState.IN_CART, ""))));
+            var checked = grounding.choose(products, List.of(), intent, List.of(recipe));
+            assertThat(checked.isPresent()).as(quote).isEqualTo(quote.contains("알"));
+        }
     }
 
     /** 손질된 상품을 사겠다는 발화를 해당 재료의 검색어에 반영한다. */
@@ -470,6 +500,10 @@ class RecipeCandidateGeneratorTest {
     }
 
     private <T> void reply(Class<T> type, T value) {
+        if (type.equals(Choice.class)) {
+            doReturn(Optional.of(value)).when(gateway).callInteractive(anyString(), eq(type), eq("gpt-6.1-terra"));
+            return;
+        }
         doReturn(Optional.of(value)).when(gateway).call(eq(LlmCallKind.INTERACTIVE), anyString(), eq(type), any());
     }
 }

@@ -389,7 +389,18 @@ class ProductIndexAndSearchIntegrationTest {
             recipe("Y", "양파 요리", "감자 100g, 양파 1개"),
             recipe("Z", "양파 요리", "감자 100g, 양파 1개")));
         indexOps.refresh();
+        operations.save(List.of(recipe("corn-1", "케이크", "옥수수전분 1작은술"),
+            recipe("corn-2", "국", "옥수수전분 10g"), recipe("corn-3", "탕", "옥수수전분 30g"),
+            recipe("corn-4", "해삼탕", "옥수수알 30g"), recipe("corn-5", "샐러드", "옥수수 100g")));
+        indexOps.refresh();
+        // 적합 원문이 첫 검색 페이지보다 뒤에 있어도 원문 ID 순서대로 찾는다.
+        operations.save(java.util.stream.IntStream.range(0, 25)
+            .mapToObj(i -> recipe("corn-0-" + i, "소스", "옥수수전분 5g")).toList());
+        indexOps.refresh();
         var sources = new RecipeSourceSearch(operations);
+
+        assertThat(sources.search(List.of("옥수수"), List.of()))
+            .extracting(RecipeSource::recipeId).containsExactly("corn-4", "corn-5");
 
         assertThat(sources.search(List.of("감자", " 감자 ", "양파"), List.of()))
             .extracting(RecipeSource::recipeId).containsExactly("X", "Y", "Z");

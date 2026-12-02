@@ -1,0 +1,1371 @@
+{
+  "index": "recipe-snapshot-cc1f9250faaae8568e7cd7d5",
+  "cornCase": "옥수수/단옥수수",
+  "followUp": "양파 없이 다른 요리로 추천해 줘",
+  "phases": {
+    "before": [
+      {
+        "case": "holdout-02",
+        "run": 1,
+        "turn": 1,
+        "reason": "GENERATION_FAILED",
+        "ms": 3721,
+        "title": "",
+        "recipeId": null,
+        "ownedQuotes": [],
+        "evidenceStepNumbers": [],
+        "diagnostics": []
+      },
+      {
+        "case": "holdout-02",
+        "run": 1,
+        "turn": 2,
+        "reason": "GENERATION_FAILED",
+        "ms": 3644,
+        "title": "",
+        "recipeId": null,
+        "ownedQuotes": [],
+        "evidenceStepNumbers": [],
+        "diagnostics": []
+      },
+      {
+        "case": "holdout-02",
+        "run": 2,
+        "turn": 1,
+        "reason": "NO_CONDITION_MATCH",
+        "ms": 1621,
+        "title": "",
+        "recipeId": null,
+        "ownedQuotes": [],
+        "evidenceStepNumbers": [],
+        "diagnostics": []
+      },
+      {
+        "case": "holdout-02",
+        "run": 2,
+        "turn": 2,
+        "reason": "GENERATION_FAILED",
+        "ms": 3123,
+        "title": "",
+        "recipeId": null,
+        "ownedQuotes": [],
+        "evidenceStepNumbers": [],
+        "diagnostics": []
+      },
+      {
+        "case": "holdout-02",
+        "run": 3,
+        "turn": 1,
+        "reason": "GENERATION_FAILED",
+        "ms": 2912,
+        "title": "",
+        "recipeId": null,
+        "ownedQuotes": [],
+        "evidenceStepNumbers": [],
+        "diagnostics": []
+      },
+      {
+        "case": "holdout-02",
+        "run": 3,
+        "turn": 2,
+        "reason": "GENERATION_FAILED",
+        "ms": 3561,
+        "title": "",
+        "recipeId": null,
+        "ownedQuotes": [],
+        "evidenceStepNumbers": [],
+        "diagnostics": []
+      }
+    ],
+    "after": [
+      {
+        "case": "holdout-02",
+        "run": 1,
+        "turn": 1,
+        "reason": "GENERATION_FAILED",
+        "ms": 6152,
+        "title": "",
+        "recipeId": null,
+        "ownedQuotes": [],
+        "evidenceStepNumbers": [],
+        "diagnostics": [
+          "LLM 호출 실패 (Choice) category=timeout elapsedMs=3027"
+        ]
+      },
+      {
+        "case": "holdout-02",
+        "run": 1,
+        "turn": 2,
+        "reason": "GENERATION_FAILED",
+        "ms": 3503,
+        "title": "",
+        "recipeId": null,
+        "ownedQuotes": [],
+        "evidenceStepNumbers": [],
+        "diagnostics": [
+          "recipe.choice rejected=SOURCE_OR_STEPS"
+        ]
+      },
+      {
+        "case": "holdout-02",
+        "run": 2,
+        "turn": 1,
+        "reason": "GENERATION_FAILED",
+        "ms": 4637,
+        "title": "",
+        "recipeId": null,
+        "ownedQuotes": [],
+        "evidenceStepNumbers": [],
+        "diagnostics": [
+          "LLM 호출 실패 (Choice) category=timeout elapsedMs=3011"
+        ]
+      },
+      {
+        "case": "holdout-02",
+        "run": 2,
+        "turn": 2,
+        "reason": "GENERATION_FAILED",
+        "ms": 3207,
+        "title": "",
+        "recipeId": null,
+        "ownedQuotes": [],
+        "evidenceStepNumbers": [],
+        "diagnostics": [
+          "recipe.choice rejected=SOURCE_OR_STEPS"
+        ]
+      },
+      {
+        "case": "holdout-02",
+        "run": 3,
+        "turn": 1,
+        "reason": "GENERATION_FAILED",
+        "ms": 3263,
+        "title": "",
+        "recipeId": null,
+        "ownedQuotes": [],
+        "evidenceStepNumbers": [],
+        "diagnostics": [
+          "recipe.choice rejected=SOURCE_OR_STEPS"
+        ]
+      },
+      {
+        "case": "holdout-02",
+        "run": 3,
+        "turn": 2,
+        "reason": "GENERATION_FAILED",
+        "ms": 3344,
+        "title": "",
+        "recipeId": null,
+        "ownedQuotes": [],
+        "evidenceStepNumbers": [],
+        "diagnostics": [
+          "recipe.choice rejected=SOURCE_OR_STEPS"
+        ]
+      }
+    ],
+    "final": [
+      {
+        "case": "holdout-02",
+        "run": 1,
+        "turn": 1,
+        "reason": "OK",
+        "ms": 3580,
+        "title": "우리옥수수와 우리쌀로 만든 옥수수 미니피자",
+        "recipeId": "EXPERT:96e251de46ab4f16af2083ad54e3ae291ce3a3f8bdef76750910193eaaf35f4c",
+        "ownedQuotes": [
+          "강원도찰옥수수 알맹이 80g"
+        ],
+        "evidenceStepNumbers": [
+          1
+        ],
+        "diagnostics": []
+      },
+      {
+        "case": "holdout-02",
+        "run": 1,
+        "turn": 2,
+        "reason": "OK",
+        "ms": 3376,
+        "title": "옥수수콕-감자떡",
+        "recipeId": "EXPERT:99d620a93ed77c082dfd330e886d58fad4b3fbdb9e849b806b47cd657fcc2d84",
+        "ownedQuotes": [
+          "스위트콘 옥수수 한컵(작은 캔 하나면 된답니다)"
+        ],
+        "evidenceStepNumbers": [
+          1
+        ],
+        "diagnostics": []
+      },
+      {
+        "case": "holdout-02",
+        "run": 2,
+        "turn": 1,
+        "reason": "OK",
+        "ms": 3858,
+        "title": "옥수수콕-감자떡",
+        "recipeId": "EXPERT:99d620a93ed77c082dfd330e886d58fad4b3fbdb9e849b806b47cd657fcc2d84",
+        "ownedQuotes": [
+          "스위트콘 옥수수 한컵(작은 캔 하나면 된답니다)"
+        ],
+        "evidenceStepNumbers": [
+          1
+        ],
+        "diagnostics": []
+      },
+      {
+        "case": "holdout-02",
+        "run": 2,
+        "turn": 2,
+        "reason": "NO_CONDITION_MATCH",
+        "ms": 2859,
+        "title": "",
+        "recipeId": null,
+        "ownedQuotes": [],
+        "evidenceStepNumbers": [],
+        "diagnostics": []
+      },
+      {
+        "case": "holdout-02",
+        "run": 3,
+        "turn": 1,
+        "reason": "NO_CONDITION_MATCH",
+        "ms": 2631,
+        "title": "",
+        "recipeId": null,
+        "ownedQuotes": [],
+        "evidenceStepNumbers": [],
+        "diagnostics": []
+      },
+      {
+        "case": "holdout-02",
+        "run": 3,
+        "turn": 2,
+        "reason": "OK",
+        "ms": 3441,
+        "title": "옥수수콕-감자떡",
+        "recipeId": "EXPERT:99d620a93ed77c082dfd330e886d58fad4b3fbdb9e849b806b47cd657fcc2d84",
+        "ownedQuotes": [
+          "스위트콘 옥수수 한컵(작은 캔 하나면 된답니다)"
+        ],
+        "evidenceStepNumbers": [
+          1
+        ],
+        "diagnostics": []
+      }
+    ],
+    "control": [
+      {
+        "case": "holdout-01",
+        "run": 1,
+        "turn": 1,
+        "reason": "OK",
+        "ms": 2927,
+        "title": "고사리나물",
+        "recipeId": "EXPERT:29b6a3e5caca7d0e9e4c724fc6f38d90ed2927ceb840e46a068cc770d2008874",
+        "ownedQuotes": [
+          "말린 고사리 100g"
+        ],
+        "evidenceStepNumbers": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "diagnostics": []
+      },
+      {
+        "case": "holdout-01",
+        "run": 1,
+        "turn": 2,
+        "reason": "OK",
+        "ms": 3560,
+        "title": "마른 나물 찹쌀전",
+        "recipeId": "EXPERT:437399fd62380253523cb53edfe39f5d4a6c9b7ece68eea25f74bfec14d61f4e",
+        "ownedQuotes": [
+          "말린 고사리"
+        ],
+        "evidenceStepNumbers": [
+          1,
+          3,
+          4
+        ],
+        "diagnostics": []
+      },
+      {
+        "case": "holdout-01",
+        "run": 2,
+        "turn": 1,
+        "reason": "OK",
+        "ms": 3128,
+        "title": "고사리나물",
+        "recipeId": "EXPERT:29b6a3e5caca7d0e9e4c724fc6f38d90ed2927ceb840e46a068cc770d2008874",
+        "ownedQuotes": [
+          "말린 고사리 100g"
+        ],
+        "evidenceStepNumbers": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "diagnostics": []
+      },
+      {
+        "case": "holdout-01",
+        "run": 2,
+        "turn": 2,
+        "reason": "OK",
+        "ms": 3501,
+        "title": "마른 나물 찹쌀전",
+        "recipeId": "EXPERT:437399fd62380253523cb53edfe39f5d4a6c9b7ece68eea25f74bfec14d61f4e",
+        "ownedQuotes": [
+          "말린 고사리·말린 가지·말린 호박 30g씩"
+        ],
+        "evidenceStepNumbers": [
+          1,
+          3,
+          4
+        ],
+        "diagnostics": []
+      },
+      {
+        "case": "holdout-01",
+        "run": 3,
+        "turn": 1,
+        "reason": "OK",
+        "ms": 3626,
+        "title": "고사리나물",
+        "recipeId": "EXPERT:29b6a3e5caca7d0e9e4c724fc6f38d90ed2927ceb840e46a068cc770d2008874",
+        "ownedQuotes": [
+          "말린 고사리 100g"
+        ],
+        "evidenceStepNumbers": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "diagnostics": []
+      },
+      {
+        "case": "holdout-01",
+        "run": 3,
+        "turn": 2,
+        "reason": "OK",
+        "ms": 3416,
+        "title": "마른 나물 찹쌀전",
+        "recipeId": "EXPERT:437399fd62380253523cb53edfe39f5d4a6c9b7ece68eea25f74bfec14d61f4e",
+        "ownedQuotes": [
+          "말린 고사리·말린 가지·말린 호박 30g씩"
+        ],
+        "evidenceStepNumbers": [
+          1,
+          3
+        ],
+        "diagnostics": []
+      },
+      {
+        "case": "holdout-03",
+        "run": 1,
+        "turn": 1,
+        "reason": "OK",
+        "ms": 3078,
+        "title": "파인애플 볶음밥",
+        "recipeId": "EXPERT:2198ff874bee4e624d53a8c13e77a0f0119302f010fc317094217af40bd3cdf2",
+        "ownedQuotes": [
+          "빨강 주황 노랑 파프리카 1/4개씩"
+        ],
+        "evidenceStepNumbers": [
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "diagnostics": []
+      },
+      {
+        "case": "holdout-03",
+        "run": 2,
+        "turn": 1,
+        "reason": "OK",
+        "ms": 3249,
+        "title": "파인애플 볶음밥",
+        "recipeId": "EXPERT:2198ff874bee4e624d53a8c13e77a0f0119302f010fc317094217af40bd3cdf2",
+        "ownedQuotes": [
+          "빨강 주황 노랑 파프리카 1/4개씩"
+        ],
+        "evidenceStepNumbers": [
+          2,
+          5
+        ],
+        "diagnostics": []
+      },
+      {
+        "case": "holdout-03",
+        "run": 3,
+        "turn": 1,
+        "reason": "OK",
+        "ms": 3617,
+        "title": "파인애플 볶음밥",
+        "recipeId": "EXPERT:2198ff874bee4e624d53a8c13e77a0f0119302f010fc317094217af40bd3cdf2",
+        "ownedQuotes": [
+          "빨강 주황 노랑 파프리카 1/4개씩"
+        ],
+        "evidenceStepNumbers": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "diagnostics": []
+      },
+      {
+        "case": "holdout-04",
+        "run": 1,
+        "turn": 1,
+        "reason": "OK",
+        "ms": 3075,
+        "title": "플룻볼",
+        "recipeId": "EXPERT:676ba13a7471d8fcf7722df339de3ee0faebb15be7a8f4e6fd212d3af6eb5ecc",
+        "ownedQuotes": [
+          "멜론 ¼개"
+        ],
+        "evidenceStepNumbers": [
+          1
+        ],
+        "diagnostics": []
+      },
+      {
+        "case": "holdout-04",
+        "run": 2,
+        "turn": 1,
+        "reason": "NO_IDENTIFIED_INGREDIENT",
+        "ms": 1109,
+        "title": "",
+        "recipeId": null,
+        "ownedQuotes": [],
+        "evidenceStepNumbers": [],
+        "diagnostics": []
+      },
+      {
+        "case": "holdout-04",
+        "run": 3,
+        "turn": 1,
+        "reason": "NO_IDENTIFIED_INGREDIENT",
+        "ms": 1469,
+        "title": "",
+        "recipeId": null,
+        "ownedQuotes": [],
+        "evidenceStepNumbers": [],
+        "diagnostics": []
+      }
+    ]
+  },
+  "beforeModelProbe": [
+    {
+      "turn": 1,
+      "rawStatus": "MATCH",
+      "recipeId": "EXPERT:2a2d2ffb0a6381fec112aea4e0633c215c5235fc9cd357c4f34f4a41e609794c",
+      "steps": [
+        2,
+        4
+      ],
+      "cartEvidence": [
+        "옥수수콘2큰술"
+      ],
+      "serverStatus": "EMPTY"
+    },
+    {
+      "turn": 1,
+      "rawStatus": "MATCH",
+      "recipeId": "EXPERT:2a2d2ffb0a6381fec112aea4e0633c215c5235fc9cd357c4f34f4a41e609794c",
+      "steps": [
+        2,
+        4
+      ],
+      "cartEvidence": [
+        "옥수수콘2큰술"
+      ],
+      "serverStatus": "EMPTY"
+    },
+    {
+      "turn": 1,
+      "rawStatus": "MATCH",
+      "recipeId": "EXPERT:2a2d2ffb0a6381fec112aea4e0633c215c5235fc9cd357c4f34f4a41e609794c",
+      "steps": [
+        2,
+        4,
+        5
+      ],
+      "cartEvidence": [
+        "옥수수콘2큰술"
+      ],
+      "serverStatus": "EMPTY"
+    },
+    {
+      "turn": 2,
+      "rawStatus": "MATCH",
+      "recipeId": "EXPERT:96e251de46ab4f16af2083ad54e3ae291ce3a3f8bdef76750910193eaaf35f4c",
+      "steps": [
+        1
+      ],
+      "cartEvidence": [
+        "강원도찰옥수수 알맹이 80g"
+      ],
+      "serverStatus": "EMPTY"
+    },
+    {
+      "turn": 2,
+      "rawStatus": "MATCH",
+      "recipeId": "EXPERT:96e251de46ab4f16af2083ad54e3ae291ce3a3f8bdef76750910193eaaf35f4c",
+      "steps": [
+        1
+      ],
+      "cartEvidence": [
+        "강원도찰옥수수 알맹이 80g"
+      ],
+      "serverStatus": "EMPTY"
+    },
+    {
+      "turn": 2,
+      "rawStatus": "MATCH",
+      "recipeId": "EXPERT:88f6a4cab98ca261381273930d12ed29887b7a9a9e90055192aa5d65110ed616",
+      "steps": [
+        6
+      ],
+      "cartEvidence": [
+        "옥수수콘"
+      ],
+      "serverStatus": "EMPTY"
+    }
+  ],
+  "retrievalOnlyModelProbe": [
+    {
+      "turn": 1,
+      "rawStatus": null,
+      "recipeId": null,
+      "steps": null,
+      "cartEvidence": [],
+      "serverStatus": "EMPTY"
+    },
+    {
+      "turn": 1,
+      "rawStatus": "NO_MATCH",
+      "recipeId": "",
+      "steps": [],
+      "cartEvidence": [],
+      "serverStatus": "RETURNED"
+    },
+    {
+      "turn": 1,
+      "rawStatus": null,
+      "recipeId": null,
+      "steps": null,
+      "cartEvidence": [],
+      "serverStatus": "EMPTY"
+    },
+    {
+      "turn": 2,
+      "rawStatus": "MATCH",
+      "recipeId": "EXPERT:96e251de46ab4f16af2083ad54e3ae291ce3a3f8bdef76750910193eaaf35f4c",
+      "steps": [
+        9
+      ],
+      "cartEvidence": [
+        "강원도찰옥수수 알맹이 80g"
+      ],
+      "serverStatus": "EMPTY"
+    },
+    {
+      "turn": 2,
+      "rawStatus": "MATCH",
+      "recipeId": "EXPERT:96e251de46ab4f16af2083ad54e3ae291ce3a3f8bdef76750910193eaaf35f4c",
+      "steps": [
+        10,
+        11
+      ],
+      "cartEvidence": [
+        "강원도찰옥수수 알맹이 80g"
+      ],
+      "serverStatus": "EMPTY"
+    },
+    {
+      "turn": 2,
+      "rawStatus": "MATCH",
+      "recipeId": "EXPERT:99d620a93ed77c082dfd330e886d58fad4b3fbdb9e849b806b47cd657fcc2d84",
+      "steps": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "cartEvidence": [
+        "스위트콘 옥수수 한컵(작은 캔 하나면 된답니다)"
+      ],
+      "serverStatus": "EMPTY"
+    }
+  ],
+  "cards": [
+    {
+      "input": "fish",
+      "messages": [
+        "지금 이 갈치생강구이에 쓸 생강을 새로 살 거야. 구매할 생강 상품을 보여줘."
+      ],
+      "cart": [
+        {
+          "productId": "58681a08-59ab-52e9-ae06-6c7ddda2ac2a",
+          "productName": "제주어가 은갈치 특대(1마리당 400g이상) 4마리"
+        }
+      ],
+      "pinned": "EXPERT:1cba09b91a5b0491e13bff37fac44c6eb6d1d3f0145a7d7433d4011cd6707af2",
+      "jar": "b54ec654b564ad8df74b47f4ca8bc00c4970c474e55ce8e4828a7b0f387ed5d9",
+      "status": 200,
+      "reason": "OK",
+      "selectedRecipe": "갈치생강구이",
+      "sourceMatched": true,
+      "elapsedMs": 4918,
+      "matches": [
+        {
+          "sourceText": "갈치 1마리",
+          "cartId": "58681a08-59ab-52e9-ae06-6c7ddda2ac2a",
+          "state": "IN_CART",
+          "searchTerm": ""
+        },
+        {
+          "sourceText": "생강 1톨",
+          "cartId": "",
+          "state": "NOT_FOUND_IN_CART",
+          "searchTerm": "생강"
+        },
+        {
+          "sourceText": "레몬즙 1큰술",
+          "cartId": "",
+          "state": "UNCERTAIN",
+          "searchTerm": ""
+        },
+        {
+          "sourceText": "포도씨유 1큰술",
+          "cartId": "",
+          "state": "UNCERTAIN",
+          "searchTerm": ""
+        }
+      ],
+      "results": [
+        {
+          "sourceText": "생강 1톨",
+          "searchTerm": "생강",
+          "candidates": [
+            {
+              "id": "d8d6c484-428a-56cc-867a-6f310509c306",
+              "name": "생강/깐생강",
+              "category": "양파·마늘·파·생강",
+              "price": 150000,
+              "status": "ON_SALE",
+              "available": true
+            },
+            {
+              "id": "18d993b7-a35d-5160-b410-a433ea06d33a",
+              "name": "생강/생강(일반)",
+              "category": "양파·마늘·파·생강",
+              "price": 65000,
+              "status": "ON_SALE",
+              "available": true
+            }
+          ],
+          "final": [
+            "d8d6c484-428a-56cc-867a-6f310509c306",
+            "18d993b7-a35d-5160-b410-a433ea06d33a"
+          ]
+        }
+      ],
+      "final": [
+        {
+          "ingredientName": "생강 1톨",
+          "products": [
+            {
+              "productId": "d8d6c484-428a-56cc-867a-6f310509c306",
+              "productName": "생강/깐생강",
+              "productCategoryName": "양파·마늘·파·생강",
+              "price": 150000
+            },
+            {
+              "productId": "18d993b7-a35d-5160-b410-a433ea06d33a",
+              "productName": "생강/생강(일반)",
+              "productCategoryName": "양파·마늘·파·생강",
+              "price": 65000
+            }
+          ]
+        }
+      ],
+      "cartCleaned": true
+    },
+    {
+      "input": "mint-simple",
+      "messages": [
+        "멜론 플룻볼에 들어갈 민트 구매 상품은?"
+      ],
+      "cart": [
+        {
+          "productId": "b956a829-194c-5792-8876-b4e173e1ffb0",
+          "productName": "멜론/네트계"
+        }
+      ],
+      "pinned": "EXPERT:676ba13a7471d8fcf7722df339de3ee0faebb15be7a8f4e6fd212d3af6eb5ecc",
+      "jar": "b54ec654b564ad8df74b47f4ca8bc00c4970c474e55ce8e4828a7b0f387ed5d9",
+      "status": 200,
+      "reason": "OK",
+      "selectedRecipe": "플룻볼",
+      "sourceMatched": true,
+      "elapsedMs": 4647,
+      "matches": [
+        {
+          "sourceText": "멜론 ¼개",
+          "cartId": "b956a829-194c-5792-8876-b4e173e1ffb0",
+          "state": "IN_CART",
+          "searchTerm": ""
+        },
+        {
+          "sourceText": "민트 약간",
+          "cartId": "",
+          "state": "NOT_FOUND_IN_CART",
+          "searchTerm": "민트"
+        }
+      ],
+      "results": [
+        {
+          "sourceText": "민트 약간",
+          "searchTerm": "민트",
+          "candidates": [
+            {
+              "id": "e0e2d7e3-01f7-561d-8f65-f79922866f8c",
+              "name": "양파/양파(일반)/1번 (민찬)",
+              "category": "양파·마늘·파·생강",
+              "price": 17000,
+              "status": "ON_SALE",
+              "available": true
+            },
+            {
+              "id": "e247851d-dc70-5acd-8a9c-5f726604f1b9",
+              "name": "양파/양파(일반)/2번 민찬",
+              "category": "양파·마늘·파·생강",
+              "price": 12000,
+              "status": "ON_SALE",
+              "available": true
+            }
+          ],
+          "final": []
+        }
+      ],
+      "final": [],
+      "cartCleaned": true
+    },
+    {
+      "input": "egg-simple",
+      "messages": [
+        "고사리로 만들 마른 나물 찹쌀전에 넣을 달걀 구매 상품은?"
+      ],
+      "cart": [
+        {
+          "productId": "2063380a-fc03-5c5b-b1c8-6b5c446ac8fa",
+          "productName": "고사리/건고사리"
+        }
+      ],
+      "pinned": "EXPERT:437399fd62380253523cb53edfe39f5d4a6c9b7ece68eea25f74bfec14d61f4e",
+      "jar": "b54ec654b564ad8df74b47f4ca8bc00c4970c474e55ce8e4828a7b0f387ed5d9",
+      "status": 200,
+      "reason": "OK",
+      "selectedRecipe": "마른 나물 찹쌀전",
+      "sourceMatched": true,
+      "elapsedMs": 4312,
+      "matches": [
+        {
+          "sourceText": "말린 고사리·말린 가지·말린 호박 30g씩",
+          "cartId": "2063380a-fc03-5c5b-b1c8-6b5c446ac8fa",
+          "state": "IN_CART",
+          "searchTerm": ""
+        },
+        {
+          "sourceText": "달걀 1개",
+          "cartId": "",
+          "state": "NOT_FOUND_IN_CART",
+          "searchTerm": "달걀"
+        },
+        {
+          "sourceText": "새송이버섯 1개",
+          "cartId": "",
+          "state": "UNCERTAIN",
+          "searchTerm": ""
+        },
+        {
+          "sourceText": "소금 약간",
+          "cartId": "",
+          "state": "UNCERTAIN",
+          "searchTerm": ""
+        }
+      ],
+      "results": [
+        {
+          "sourceText": "달걀 1개",
+          "searchTerm": "달걀",
+          "candidates": [
+            {
+              "id": "4490d020-ca88-5b82-80fc-83611c237eec",
+              "name": "똑똑한달걀 15구",
+              "category": "달걀·기타 알",
+              "price": 4800,
+              "status": "ON_SALE",
+              "available": true
+            },
+            {
+              "id": "c11fae03-a689-542d-81d8-63fccad08fe5",
+              "name": "똑똑한달걀 10구",
+              "category": "달걀·기타 알",
+              "price": 4000,
+              "status": "ON_SALE",
+              "available": true
+            }
+          ],
+          "final": [
+            "4490d020-ca88-5b82-80fc-83611c237eec",
+            "c11fae03-a689-542d-81d8-63fccad08fe5"
+          ]
+        }
+      ],
+      "final": [
+        {
+          "ingredientName": "달걀 1개",
+          "products": [
+            {
+              "productId": "4490d020-ca88-5b82-80fc-83611c237eec",
+              "productName": "똑똑한달걀 15구",
+              "productCategoryName": "달걀·기타 알",
+              "price": 4800
+            },
+            {
+              "productId": "c11fae03-a689-542d-81d8-63fccad08fe5",
+              "productName": "똑똑한달걀 10구",
+              "productCategoryName": "달걀·기타 알",
+              "price": 4000
+            }
+          ]
+        }
+      ],
+      "cartCleaned": true
+    }
+  ],
+  "cardRequestsWithRuntimeIds": [
+    {
+      "input": "fish",
+      "messages": [
+        "지금 이 갈치생강구이에 쓸 생강을 새로 살 거야. 구매할 생강 상품을 보여줘."
+      ],
+      "cart": [
+        {
+          "productId": "58681a08-59ab-52e9-ae06-6c7ddda2ac2a",
+          "productName": "제주어가 은갈치 특대(1마리당 400g이상) 4마리"
+        }
+      ],
+      "pinned": "EXPERT:1cba09b91a5b0491e13bff37fac44c6eb6d1d3f0145a7d7433d4011cd6707af2",
+      "jar": "70cb2bb3c314ee0d42b3e8f3c043e7df9867ee479461fb037289a3101af393d9",
+      "status": 200,
+      "reason": "GENERATION_FAILED",
+      "selectedRecipe": "",
+      "sourceMatched": false,
+      "elapsedMs": 4472,
+      "matches": [],
+      "results": [],
+      "final": [],
+      "cartCleaned": true
+    },
+    {
+      "input": "mint-simple",
+      "messages": [
+        "멜론 플룻볼에 들어갈 민트 구매 상품은?"
+      ],
+      "cart": [
+        {
+          "productId": "b956a829-194c-5792-8876-b4e173e1ffb0",
+          "productName": "멜론/네트계"
+        }
+      ],
+      "pinned": "EXPERT:676ba13a7471d8fcf7722df339de3ee0faebb15be7a8f4e6fd212d3af6eb5ecc",
+      "jar": "70cb2bb3c314ee0d42b3e8f3c043e7df9867ee479461fb037289a3101af393d9",
+      "status": 200,
+      "reason": "OK",
+      "selectedRecipe": "플룻볼",
+      "sourceMatched": true,
+      "elapsedMs": 4379,
+      "matches": [
+        {
+          "sourceText": "멜론 ¼개",
+          "cartId": "b956a829-194c-5792-8876-b4e173e1ffb0",
+          "state": "IN_CART",
+          "searchTerm": ""
+        },
+        {
+          "sourceText": "민트 약간",
+          "cartId": "",
+          "state": "NOT_FOUND_IN_CART",
+          "searchTerm": "민트"
+        }
+      ],
+      "results": [
+        {
+          "sourceText": "민트 약간",
+          "searchTerm": "민트",
+          "candidates": [
+            {
+              "id": "e0e2d7e3-01f7-561d-8f65-f79922866f8c",
+              "name": "양파/양파(일반)/1번 (민찬)",
+              "category": "양파·마늘·파·생강",
+              "price": 17000,
+              "status": "ON_SALE",
+              "available": true
+            },
+            {
+              "id": "e247851d-dc70-5acd-8a9c-5f726604f1b9",
+              "name": "양파/양파(일반)/2번 민찬",
+              "category": "양파·마늘·파·생강",
+              "price": 12000,
+              "status": "ON_SALE",
+              "available": true
+            }
+          ],
+          "final": []
+        }
+      ],
+      "final": [],
+      "cartCleaned": true,
+      "wireCheck": {
+        "group": "m1",
+        "candidateIds": [
+          "e0e2d7e3-01f7-561d-8f65-f79922866f8c",
+          "e247851d-dc70-5acd-8a9c-5f726604f1b9"
+        ],
+        "shownIds": []
+      }
+    },
+    {
+      "input": "egg-simple",
+      "messages": [
+        "고사리로 만들 마른 나물 찹쌀전에 넣을 달걀 구매 상품은?"
+      ],
+      "cart": [
+        {
+          "productId": "2063380a-fc03-5c5b-b1c8-6b5c446ac8fa",
+          "productName": "고사리/건고사리"
+        }
+      ],
+      "pinned": "EXPERT:437399fd62380253523cb53edfe39f5d4a6c9b7ece68eea25f74bfec14d61f4e",
+      "jar": "70cb2bb3c314ee0d42b3e8f3c043e7df9867ee479461fb037289a3101af393d9",
+      "status": 200,
+      "reason": "OK",
+      "selectedRecipe": "마른 나물 찹쌀전",
+      "sourceMatched": true,
+      "elapsedMs": 4968,
+      "matches": [
+        {
+          "sourceText": "말린 고사리",
+          "cartId": "2063380a-fc03-5c5b-b1c8-6b5c446ac8fa",
+          "state": "IN_CART",
+          "searchTerm": ""
+        },
+        {
+          "sourceText": "달걀 1개",
+          "cartId": "",
+          "state": "NOT_FOUND_IN_CART",
+          "searchTerm": "달걀"
+        },
+        {
+          "sourceText": "새송이버섯 1개",
+          "cartId": "",
+          "state": "UNCERTAIN",
+          "searchTerm": ""
+        },
+        {
+          "sourceText": "소금 약간",
+          "cartId": "",
+          "state": "UNCERTAIN",
+          "searchTerm": ""
+        }
+      ],
+      "results": [
+        {
+          "sourceText": "달걀 1개",
+          "searchTerm": "달걀",
+          "candidates": [
+            {
+              "id": "4490d020-ca88-5b82-80fc-83611c237eec",
+              "name": "똑똑한달걀 15구",
+              "category": "달걀·기타 알",
+              "price": 4800,
+              "status": "ON_SALE",
+              "available": true
+            },
+            {
+              "id": "c11fae03-a689-542d-81d8-63fccad08fe5",
+              "name": "똑똑한달걀 10구",
+              "category": "달걀·기타 알",
+              "price": 4000,
+              "status": "ON_SALE",
+              "available": true
+            }
+          ],
+          "final": [
+            "4490d020-ca88-5b82-80fc-83611c237eec",
+            "c11fae03-a689-542d-81d8-63fccad08fe5"
+          ]
+        }
+      ],
+      "final": [
+        {
+          "ingredientName": "달걀 1개",
+          "products": [
+            {
+              "productId": "4490d020-ca88-5b82-80fc-83611c237eec",
+              "productName": "똑똑한달걀 15구",
+              "productCategoryName": "달걀·기타 알",
+              "price": 4800
+            },
+            {
+              "productId": "c11fae03-a689-542d-81d8-63fccad08fe5",
+              "productName": "똑똑한달걀 10구",
+              "productCategoryName": "달걀·기타 알",
+              "price": 4000
+            }
+          ]
+        }
+      ],
+      "cartCleaned": true,
+      "wireCheck": {
+        "group": "m1",
+        "candidateIds": [
+          "4490d020-ca88-5b82-80fc-83611c237eec",
+          "c11fae03-a689-542d-81d8-63fccad08fe5"
+        ],
+        "shownIds": [
+          "4490d020-ca88-5b82-80fc-83611c237eec",
+          "c11fae03-a689-542d-81d8-63fccad08fe5"
+        ]
+      }
+    },
+    {
+      "input": "fish",
+      "messages": [
+        "지금 이 갈치생강구이에 쓸 생강을 새로 살 거야. 구매할 생강 상품을 보여줘."
+      ],
+      "cart": [
+        {
+          "productId": "58681a08-59ab-52e9-ae06-6c7ddda2ac2a",
+          "productName": "제주어가 은갈치 특대(1마리당 400g이상) 4마리"
+        }
+      ],
+      "pinned": "EXPERT:1cba09b91a5b0491e13bff37fac44c6eb6d1d3f0145a7d7433d4011cd6707af2",
+      "jar": "70cb2bb3c314ee0d42b3e8f3c043e7df9867ee479461fb037289a3101af393d9",
+      "status": 200,
+      "reason": "OK",
+      "selectedRecipe": "갈치생강구이",
+      "sourceMatched": true,
+      "elapsedMs": 4950,
+      "matches": [
+        {
+          "sourceText": "갈치 1마리",
+          "cartId": "58681a08-59ab-52e9-ae06-6c7ddda2ac2a",
+          "state": "IN_CART",
+          "searchTerm": ""
+        },
+        {
+          "sourceText": "생강 1톨",
+          "cartId": "",
+          "state": "NOT_FOUND_IN_CART",
+          "searchTerm": "생강"
+        },
+        {
+          "sourceText": "레몬즙 1큰술",
+          "cartId": "",
+          "state": "UNCERTAIN",
+          "searchTerm": ""
+        },
+        {
+          "sourceText": "포도씨유 1큰술",
+          "cartId": "",
+          "state": "UNCERTAIN",
+          "searchTerm": ""
+        }
+      ],
+      "results": [
+        {
+          "sourceText": "생강 1톨",
+          "searchTerm": "생강",
+          "candidates": [
+            {
+              "id": "d8d6c484-428a-56cc-867a-6f310509c306",
+              "name": "생강/깐생강",
+              "category": "양파·마늘·파·생강",
+              "price": 150000,
+              "status": "ON_SALE",
+              "available": true
+            },
+            {
+              "id": "18d993b7-a35d-5160-b410-a433ea06d33a",
+              "name": "생강/생강(일반)",
+              "category": "양파·마늘·파·생강",
+              "price": 65000,
+              "status": "ON_SALE",
+              "available": true
+            }
+          ],
+          "final": [
+            "d8d6c484-428a-56cc-867a-6f310509c306",
+            "18d993b7-a35d-5160-b410-a433ea06d33a"
+          ]
+        }
+      ],
+      "final": [
+        {
+          "ingredientName": "생강 1톨",
+          "products": [
+            {
+              "productId": "d8d6c484-428a-56cc-867a-6f310509c306",
+              "productName": "생강/깐생강",
+              "productCategoryName": "양파·마늘·파·생강",
+              "price": 150000
+            },
+            {
+              "productId": "18d993b7-a35d-5160-b410-a433ea06d33a",
+              "productName": "생강/생강(일반)",
+              "productCategoryName": "양파·마늘·파·생강",
+              "price": 65000
+            }
+          ]
+        }
+      ],
+      "cartCleaned": true,
+      "wireCheck": {
+        "group": "m1",
+        "candidateIds": [
+          "d8d6c484-428a-56cc-867a-6f310509c306",
+          "18d993b7-a35d-5160-b410-a433ea06d33a"
+        ],
+        "shownIds": [
+          "d8d6c484-428a-56cc-867a-6f310509c306",
+          "18d993b7-a35d-5160-b410-a433ea06d33a"
+        ]
+      }
+    }
+  ],
+  "fixedModelCardServerChecks": [
+    {
+      "case": "fish",
+      "recipe": "갈치생강구이",
+      "sourceId": "EXPERT:1cba09b91a5b0491e13bff37fac44c6eb6d1d3f0145a7d7433d4011cd6707af2",
+      "recipeIngredient": "생강 1톨",
+      "cart": [
+        {
+          "productId": "58681a08-59ab-52e9-ae06-6c7ddda2ac2a",
+          "productName": "제주어가 은갈치 특대(1마리당 400g이상) 4마리"
+        }
+      ],
+      "searchTerm": "생강",
+      "candidatesOnWire": [
+        {
+          "productId": "d8d6c484-428a-56cc-867a-6f310509c306",
+          "rawName": "생강/깐생강",
+          "category": "양파·마늘·파·생강"
+        },
+        {
+          "productId": "18d993b7-a35d-5160-b410-a433ea06d33a",
+          "rawName": "생강/생강(일반)",
+          "category": "양파·마늘·파·생강"
+        }
+      ],
+      "comparison": "fixed replay",
+      "decision": "yes",
+      "http": 200,
+      "reason": "OK",
+      "cards": [
+        {
+          "ingredientName": "생강 1톨",
+          "products": [
+            {
+              "productId": "d8d6c484-428a-56cc-867a-6f310509c306",
+              "productName": "생강/깐생강",
+              "productCategoryName": "양파·마늘·파·생강",
+              "price": 150000
+            },
+            {
+              "productId": "18d993b7-a35d-5160-b410-a433ea06d33a",
+              "productName": "생강/생강(일반)",
+              "productCategoryName": "양파·마늘·파·생강",
+              "price": 65000
+            }
+          ]
+        }
+      ],
+      "cartCleaned": true
+    },
+    {
+      "case": "bracken",
+      "recipe": "마른 나물 찹쌀전",
+      "sourceId": "EXPERT:437399fd62380253523cb53edfe39f5d4a6c9b7ece68eea25f74bfec14d61f4e",
+      "recipeIngredient": "달걀 1개",
+      "cart": [
+        {
+          "productId": "2063380a-fc03-5c5b-b1c8-6b5c446ac8fa",
+          "productName": "고사리/건고사리"
+        }
+      ],
+      "searchTerm": "달걀",
+      "candidatesOnWire": [
+        {
+          "productId": "4490d020-ca88-5b82-80fc-83611c237eec",
+          "rawName": "똑똑한달걀 15구",
+          "category": "달걀·기타 알"
+        },
+        {
+          "productId": "c11fae03-a689-542d-81d8-63fccad08fe5",
+          "rawName": "똑똑한달걀 10구",
+          "category": "달걀·기타 알"
+        }
+      ],
+      "comparison": "fixed replay",
+      "decision": "yes",
+      "http": 200,
+      "reason": "OK",
+      "cards": [
+        {
+          "ingredientName": "달걀 1개",
+          "products": [
+            {
+              "productId": "4490d020-ca88-5b82-80fc-83611c237eec",
+              "productName": "똑똑한달걀 15구",
+              "productCategoryName": "달걀·기타 알",
+              "price": 4800
+            },
+            {
+              "productId": "c11fae03-a689-542d-81d8-63fccad08fe5",
+              "productName": "똑똑한달걀 10구",
+              "productCategoryName": "달걀·기타 알",
+              "price": 4000
+            }
+          ]
+        }
+      ],
+      "cartCleaned": true
+    },
+    {
+      "case": "melon",
+      "recipe": "플룻볼",
+      "sourceId": "EXPERT:676ba13a7471d8fcf7722df339de3ee0faebb15be7a8f4e6fd212d3af6eb5ecc",
+      "recipeIngredient": "민트 약간",
+      "cart": [
+        {
+          "productId": "b956a829-194c-5792-8876-b4e173e1ffb0",
+          "productName": "멜론/네트계"
+        }
+      ],
+      "searchTerm": "민트",
+      "candidatesOnWire": [
+        {
+          "productId": "e0e2d7e3-01f7-561d-8f65-f79922866f8c",
+          "rawName": "양파/양파(일반)/1번 (민찬)",
+          "category": "양파·마늘·파·생강"
+        },
+        {
+          "productId": "e247851d-dc70-5acd-8a9c-5f726604f1b9",
+          "rawName": "양파/양파(일반)/2번 민찬",
+          "category": "양파·마늘·파·생강"
+        }
+      ],
+      "comparison": "fixed replay",
+      "decision": "no",
+      "http": 200,
+      "reason": "OK",
+      "cards": [],
+      "cartCleaned": true
+    },
+    {
+      "case": "melon-invalid-evidence",
+      "recipe": "플룻볼",
+      "sourceId": "EXPERT:676ba13a7471d8fcf7722df339de3ee0faebb15be7a8f4e6fd212d3af6eb5ecc",
+      "recipeIngredient": "민트 약간",
+      "cart": [
+        {
+          "productId": "b956a829-194c-5792-8876-b4e173e1ffb0",
+          "productName": "멜론/네트계"
+        }
+      ],
+      "searchTerm": "민트",
+      "candidatesOnWire": [
+        {
+          "productId": "e0e2d7e3-01f7-561d-8f65-f79922866f8c",
+          "rawName": "양파/양파(일반)/1번 (민찬)",
+          "category": "양파·마늘·파·생강"
+        },
+        {
+          "productId": "e247851d-dc70-5acd-8a9c-5f726604f1b9",
+          "rawName": "양파/양파(일반)/2번 민찬",
+          "category": "양파·마늘·파·생강"
+        }
+      ],
+      "comparison": "fixed replay",
+      "decision": "invented",
+      "http": 200,
+      "reason": "OK",
+      "cards": [],
+      "cartCleaned": true
+    }
+  ],
+  "fixedModelCornServerCheck": [
+    {
+      "case": "corn-onion",
+      "recipe": "우리옥수수와 우리쌀로 만든 옥수수 미니피자",
+      "sourceId": "EXPERT:96e251de46ab4f16af2083ad54e3ae291ce3a3f8bdef76750910193eaaf35f4c",
+      "recipeIngredient": "소금 1/2작은술",
+      "cart": [
+        {
+          "productId": "0a535a43-e912-5849-8414-5aec9d1ce38e",
+          "productName": "옥수수/단옥수수"
+        }
+      ],
+      "searchTerm": "소금",
+      "candidatesOnWire": [
+        {
+          "productId": "9535ad89-7f02-514d-ba99-7bb30751e678",
+          "rawName": "천연조미료/한주소금",
+          "category": "소금"
+        },
+        {
+          "productId": "3aae1e36-d568-5aed-a374-f7210f5b4a04",
+          "rawName": "시나노골드 소과",
+          "category": "사과·배"
+        }
+      ],
+      "comparison": "fixed replay",
+      "decision": "yes",
+      "http": 200,
+      "reason": "OK",
+      "cards": [
+        {
+          "ingredientName": "소금 1/2작은술",
+          "products": [
+            {
+              "productId": "9535ad89-7f02-514d-ba99-7bb30751e678",
+              "productName": "천연조미료/한주소금",
+              "productCategoryName": "소금",
+              "price": 17000
+            }
+          ]
+        }
+      ],
+      "cartCleaned": true
+    }
+  ]
+}

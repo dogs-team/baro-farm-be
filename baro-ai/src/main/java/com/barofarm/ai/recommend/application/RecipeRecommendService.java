@@ -228,6 +228,11 @@ public class RecipeRecommendService {
                 var selected = hits.get(i).stream().filter(ProductDocument::isPurchasableFood)
                     .filter(doc -> selectedIds.contains(doc.getProductId().toString()))
                     .map(ProductSummaryResponse::from).toList();
+                if (log.isDebugEnabled()) {
+                    log.debug("recipe.purchase group=m{} candidates={} shown={}", i + 1,
+                        hits.get(i).stream().map(ProductDocument::getProductId).toList(),
+                        selected.stream().map(ProductSummaryResponse::productId).toList());
+                }
                 if (!selected.isEmpty()) {
                     cards.add(new IngredientRecommendResponse(missing.get(i).sourceText(), selected));
                 }
