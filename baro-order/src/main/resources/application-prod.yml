@@ -43,11 +43,7 @@ feign:
   client:
     config:
       shopping-service:
-        url: ${SHOPPING_SERVICE_URL:http://baro-shopping:8080}
-
-eureka:
-  client:
-    enabled: false
+        url: ${SHOPPING_SERVICE_URL:http://product:8080}
 
 management:
   metrics:

@@ -1,8 +1,6 @@
 package com.barofarm.config;
 
-import com.barofarm.storage.s3.S3ImageUploader;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -42,10 +40,4 @@ public class S3AutoConfiguration {
         return builder.build();
     }
 
-    @Bean
-    @ConditionalOnBean(S3Client.class)
-    @ConditionalOnProperty(prefix = "cloud.aws.s3", name = "enabled", havingValue = "true")
-    public S3ImageUploader s3ImageUploader(S3Client s3Client, AwsProperties properties) {
-        return new S3ImageUploader(s3Client, properties);
-    }
 }

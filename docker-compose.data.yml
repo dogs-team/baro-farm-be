@@ -39,31 +39,6 @@ services:
   # ═══════════════════════════════════════
   # Redis
   # ═══════════════════════════════════════
-  redis:
-    image: redis:7.2-alpine
-    container_name: baro-redis
-    ports:
-      - "6379:6379"       # ← IntelliJ 앱이 localhost:6379 으로 접속
-    command: >
-      redis-server
-      --appendonly yes
-      --requirepass redis123
-      --maxmemory 256mb
-      --maxmemory-policy allkeys-lru
-    volumes:
-      - redis-data:/data
-    restart: unless-stopped
-    networks:
-      - baro-network
-    healthcheck:
-      test: ["CMD", "redis-cli", "-a", "redis123", "ping"]
-      interval: 10s
-      timeout: 3s
-      retries: 5
-
-  # ═══════════════════════════════════════
-  # Kafka (KRaft 모드)
-  # ═══════════════════════════════════════
   kafka:
     image: confluentinc/cp-kafka:7.6.0
     container_name: baro-kafka
@@ -104,43 +79,11 @@ services:
   # ═══════════════════════════════════════
   # Elasticsearch
   # ═══════════════════════════════════════
-  elasticsearch:
-    image: elasticsearch:8.12.0
-    container_name: baro-elasticsearch
-    ports:
-      - "9200:9200"       # ← IntelliJ 앱이 localhost:9200 으로 접속 (HTTP API)
-      - "9300:9300"       # ← 클러스터 내부 통신 (단일 노드면 불필요하지만 관행상)
-    environment:
-      - discovery.type=single-node
-      - xpack.security.enabled=false   # 개발환경에서는 보안 비활성화
-      - ES_JAVA_OPTS=-Xms512m -Xmx512m
-      - cluster.name=baro-cluster
-      - node.name=baro-es-node
-    volumes:
-      - elasticsearch-data:/usr/share/elasticsearch/data
-    ulimits:
-      memlock:
-        soft: -1  # 소프트 제한: 프로세스가 일시적으로 초과 가능한 한계
-        hard: -1  # 하드 제한: 절대 초과 불가능한 한계
-                  # -1 = 무제한
-    restart: unless-stopped
-    networks:
-      - baro-network
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9200/_cluster/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 60s
 
 volumes:
   mysql-data:
     driver: local
-  redis-data:
-    driver: local
   kafka-data:
-    driver: local
-  elasticsearch-data:
     driver: local
 
 networks:

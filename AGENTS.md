@@ -4,9 +4,9 @@
 
 ## 변경 전
 
-- 패키지와 호출 경로를 기준으로 보존 범위를 판단한다. `baro-shopping`의 재고 코드는 보존 대상이고 `baro-order`의 리뷰 코드는 정리 대상이다.
-- 기능을 덜어낼 때 컨트롤러부터 서비스, 저장소, 이벤트 소비자까지 참조를 추적한다. 예치금과 토스 결제가 공유하는 환불 처리에서는 토스 취소 및 복구 경로를 먼저 확인한다.
-- 공통 모듈과 인프라를 정리하기 전에 Gradle 프로젝트 의존성, 설정, 서비스 검색 이름, 실행 환경을 확인한다. 주문의 재고 클라이언트는 현재 `shopping-service`를 호출한다.
+- 패키지와 호출 경로를 기준으로 보존 범위를 판단한다. `product` 모듈의 재고 코드는 보존 대상이고 `baro-order`의 리뷰 코드는 정리 대상이다.
+- 기능을 덜어낼 때 컨트롤러부터 서비스, 저장소, 이벤트 소비자까지 참조를 추적한다. 결제 변경 시 토스 승인·취소와 복구 경로를 확인한다.
+- 공통 모듈과 Kubernetes 설정을 정리하기 전에 Gradle 프로젝트 의존성, 설정, 서비스 DNS, 실행 환경을 확인한다. 재고 서비스의 실행 이름은 `shopping-service`이고 Kubernetes Service DNS는 `product`다.
 
 ## 변경과 검증
 
@@ -15,12 +15,10 @@
 - Java 21과 저장소의 Gradle Wrapper를 사용한다. 세 서비스에 걸친 변경의 기본 확인 명령은 아래와 같다.
 
 ```powershell
-.\gradlew.bat :baro-order:check :baro-payment:check :baro-shopping:check
+.\gradlew.bat :baro-order:check :baro-payment:check :product:check
 ```
 
 - 변경 결과에 실행한 명령, 수행된 테스트, 실패하거나 확인하지 못한 시나리오를 기록한다. Gradle이 테스트를 `NO-SOURCE`로 건너뛰면 해당 동작은 미검증으로 기록한다.
-
-위 명령의 `:baro-shopping:check`는 재고 모듈 이름을 변경한 뒤 `:product:check`로 갱신한다.
 
 ## GitHub 이슈와 PR
 

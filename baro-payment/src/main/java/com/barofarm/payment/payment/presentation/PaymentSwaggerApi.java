@@ -1,8 +1,6 @@
 package com.barofarm.payment.payment.presentation;
 
 import com.barofarm.dto.ResponseDto;
-import com.barofarm.payment.deposit.application.dto.response.DepositPaymentInfo;
-import com.barofarm.payment.deposit.presentation.dto.DepositPaymentRequest;
 import com.barofarm.payment.payment.application.dto.response.TossPaymentConfirmInfo;
 import com.barofarm.payment.payment.presentation.dto.TossPaymentConfirmRequest;
 import io.swagger.v3.oas.annotations.Operation;
@@ -51,75 +49,5 @@ public interface PaymentSwaggerApi {
     ResponseDto<TossPaymentConfirmInfo> confirmPayment(
         @RequestHeader("X-User-Id") UUID userId,
         @Valid @RequestBody TossPaymentConfirmRequest confirmRequest
-    );
-
-
-    @Operation(
-        summary = "Toss 예치금 충전 결제 승인",
-        description = "Toss Payments 결제 승인 API를 호출하여 예치금 충전 결제를 확정하고, 예치금 및 결제 이력을 기록합니다."
-    )
-    @ApiResponses({
-        @ApiResponse(
-            responseCode = "200",
-            description = "예치금 충전 결제 승인 성공",
-            content = @Content(mediaType = "application/json")
-        ),
-        @ApiResponse(
-            responseCode = "400",
-            description = "요청 값 검증 실패 또는 잘못된 승인 요청 (TOSS_PAYMENT_INVALID_REQUEST)",
-            content = @Content(mediaType = "application/json")
-        ),
-        @ApiResponse(
-            responseCode = "401",
-            description = "Toss 인증 실패 / Secret Key 오류 (INVALID_SECRET_KEY, TOSS_PAYMENT_UNAUTHORIZED)",
-            content = @Content(mediaType = "application/json")
-        ),
-        @ApiResponse(
-            responseCode = "404",
-            description = "예치금 충전 요청을 찾을 수 없음 (DEPOSIT_CHARGE_NOT_FOUND)",
-            content = @Content(mediaType = "application/json")
-        ),
-        @ApiResponse(
-            responseCode = "409",
-            description = "이미 처리되었거나 충전 불가 상태 (DEPOSIT_CHARGE_INVALID_STATUS, TOSS_PAYMENT_CONFLICT)",
-            content = @Content(mediaType = "application/json")
-        ),
-        @ApiResponse(
-            responseCode = "500",
-            description = "Toss 서버 오류로 인한 승인 실패 (TOSS_PAYMENT_SERVER_ERROR, TOSS_PAYMENT_CONFIRM_FAILED)",
-            content = @Content(mediaType = "application/json")
-        )
-    })
-    @PostMapping("/toss/confirm/deposit")
-    ResponseDto<TossPaymentConfirmInfo> confirmDeposit(
-        @RequestHeader("X-User-Id") UUID userId,
-        @Valid @RequestBody TossPaymentConfirmRequest request
-    );
-
-    @Operation(
-        summary = "예치금으로 주문 결제",
-        description = "예치금 잔액을 차감하여 주문을 결제합니다. 예치금 부족 시 실패합니다."
-    )
-    @ApiResponses({
-        @ApiResponse(
-            responseCode = "200",
-            description = "예치금 결제 성공",
-            content = @Content(mediaType = "application/json")
-        ),
-        @ApiResponse(
-            responseCode = "400",
-            description = "예치금 부족 (INSUFFICIENT_DEPOSIT_BALANCE)",
-            content = @Content(mediaType = "application/json")
-        ),
-        @ApiResponse(
-            responseCode = "404",
-            description = "예치금 계정을 찾을 수 없음 (DEPOSIT_NOT_FOUND)",
-            content = @Content(mediaType = "application/json")
-        )
-    })
-    @PostMapping("/pay/deposit")
-    ResponseDto<DepositPaymentInfo> payWithDeposit(
-        @RequestHeader("X-User-Id") UUID userId,
-        @Valid @RequestBody DepositPaymentRequest request
     );
 }

@@ -24,19 +24,12 @@ assignees: ''
 ## 🎯 관련 모듈
 <!-- 해당하는 모듈에 체크해주세요 -->
 **[비즈니스 모듈]**
-- [ ] baro-ai
-- [ ] baro-notification
 - [ ] baro-order
 - [ ] baro-payment
-- [ ] baro-settlement
-- [ ] baro-shopping
-- [ ] baro-user
+- [ ] product
 
 **[인프라 모듈]**
-- [ ] baro-eureka
-- [ ] baro-config
-- [ ] baro-gateway
-- [ ] baro-opa-bundle
+- [ ] Kubernetes / infrastructure
 
 **[공통 모듈]**
 - [ ] baro-common

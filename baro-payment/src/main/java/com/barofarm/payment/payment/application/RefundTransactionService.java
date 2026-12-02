@@ -1,7 +1,5 @@
 package com.barofarm.payment.payment.application;
 
-import com.barofarm.payment.deposit.application.DepositService;
-import com.barofarm.payment.deposit.application.dto.request.DepositRefundCommand;
 import com.barofarm.payment.payment.domain.Payment;
 import com.barofarm.payment.payment.domain.PaymentOutboxEvent;
 import com.barofarm.payment.payment.domain.PaymentOutboxEventRepository;
@@ -24,7 +22,6 @@ public class RefundTransactionService {
     private long recoveryAgeSeconds = 300;
     private final PaymentJpaRepository payments;
     private final PaymentOutboxEventRepository outbox;
-    private final DepositService deposits;
     private final ObjectMapper mapper;
 
     @Transactional
@@ -42,11 +39,6 @@ public class RefundTransactionService {
         p.requestRefund(orderCancel);
         if ("PENDING".equals(p.getRefundState())) {
             p.scheduleRefundRecovery(LocalDateTime.now().plusSeconds(recoveryAgeSeconds));
-        }
-        if ("PENDING".equals(p.getRefundState()) && "DEPOSIT".equals(p.getMethod())) {
-            deposits.refundDeposit(p.getUserId(), new DepositRefundCommand(orderId, p.getAmount()));
-            p.completeRefund();
-            recordEvent(p);
         }
         return p;
     }

@@ -35,7 +35,4 @@ public enum OrderStatus {
         return this == CANCELED;
     }
 
-    public boolean isReviewable() {
-        return this == COMPLETED;
-    }
 }

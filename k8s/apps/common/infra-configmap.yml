@@ -3,10 +3,6 @@ kind: ConfigMap
 metadata:
   name: infra-endpoints-config
 data:
-  REDIS_HOST: "redis-master.cache.svc.cluster.local"
-  REDIS_PORT: "6379"
   KAFKA_BOOTSTRAP_SERVERS: "my-kafka-kafka-bootstrap.kafka.svc.cluster.local:9092"
   SPRING_KAFKA_BOOTSTRAP_SERVERS: "my-kafka-kafka-bootstrap.kafka.svc.cluster.local:9092"
-  ELASTICSEARCH_URIS: "http://my-elasticsearch.search.svc.cluster.local:9200"
-  SPRING_ELASTICSEARCH_URIS: "http://my-elasticsearch.search.svc.cluster.local:9200"
 

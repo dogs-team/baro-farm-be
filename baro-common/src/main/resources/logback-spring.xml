@@ -53,19 +53,6 @@
     </filter>
   </appender>
 
-  <!-- CART history 파일 -->
-  <appender name="CART_HISTORY_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
-    <file>${LOG_DIR}/cart-history.log</file>
-    <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
-      <fileNamePattern>${LOG_DIR}/cart-history.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
-      <maxFileSize>500MB</maxFileSize>
-      <maxHistory>90</maxHistory>
-    </rollingPolicy>
-    <encoder>
-      <pattern>${HISTORY_PATTERN}</pattern>
-    </encoder>
-  </appender>
-
   <!-- ORDER history 파일 -->
   <appender name="ORDER_HISTORY_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
     <file>${LOG_DIR}/order-history.log</file>
@@ -78,11 +65,6 @@
       <pattern>${HISTORY_PATTERN}</pattern>
     </encoder>
   </appender>
-
-  <!-- logger name으로 history 분리 -->
-  <logger name="CART_HISTORY" level="INFO" additivity="false">
-    <appender-ref ref="CART_HISTORY_FILE"/>
-  </logger>
 
   <logger name="ORDER_HISTORY" level="INFO" additivity="false">
     <appender-ref ref="ORDER_HISTORY_FILE"/>

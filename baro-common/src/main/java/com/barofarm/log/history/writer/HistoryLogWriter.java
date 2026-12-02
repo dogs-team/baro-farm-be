@@ -11,9 +11,6 @@ import java.util.UUID;
 
 public class HistoryLogWriter {
 
-    private static final Logger CART_HISTORY_LOG =
-        LoggerFactory.getLogger("CART_HISTORY");
-
     private static final Logger ORDER_HISTORY_LOG =
         LoggerFactory.getLogger("ORDER_HISTORY");
 
@@ -22,8 +19,6 @@ public class HistoryLogWriter {
 
     private final ObjectMapper objectMapper;
     private final KafkaTemplate kafkaTemplate;
-    private final String aiHistoryTopic;
-    private final String cartHistoryTopic;
     private final String orderHistoryTopic;
 
     public HistoryLogWriter(
@@ -33,8 +28,6 @@ public class HistoryLogWriter {
     ) {
         this.objectMapper = objectMapper;
         this.kafkaTemplate = (KafkaTemplate) kafkaTemplate;
-        this.aiHistoryTopic = properties.getAiTopic();
-        this.cartHistoryTopic = properties.getCartTopic();
         this.orderHistoryTopic = properties.getOrderTopic();
     }
 
@@ -45,22 +38,15 @@ public class HistoryLogWriter {
     private void writeInternal(HistoryEventType type, Object payload, UUID userId) {
         try {
             String json = objectMapper.writeValueAsString(payload);
-            routeToFile(type, json);
+            routeToFile(json);
             sendToKafka(type, userId, json);
         } catch (Exception e) {
             INTERNAL_LOG.warn("History write failed", e);
         }
     }
 
-    private void routeToFile(HistoryEventType type, String json) {
-        switch (type.getDomain()) {
-            case CART -> CART_HISTORY_LOG.info(json);
-
-            case ORDER -> ORDER_HISTORY_LOG.info(json);
-
-            default ->
-                INTERNAL_LOG.warn("Unhandled history event type: {}", type);
-        }
+    private void routeToFile(String json) {
+        ORDER_HISTORY_LOG.info(json);
     }
 
     private void sendToKafka(HistoryEventType type, UUID userId, String json) {
@@ -69,7 +55,7 @@ public class HistoryLogWriter {
             return;
         }
 
-        String topic = resolveTopic(type);
+        String topic = resolveTopic();
         if (topic == null || topic.isBlank()) {
             INTERNAL_LOG.warn("History event skipped (topic missing): {}", type);
             return;
@@ -78,11 +64,7 @@ public class HistoryLogWriter {
         kafkaTemplate.send(topic, userId.toString(), json);
     }
 
-    private String resolveTopic(HistoryEventType type) {
-        return switch (type.getDomain()) {
-            case CART -> cartHistoryTopic;
-            case ORDER -> orderHistoryTopic;
-            default -> aiHistoryTopic;
-        };
+    private String resolveTopic() {
+        return orderHistoryTopic;
     }
 }

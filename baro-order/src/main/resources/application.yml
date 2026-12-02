@@ -1,5 +1,4 @@
 server:
-  # baro-user 모듈과 포트 겹쳐서 8083으로 변경
   port: ${SERVER_PORT:8083}
 
 api:

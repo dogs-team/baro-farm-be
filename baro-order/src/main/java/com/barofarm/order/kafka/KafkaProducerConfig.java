@@ -1,6 +1,5 @@
 package com.barofarm.order.kafka;
 
-import com.barofarm.order.review.event.ReviewEvent;
 import java.util.HashMap;
 import java.util.Map;
 import org.apache.kafka.clients.producer.ProducerConfig;
@@ -13,7 +12,6 @@ import org.springframework.kafka.annotation.EnableKafka;
 import org.springframework.kafka.core.DefaultKafkaProducerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.core.ProducerFactory;
-import org.springframework.kafka.support.serializer.JsonSerializer;
 
 @Configuration
 @EnableKafka
@@ -45,16 +43,4 @@ public class KafkaProducerConfig {
         return new KafkaTemplate<>(stringProducerFactory());
     }
 
-    @Bean
-    public ProducerFactory<String, ReviewEvent> reviewEventProducerFactory() {
-        Map<String, Object> config = baseProducerConfig();
-        config.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
-        config.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, JsonSerializer.class);
-        return new DefaultKafkaProducerFactory<>(config);
-    }
-
-    @Bean(name = "reviewEventKafkaTemplate")
-    public KafkaTemplate<String, ReviewEvent> reviewEventKafkaTemplate() {
-        return new KafkaTemplate<>(reviewEventProducerFactory());
-    }
 }
