@@ -8,10 +8,10 @@
 
 ## 준비
 
-Gemini API 키 하나만 있으면 된다. Elasticsearch·Kafka·`baro-shopping`은 **필요 없다** — 앱을 띄우지 않고 프롬프트 문자열을 Gemini에 직접 던지기 때문이다.
+OpenAI API 키 하나만 있으면 된다. Elasticsearch·Kafka·`baro-shopping`은 **필요 없다** — 앱을 띄우지 않고 프롬프트 문자열을 OpenAI에 직접 던지기 때문이다.
 
 ```bash
-export BARO_AI_GEMINI_KEY="발급받은_키"
+export OPENAI_API_KEY="발급받은_키"
 ```
 
 Python 3.10+ 표준 라이브러리만 쓴다. 설치할 패키지가 없다.
@@ -30,7 +30,7 @@ cd baro-ai/scripts/goldenset && python3 run_goldenset.py --arm before
 cd baro-ai/scripts/goldenset && python3 run_goldenset.py --arm after
 ```
 
-한 팔당 LLM 호출 42회(시나리오 14개 × 3회, 보유 재료가 없는 S10은 호출하지 않는다)이고, 무료 등급 분당 제한을 피하려 호출 사이를 4초 띄워 **약 4분** 걸린다.
+한 팔당 LLM 호출 42회(시나리오 14개 × 3회, 보유 재료가 없는 S10은 호출하지 않는다)이고, 호출 간격을 두기 위해 호출 사이를 4초 띄워 **약 4분** 걸린다.
 
 | 옵션 | 기본값 | 쓰임 |
 |------|--------|------|
@@ -38,7 +38,7 @@ cd baro-ai/scripts/goldenset && python3 run_goldenset.py --arm after
 | `--repeats` | 3 | 시나리오당 반복 횟수 |
 | `--scenarios` | 전체 | 부분 실행 (예: `--scenarios S4,S11`) |
 | `--delay` | 4.0 | 호출 간 대기 초 |
-| `--model` | `gemini-3.5-flash-lite` | 아래 "모델이 운영과 다르다" 참고 |
+| `--model` | `gpt-6-luna` | `BARO_EVAL_CHAT_MODEL`로 변경 가능 |
 | `--out` | `docs/audits/cart-recipe/goldenset/` | 산출물 위치 |
 
 `no-sales-rule`은 2026-09-09에 더한 팔이다 — 규칙 3("부족한 핵심 재료가 최소 1개는 반드시 있어야 한다")을 뺀 프롬프트로, 그 판매 유도 규칙이 요리 품질을 대가로 치르는지 보려고 만들었다.
@@ -100,15 +100,13 @@ python3 check_normalizer.py --arm current
 측정 조건이 실제 서비스와 달라지면 결과를 못 쓴다. 아래는 [`RecipeCandidateGenerator`](../../src/main/java/com/barofarm/ai/recommend/infrastructure/llm/RecipeCandidateGenerator.java)·[`LlmClientConfig`](../../src/main/java/com/barofarm/ai/config/LlmClientConfig.java)에서 그대로 옮겼다. **Java 쪽이 바뀌면 같은 턴에 여기도 고친다.**
 
 - `before` 프롬프트 전문과 응답 스키마 8필드 (`prompts.py`)
-- temperature 0.7 · 응답 MIME `application/json` (모델은 예외 — 아래 참고)
+- 추론 강도 `none` · OpenAI JSON Schema 구조화 출력
 - 호출 타임아웃 30초 · 재시도 총 3회 · 지수 백오프 1→10초 — **이건 배치 경로 값이다.** 운영 레시피 요청 경로는 3초·재시도 0회라, 실행기는 운영이 겪을 타임아웃을 관측하지 못한다. 대신 2026-09-09부터 호출마다 `elapsed_ms`를 기록해 3초 상한과 견준다(`audits/cart-recipe/010` 판단 항목 1)
 - `chooseFirst`(이름이 있는 첫 후보)와 부족 재료 계산(`trim`·소문자·공백 제거 후 차집합)
 
 ## 모델
 
-`gemini-3.5-flash-lite`를 쓴다. `application.yml`의 운영 기본값과 같은 값이라 **측정 조건이 운영과 일치한다.**
-
-원래 운영 기본값은 `gemini-2.5-flash-lite`였는데 신규 발급 키로 404가 나서("no longer available to new users", 2026-09-06 실측) 구글이 지목한 후속 모델로 함께 옮겼다. 그래서 2026-09-06 측정의 **Before 수치는 "당시 운영이 내던 품질"이 아니다** — 두 팔이 같은 모델이라 Before/After 비교만 성립한다.
+현재 실행기는 OpenAI Chat Completions로 과거의 두 자유 생성 프롬프트를 재실행한다. 기본 모델은 `gpt-6-luna`다. 보관된 9월 측정값은 당시 Gemini 모델의 성적이며 현재 RAG의 품질은 별도 종단 실험에서 측정한다.
 
 ## 알려진 한계 — 카탈로그 적중률
 

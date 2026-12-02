@@ -101,7 +101,7 @@ docker run -d --name baro-ai-recipe-app --network baro-recipe-private \
   -e SPRING_CLOUD_CONFIG_ENABLED=false -e EUREKA_CLIENT_ENABLED=false -e CLOUD_AWS_S3_LOG_UPLOAD_ENABLED=false \
   -e KAFKA_BOOTSTRAP_SERVERS=127.0.0.1:9092 -e SPRING_KAFKA_LISTENER_AUTO_STARTUP=false \
   -e SPRING_KAFKA_ADMIN_AUTO_CREATE=false -e LOGGING_LEVEL_ORG_APACHE_KAFKA=ERROR \
-  -e BARO_AI_GEMINI_KEY=local-readonly-placeholder -e OPENAI_API_KEY=local-readonly-placeholder \
+  -e OPENAI_API_KEY=local-readonly-placeholder \
   baro-ai-recipe-runtime:local
 docker create --name baro-ai-recipe-http -p 127.0.0.1:18092:80 \
   --log-opt max-size=2m --log-opt max-file=2 nginx:1.27-alpine \

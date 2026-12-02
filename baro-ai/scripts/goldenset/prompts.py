@@ -1,28 +1,28 @@
-"""골든셋 두 팔(Before/After)의 프롬프트와 Gemini 응답 스키마.
+"""골든셋 두 팔(Before/After)의 프롬프트와 OpenAI 응답 스키마.
 
-Before = 현재 운영 중인 프롬프트·스키마를 그대로 옮긴 것이다.
+Before = RAG 전환 전 자유 생성 프롬프트와 응답 스키마를 옮긴 것이다.
   출처: recommend/infrastructure/llm/RecipeCandidateGenerator.buildRecipeCandidateTemplate
        recommend/infrastructure/llm/RecipeCandidateDraft (필드 8개)
   기준선이 목적이므로 문장 하나도 고치지 않는다. Java 쪽이 바뀌면 여기도 같은 턴에 맞춘다.
 
 After = docs/specs/cart-recipe/recipe-quality-redesign.md "새 프롬프트 초안"(Approved).
-  아직 Java에 반영되지 않았다. 이 스크립트가 반영 전에 효과를 재기 위한 것이다.
+  같은 OpenAI 모델로 과거의 두 프롬프트 조건을 다시 비교한다.
 """
 
 # BeanOutputConverter가 만드는 스키마를 그대로 흉내낸다 — 모든 필드가 required다.
 # 필드를 하나라도 빼면 Before 팔이 현행과 다른 조건이 되어 기준선으로 못 쓴다.
-_STR = {"type": "STRING"}
-_STR_LIST = {"type": "ARRAY", "items": {"type": "STRING"}}
+_STR = {"type": "string"}
+_STR_LIST = {"type": "array", "items": {"type": "string"}}
 
 BEFORE_DRAFT_FIELDS = [
-    ("cookingMethod", {"type": "STRING", "enum": ["ONE_POT", "STIR_FRY", "NO_COOK", "OVEN_BAKE"]}),
-    ("difficulty", {"type": "STRING", "enum": ["EASY", "NORMAL", "CHALLENGE"]}),
-    ("mealType", {"type": "STRING", "enum": ["MAIN", "SIDE", "SOUP"]}),
+    ("cookingMethod", {"type": "string", "enum": ["ONE_POT", "STIR_FRY", "NO_COOK", "OVEN_BAKE"]}),
+    ("difficulty", {"type": "string", "enum": ["EASY", "NORMAL", "CHALLENGE"]}),
+    ("mealType", {"type": "string", "enum": ["MAIN", "SIDE", "SOUP"]}),
     ("recipeName", _STR),
     ("recipeIngredientsCore", _STR_LIST),
     ("recipeIngredientsExtra", _STR_LIST),
     ("instructions", _STR),
-    ("staplesAssumed", {"type": "BOOLEAN"}),
+    ("staplesAssumed", {"type": "boolean"}),
 ]
 
 # 재설계 후 남는 3개 (recipe-quality-redesign.md "데이터 모델")
@@ -36,14 +36,13 @@ AFTER_DRAFT_FIELDS = [
 def _schema(fields):
     """후보 배열을 감싸는 최상위 스키마를 만든다 (RecipeCandidateDrafts에 대응)."""
     draft = {
-        "type": "OBJECT",
+        "type": "object", "additionalProperties": False,
         "properties": {name: spec for name, spec in fields},
         "required": [name for name, _ in fields],
-        "propertyOrdering": [name for name, _ in fields],
     }
     return {
-        "type": "OBJECT",
-        "properties": {"candidates": {"type": "ARRAY", "items": draft}},
+        "type": "object", "additionalProperties": False,
+        "properties": {"candidates": {"type": "array", "items": draft}},
         "required": ["candidates"],
     }
 

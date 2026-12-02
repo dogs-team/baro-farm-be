@@ -68,8 +68,8 @@ dependencies {
     // Spring AI가 이미 갖춘 LLM 호출 관측 훅(토큰·지연·오류 지표)을 켜기 위한 것. 근거: docs/audits/cross-cutting/audit.md B-1
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
 
-    // 리뷰 요약은 Google GenAI, 상품명 임베딩과 레시피 추천은 OpenAI를 사용한다. 빈 구성은 LlmClientConfig에서 확인한다.
-    implementation 'org.springframework.ai:spring-ai-starter-model-google-genai'
+    // 리뷰 요약, 상품 임베딩, 레시피 추천은 명시적으로 구성한 OpenAI 클라이언트를 사용한다. 빈 구성은 LlmClientConfig에서 확인한다.
+    implementation 'org.springframework.ai:spring-ai-client-chat'
     implementation 'org.springframework.ai:spring-ai-openai'
 
     // ========= 테스트 (JUnit 5·Mockito·AssertJ — 2026-09-06 감사 cart-recipe/005 B-3) =========

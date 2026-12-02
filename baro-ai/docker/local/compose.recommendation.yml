@@ -18,7 +18,6 @@ services:
       SPRING_KAFKA_LISTENER_AUTO_STARTUP: "false"
       SPRING_KAFKA_ADMIN_AUTO_CREATE: "false"
       BEST_REVIEW_BATCH_CRON: "-"
-      BARO_AI_GEMINI_KEY: "local-readonly-placeholder"
       SPRING_CLOUD_CONFIG_ENABLED: "false"
       EUREKA_CLIENT_ENABLED: "false"
       CLOUD_AWS_S3_LOG_UPLOAD_ENABLED: "false"

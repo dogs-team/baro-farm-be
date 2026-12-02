@@ -1,7 +1,7 @@
 """벤치마크 스크립트 공통 — 표준 라이브러리만 쓴다(requests·numpy 없음).
 
 로컬 Elasticsearch 주소는 환경변수 BENCH_ES_URL(기본 http://localhost:9200),
-Gemini 키는 BARO_AI_GEMINI_KEY. 키 값은 절대 출력하지 않는다.
+OpenAI 키는 OPENAI_API_KEY. 키 값은 절대 출력하지 않는다.
 """
 
 import json
@@ -14,7 +14,8 @@ import urllib.error
 import urllib.request
 
 ES_URL = os.environ.get("BENCH_ES_URL", "http://localhost:9200")
-GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001"
+EMBED_MODEL = "text-embedding-3-small"
+EMBED_DIMS = 768
 DIMS = 1536
 
 
@@ -46,12 +47,21 @@ def es(method, path, body=None, timeout=300):
     return http(method, ES_URL + path, body, timeout=timeout)
 
 
-# 과거 Gemini 벤치마크용 키를 환경에서 읽는다. 없으면 측정을 시작하기 전에 종료한다.
-def gemini_key():
-    key = os.environ.get("BARO_AI_GEMINI_KEY")
-    if not key:
-        raise SystemExit("BARO_AI_GEMINI_KEY가 없습니다. 예: eval \"$(grep -m1 '^export BARO_AI_GEMINI_KEY' ~/.zshrc)\"")
-    return key
+def openai_key():
+    return os.environ["OPENAI_API_KEY"]
+
+
+def embed_request(key, texts):
+    payload = {"model": EMBED_MODEL, "input": texts, "dimensions": EMBED_DIMS}
+    status, data, elapsed, size = http("POST", "https://api.openai.com/v1/embeddings", payload,
+                                       headers={"Authorization": "Bearer " + key})
+    if status != 200:
+        return status, {}, elapsed, size
+    items = sorted(data["data"], key=lambda item: item["index"])
+    if (data["model"] != EMBED_MODEL or [item["index"] for item in items] != list(range(len(texts)))
+            or any(len(item["embedding"]) != EMBED_DIMS for item in items)):
+        raise ValueError("Unexpected OpenAI embedding result")
+    return status, [item["embedding"] for item in items], elapsed, size
 
 
 # 같은 난수 생성기로 길이가 1인 합성 벡터를 만들어 색인·조회 입력에 사용한다.

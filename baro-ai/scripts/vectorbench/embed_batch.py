@@ -1,19 +1,10 @@
-"""M-3 (임베딩 쪽) — 상품명 N개를 1개씩 N회 vs 배치 B개씩 호출했을 때의 총 소요 시간.
-
-`ProductEmbeddingService`는 목록을 받는 `embed(List)`를 항목 1개짜리 목록으로 부른다. Spring AI의 Gemini 구현은
-목록 전체를 한 번의 `embedContent`(REST `batchEmbedContents`)로 보내므로, 여기서는 그 REST를 직접 불러 배치 효과를 잰다.
-같은 `gemini-embedding-001`, `outputDimensionality=1536`(운영과 동일).
-
-무료 티어 분당 한도에 걸리면 429가 난다 — 그 경우 그대로 기록하고 중단한다(재시도로 숫자를 흐리지 않는다).
-
-사용: eval "$(grep -m1 '^export BARO_AI_GEMINI_KEY' ~/.zshrc)" && python3 embed_batch.py [--n 50] [--batch 10 50]
-"""
+"""OpenAI 상품 임베딩(768차원)을 단건과 묶음으로 호출해 소요 시간을 비교한다."""
 
 import argparse
 import os
 import time
 
-from common import GEMINI_URL, gemini_key, http, ms, percentiles, save_raw
+from common import EMBED_MODEL, EMBED_DIMS, embed_request, openai_key, ms, percentiles, save_raw
 
 NAMES = [
     "제주 서귀포 고당도 노지 감귤 3kg", "청송 꿀사과 부사 5kg 가정용", "곰곰 무항생제 신선한 대란 30구", "국내산 애호박 1개",
@@ -30,21 +21,6 @@ NAMES = [
 ]
 
 
-# 상품명 하나를 Gemini에 보내 응답과 호출 시간을 측정한다.
-def embed_single(key, text):
-    body = {"content": {"parts": [{"text": text}]}, "outputDimensionality": 1536}
-    return http("POST", f"{GEMINI_URL}:embedContent", body, headers={"x-goog-api-key": key})
-
-
-# 같은 모델에 여러 상품명을 한 요청으로 보내 묶음 호출 시간을 측정한다.
-def embed_batch(key, texts):
-    body = {"requests": [
-        {"model": "models/gemini-embedding-001", "content": {"parts": [{"text": t}]}, "outputDimensionality": 1536}
-        for t in texts
-    ]}
-    return http("POST", f"{GEMINI_URL}:batchEmbedContents", body, headers={"x-goog-api-key": key})
-
-
 # 같은 텍스트 목록을 단건·묶음으로 임베딩해 요청 수와 소요 시간을 비교한다.
 def main():
     ap = argparse.ArgumentParser()
@@ -52,15 +28,15 @@ def main():
     ap.add_argument("--batch", type=int, nargs="+", default=[10, 50])
     ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "..", "..", "docs", "audits", "keyword-search", "vectorbench"))
     args = ap.parse_args()
-    key = gemini_key()
+    key = openai_key()
     texts = (NAMES * ((args.n // len(NAMES)) + 1))[:args.n]
-    result = {"n": args.n, "model": "gemini-embedding-001", "dims": 1536, "arms": {}}
+    result = {"n": args.n, "model": EMBED_MODEL, "dims": EMBED_DIMS, "arms": {}}
 
     # 1건씩
     latencies = []
     t0 = time.perf_counter()
     for t in texts:
-        status, body, elapsed, _ = embed_single(key, t)
+        status, body, elapsed, _ = embed_request(key, [t])
         if status != 200:
             result["arms"]["single"] = {"error": status, "body": str(body)[:300], "completed": len(latencies)}
             break
@@ -77,12 +53,12 @@ def main():
         t0 = time.perf_counter()
         for start in range(0, len(texts), b):
             chunk = texts[start:start + b]
-            status, body, elapsed, _ = embed_batch(key, chunk)
+            status, body, elapsed, _ = embed_request(key, chunk)
             if status != 200:
                 result["arms"][f"batch{b}"] = {"error": status, "body": str(body)[:300], "completed_requests": len(latencies)}
                 ok = False
                 break
-            got = len(body.get("embeddings", []))
+            got = len(body)
             assert got == len(chunk), (got, len(chunk))
             latencies.append(elapsed)
         if ok:

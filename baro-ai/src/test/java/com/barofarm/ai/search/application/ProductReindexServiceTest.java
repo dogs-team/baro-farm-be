@@ -28,7 +28,7 @@ import org.mockito.ArgumentCaptor;
  * 재색인이 상류 응답을 어떻게 다루는지, 그리고 잘못 부르면 어디서 끊는지를 고정한다.
  *
  * 이 경로는 한 번 부를 때마다 상품 수만큼 외부 AI 호출이 나가므로, 입력 검증과 중복 실행 차단이
- * 곧 비용 방어다. 실제 상류 호출과 Gemini 호출은 이 테스트가 다루지 않는다.
+ * 곧 비용 방어다. 실제 상류 호출과 OpenAI 호출은 이 테스트가 다루지 않는다.
  */
 class ProductReindexServiceTest {
 

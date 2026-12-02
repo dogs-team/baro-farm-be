@@ -12,7 +12,7 @@
 공백 제거·소문자화만 하는 완전일치 비교라, "다진마늘"과 "마늘"은 서로 다른 재료로 계산된다.
 
 실행:
-    export BARO_AI_GEMINI_KEY="..."
+    export OPENAI_API_KEY="..."
     python3 baro-ai/scripts/goldenset/experiment_variants.py
 """
 import json
@@ -28,7 +28,7 @@ import prompts  # noqa: E402
 from run_goldenset import (  # noqa: E402
     DEFAULT_MODEL,
     DEFAULT_OUT,
-    call_gemini,
+    call_openai,
     choose_first,
     extract_candidates,
     missing_core,
@@ -59,12 +59,12 @@ def variant_conflicts(owned, missing):
 
 # 표기가 다른 보유 재료를 넣어 모델이 같은 재료를 부족 재료로 다시 제안하는지 실험한다.
 def main() -> int:
-    api_key = os.environ.get("BARO_AI_GEMINI_KEY", "").strip()
+    api_key = os.environ.get("OPENAI_API_KEY", "").strip()
     if not api_key:
-        print("BARO_AI_GEMINI_KEY 환경변수가 비어 있습니다.", file=sys.stderr)
+        print("OPENAI_API_KEY 환경변수가 비어 있습니다.", file=sys.stderr)
         return 2
 
-    model = os.environ.get("SPRING_AI_GEMINI_MODEL", DEFAULT_MODEL)
+    model = os.environ.get("BARO_EVAL_CHAT_MODEL", DEFAULT_MODEL)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     out_dir = Path(DEFAULT_OUT)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -76,7 +76,7 @@ def main() -> int:
             for run_no in range(1, REPEATS + 1):
                 prompt = prompts.build_prompt(ARM, owned)
                 try:
-                    response = call_gemini(api_key, model, prompt, prompts.ARMS[ARM]["schema"])
+                    response = call_openai(api_key, model, prompt, prompts.ARMS[ARM]["schema"])
                     chosen = choose_first(extract_candidates(response))
                 except Exception as exc:  # 실패도 기록에 남긴다
                     chosen, err = None, str(exc)

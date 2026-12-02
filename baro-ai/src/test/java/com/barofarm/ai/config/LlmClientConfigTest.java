@@ -3,13 +3,16 @@ package com.barofarm.ai.config;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.google.genai.Client;
+import com.barofarm.ai.common.llm.LlmGateway;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import io.micrometer.observation.ObservationRegistry;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
-import java.time.Duration;
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -25,6 +28,41 @@ import org.springframework.mock.env.MockEnvironment;
  */
 class LlmClientConfigTest {
 
+    private record Answer(String text) { }
+
+    @Test
+    @DisplayName("선택 모델 교체는 해당 요청에만 적용하고 추론 강도와 출력 형식은 유지한다")
+    void choiceModelOverridesOnlyOneRequest() throws Exception {
+        var requests = new LinkedBlockingQueue<JsonNode>();
+        var mapper = new ObjectMapper();
+        HttpServer stub = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        stub.createContext("/v1/chat/completions", exchange -> {
+            requests.add(mapper.readTree(exchange.getRequestBody()));
+            exchange.sendResponseHeaders(400, -1);
+            exchange.close();
+        });
+        stub.start();
+        try {
+            var env = new MockEnvironment().withProperty("OPENAI_API_KEY", "test-key")
+                .withProperty("spring.ai.openai.base-url", "http://127.0.0.1:" + stub.getAddress().getPort());
+            var config = new LlmClientConfig();
+            var interactive = config.openAiInteractiveChatClient(env, ObservationRegistry.NOOP);
+            var gateway = new LlmGateway(config.openAiBatchChatClient(env, ObservationRegistry.NOOP),
+                interactive, new SimpleMeterRegistry());
+            gateway.callInteractive("choice", Answer.class, "gpt-6.1-terra");
+            gateway.callInteractive("choice", Answer.class, "");
+            assertThat(requests).hasSize(2);
+            for (String model : java.util.List.of("gpt-6.1-terra", "gpt-6-luna")) {
+                var body = requests.remove();
+                assertThat(body.path("model").asText()).isEqualTo(model);
+                assertThat(body.path("reasoning_effort").asText()).isEqualTo("none");
+                assertThat(body.path("response_format").path("type").asText()).isEqualTo("json_schema");
+            }
+        } finally {
+            stub.stop(0);
+        }
+    }
+
     /** 추천용 클라이언트를 구성할 때 필요한 OpenAI 키 설정을 확인한다. */
     @Test
     void recommendationClientsRequireOpenAiKey() {
@@ -37,18 +75,6 @@ class LlmClientConfigTest {
             .isNotSameAs(config.openAiBatchChatClient(env, ObservationRegistry.NOOP));
     }
 
-    /**
-     * 요청 경로에서 SDK 기본 재시도가 정말 꺼져 있는지 실제 요청 수로 확인한다.
-     *
-     * <p>2026-09-09까지 이 클라이언트는 재시도 옵션을 비워 뒀는데, google-genai SDK는 옵션이 비면 기본 5회
-     * 재시도를 설치한다(docs/audits/cart-recipe/010 A-1). 429를 즉시 돌려주는 로컬 스텁에 3초 상한으로
-     * 한 번 부르면 우리 옵션은 정확히 한 번만 요청한다. SDK 버전을 올렸을 때 이 계약이 바뀌면 여기서 잡힌다.
-     * Gemini 키·네트워크는 필요 없다.
-     *
-     * <p>"옵션을 비우면 SDK가 알아서 재시도한다"는 대조군은 이 테스트에 두지 않았다 — SDK의 재시도 대기는
-     * 타임아웃으로 끊기지 않아 한 번 도는 데 십수 초가 걸린다(리뷰 실측 약 14초). 그 사실은 바이트코드와
-     * 1회 실행으로 확인해 감사 010 A-1에 적어 뒀다.
-     */
     @Test
     @DisplayName("요청 경로 옵션은 429에도 딱 한 번만 요청한다 — SDK 기본 재시도가 붙지 않았다")
     void interactiveOptions_doNotRetry() throws Exception {
@@ -67,12 +93,10 @@ class LlmClientConfigTest {
         stub.start();
         String baseUrl = "http://127.0.0.1:" + stub.getAddress().getPort();
         try {
-            // 우리 옵션: 재시도 1회·대기 0
-            Client ours = Client.builder()
-                .apiKey("test-key")
-                .httpOptions(LlmClientConfig.httpOptions(Duration.ofSeconds(3), 1).baseUrl(baseUrl).build())
-                .build();
-            assertThatThrownBy(() -> ours.models.generateContent("gemini-3.5-flash-lite", "hi", null))
+            var env = new MockEnvironment().withProperty("OPENAI_API_KEY", "test-key")
+                .withProperty("spring.ai.openai.base-url", baseUrl);
+            var client = new LlmClientConfig().openAiInteractiveChatClient(env, ObservationRegistry.NOOP);
+            assertThatThrownBy(() -> client.prompt().user("hi").call().content())
                 .isInstanceOf(RuntimeException.class);
             assertThat(requests.get()).as("우리 옵션은 정확히 한 번 요청한다").isEqualTo(1);
         } finally {

@@ -9,7 +9,7 @@
 실제로 돌려 보려고 만든 스크립트다.
 
 실행:
-    export BARO_AI_GEMINI_KEY="..."
+    export OPENAI_API_KEY="..."
     python3 baro-ai/scripts/goldenset/check_normalizer.py --arm current
     python3 baro-ai/scripts/goldenset/check_normalizer.py --arm revised
 """
@@ -24,12 +24,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from normalizer_prompts import ARMS, build_prompt  # noqa: E402
-from run_goldenset import DEFAULT_MODEL, DEFAULT_OUT, call_gemini  # noqa: E402
+from run_goldenset import DEFAULT_MODEL, DEFAULT_OUT, call_openai  # noqa: E402
 
 DELAY_SEC = 4.0
 SCHEMA = {
-    "type": "OBJECT",
-    "properties": {"normalizedIngredient": {"type": "STRING"}},
+    "type": "object", "additionalProperties": False,
+    "properties": {"normalizedIngredient": {"type": "string"}},
     "required": ["normalizedIngredient"],
 }
 
@@ -65,13 +65,13 @@ CASES = [
 def main() -> int:
     parser = argparse.ArgumentParser(description="재료명 추출 프롬프트 검증기")
     parser.add_argument("--arm", required=True, choices=sorted(ARMS))
-    parser.add_argument("--model", default=os.environ.get("SPRING_AI_GEMINI_MODEL", DEFAULT_MODEL))
+    parser.add_argument("--model", default=os.environ.get("BARO_EVAL_CHAT_MODEL", DEFAULT_MODEL))
     parser.add_argument("--delay", type=float, default=DELAY_SEC)
     args = parser.parse_args()
 
-    api_key = os.environ.get("BARO_AI_GEMINI_KEY", "").strip()
+    api_key = os.environ.get("OPENAI_API_KEY", "").strip()
     if not api_key:
-        print("BARO_AI_GEMINI_KEY 환경변수가 비어 있습니다.", file=sys.stderr)
+        print("OPENAI_API_KEY 환경변수가 비어 있습니다.", file=sys.stderr)
         return 2
 
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -85,8 +85,8 @@ def main() -> int:
             prompt = build_prompt(args.arm, product, category)
             try:
                 # 운영(`ProductIngredientNormalizer`)이 0.0을 쓴다 — 추출이지 창작이 아니라서다.
-                res = call_gemini(api_key, args.model, prompt, SCHEMA, temperature=0.0)
-                text = res["candidates"][0]["content"]["parts"][0]["text"]
+                res = call_openai(api_key, args.model, prompt, SCHEMA)
+                text = res["choices"][0]["message"]["content"]
                 answer = (json.loads(text).get("normalizedIngredient") or "").strip()
                 err = None
             except Exception as exc:

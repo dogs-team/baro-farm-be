@@ -9,9 +9,9 @@
 | 스크립트 | 무엇을 재나 | 필요한 것 |
 |----------|-------------|-----------|
 | `knn_bench.py` | `script_score` 선형 스캔 vs 최상위 `knn`의 지연·일치율을 상품 수별로 | 로컬 Elasticsearch |
-| `diversity.py` | Max-Min 다양화 ON/OFF의 카테고리 중복률·유사도 손실 | Gemini 키 (첫 실행만 — 임베딩은 `embeddings-cache.json`에 캐시) |
+| `diversity.py` | Max-Min 다양화 ON/OFF의 카테고리 중복률·유사도 손실 | OpenAI 키 (첫 실행만 — 임베딩은 `embeddings-text-embedding-3-small-768.json`에 캐시) |
 | `bulk_vs_single.py` | ES 문서 1건씩 저장 vs `_bulk` | 로컬 Elasticsearch |
-| `embed_batch.py` | Gemini 임베딩 1건씩 vs 묶음 호출 | Gemini 키 |
+| `embed_batch.py` | OpenAI 임베딩 1건씩 vs 묶음 호출 | OpenAI 키 |
 
 로컬 ES는 스톡 이미지면 된다 — 벡터 벤치마크는 nori 분석기와 무관하다.
 
@@ -19,11 +19,7 @@
 docker run -d --name baro-es-bench -p 9200:9200 -e discovery.type=single-node -e xpack.security.enabled=false -e "ES_JAVA_OPTS=-Xms1g -Xmx1g" elasticsearch:8.12.0
 ```
 
-Gemini 키는 셸 프로필에 `BARO_AI_GEMINI_KEY`로 있다(값을 출력하지 않는다):
-
-```bash
-eval "$(grep -m1 '^export BARO_AI_GEMINI_KEY' ~/.zshrc)"
-```
+모델 호출에는 환경변수 `OPENAI_API_KEY`를 사용한다. 현재 모델은 `text-embedding-3-small` 768차원이다.
 
 ## 실행
 
@@ -40,7 +36,6 @@ python3 embed_batch.py --n 50 --batch 10 50
 
 ## 알아 둘 것
 
-- **Gemini 무료 티어 한도가 빠듯하다.** 2026-09-06 실측: 1건씩 13번째 호출부터 429, 10건 묶음은 통과, 25건 이상 묶음은 분당 한도 초과. `diversity.py`가 10개씩 `--pace`초 간격으로 보내는 이유다.
 - `knn_bench.py`의 벡터는 난수다. 지연은 그대로 믿어도 되지만 일치율은 참고값이다 — 난수는 서로 거의 직교해 HNSW에 가장 불리한 데이터다.
 - `diversity.py`의 다양화 코드는 `MaxMinDiversityService.selectDiverse`를 옮긴 것이다. `--selfcheck`가 `MaxMinDiversityServiceTest`와 같은 예제(a, c, d)로 두 구현이 같은 답을 내는지 확인한다. Java 쪽을 고치면 여기도 같이 고치고 예제를 다시 맞춘다.
-- `embeddings-cache.json`은 커밋하지 않는다(약 3MB, 재생성 가능).
+- `embeddings-text-embedding-3-small-768.json`은 커밋하지 않는다(약 3MB, 재생성 가능).

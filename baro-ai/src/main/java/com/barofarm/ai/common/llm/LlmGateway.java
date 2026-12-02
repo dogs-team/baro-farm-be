@@ -109,9 +109,14 @@ public class LlmGateway {
      */
     public <T> Optional<T> call(LlmCallKind kind, String prompt, Class<T> responseType, Double temperature) {
         if (kind != LlmCallKind.INTERACTIVE) {
-            return timed(kind, responseType, () -> invoke(batchChatClient, prompt, responseType, temperature));
+            return timed(kind, responseType, () -> invoke(batchChatClient, prompt, responseType, null));
         }
+        return callInteractive(prompt, responseType, null);
+    }
 
+    /** 요청 클라이언트의 예산과 격벽을 공유한다. 모델을 지정하지 않으면 클라이언트 기본값을 사용한다. */
+    public <T> Optional<T> callInteractive(String prompt, Class<T> responseType, String model) {
+        LlmCallKind kind = LlmCallKind.INTERACTIVE;
         // 격벽: 자리가 없으면 호출하지 않고 즉시 돌아간다. 기다리면 요청 스레드가 쌓여 격벽이 무의미해진다.
         if (!interactivePermits.tryAcquire()) {
             record(kind, "rejected", 0L);
@@ -119,7 +124,7 @@ public class LlmGateway {
             return Optional.empty();
         }
         try {
-            return timed(kind, responseType, () -> invoke(interactiveChatClient, prompt, responseType, temperature));
+            return timed(kind, responseType, () -> invoke(interactiveChatClient, prompt, responseType, model));
         } finally {
             interactivePermits.release();
         }
@@ -129,12 +134,16 @@ public class LlmGateway {
      * 실제 호출·파싱. 예외는 여기서 삼키지 않고 {@link #timed}로 올린다 — 거기서 {@code failed}로 기록한 뒤
      * 빈 결과로 바꾼다. 2026-09-09까지는 여기서 잡아 버려 타임아웃·429·파싱 실패가 전부 {@code empty}로만 남았다.
      */
-    private <T> Optional<T> invoke(ChatClient client, String prompt, Class<T> responseType, Double temperature) {
+    private <T> Optional<T> invoke(ChatClient client, String prompt, Class<T> responseType, String model) {
         BeanOutputConverter<T> converter = converterFor(responseType);
+        var options = OpenAiChatOptions.builder().outputSchema(converter.getJsonSchema());
+        if (model != null && !model.isBlank()) {
+            options.model(model);
+        }
 
         long started = System.nanoTime();
         ChatResponse response = client.prompt()
-            .options(OpenAiChatOptions.builder().outputSchema(converter.getJsonSchema()).build())
+            .options(options.build())
             // 이미 완성된 메시지를 전달해 JSON 예시와 판매명이 템플릿 치환을 거치지 않게 한다.
             .messages(new UserMessage(prompt))
             .call()
@@ -182,13 +191,10 @@ public class LlmGateway {
     /** 공급자의 원문 오류에는 요청 내용이 포함될 수 있어 측정용 분류만 기록한다. */
     private static String failureCategory(Throwable error) {
         for (Throwable cause = error; cause != null; cause = cause.getCause()) {
-            if (cause instanceof com.google.genai.errors.ApiException api) {
-                if (api.code() == 429) {
-                    String message = String.valueOf(api.message()).toLowerCase(java.util.Locale.ROOT);
-                    return message.contains("perday") ? "resource_exhausted_daily"
-                        : message.contains("perminute") ? "resource_exhausted_minute" : "resource_exhausted";
-                }
-                return "provider_" + api.code();
+            if ((cause instanceof org.springframework.ai.retry.TransientAiException
+                || cause instanceof org.springframework.ai.retry.NonTransientAiException)
+                && cause.getMessage() != null && cause.getMessage().matches("OpenAI returned HTTP [0-9]{3}")) {
+                return "provider_" + cause.getMessage().substring("OpenAI returned HTTP ".length());
             }
             if (cause instanceof java.io.InterruptedIOException
                 || cause instanceof java.net.http.HttpTimeoutException

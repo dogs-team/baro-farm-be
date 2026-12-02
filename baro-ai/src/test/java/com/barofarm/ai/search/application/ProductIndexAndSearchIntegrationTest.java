@@ -468,7 +468,6 @@ class ProductIndexAndSearchIntegrationTest {
             .run(
                 "--spring.elasticsearch.uris=http://" + elasticsearch.getHttpHostAddress(),
                 "--spring.kafka.listener.auto-startup=false",
-                "--spring.ai.google.genai.api-key=test-gemini-key",
                 "--spring.ai.openai.base-url=http://127.0.0.1:" + openAi.getAddress().getPort(),
                 "--OPENAI_API_KEY=test-openai-key");
     }
@@ -495,6 +494,9 @@ class ProductIndexAndSearchIntegrationTest {
             openAi.start();
             context = startOpenAiProfile(openAi);
             gateway = context.getBean(LlmGateway.class);
+            assertThat(context.getBean(org.springframework.ai.chat.client.ChatClient.class))
+                .as("리뷰 요약의 기본 클라이언트는 OpenAI 배치 정책을 사용한다")
+                .isSameAs(context.getBean("recommendationBatchChatClient"));
         }
 
         @AfterAll

@@ -2,10 +2,10 @@
 """레시피 추천 프롬프트 품질 측정용 골든셋 실행기.
 
 docs/specs/cart-recipe/recipe-quality-redesign.md(Approved)의 "검증 시나리오"를 실행한다.
-Gemini API 키 하나만 있으면 되고 Elasticsearch·Kafka·baro-shopping은 필요 없다 —
-프롬프트 문자열을 만들어 Gemini에 직접 던지기 때문이다.
+OpenAI API 키 하나만 있으면 되고 Elasticsearch·Kafka·baro-shopping은 필요 없다 —
+프롬프트 문자열을 만들어 OpenAI에 직접 던지기 때문이다.
 
-    export BARO_AI_GEMINI_KEY="..."
+    export OPENAI_API_KEY="..."
     python3 run_goldenset.py --arm before      # 기준선 먼저
     python3 run_goldenset.py --arm after       # 프롬프트 반영 후
 
@@ -33,14 +33,8 @@ import classify_missing  # noqa: E402 — 축 5(판매 연결)를 카테고리 �
 
 from prompts import build_prompt, ARMS
 
-API_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-
-# LlmClientConfig와 같은 값으로 맞춘다 — 측정 조건이 운영과 달라지지 않게.
-# 예외: 모델. 운영 설정은 gemini-2.5-flash-lite지만 신규 발급 키로는 호출이 404로 막힌다
-# ("no longer available to new users", 2026-09-06 실측). 구글이 지목한 후속 모델을 쓴다.
-# 두 팔이 같은 모델이면 Before/After 비교는 성립하되, Before가 운영 현행과 같지는 않다.
-DEFAULT_MODEL = "gemini-3.5-flash-lite"
-TEMPERATURE = 0.7
+API_URL = "https://api.openai.com/v1/chat/completions"
+DEFAULT_MODEL = "gpt-6-luna"
 CALL_TIMEOUT_SEC = 30
 RETRY_TOTAL_ATTEMPTS = 3
 RETRY_INITIAL_DELAY_SEC = 1.0
@@ -79,37 +73,30 @@ def normalize(name: str) -> str:
     return "".join(name.split()).lower()
 
 
-def call_gemini(api_key: str, model: str, prompt: str, schema: dict,
-                temperature: float = TEMPERATURE) -> dict:
-    """Gemini를 1회 호출한다. 429·5xx·타임아웃은 지수 백오프로 재시도한다.
-
-    temperature 기본값은 레시피 후보 생성에 맞춘 0.7이다. 색인 시점 재료명 추출은
-    운영이 0.0을 쓰므로(`ProductIngredientNormalizer`) 그쪽 검증은 값을 넘겨 맞춘다.
-    """
+def call_openai(api_key: str, model: str, prompt: str, schema: dict) -> dict:
+    """OpenAI 구조화 응답을 받고 일시적인 HTTP 오류는 최대 세 번 시도한다."""
     body = json.dumps({
-        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-        "generationConfig": {
-            "temperature": temperature,
-            "responseMimeType": "application/json",
-            "responseSchema": schema,
-        },
+        "model": model, "reasoning_effort": "none", "store": False,
+        "messages": [{"role": "user", "content": prompt}],
+        "response_format": {"type": "json_schema", "json_schema": {
+            "name": "evaluation", "strict": True, "schema": schema,
+        }},
     }).encode("utf-8")
 
     delay = RETRY_INITIAL_DELAY_SEC
     last_error = None
     for attempt in range(1, RETRY_TOTAL_ATTEMPTS + 1):
         request = urllib.request.Request(
-            API_URL.format(model=model),
+            API_URL,
             data=body,
-            headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+            headers={"Content-Type": "application/json", "Authorization": "Bearer " + api_key},
             method="POST",
         )
         try:
             with urllib.request.urlopen(request, timeout=CALL_TIMEOUT_SEC) as response:
                 return json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
-            detail = e.read().decode("utf-8", "replace")[:300]
-            last_error = f"HTTP {e.code}: {detail}"
+            last_error = f"OpenAI HTTP {e.code}"
             # 4xx 중 재시도가 의미 있는 건 429뿐이다. 400·403은 즉시 멈춰야 원인이 보인다.
             if e.code != 429 and e.code < 500:
                 raise RuntimeError(last_error) from e
@@ -129,12 +116,12 @@ def call_gemini(api_key: str, model: str, prompt: str, schema: dict,
 def extract_candidates(response: dict) -> list[dict]:
     """구조화 출력 JSON을 후보 목록으로 푼다. 형태가 어긋나면 빈 목록."""
     try:
-        text = response["candidates"][0]["content"]["parts"][0]["text"]
+        text = response["choices"][0]["message"]["content"]
     except (KeyError, IndexError):
         return []
     try:
         parsed = json.loads(text)
-    except json.JSONDecodeError:
+    except (TypeError, json.JSONDecodeError):
         return []
     candidates = parsed.get("candidates")
     return candidates if isinstance(candidates, list) else []
@@ -169,10 +156,10 @@ def load_catalog() -> set[str] | None:
 
 # 지정한 실험군의 프롬프트로 장바구니 사례를 반복 실행하고 응답 기록과 채점표를 남긴다.
 def run(args) -> int:
-    api_key = os.environ.get("BARO_AI_GEMINI_KEY", "").strip()
+    api_key = os.environ.get("OPENAI_API_KEY", "").strip()
     if not api_key:
-        print("BARO_AI_GEMINI_KEY 환경변수가 비어 있습니다.\n"
-              "  export BARO_AI_GEMINI_KEY=\"...\" 후 다시 실행하세요.\n"
+        print("OPENAI_API_KEY 환경변수가 비어 있습니다.\n"
+              "  export OPENAI_API_KEY=\"...\" 후 다시 실행하세요.\n"
               "  (~/.zshrc에 넣었다면 새 터미널을 열거나 `source ~/.zshrc`)", file=sys.stderr)
         return 1
 
@@ -219,7 +206,7 @@ def run(args) -> int:
                 prompt = build_prompt(args.arm, owned)
                 started = time.perf_counter()
                 try:
-                    response = call_gemini(api_key, args.model, prompt, ARMS[args.arm]["schema"])
+                    response = call_openai(api_key, args.model, prompt, ARMS[args.arm]["schema"])
                 except Exception as e:
                     record.update(error=str(e), chosen=None, elapsed_ms=round((time.perf_counter() - started) * 1000))
                     records.append(record)
@@ -230,16 +217,17 @@ def run(args) -> int:
 
                 candidates = extract_candidates(response)
                 chosen = choose_first(candidates)
-                usage = response.get("usageMetadata", {})
+                usage = response.get("usage", {})
                 record.update(
                     # 운영 요청 경로의 3초 상한이 실제 응답 분포에 맞는지 보려고 남긴다 (audits/cart-recipe/010 판단 항목 1)
                     elapsed_ms=round((time.perf_counter() - started) * 1000),
+                    response_model=response.get("model"),
                     candidate_count=len(candidates),
                     chosen=chosen,
                     missing_core=missing_core(chosen, owned) if chosen else [],
-                    prompt_tokens=usage.get("promptTokenCount"),
-                    output_tokens=usage.get("candidatesTokenCount"),
-                    total_tokens=usage.get("totalTokenCount"),
+                    prompt_tokens=usage.get("prompt_tokens"),
+                    output_tokens=usage.get("completion_tokens"),
+                    total_tokens=usage.get("total_tokens"),
                 )
                 records.append(record)
                 raw_file.write(json.dumps(record, ensure_ascii=False) + "\n")
@@ -272,7 +260,7 @@ def write_grading_sheet(path: Path, args, records: list[dict]) -> None:
     lines = [
         f"# 골든셋 채점 시트 — {args.arm}",
         "",
-        f"실행: {datetime.now():%Y-%m-%d %H:%M} · 모델 `{args.model}` · temperature {TEMPERATURE} · "
+        f"실행: {datetime.now():%Y-%m-%d %H:%M} · 모델 `{args.model}` · reasoning_effort=none · "
         f"시나리오당 {args.repeats}회",
         "",
         "5축을 **사람이** 채운다(O/X). 모든 축을 통과해야 합격이다 — "
@@ -357,7 +345,7 @@ def main() -> int:
                              "pantry=기본 양념 목록을 넓힌 후속 라운드 안")
     parser.add_argument("--repeats", type=int, default=3, help="시나리오당 반복 횟수 (기본 3)")
     parser.add_argument("--scenarios", help="쉼표로 구분한 부분 실행 (예: S4,S11)")
-    parser.add_argument("--model", default=os.environ.get("SPRING_AI_GEMINI_MODEL", DEFAULT_MODEL))
+    parser.add_argument("--model", default=os.environ.get("BARO_EVAL_CHAT_MODEL", DEFAULT_MODEL))
     parser.add_argument("--delay", type=float, default=DEFAULT_DELAY_SEC,
                         help="호출 간 대기 초 (기본 4 — 무료 등급 분당 제한 회피)")
     parser.add_argument("--out", default=str(DEFAULT_OUT))

@@ -74,23 +74,6 @@ spring:
     # producer 설정은 여기 두지 않는다 — 발행하는 곳마다 전용 팩토리(KafkaProducerConfig·
     # KafkaDeadLetterConfig)가 직렬화기와 확인 정책을 직접 정하므로 이 자리의 값은 읽히지 않는다.
 
-  # Spring AI 설정 (Google Gemini — 근거: docs/decisions/003-gemini-migration.md)
-  # 타임아웃·재시도는 spring.ai.retry.*가 아니라 LlmClientConfig가 Gemini SDK 클라이언트에 직접 건다.
-  # spring.ai.retry.*는 SDK가 던지는 429·5xx 예외에 반응하지 않는 죽은 설정이라 두지 않는다.
-  ai:
-    google:
-      genai:
-        api-key: ${BARO_AI_GEMINI_KEY:}
-        chat:
-          options:
-            # gemini-2.5-flash-lite는 신규 발급 키로 404가 난다("no longer available to new users",
-            # 2026-09-06 실측). 구글이 지목한 후속 모델이고, 골든셋 측정도 이 모델로 했다
-            # (docs/audits/cart-recipe/002-goldenset-before-after.md). latest 별칭 대신 버전을 고정해
-            # 다음 라운드에서 같은 조건으로 다시 잴 수 있게 한다.
-            model: ${SPRING_AI_GEMINI_MODEL:gemini-3.5-flash-lite}
-            # 레시피 후보 생성용 기본값. 결정적 추출이 필요한 호출은 호출부에서 0으로 덮어쓴다
-            temperature: 0.7
-
 # 로깅 설정
 logging:
   level:

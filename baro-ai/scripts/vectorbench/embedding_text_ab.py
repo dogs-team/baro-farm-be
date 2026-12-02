@@ -18,7 +18,7 @@
 
 둘 중 하나라도 어긋나면 기각한다.
 
-사용: eval "$(grep -m1 '^export BARO_AI_GEMINI_KEY' ~/.zshrc)" && python3 embedding_text_ab.py
+사용: python3 embedding_text_ab.py
 """
 
 import argparse
@@ -29,48 +29,28 @@ import re
 import statistics
 import time
 
-from common import GEMINI_URL, cosine, gemini_key, http, save_raw
+from common import EMBED_MODEL, cosine, embed_request, openai_key, save_raw
 
 # 운영과 같은 차원(application.yml `dimensions: 768`). 1536으로 재면 운영과 다른 조건이 된다.
 DIMS = 768
 CATALOG = os.path.join(os.path.dirname(__file__), "..", "localstub", "seeded-products.json")
 
-# 분당 한도에 걸렸을 때 기다리는 시간. 창이 1분이라 넉넉히 잡는다.
-RATE_LIMIT_WAIT = 70
-
-
-# 상품 ID·상품명·카테고리가 포함된 실험 표본을 읽는다.
 def load_catalog():
     with open(CATALOG, encoding="utf-8") as f:
         return json.load(f)
 
 
 def embed_all(key, texts, pace, batch=5):
-    """묶음으로 임베딩한다. 운영 색인 경로와 같은 batchEmbedContents를 쓴다.
-
-    무료 등급은 **분당** 한도가 있어(2026-09-09 실측: 110건을 1분 안에 보내면 429) 429를 만나면
-    기다렸다가 같은 묶음을 다시 보낸다. 한도에 걸린 것은 실패가 아니라 속도 문제라서, 그때마다
-    측정을 처음부터 다시 하는 것은 낭비다.
-    """
+    """동일한 모델로 두 입력 표현을 비교한다."""
     out = {}
     i = 0
     while i < len(texts):
         chunk = texts[i:i + batch]
-        body = {"requests": [
-            {"model": "models/gemini-embedding-001",
-             "content": {"parts": [{"text": t}]},
-             "outputDimensionality": DIMS}
-            for t in chunk]}
-        status, resp, _, _ = http("POST", f"{GEMINI_URL}:batchEmbedContents", body,
-                                  headers={"x-goog-api-key": key})
-        if status == 429:
-            print(f"  분당 한도에 걸려 {RATE_LIMIT_WAIT}초 기다립니다 ({i}/{len(texts)})")
-            time.sleep(RATE_LIMIT_WAIT)
-            continue
+        status, vectors, _, _ = embed_request(key, chunk)
         if status != 200:
-            raise SystemExit(f"임베딩 실패 status={status} body={str(resp)[:300]}")
-        for t, e in zip(chunk, resp["embeddings"]):
-            out[t] = e["values"]
+            raise SystemExit(f"임베딩 실패 status={status}")
+        for t, vector in zip(chunk, vectors):
+            out[t] = vector
         i += batch
         print(f"  {min(i, len(texts))}/{len(texts)}")
         time.sleep(pace)
@@ -132,7 +112,7 @@ def main():
     ap.add_argument("--out", default="../../docs/audits/vector-similarity/vectorbench")
     args = ap.parse_args()
 
-    key = gemini_key()
+    key = openai_key()
     products = load_catalog()
     print(f"상품 {len(products)}개 · 카테고리 {len({p['categoryName'] for p in products})}개")
 
@@ -169,7 +149,7 @@ def main():
     print(f"\n판정: {verdict}")
 
     save_raw("embedding-text-ab", {
-        "dims": DIMS, "products": len(products),
+        "model": EMBED_MODEL, "dims": DIMS, "products": len(products),
         "name": base, "name+category": cand,
         "top5_churn": churn, "gain": gain, "spread_ratio": spread_ratio, "verdict": verdict,
     }, os.path.join(os.path.dirname(__file__), args.out))

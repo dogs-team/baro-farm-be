@@ -16,7 +16,7 @@ import argparse, json, os, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import prompts
-from run_goldenset import call_gemini, DEFAULT_MODEL, normalize
+from run_goldenset import call_openai, DEFAULT_MODEL, extract_candidates, normalize
 
 # 과일이 보유 재료로 들어오는 조합. 제외를 풀면 실제로 생길 장바구니를 상정했다.
 FRUIT = [
@@ -47,14 +47,6 @@ CONTROL = [
 ]
 
 
-def parse(resp):
-    """Gemini 응답에서 후보 목록을 꺼낸다."""
-    try:
-        return json.loads(resp["candidates"][0]["content"]["parts"][0]["text"]).get("candidates", [])
-    except Exception:
-        return []
-
-
 def evaluate(owned, draft):
     """CandidateRecipePlan.from과 같은 규칙으로 사용·부족 재료를 계산한다."""
     core = [c.strip() for c in (draft.get("recipeIngredientsCore") or []) if c and c.strip()]
@@ -74,13 +66,13 @@ def main():
                     choices=["fruit", "control"], help="쓸 시나리오 묶음")
     ap.add_argument("--repeats", type=int, default=3)
     ap.add_argument("--delay", type=float, default=4.0)
-    ap.add_argument("--model", default=os.environ.get("SPRING_AI_GEMINI_MODEL", DEFAULT_MODEL))
+    ap.add_argument("--model", default=os.environ.get("BARO_EVAL_CHAT_MODEL", DEFAULT_MODEL))
     ap.add_argument("--out", default="../../docs/audits/cart-recipe/goldenset")
     a = ap.parse_args()
 
-    key = os.environ.get("BARO_AI_GEMINI_KEY", "").strip()
+    key = os.environ.get("OPENAI_API_KEY", "").strip()
     if not key:
-        sys.exit("BARO_AI_GEMINI_KEY 환경변수가 비어 있습니다.")
+        sys.exit("OPENAI_API_KEY 환경변수가 비어 있습니다.")
 
     available = {"fruit": ("과일 포함", FRUIT), "control": ("과일 없음(대조군)", CONTROL)}
     groups = [available[g] for g in a.groups]
@@ -93,7 +85,7 @@ def main():
             for sid, owned, intent in scenarios:
                 for run in range(1, a.repeats + 1):
                     done += 1
-                    drafts = parse(call_gemini(key, a.model, prompts.build_prompt(arm, owned), schema))
+                    drafts = extract_candidates(call_openai(key, a.model, prompts.build_prompt(arm, owned), schema))
                     got = [d for d in drafts if d and (d.get("recipeName") or "").strip()]
                     # before 팔은 후보를 3개 낸다. 지표는 서버가 실제로 고르는 첫 후보로만 계산한다.
                     ev = evaluate(owned, got[0]) if got else None

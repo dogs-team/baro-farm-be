@@ -2,7 +2,7 @@
 
 > 상태: 확정 (2026-09-04)
 
-당시 Gemini를 선택한 결정 기록이다. 현재 상품 임베딩과 레시피 호출은 OpenAI를 사용하고, 리뷰 요약은 Gemini를 사용한다. [현재 모델과 인덱스](../specs/cross-cutting/openai-dev-integration.md)
+당시 Gemini를 선택한 결정 기록이다. 2026-12-06 기준 상품 임베딩·레시피 호출·리뷰 요약은 모두 OpenAI를 사용한다. [현재 모델과 인덱스](../specs/cross-cutting/openai-dev-integration.md)
 
 ## 맥락
 

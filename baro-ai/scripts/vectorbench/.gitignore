@@ -1,2 +1,3 @@
 embeddings-cache.json
 __pycache__/
+embeddings-text-embedding-3-small-768.json

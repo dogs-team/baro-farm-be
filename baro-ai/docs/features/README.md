@@ -13,7 +13,7 @@
 
 ## 로컬에서 OpenAI 사용
 
-레시피와 재료 해석에는 OpenAI 채팅 모델을 사용한다. 모든 실행 환경에서 상품명은 OpenAI 768차원 벡터로 변환하며 검색과 추천은 `product`를 읽는다. 리뷰 요약은 Gemini를 사용한다.
+레시피와 재료 해석에는 OpenAI 채팅 모델을 사용한다. 모든 실행 환경에서 상품명은 OpenAI 768차원 벡터로 변환하며 검색과 추천은 `product`를 읽는다. 리뷰 요약은 OpenAI 배치 클라이언트를 사용한다.
 
 `OPENAI_API_KEY`를 실행 환경에 주입한다. 로컬 Docker는 도매 카탈로그가 있는 Elasticsearch의 `product`를 읽는다. [OpenAI 연동과 색인 전환](../specs/cross-cutting/openai-dev-integration.md)
 

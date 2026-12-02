@@ -1,16 +1,15 @@
 """M-2 — Max-Min 다양화를 켰을 때와 껐을 때의 추천 결과 차이를 숫자로 잰다.
 
-현실적인 상품명(카테고리별)을 Gemini `gemini-embedding-001`(1536차원)로 임베딩해 로컬 파일에 캐시하고,
+현실적인 상품명(카테고리별)을 OpenAI `text-embedding-3-small`(768차원)로 임베딩해 로컬 파일에 캐시하고,
 기준 상품마다 두 팔을 비교한다:
   OFF — 코사인 유사도 상위 k 그대로 (다양화 없음)
   ON  — 후보 k×multiplier(상한 cap) → Java `MaxMinDiversityService.selectDiverse`와 같은 절차 → 유사도순 재정렬
 지표: (1) 선택된 k개의 평균 상호 코사인 거리 (2) 같은 카테고리 쌍 비율 (3) 기준 상품과의 평균 유사도(대가).
 Java 구현과 같은 답을 내는지는 `--selfcheck`가 `MaxMinDiversityServiceTest`와 같은 3차원 예제로 확인한다.
 
-Gemini 무료 티어는 분당 요청 한도가 빠듯하다(2026-09-06 실측: 단건 13회 뒤 429). 배치 10개씩, 호출 사이 `--pace`초 쉰다.
-임베딩은 `embeddings-cache.json`에 저장되어 두 번째 실행부터는 API를 부르지 않는다.
+임베딩은 `embeddings-text-embedding-3-small-768.json`에 저장되어 두 번째 실행부터는 API를 부르지 않는다.
 
-사용: eval "$(grep -m1 '^export BARO_AI_GEMINI_KEY' ~/.zshrc)" && python3 diversity.py [--k 5 10] [--multiplier 2 3 5] [--pace 6]
+사용: python3 diversity.py [--k 5 10] [--multiplier 2 3 5] [--pace 6]
 """
 
 import argparse
@@ -19,7 +18,7 @@ import math
 import os
 import time
 
-from common import GEMINI_URL, cosine, gemini_key, http, save_raw, seeded
+from common import EMBED_DIMS, EMBED_MODEL, cosine, embed_request, openai_key, save_raw, seeded
 
 # 카테고리 코드는 scripts/init-db/02-init-categories.sql의 하위 카테고리를 따랐다. 상품명은 벤치마크용으로 지어냈다.
 CATALOG = {
@@ -57,7 +56,7 @@ CATALOG = {
                              "국산 산양유 500ml", "국산 치즈 스트링 100g", "국산 발효유 750ml"],
 }
 
-CACHE = os.path.join(os.path.dirname(__file__), "embeddings-cache.json")
+CACHE = os.path.join(os.path.dirname(__file__), "embeddings-text-embedding-3-small-768.json")
 
 
 # ---- Java MaxMinDiversityService.selectDiverse 를 그대로 옮긴 것 ----
@@ -130,20 +129,17 @@ def embed_missing(names, pace, batch=10):
     todo = [n for n in names if n not in cache]
     if not todo:
         return cache
-    key = gemini_key()
+    key = openai_key()
     print(f"embedding {len(todo)} names in batches of {batch} (pace {pace}s)")
     for start in range(0, len(todo), batch):
         chunk = todo[start:start + batch]
-        body = {"requests": [
-            {"model": "models/gemini-embedding-001", "content": {"parts": [{"text": t}]}, "outputDimensionality": 1536}
-            for t in chunk]}
-        status, resp, _, _ = http("POST", f"{GEMINI_URL}:batchEmbedContents", body, headers={"x-goog-api-key": key})
+        status, vectors, _, _ = embed_request(key, chunk)
         if status != 200:
             with open(CACHE, "w") as f:
                 json.dump(cache, f)
-            raise SystemExit(f"Gemini {status}: {str(resp)[:200]} — 캐시 {len(cache)}건 저장, 나중에 다시 실행하면 이어서 한다")
-        for t, e in zip(chunk, resp["embeddings"]):
-            cache[t] = e["values"]
+            raise SystemExit(f"OpenAI {status}:  — 캐시 {len(cache)}건 저장, 나중에 다시 실행하면 이어서 한다")
+        for t, vector in zip(chunk, vectors):
+            cache[t] = vector
         with open(CACHE, "w") as f:
             json.dump(cache, f)
         print(f"  {min(start + batch, len(todo))}/{len(todo)}", flush=True)
@@ -204,7 +200,7 @@ def main():
 
     rng = seeded()
     query_idx = rng.sample(range(len(products)), min(args.queries, len(products)))
-    result = {"products": len(products), "categories": len(CATALOG), "queries": len(query_idx), "runs": []}
+    result = {"model": EMBED_MODEL, "dimensions": EMBED_DIMS, "products": len(products), "categories": len(CATALOG), "queries": len(query_idx), "runs": []}
 
     for k in args.k:
         for mult in [None] + args.multiplier:
