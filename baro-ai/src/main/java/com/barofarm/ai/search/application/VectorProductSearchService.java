@@ -82,6 +82,21 @@ public class VectorProductSearchService {
         int candidateSize,
         List<UUID> excludeProductIds
     ) {
+        return searchByVector(queryVector, candidateSize, excludeProductIds, null);
+    }
+
+    /** 상품 상세의 후보를 기준 상품과 같은 하위 카테고리 안에서만 찾는다. */
+    public List<ProductDocument> findSimilarProductsInSameCategory(ProductDocument source, int topK) {
+        String categoryCode = source.getProductCategoryCode();
+        if (categoryCode == null || categoryCode.isBlank()) {
+            return List.of();
+        }
+        return searchByVector(source.getVector(), topK, List.of(source.getProductId()), categoryCode);
+    }
+
+    private List<ProductDocument> searchByVector(
+        float[] queryVector, int candidateSize, List<UUID> excludeProductIds, String categoryCode
+    ) {
         // 1. 요청 후보 수 유효성 검증
         // 0 이하의 크기가 전달된 경우 즉시 빈 목록을 반환하여 불필요한 ES 네트워크 I/O를 방지합니다.
         if (candidateSize <= 0) {
@@ -91,7 +106,7 @@ public class VectorProductSearchService {
         try {
             // 2. Elasticsearch script_score 네이티브 쿼리 생성
             // 제외 상품 필터, 판매 상태 필터, vector 존재 필터와 함께 코사인 유사도 Painless 스크립트를 조립합니다.
-            NativeQuery query = buildVectorSearchQuery(queryVector, excludeProductIds, candidateSize);
+            NativeQuery query = buildVectorSearchQuery(queryVector, excludeProductIds, candidateSize, categoryCode);
 
             // 3. Elasticsearch 쿼리 실행 및 SearchHits 수신
             SearchHits<ProductDocument> hits =
@@ -129,7 +144,8 @@ public class VectorProductSearchService {
     private NativeQuery buildVectorSearchQuery(
         float[] queryVector,
         List<UUID> excludeProductIds,
-        int fetchSize
+        int fetchSize,
+        String categoryCode
     ) {
         // float[] 배열을 Elasticsearch Painless 스크립트 파라미터 규격(List<Double>)으로 변환
         Map<String, JsonData> scriptParams = Map.of(
@@ -141,7 +157,7 @@ public class VectorProductSearchService {
                 .scriptScore(ss -> ss
                     // 1차 필터링: 제외 상품 및 판매 상태, 벡터 존재 여부 확인
                     .query(q2 -> q2
-                        .bool(b -> buildBoolQuery(b, excludeProductIds))
+                        .bool(b -> buildBoolQuery(b, excludeProductIds, categoryCode))
                     )
                     // 2차 점수 계산: 코사인 유사도 계산식 (최종 점수 = cosineSimilarity + 1.0)
                     .script(s -> s
@@ -162,7 +178,11 @@ public class VectorProductSearchService {
     /**
      * 벡터 검색 시 제외할 상품 및 유효한 판매 상태, 벡터 필드 존재 여부를 확인하는 BoolQuery를 구성합니다.
      */
-    private BoolQuery.Builder buildBoolQuery(BoolQuery.Builder b, List<UUID> excludeProductIds) {
+    private BoolQuery.Builder buildBoolQuery(BoolQuery.Builder b, List<UUID> excludeProductIds, String categoryCode) {
+        if (categoryCode != null) {
+            b.filter(f -> f.term(t -> t.field("productCategoryCode").value(categoryCode)));
+        }
+
         // [제외 대상 상품 필터 (mustNot)]
         // 기준 상품 자신이나 이미 구매/담은 상품 ID를 쿼리 레벨에서 제외합니다.
         if (excludeProductIds != null && !excludeProductIds.isEmpty()) {

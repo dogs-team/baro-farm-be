@@ -139,7 +139,7 @@ public class RecommendationController {
      * @return 유사 상품 추천 응답 DTO 목록
      */
     @Operation(summary = "특정 상품과 유사한 상품 추천",
-        description = "상품 상세 페이지 등에서 사용. 상품의 임베딩 벡터를 기반으로 유사도가 높은 다른 상품들을 추천"
+        description = "같은 하위 카테고리의 판매 가능 상품을 벡터 유사도순으로 최대 topK개 반환합니다. 후보가 적으면 있는 만큼 반환합니다."
     )
     @GetMapping("/similar/{productId}")
     public ResponseDto<List<ProductSummaryResponse>> getSimilarProducts(

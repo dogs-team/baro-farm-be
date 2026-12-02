@@ -16,7 +16,7 @@ import org.springframework.stereotype.Service;
  * [주요 동작 원리]
  * 1. 기준 상품 문서(ProductDocument)를 Elasticsearch에서 조회하여 사전 계산된 768차원 임베딩 벡터를 추출합니다.
  * 2. 기준 상품 본인은 추천 목록에 다시 나오지 않도록 제외 목록(excludeProductIds)에 포함합니다.
- * 3. 판매 가능한 후보를 상품명 벡터의 코사인 유사도 순서로 반환합니다.
+ * 3. 같은 하위 카테고리의 판매 가능한 후보를 상품명 벡터의 코사인 유사도 순서로 반환합니다.
  */
 @Slf4j
 @Service
@@ -37,7 +37,7 @@ public class SimilarProductRecommendService {
      *
      * @param productId 기준이 되는 상품의 고유 UUID
      * @param topK      추천받을 상품 최대 개수
-     * @return 유사 상품 추천 응답 DTO 목록 (기준 상품 미존재 또는 벡터 미생성 시 빈 리스트)
+     * @return 유사 상품 추천 응답 DTO 목록 (기준 상품·벡터·하위 카테고리 코드 누락 시 빈 리스트)
      */
     public List<ProductSummaryResponse> recommendSimilarProducts(UUID productId, int topK) {
         // 1. 요청 파라미터 검증
@@ -67,7 +67,7 @@ public class SimilarProductRecommendService {
 
         // 4. 기준 상품을 제외하고 가까운 후보를 유사도순으로 조회해 상품 카드로 반환한다.
         List<ProductSummaryResponse> results = vectorProductSearchService
-            .findSimilarProductDocumentsByVector(product.getVector(), topK, List.of(productId))
+            .findSimilarProductsInSameCategory(product, topK)
             .stream()
             .map(ProductSummaryResponse::from)
             .toList();

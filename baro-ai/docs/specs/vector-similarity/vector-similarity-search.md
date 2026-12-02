@@ -1,8 +1,8 @@
 # 임베딩 유사도 검색
 
-상품명을 벡터로 만들어 Elasticsearch에 저장하고 코사인 유사도로 판매 가능한 상품을 찾는다. 상품 상세는 기준 상품에 가까운 순서대로 반환한다. [개인화 추천](../taste-vector/taste-vector-pipeline.md)은 같은 검색을 사용하고 취향 벡터로 찾은 후보에서 카테고리 쏠림을 줄인다.
+상품명을 벡터로 만들어 Elasticsearch에 저장하고 코사인 유사도로 판매 가능한 상품을 찾는다. 상품 상세는 기준 상품과 같은 하위 카테고리 안에서 가까운 순서대로 반환한다. [개인화 추천](../taste-vector/taste-vector-pipeline.md)은 같은 검색을 사용하고 취향 벡터로 찾은 후보에서 카테고리 쏠림을 줄인다.
 
-> 상태: Implemented (2026-11-30 상품 상세 추천 1차)
+> 상태: Implemented (2026-12-06 상품 상세의 하위 카테고리 제한)
 > MVP: In scope
 > 관련 BR: N/A
 
@@ -38,7 +38,7 @@
 |------|--------|--------|------|
 | 1. 상품 벡터 생성 | `ProductIndexService.indexProducts` → `ProductEmbeddingService.embedProducts` | 상품 묶음당 임베딩 요청 1회. 묶음 크기는 호출 경로가 정한다 — Kafka 이벤트는 poll당 최대 5건, 재색인 API는 한 페이지(최대 100건). 묶음 호출이 실패하면 상품별로 폴백하고, 그래도 실패하면 벡터 `null`로 색인 계속 | [`ProductIndexService.java`](../../../src/main/java/com/barofarm/ai/search/application/ProductIndexService.java), [`ProductEmbeddingService.java`](../../../src/main/java/com/barofarm/ai/embedding/application/ProductEmbeddingService.java) |
 | 2. 기준 벡터 확보 | `SimilarProductRecommendService` / `PersonalizedRecommendService` | 유사 상품은 기준 상품 문서의 벡터, 개인화는 프로필 벡터. 두 경로는 같은 벡터 검색 서비스를 사용한다 | 각 서비스 |
-| 3. 벡터 검색 | `VectorProductSearchService.findSimilarProductDocumentsByVector` | `script_score` + `cosineSimilarity(params.query_vector,'vector') + 1.0`, 상태·`exists(vector)` 필터, `mustNot ids`(자기 자신 또는 경험 상품). **응답에서 벡터는 제외한다**(`_source` 필터). 2026-09-09에 고르기가 카테고리 상한으로 바뀌면서 앱이 후보 벡터를 볼 이유가 없어졌다 | [`VectorProductSearchService.java`](../../../src/main/java/com/barofarm/ai/search/application/VectorProductSearchService.java) |
+| 3. 벡터 검색 | `VectorProductSearchService` | `script_score` + `cosineSimilarity(params.query_vector,'vector') + 1.0`, 상태·`exists(vector)` 필터, `mustNot ids`(자기 자신 또는 경험 상품). **응답에서 벡터는 제외한다**(`_source` 필터). 2026-09-09에 고르기가 카테고리 상한으로 바뀌면서 앱이 후보 벡터를 볼 이유가 없어졌다 | [`VectorProductSearchService.java`](../../../src/main/java/com/barofarm/ai/search/application/VectorProductSearchService.java) |
 | 4. 개인화 후보 선택 | `VectorRecommendPipeline.selectWithCategorySpread` | 유사도 순으로 훑으며 카테고리당 2개까지 담고, 모자라면 남은 후보로 채운다. 후보는 이미 ES가 유사도 순으로 정렬해 주므로 다시 정렬하지 않는다 | [`VectorRecommendPipeline.java`](../../../src/main/java/com/barofarm/ai/recommend/application/VectorRecommendPipeline.java) |
 | 5. 응답 | 컨트롤러 | `ResponseDto<ProductSummaryResponse[]>` — 검색 API와 같은 envelope(2026-09-05 통일) | `RecommendationController` |
 
@@ -46,7 +46,7 @@
 
 | Method | Path | 인증 | 설명 |
 |--------|------|------|------|
-| GET | `/api/v1/recommendations/similar/{productId}` | 없음 | `topK` 기본 3, 허용 1~50. 기준 상품이 없거나 벡터가 없으면 빈 배열 |
+| GET | `/api/v1/recommendations/similar/{productId}` | 없음 | `topK` 기본 3, 허용 1~50. 기준 상품·벡터·하위 카테고리 코드 중 하나라도 없으면 빈 배열 |
 
 개인화 추천 API는 [`taste-vector`](../taste-vector/taste-vector-pipeline.md)에 있다.
 
@@ -83,30 +83,30 @@
 | 유사도 점수 | `cosine + 1.0`(0~2 범위) | `VectorProductSearchService` |
 | 상태 필터 | `ON_SALE`·`DISCOUNTED` | 동일 |
 | 제외 상품 | 유사 상품: 자기 자신 1개. 개인화: 경험 상품 목록 | `mustNot ids` |
-| 카테고리 일치 보너스 | **없다.** 두 추천 경로 모두 순수 코사인만 쓴다(2026-09-05 삭제 — 최종 정렬에 반영되지 않아 후보 선정에만 영향을 주던 값이고, 상품 벡터는 원상품명만 임베딩하며 카테고리 코드는 개인화 후보 선택에 따로 쓴다) | — |
+| 카테고리 일치 보너스 | **없다.** 두 추천 경로 모두 순수 코사인만 쓴다(2026-09-05 삭제 — 최종 정렬에 반영되지 않아 후보 선정에만 영향을 주던 값이고, 상품 벡터는 원상품명만 임베딩하며 카테고리 코드는 상세의 후보 제한과 개인화의 쏠림 방지에 쓴다) | — |
 | 개인화 쏠림 방지 | 유사도 순서를 그대로 두고 **같은 카테고리를 최대 2개**까지만 담는다. 그래도 `topK`가 안 차면 상한을 풀어 남은 후보로 채운다 — 상한은 쏠림을 막자는 것이지 결과 수를 줄이자는 것이 아니다 | `selectWithCategorySpread`, `MAX_PER_CATEGORY = 2` |
-| 상세 최종 순서 | ES가 반환한 유사도 순서대로 응답한다. 같은 카테고리의 개수 제한은 없다. | `SimilarProductRecommendService` |
+| 상세 최종 순서 | 기준 상품과 하위 카테고리 코드가 같은 후보만 유사도순으로 최대 `topK`개 반환한다. 후보가 적으면 있는 만큼 반환한다. | `SimilarProductRecommendService` |
 | 벡터 없는 상품 | ES 쿼리의 `exists` 필터로 후보에서 제외한다. 임베딩 실패로 벡터가 없는 상품은 재색인 전까지 추천에 나오지 않는다 | `buildBoolQuery` |
 | 상품 이벤트 순서 | `product-events`는 키 없이 발행되어 같은 상품의 생성·수정 순서가 보장되지 않는다 | `baro-shopping/.../ProductEventProducer.java:26` |
 
 ## 상품 상세 추천 1차
 
-상세 화면은 상품명 벡터로 같은 용도의 구매 대안을 찾는다. 동점이면 검색 엔진이 반환한 순서를 따른다. 요청 수를 줄여도 정확 코사인 검색은 필터를 통과한 문서의 점수를 계산한다. [상세 추천 서비스](../../../src/main/java/com/barofarm/ai/recommend/application/SimilarProductRecommendService.java)
+상세 화면은 같은 하위 카테고리의 판매 가능 상품에서 상품명 벡터로 구매 대안을 찾는다. 동점이면 검색 엔진이 반환한 순서를 따른다. 요청 수를 줄여도 정확 코사인 검색은 필터를 통과한 문서의 점수를 계산한다. [상세 추천 서비스](../../../src/main/java/com/barofarm/ai/recommend/application/SimilarProductRecommendService.java)
 
 원본 등록 행은 보관한다. 추천 목록은 판매 가능한 행 중 판매명이 정확히 같은 상품을 하나로 묶어 가장 최근 등록 행을 사용한다. 등록일도 같으면 원본에서 먼저 나온 행을 쓴다. 상품 ID·가격·포장 단위는 모두 이 행을 따른다. 새 원본에서 대표 행이 달라지면 ID도 바뀔 수 있다. [카탈로그 적재기](../../../scripts/cartrecipe/prepare_catalog.py) · [판매 대상과 최종 분류](../../product/catalog-categories.md)
 
-2026-11-30 판매 상품 21,261개 중 벡터가 있던 991개로 기존 카테고리 제한과 새 순서를 비교했다. 상위 세 상품이 그대로인 기준 상품은 795개, 세 번째 상품이 달라진 경우는 196개였다. 측정한 값은 추천 순서의 변화다. 구매 대안으로 더 적합한지는 전체 목록을 대상으로 한 [후속 평가](recommendation-evaluation.md)에서 검토한다.
+2026-11-30 판매 상품 21,261개 중 벡터가 있던 991개로 기존 카테고리 제한과 새 순서를 비교했다. 상위 세 상품이 그대로인 기준 상품은 795개, 세 번째 상품이 달라진 경우는 196개였다. 측정한 값은 추천 순서의 변화다. 2026-12-06에는 실제 카탈로그에서 하위 카테고리 조건만 바꾼 [후속 평가](../../audits/vector-similarity/004-category-filter.md)를 수행했다.
 
 ## 검증 시나리오
 
 ### 정상
 
-- [x] 기준 상품 벡터가 있으면 사용 가능한 후보에서 최대 `topK`개를 반환한다. 같은 카테고리의 상품이 연속해도 검색 순서를 보존한다.
+- [x] 기준 상품 벡터가 있으면 같은 하위 카테고리의 판매 가능한 후보에서 최대 `topK`개를 반환한다. 같은 카테고리의 상품이 연속해도 검색 순서를 보존한다.
 - [x] 상위 세 상품이 모두 사과이면 홍로·부사·감홍이 순서대로 나온다. 1개와 3개 요청에서 실제 검색 크기도 각각 1과 3이다. 후보가 부족하면 있는 만큼 반환한다. [Elasticsearch 통합 테스트](../../../src/test/java/com/barofarm/ai/search/application/ProductIndexAndSearchIntegrationTest.java)
 
 ### 엣지 · 실패
 
-- [x] 기준 상품 없음 / 벡터 없음 → 빈 배열
+- [x] 기준 상품 없음 / 벡터 없음 / 하위 카테고리 코드 누락·공백 → 빈 배열
 - [x] `topK ≤ 0` 또는 `topK > 50` → 400 `INVALID_TOP_K` (2026-09-05 신설, 2026-09-07에 50 → 33, 2026-09-09에 다시 50)
 - [x] ES 예외 → **503 `SEARCH_UNAVAILABLE`** + ERROR 로그 + `search.query.failures` 증가 (2026-09-08 변경, 그전에는 빈 배열)
 
@@ -152,6 +152,7 @@
 
 | 날짜 | 변경 |
 |------|------|
+| 2026-12-06 | 상품 상세에서 같은 하위 카테고리 코드의 후보만 검색한다. 후보가 적으면 응답도 짧아진다. |
 | 2026-11-30 | 상품 상세의 카테고리 제한을 해제하고 요청 개수를 후보 조회에 직접 전달한다. |
 | 2026-09-09 | 다양화를 Greedy Max-Min에서 **카테고리 상한(같은 카테고리 최대 2개)**으로 교체 — 옛 방식은 첫 항목 이후 기준 벡터를 보지 않아 "가장 덜 유사한 조합"을 돌려주고 있었다. 후보 응답에서 벡터를 빼고(문서당 약 10KB) `topK` 상한을 33 → 50으로 올렸다 |
 | 2026-09-08 | 벡터 후보 조회 실패를 빈 목록이 아니라 `SEARCH_UNAVAILABLE`(503)로 알리도록 변경 — 장애와 "추천할 것 없음"이 같은 응답이던 문제. 사용자 벡터는 저장되지 않고 요청 시 계산된 값을 받는다 |

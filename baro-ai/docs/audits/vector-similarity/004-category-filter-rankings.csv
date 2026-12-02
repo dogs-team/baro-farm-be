@@ -1,0 +1,722 @@
+source_id,source_name,source_code,source_leaf,sample,arm,rank,candidate_id,candidate_name,candidate_leaf,score,grade
+01492d99-e5ac-5bf9-b72c-ff713cb2a96b,[택배발송]곶감500g,SHOP_77F1227EDF1450EF91989A4A7E2F8CB4,곶감·건과일,uniform,baseline,1,d2fa6b33-d41a-508d-945a-1929df44d697,[택배발송]곶감1kg,곶감·건과일,1.9307871,N
+01492d99-e5ac-5bf9-b72c-ff713cb2a96b,[택배발송]곶감500g,SHOP_77F1227EDF1450EF91989A4A7E2F8CB4,곶감·건과일,uniform,baseline,2,5a9d3fa8-d2f8-5ca9-a269-b976a5a522a3,[택배발송]곶감5kg,곶감·건과일,1.9168354,N
+01492d99-e5ac-5bf9-b72c-ff713cb2a96b,[택배발송]곶감500g,SHOP_77F1227EDF1450EF91989A4A7E2F8CB4,곶감·건과일,uniform,baseline,3,334a9094-0316-5022-868f-bdd3c35f9bc6,[택배발송]곶감2kg,곶감·건과일,1.9164592,N
+01492d99-e5ac-5bf9-b72c-ff713cb2a96b,[택배발송]곶감500g,SHOP_77F1227EDF1450EF91989A4A7E2F8CB4,곶감·건과일,uniform,same_leaf,1,d2fa6b33-d41a-508d-945a-1929df44d697,[택배발송]곶감1kg,곶감·건과일,1.9307871,N
+01492d99-e5ac-5bf9-b72c-ff713cb2a96b,[택배발송]곶감500g,SHOP_77F1227EDF1450EF91989A4A7E2F8CB4,곶감·건과일,uniform,same_leaf,2,5a9d3fa8-d2f8-5ca9-a269-b976a5a522a3,[택배발송]곶감5kg,곶감·건과일,1.9168354,N
+01492d99-e5ac-5bf9-b72c-ff713cb2a96b,[택배발송]곶감500g,SHOP_77F1227EDF1450EF91989A4A7E2F8CB4,곶감·건과일,uniform,same_leaf,3,334a9094-0316-5022-868f-bdd3c35f9bc6,[택배발송]곶감2kg,곶감·건과일,1.9164592,N
+041b43eb-2948-5399-87b7-01bf46aa9f9b,26년 햇감자 중 3kg 상자,SHOP_47F6583120B35A9A9EDDB850731EAF4E,감자·고구마,shelves,baseline,1,23aaea60-6a6f-5cda-a2b4-ff7e68f96f13,26년 햇감자 특 3kg 상자,감자·고구마,1.9875073,N
+041b43eb-2948-5399-87b7-01bf46aa9f9b,26년 햇감자 중 3kg 상자,SHOP_47F6583120B35A9A9EDDB850731EAF4E,감자·고구마,shelves,baseline,2,b30033b4-ba9b-5f00-9f58-53d461229b8b,26년 햇감자 대 3kg 상자,감자·고구마,1.9773664,N
+041b43eb-2948-5399-87b7-01bf46aa9f9b,26년 햇감자 중 3kg 상자,SHOP_47F6583120B35A9A9EDDB850731EAF4E,감자·고구마,shelves,baseline,3,e1d876ab-0590-5e55-97e9-42f103cc7dce,26년 햇감자 중 2kg 상자,감자·고구마,1.9720912,N
+041b43eb-2948-5399-87b7-01bf46aa9f9b,26년 햇감자 중 3kg 상자,SHOP_47F6583120B35A9A9EDDB850731EAF4E,감자·고구마,shelves,same_leaf,1,23aaea60-6a6f-5cda-a2b4-ff7e68f96f13,26년 햇감자 특 3kg 상자,감자·고구마,1.9875073,N
+041b43eb-2948-5399-87b7-01bf46aa9f9b,26년 햇감자 중 3kg 상자,SHOP_47F6583120B35A9A9EDDB850731EAF4E,감자·고구마,shelves,same_leaf,2,b30033b4-ba9b-5f00-9f58-53d461229b8b,26년 햇감자 대 3kg 상자,감자·고구마,1.9773664,N
+041b43eb-2948-5399-87b7-01bf46aa9f9b,26년 햇감자 중 3kg 상자,SHOP_47F6583120B35A9A9EDDB850731EAF4E,감자·고구마,shelves,same_leaf,3,e1d876ab-0590-5e55-97e9-42f103cc7dce,26년 햇감자 중 2kg 상자,감자·고구마,1.9720912,N
+05bb38c5-2b38-5b50-9409-85d59894d933,애느타리버섯/애느타리버섯(일반),SHOP_E8D53822309E55BAAB7D377A06DC3198,버섯,shelves,baseline,1,da85a882-d121-570e-bf77-c2216540ffd1,느타리버섯/느타리버섯(일반),버섯,1.8824228,N
+05bb38c5-2b38-5b50-9409-85d59894d933,애느타리버섯/애느타리버섯(일반),SHOP_E8D53822309E55BAAB7D377A06DC3198,버섯,shelves,baseline,2,488535f3-ef41-5149-bf18-ed106191387e,느타리버섯/애느타리,버섯,1.7738824,N
+05bb38c5-2b38-5b50-9409-85d59894d933,애느타리버섯/애느타리버섯(일반),SHOP_E8D53822309E55BAAB7D377A06DC3198,버섯,shelves,baseline,3,c8eb8ce7-e347-5b31-9449-43cf9591f15c,느타리버섯/애느타리(팩),버섯,1.753829,N
+05bb38c5-2b38-5b50-9409-85d59894d933,애느타리버섯/애느타리버섯(일반),SHOP_E8D53822309E55BAAB7D377A06DC3198,버섯,shelves,same_leaf,1,da85a882-d121-570e-bf77-c2216540ffd1,느타리버섯/느타리버섯(일반),버섯,1.8824228,N
+05bb38c5-2b38-5b50-9409-85d59894d933,애느타리버섯/애느타리버섯(일반),SHOP_E8D53822309E55BAAB7D377A06DC3198,버섯,shelves,same_leaf,2,488535f3-ef41-5149-bf18-ed106191387e,느타리버섯/애느타리,버섯,1.7738824,N
+05bb38c5-2b38-5b50-9409-85d59894d933,애느타리버섯/애느타리버섯(일반),SHOP_E8D53822309E55BAAB7D377A06DC3198,버섯,shelves,same_leaf,3,c8eb8ce7-e347-5b31-9449-43cf9591f15c,느타리버섯/애느타리(팩),버섯,1.753829,N
+067da312-645f-548c-a756-755310d21c56,<12월 10일 도착>HACCP 해남참 절임배추20kg,SHOP_19C3261031F654E4BE27808F30481671,절임배추,shelves,baseline,1,6c77360d-18ed-515b-abde-03394a940b93,<12월 20일 도착>HACCP 해남참 절임배추20kg,절임배추,1.9911404,N
+067da312-645f-548c-a756-755310d21c56,<12월 10일 도착>HACCP 해남참 절임배추20kg,SHOP_19C3261031F654E4BE27808F30481671,절임배추,shelves,baseline,2,45c85eaa-94ac-5e64-958d-5befd37bd619,<12월 11일 도착>HACCP 해남참 절임배추20kg,절임배추,1.9905839,N
+067da312-645f-548c-a756-755310d21c56,<12월 10일 도착>HACCP 해남참 절임배추20kg,SHOP_19C3261031F654E4BE27808F30481671,절임배추,shelves,baseline,3,ed90411a-05cf-55ae-989b-bb3c59890e44,<12월 12일 도착>HACCP 해남참 절임배추20kg,절임배추,1.9861746,N
+067da312-645f-548c-a756-755310d21c56,<12월 10일 도착>HACCP 해남참 절임배추20kg,SHOP_19C3261031F654E4BE27808F30481671,절임배추,shelves,same_leaf,1,6c77360d-18ed-515b-abde-03394a940b93,<12월 20일 도착>HACCP 해남참 절임배추20kg,절임배추,1.9911404,N
+067da312-645f-548c-a756-755310d21c56,<12월 10일 도착>HACCP 해남참 절임배추20kg,SHOP_19C3261031F654E4BE27808F30481671,절임배추,shelves,same_leaf,2,45c85eaa-94ac-5e64-958d-5befd37bd619,<12월 11일 도착>HACCP 해남참 절임배추20kg,절임배추,1.9905839,N
+067da312-645f-548c-a756-755310d21c56,<12월 10일 도착>HACCP 해남참 절임배추20kg,SHOP_19C3261031F654E4BE27808F30481671,절임배추,shelves,same_leaf,3,ed90411a-05cf-55ae-989b-bb3c59890e44,<12월 12일 도착>HACCP 해남참 절임배추20kg,절임배추,1.9861746,N
+0a535a43-e912-5849-8414-5aec9d1ce38e,옥수수/단옥수수,SHOP_E99E2FB0801B5F62923FD71F5D163117,옥수수·아스파라거스,focus,baseline,1,45fa7171-1c19-5821-8fed-33e484c1b701,옥수수/풋옥수수,옥수수·아스파라거스,1.904037,N
+0a535a43-e912-5849-8414-5aec9d1ce38e,옥수수/단옥수수,SHOP_E99E2FB0801B5F62923FD71F5D163117,옥수수·아스파라거스,focus,baseline,2,84322f0a-7cac-5324-9202-96a72b471e89,옥수수/기타옥수수,옥수수·아스파라거스,1.8711565,N
+0a535a43-e912-5849-8414-5aec9d1ce38e,옥수수/단옥수수,SHOP_E99E2FB0801B5F62923FD71F5D163117,옥수수·아스파라거스,focus,baseline,3,2e55a5bd-138e-5515-9bc1-b4f9504f08a0,옥수수/초당옥수수,옥수수·아스파라거스,1.8477275,N
+0a535a43-e912-5849-8414-5aec9d1ce38e,옥수수/단옥수수,SHOP_E99E2FB0801B5F62923FD71F5D163117,옥수수·아스파라거스,focus,same_leaf,1,45fa7171-1c19-5821-8fed-33e484c1b701,옥수수/풋옥수수,옥수수·아스파라거스,1.904037,N
+0a535a43-e912-5849-8414-5aec9d1ce38e,옥수수/단옥수수,SHOP_E99E2FB0801B5F62923FD71F5D163117,옥수수·아스파라거스,focus,same_leaf,2,84322f0a-7cac-5324-9202-96a72b471e89,옥수수/기타옥수수,옥수수·아스파라거스,1.8711565,N
+0a535a43-e912-5849-8414-5aec9d1ce38e,옥수수/단옥수수,SHOP_E99E2FB0801B5F62923FD71F5D163117,옥수수·아스파라거스,focus,same_leaf,3,2e55a5bd-138e-5515-9bc1-b4f9504f08a0,옥수수/초당옥수수,옥수수·아스파라거스,1.8477275,N
+0ca4023a-786b-5be5-8490-7db3ea54bad7,서광농장(특란) 03.05,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,baseline,1,cdd96923-8c1a-50dd-b959-b638aaee193b,서광농장(특란) 02.05,달걀·기타 알,1.9656435,N
+0ca4023a-786b-5be5-8490-7db3ea54bad7,서광농장(특란) 03.05,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,baseline,2,1ff28a63-03a1-5eaa-a035-15483b186126,서광농장(특란) 03.06,달걀·기타 알,1.9594693,N
+0ca4023a-786b-5be5-8490-7db3ea54bad7,서광농장(특란) 03.05,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,baseline,3,6a5c6283-2552-543b-b779-6cd10069b8ac,서광농장(특란) 05.04,달걀·기타 알,1.9573593,N
+0ca4023a-786b-5be5-8490-7db3ea54bad7,서광농장(특란) 03.05,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,same_leaf,1,cdd96923-8c1a-50dd-b959-b638aaee193b,서광농장(특란) 02.05,달걀·기타 알,1.9656435,N
+0ca4023a-786b-5be5-8490-7db3ea54bad7,서광농장(특란) 03.05,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,same_leaf,2,1ff28a63-03a1-5eaa-a035-15483b186126,서광농장(특란) 03.06,달걀·기타 알,1.9594693,N
+0ca4023a-786b-5be5-8490-7db3ea54bad7,서광농장(특란) 03.05,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,same_leaf,3,6a5c6283-2552-543b-b779-6cd10069b8ac,서광농장(특란) 05.04,달걀·기타 알,1.9573593,N
+0e10c20c-2b49-5f8e-9734-70b37ec5d986,다온농장(중란) 07.23,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,baseline,1,cba06b6d-e56c-5fa7-b65a-e53899b1ecb3,다온농장(중란) 07.24,달걀·기타 알,1.9732305,N
+0e10c20c-2b49-5f8e-9734-70b37ec5d986,다온농장(중란) 07.23,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,baseline,2,68b5d098-59b8-5044-929e-7965cd2e35b6,다온농장(중란) 07.28,달걀·기타 알,1.96681,N
+0e10c20c-2b49-5f8e-9734-70b37ec5d986,다온농장(중란) 07.23,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,baseline,3,540ba859-a228-558c-9009-11e54668d2e0,다온농장(중란) 07.29,달걀·기타 알,1.9665753,N
+0e10c20c-2b49-5f8e-9734-70b37ec5d986,다온농장(중란) 07.23,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,same_leaf,1,cba06b6d-e56c-5fa7-b65a-e53899b1ecb3,다온농장(중란) 07.24,달걀·기타 알,1.9732305,N
+0e10c20c-2b49-5f8e-9734-70b37ec5d986,다온농장(중란) 07.23,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,same_leaf,2,68b5d098-59b8-5044-929e-7965cd2e35b6,다온농장(중란) 07.28,달걀·기타 알,1.96681,N
+0e10c20c-2b49-5f8e-9734-70b37ec5d986,다온농장(중란) 07.23,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,same_leaf,3,540ba859-a228-558c-9009-11e54668d2e0,다온농장(중란) 07.29,달걀·기타 알,1.9665753,N
+14593834-acf2-57af-af38-b09423538ee5,[호감_0403] 멸치 0.5kg 상자,SHOP_B1283259DCB4537E96F8157497ADEACF,건어물·과메기,shelves,baseline,1,588aaa7b-2a91-5d85-9bff-0ba4d9eef353,[호감_0320] 멸치 0.5kg 상자,건어물·과메기,1.9865801,N
+14593834-acf2-57af-af38-b09423538ee5,[호감_0403] 멸치 0.5kg 상자,SHOP_B1283259DCB4537E96F8157497ADEACF,건어물·과메기,shelves,baseline,2,a2df1811-86ef-54b0-a056-4e93ab22ef5a,[호감_0411] 멸치 0.5kg 상자,건어물·과메기,1.985239,N
+14593834-acf2-57af-af38-b09423538ee5,[호감_0403] 멸치 0.5kg 상자,SHOP_B1283259DCB4537E96F8157497ADEACF,건어물·과메기,shelves,baseline,3,9ffb1ff5-feb6-578e-a1c8-941a8a76c0df,[호감_0508] 멸치 0.5kg 상자,건어물·과메기,1.9847202,N
+14593834-acf2-57af-af38-b09423538ee5,[호감_0403] 멸치 0.5kg 상자,SHOP_B1283259DCB4537E96F8157497ADEACF,건어물·과메기,shelves,same_leaf,1,588aaa7b-2a91-5d85-9bff-0ba4d9eef353,[호감_0320] 멸치 0.5kg 상자,건어물·과메기,1.9865801,N
+14593834-acf2-57af-af38-b09423538ee5,[호감_0403] 멸치 0.5kg 상자,SHOP_B1283259DCB4537E96F8157497ADEACF,건어물·과메기,shelves,same_leaf,2,a2df1811-86ef-54b0-a056-4e93ab22ef5a,[호감_0411] 멸치 0.5kg 상자,건어물·과메기,1.985239,N
+14593834-acf2-57af-af38-b09423538ee5,[호감_0403] 멸치 0.5kg 상자,SHOP_B1283259DCB4537E96F8157497ADEACF,건어물·과메기,shelves,same_leaf,3,9ffb1ff5-feb6-578e-a1c8-941a8a76c0df,[호감_0508] 멸치 0.5kg 상자,건어물·과메기,1.9847202,N
+156ba993-9d9f-57f9-bee2-3a22cd6b15b8,마늘/깐마늘 대서 스점B 20kg 비닐봉지,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,uniform,baseline,1,18d54539-f9cb-53e7-82fb-e84ddc411552,마늘/깐마늘 대서 스점 20kg 비닐봉지,양파·마늘·파·생강,1.986416,N
+156ba993-9d9f-57f9-bee2-3a22cd6b15b8,마늘/깐마늘 대서 스점B 20kg 비닐봉지,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,uniform,baseline,2,b15dc414-162f-5098-bbdd-66569f82cbea,마늘/깐마늘 대서 스점A 20kg 비닐봉지,양파·마늘·파·생강,1.9859098,N
+156ba993-9d9f-57f9-bee2-3a22cd6b15b8,마늘/깐마늘 대서 스점B 20kg 비닐봉지,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,uniform,baseline,3,60f88e30-e5ec-5e55-95e8-6fd46a4805a7,마늘/깐마늘 대서 소 20kg 비닐봉지,양파·마늘·파·생강,1.9449327,N
+156ba993-9d9f-57f9-bee2-3a22cd6b15b8,마늘/깐마늘 대서 스점B 20kg 비닐봉지,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,uniform,same_leaf,1,18d54539-f9cb-53e7-82fb-e84ddc411552,마늘/깐마늘 대서 스점 20kg 비닐봉지,양파·마늘·파·생강,1.986416,N
+156ba993-9d9f-57f9-bee2-3a22cd6b15b8,마늘/깐마늘 대서 스점B 20kg 비닐봉지,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,uniform,same_leaf,2,b15dc414-162f-5098-bbdd-66569f82cbea,마늘/깐마늘 대서 스점A 20kg 비닐봉지,양파·마늘·파·생강,1.9859098,N
+156ba993-9d9f-57f9-bee2-3a22cd6b15b8,마늘/깐마늘 대서 스점B 20kg 비닐봉지,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,uniform,same_leaf,3,60f88e30-e5ec-5e55-95e8-6fd46a4805a7,마늘/깐마늘 대서 소 20kg 비닐봉지,양파·마늘·파·생강,1.9449327,N
+173295aa-0d7d-5c1d-8f1a-3a26c7dddb23,태추단감 3kg내외 (대과/12-15과내외),SHOP_B8EE493487C3525D9993E8EA79251AAE,단감·홍시,shelves,baseline,1,8856f1de-dec6-5bcd-a18e-cfddb2224116,태추단감 3kg내외 (소과/20-27과내외),단감·홍시,1.9540348,N
+173295aa-0d7d-5c1d-8f1a-3a26c7dddb23,태추단감 3kg내외 (대과/12-15과내외),SHOP_B8EE493487C3525D9993E8EA79251AAE,단감·홍시,shelves,baseline,2,184b6de8-9df6-5981-bd9a-18bdbb245963,태추단감 3kg내외 (중과/16-19과내외),단감·홍시,1.9393381,N
+173295aa-0d7d-5c1d-8f1a-3a26c7dddb23,태추단감 3kg내외 (대과/12-15과내외),SHOP_B8EE493487C3525D9993E8EA79251AAE,단감·홍시,shelves,baseline,3,2344cd69-ad82-5299-ad5b-54795d6aec97,태추단감 3kg / 대과 / 12-15과,단감·홍시,1.9103855,N
+173295aa-0d7d-5c1d-8f1a-3a26c7dddb23,태추단감 3kg내외 (대과/12-15과내외),SHOP_B8EE493487C3525D9993E8EA79251AAE,단감·홍시,shelves,same_leaf,1,8856f1de-dec6-5bcd-a18e-cfddb2224116,태추단감 3kg내외 (소과/20-27과내외),단감·홍시,1.9540348,N
+173295aa-0d7d-5c1d-8f1a-3a26c7dddb23,태추단감 3kg내외 (대과/12-15과내외),SHOP_B8EE493487C3525D9993E8EA79251AAE,단감·홍시,shelves,same_leaf,2,184b6de8-9df6-5981-bd9a-18bdbb245963,태추단감 3kg내외 (중과/16-19과내외),단감·홍시,1.9393381,N
+173295aa-0d7d-5c1d-8f1a-3a26c7dddb23,태추단감 3kg내외 (대과/12-15과내외),SHOP_B8EE493487C3525D9993E8EA79251AAE,단감·홍시,shelves,same_leaf,3,2344cd69-ad82-5299-ad5b-54795d6aec97,태추단감 3kg / 대과 / 12-15과,단감·홍시,1.9103855,N
+2097b979-513f-52a1-93e9-2006f3a1b7bc,장미/장미(스탠다드),SHOP_68E707DF5B5D5F24964DC42F86E02940,생화,shelves,baseline,1,0e96369d-0930-503b-8ca1-cdad95f1c1be,장미/장미(스프레이),생화,1.8209388,N
+2097b979-513f-52a1-93e9-2006f3a1b7bc,장미/장미(스탠다드),SHOP_68E707DF5B5D5F24964DC42F86E02940,생화,shelves,baseline,2,7e0425ca-7718-5497-a2af-db639cb4010b,쭈꾸미/쭈꾸미,오징어·주꾸미,1.5044204,X
+2097b979-513f-52a1-93e9-2006f3a1b7bc,장미/장미(스탠다드),SHOP_68E707DF5B5D5F24964DC42F86E02940,생화,shelves,baseline,3,b009cdf3-3379-5507-9997-8ffb0628126b,마/산마 (상),당근·무·뿌리채소,1.4847771,X
+2097b979-513f-52a1-93e9-2006f3a1b7bc,장미/장미(스탠다드),SHOP_68E707DF5B5D5F24964DC42F86E02940,생화,shelves,same_leaf,1,0e96369d-0930-503b-8ca1-cdad95f1c1be,장미/장미(스프레이),생화,1.8209388,N
+2097b979-513f-52a1-93e9-2006f3a1b7bc,장미/장미(스탠다드),SHOP_68E707DF5B5D5F24964DC42F86E02940,생화,shelves,same_leaf,2,468d5de9-b2df-5986-b000-10e4b29fe7ce,자나(스프레이),생화,1.4042751,N
+2097b979-513f-52a1-93e9-2006f3a1b7bc,장미/장미(스탠다드),SHOP_68E707DF5B5D5F24964DC42F86E02940,생화,shelves,same_leaf,3,7afa0338-7ee6-5f8d-a5fb-455d46de91be,스윗핑크(스프레이),생화,1.2619984,N
+229b7c07-c989-5da8-b340-756c6ae3d601,팽이버섯/팽이1호 상,SHOP_E8D53822309E55BAAB7D377A06DC3198,버섯,uniform,baseline,1,4c6c380b-23b1-5fda-912e-138bec1d25f5,팽이버섯/팽이1호,버섯,1.9373441,N
+229b7c07-c989-5da8-b340-756c6ae3d601,팽이버섯/팽이1호 상,SHOP_E8D53822309E55BAAB7D377A06DC3198,버섯,uniform,baseline,2,12f8bbac-5a55-5b9e-8b67-7b5af36ab21e,팽이버섯/팽이1호 특,버섯,1.9295019,N
+229b7c07-c989-5da8-b340-756c6ae3d601,팽이버섯/팽이1호 상,SHOP_E8D53822309E55BAAB7D377A06DC3198,버섯,uniform,baseline,3,6a84a493-947e-5bc3-81f5-ae8aba180a1f,팽이버섯/팽이2호,버섯,1.8155549,N
+229b7c07-c989-5da8-b340-756c6ae3d601,팽이버섯/팽이1호 상,SHOP_E8D53822309E55BAAB7D377A06DC3198,버섯,uniform,same_leaf,1,4c6c380b-23b1-5fda-912e-138bec1d25f5,팽이버섯/팽이1호,버섯,1.9373441,N
+229b7c07-c989-5da8-b340-756c6ae3d601,팽이버섯/팽이1호 상,SHOP_E8D53822309E55BAAB7D377A06DC3198,버섯,uniform,same_leaf,2,12f8bbac-5a55-5b9e-8b67-7b5af36ab21e,팽이버섯/팽이1호 특,버섯,1.9295019,N
+229b7c07-c989-5da8-b340-756c6ae3d601,팽이버섯/팽이1호 상,SHOP_E8D53822309E55BAAB7D377A06DC3198,버섯,uniform,same_leaf,3,6a84a493-947e-5bc3-81f5-ae8aba180a1f,팽이버섯/팽이2호,버섯,1.8155549,N
+26a25e4c-fc00-53d6-8029-0cdda61dfc11,가정용 성주참외  대과 10kg 상자,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,baseline,1,23b27737-36a7-5c57-a00f-aea96050a3ef,가정용 성주참외 10kg 대과 10kg 상자,수박·참외·멜론,1.9630654,N
+26a25e4c-fc00-53d6-8029-0cdda61dfc11,가정용 성주참외  대과 10kg 상자,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,baseline,2,5532b308-3842-5e5c-afa5-0abe8d2611e8,가정용 성주참외  소과 10kg 상자,수박·참외·멜론,1.9462597,N
+26a25e4c-fc00-53d6-8029-0cdda61dfc11,가정용 성주참외  대과 10kg 상자,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,baseline,3,cecefb54-07d7-59f6-9ed4-99a40625b640,가정용 성주참외 10kg 소과 10kg 상자,수박·참외·멜론,1.928413,N
+26a25e4c-fc00-53d6-8029-0cdda61dfc11,가정용 성주참외  대과 10kg 상자,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,same_leaf,1,23b27737-36a7-5c57-a00f-aea96050a3ef,가정용 성주참외 10kg 대과 10kg 상자,수박·참외·멜론,1.9630654,N
+26a25e4c-fc00-53d6-8029-0cdda61dfc11,가정용 성주참외  대과 10kg 상자,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,same_leaf,2,5532b308-3842-5e5c-afa5-0abe8d2611e8,가정용 성주참외  소과 10kg 상자,수박·참외·멜론,1.9462597,N
+26a25e4c-fc00-53d6-8029-0cdda61dfc11,가정용 성주참외  대과 10kg 상자,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,same_leaf,3,cecefb54-07d7-59f6-9ed4-99a40625b640,가정용 성주참외 10kg 소과 10kg 상자,수박·참외·멜론,1.928413,N
+29421ff4-08f8-5f06-9ae3-fbe79ee2070c,[6/19]*유명산지*수박*7이상*시트리앙,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,baseline,1,84be58e8-03d6-5c19-9a09-5e876c781b47,[6/19]*유명산지*수박*6이상*시트리앙,수박·참외·멜론,1.9864169,N
+29421ff4-08f8-5f06-9ae3-fbe79ee2070c,[6/19]*유명산지*수박*7이상*시트리앙,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,baseline,2,2e360f87-3517-5459-b170-220572382d75,[7/19]*유명산지*수박*6이상*시트리앙,수박·참외·멜론,1.9844589,N
+29421ff4-08f8-5f06-9ae3-fbe79ee2070c,[6/19]*유명산지*수박*7이상*시트리앙,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,baseline,3,f4c73f3e-e03a-5d04-80f0-bee170141dd5,[6/18]*유명산지*수박*7이상*시트리앙,수박·참외·멜론,1.9803836,N
+29421ff4-08f8-5f06-9ae3-fbe79ee2070c,[6/19]*유명산지*수박*7이상*시트리앙,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,same_leaf,1,84be58e8-03d6-5c19-9a09-5e876c781b47,[6/19]*유명산지*수박*6이상*시트리앙,수박·참외·멜론,1.9864169,N
+29421ff4-08f8-5f06-9ae3-fbe79ee2070c,[6/19]*유명산지*수박*7이상*시트리앙,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,same_leaf,2,2e360f87-3517-5459-b170-220572382d75,[7/19]*유명산지*수박*6이상*시트리앙,수박·참외·멜론,1.9844589,N
+29421ff4-08f8-5f06-9ae3-fbe79ee2070c,[6/19]*유명산지*수박*7이상*시트리앙,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,same_leaf,3,f4c73f3e-e03a-5d04-80f0-bee170141dd5,[6/18]*유명산지*수박*7이상*시트리앙,수박·참외·멜론,1.9803836,N
+2a676042-cf89-5f57-9255-16a60980d695,청매실 왕특 5kg 상자,SHOP_72CB70DC982452D9B9A1681E5C3D7ED2,대추·매실·기타 과일,shelves,baseline,1,728d892c-84aa-52a1-a870-1dee7c82fa87,청매실 대 5kg 상자,대추·매실·기타 과일,1.9123094,N
+2a676042-cf89-5f57-9255-16a60980d695,청매실 왕특 5kg 상자,SHOP_72CB70DC982452D9B9A1681E5C3D7ED2,대추·매실·기타 과일,shelves,baseline,2,caffba9c-a82d-59e8-b1b1-6cadc62585c8,청매실 특대 5kg 상자,대추·매실·기타 과일,1.8943555,N
+2a676042-cf89-5f57-9255-16a60980d695,청매실 왕특 5kg 상자,SHOP_72CB70DC982452D9B9A1681E5C3D7ED2,대추·매실·기타 과일,shelves,baseline,3,a5e30786-851a-50b8-b84c-8e7f19507b83,청매실 5kg 왕특,대추·매실·기타 과일,1.8474225,N
+2a676042-cf89-5f57-9255-16a60980d695,청매실 왕특 5kg 상자,SHOP_72CB70DC982452D9B9A1681E5C3D7ED2,대추·매실·기타 과일,shelves,same_leaf,1,728d892c-84aa-52a1-a870-1dee7c82fa87,청매실 대 5kg 상자,대추·매실·기타 과일,1.9123094,N
+2a676042-cf89-5f57-9255-16a60980d695,청매실 왕특 5kg 상자,SHOP_72CB70DC982452D9B9A1681E5C3D7ED2,대추·매실·기타 과일,shelves,same_leaf,2,caffba9c-a82d-59e8-b1b1-6cadc62585c8,청매실 특대 5kg 상자,대추·매실·기타 과일,1.8943555,N
+2a676042-cf89-5f57-9255-16a60980d695,청매실 왕특 5kg 상자,SHOP_72CB70DC982452D9B9A1681E5C3D7ED2,대추·매실·기타 과일,shelves,same_leaf,3,a5e30786-851a-50b8-b84c-8e7f19507b83,청매실 5kg 왕특,대추·매실·기타 과일,1.8474225,N
+2aa411b2-ca2e-5738-825a-7f84f1e6b2b9,07/10 추가 세지멜론,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,baseline,1,935071f9-2085-52dd-ad40-2a3aedd62c63,06/10 추가 세지멜론,수박·참외·멜론,1.9509618,N
+2aa411b2-ca2e-5738-825a-7f84f1e6b2b9,07/10 추가 세지멜론,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,baseline,2,e9b2de35-d78b-5d1a-8063-3f0d9e1fd2fd,04/10 추가 세지멜론,수박·참외·멜론,1.9425753,N
+2aa411b2-ca2e-5738-825a-7f84f1e6b2b9,07/10 추가 세지멜론,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,baseline,3,96ae88d4-081d-5f9e-b08a-cb20939404b9,07/05 추가 세지멜론,수박·참외·멜론,1.9405887,N
+2aa411b2-ca2e-5738-825a-7f84f1e6b2b9,07/10 추가 세지멜론,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,same_leaf,1,935071f9-2085-52dd-ad40-2a3aedd62c63,06/10 추가 세지멜론,수박·참외·멜론,1.9509618,N
+2aa411b2-ca2e-5738-825a-7f84f1e6b2b9,07/10 추가 세지멜론,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,same_leaf,2,e9b2de35-d78b-5d1a-8063-3f0d9e1fd2fd,04/10 추가 세지멜론,수박·참외·멜론,1.9425753,N
+2aa411b2-ca2e-5738-825a-7f84f1e6b2b9,07/10 추가 세지멜론,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,same_leaf,3,96ae88d4-081d-5f9e-b08a-cb20939404b9,07/05 추가 세지멜론,수박·참외·멜론,1.9405887,N
+2bccdd5f-6f6d-5c4e-b6f1-9faaafd99313,파프리카/빨강파프리카(상L),SHOP_17576413E52756D680E9F1936D8AE511,고추·피망·파프리카,shelves,baseline,1,eb3c1e87-7e53-54f1-8e37-faf6915b4260,파프리카/빨강파프리카(L),고추·피망·파프리카,1.9456453,N
+2bccdd5f-6f6d-5c4e-b6f1-9faaafd99313,파프리카/빨강파프리카(상L),SHOP_17576413E52756D680E9F1936D8AE511,고추·피망·파프리카,shelves,baseline,2,bb76efef-8ec3-5057-8d86-b119bf9f10f9,파프리카/빨강파프리카(상S),고추·피망·파프리카,1.9250584,N
+2bccdd5f-6f6d-5c4e-b6f1-9faaafd99313,파프리카/빨강파프리카(상L),SHOP_17576413E52756D680E9F1936D8AE511,고추·피망·파프리카,shelves,baseline,3,732688ce-b08a-52ed-8418-14358be6c1a0,파프리카/빨강파프리카(S),고추·피망·파프리카,1.9141607,N
+2bccdd5f-6f6d-5c4e-b6f1-9faaafd99313,파프리카/빨강파프리카(상L),SHOP_17576413E52756D680E9F1936D8AE511,고추·피망·파프리카,shelves,same_leaf,1,eb3c1e87-7e53-54f1-8e37-faf6915b4260,파프리카/빨강파프리카(L),고추·피망·파프리카,1.9456453,N
+2bccdd5f-6f6d-5c4e-b6f1-9faaafd99313,파프리카/빨강파프리카(상L),SHOP_17576413E52756D680E9F1936D8AE511,고추·피망·파프리카,shelves,same_leaf,2,bb76efef-8ec3-5057-8d86-b119bf9f10f9,파프리카/빨강파프리카(상S),고추·피망·파프리카,1.9250584,N
+2bccdd5f-6f6d-5c4e-b6f1-9faaafd99313,파프리카/빨강파프리카(상L),SHOP_17576413E52756D680E9F1936D8AE511,고추·피망·파프리카,shelves,same_leaf,3,732688ce-b08a-52ed-8418-14358be6c1a0,파프리카/빨강파프리카(S),고추·피망·파프리카,1.9141607,N
+2d38c7d5-4e15-5401-a309-4192ad1383a0,(저가) B부사 사과_4kg (15과이내),SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,baseline,1,50328d99-c5bf-5f40-b5cc-299960b9483e,(저가) B부사 사과_4kg (20과이내),사과·배,1.9677685,N
+2d38c7d5-4e15-5401-a309-4192ad1383a0,(저가) B부사 사과_4kg (15과이내),SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,baseline,2,624da76f-8928-56ff-bdc5-a507ec2d2e45,(저가) B부사 사과_4kg (30과이내),사과·배,1.9673734,N
+2d38c7d5-4e15-5401-a309-4192ad1383a0,(저가) B부사 사과_4kg (15과이내),SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,baseline,3,3d2e3e1e-7e9e-5f66-8841-7e0bdaef61cf,(저가) B부사 사과_4kg (23과이내),사과·배,1.9603109,N
+2d38c7d5-4e15-5401-a309-4192ad1383a0,(저가) B부사 사과_4kg (15과이내),SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,same_leaf,1,50328d99-c5bf-5f40-b5cc-299960b9483e,(저가) B부사 사과_4kg (20과이내),사과·배,1.9677685,N
+2d38c7d5-4e15-5401-a309-4192ad1383a0,(저가) B부사 사과_4kg (15과이내),SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,same_leaf,2,624da76f-8928-56ff-bdc5-a507ec2d2e45,(저가) B부사 사과_4kg (30과이내),사과·배,1.9673734,N
+2d38c7d5-4e15-5401-a309-4192ad1383a0,(저가) B부사 사과_4kg (15과이내),SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,same_leaf,3,3d2e3e1e-7e9e-5f66-8841-7e0bdaef61cf,(저가) B부사 사과_4kg (23과이내),사과·배,1.9603109,N
+30b6e807-3479-509b-bc40-f52c50a05119,2026년 햇 예천청결고춧가루(매운맛)500g,SHOP_23CB286B0D105E92B9760EB7F34453EB,고춧가루,shelves,baseline,1,860f0342-a937-5e5d-b9a8-b1c0fc8ff95f,2026년 햇 예천청결고춧가루(매운맛)1kg,고춧가루,1.9654573,N
+30b6e807-3479-509b-bc40-f52c50a05119,2026년 햇 예천청결고춧가루(매운맛)500g,SHOP_23CB286B0D105E92B9760EB7F34453EB,고춧가루,shelves,baseline,2,285b389d-b7db-5a62-ac5c-792267feb0d3,2026년 햇 예천청결고춧가루(보통맛)500g,고춧가루,1.9537266,N
+30b6e807-3479-509b-bc40-f52c50a05119,2026년 햇 예천청결고춧가루(매운맛)500g,SHOP_23CB286B0D105E92B9760EB7F34453EB,고춧가루,shelves,baseline,3,446c1f83-f553-5d1d-bcdf-77645badd102,2026년 햇 예천청결고춧가루(보통맛)1kg,고춧가루,1.9243944,N
+30b6e807-3479-509b-bc40-f52c50a05119,2026년 햇 예천청결고춧가루(매운맛)500g,SHOP_23CB286B0D105E92B9760EB7F34453EB,고춧가루,shelves,same_leaf,1,860f0342-a937-5e5d-b9a8-b1c0fc8ff95f,2026년 햇 예천청결고춧가루(매운맛)1kg,고춧가루,1.9654573,N
+30b6e807-3479-509b-bc40-f52c50a05119,2026년 햇 예천청결고춧가루(매운맛)500g,SHOP_23CB286B0D105E92B9760EB7F34453EB,고춧가루,shelves,same_leaf,2,285b389d-b7db-5a62-ac5c-792267feb0d3,2026년 햇 예천청결고춧가루(보통맛)500g,고춧가루,1.9537266,N
+30b6e807-3479-509b-bc40-f52c50a05119,2026년 햇 예천청결고춧가루(매운맛)500g,SHOP_23CB286B0D105E92B9760EB7F34453EB,고춧가루,shelves,same_leaf,3,446c1f83-f553-5d1d-bcdf-77645badd102,2026년 햇 예천청결고춧가루(보통맛)1kg,고춧가루,1.9243944,N
+33e22934-0a36-52b1-bf6e-f447dae0dc08,[호감_0529] 꽃상추 1kg 상자,SHOP_8E688FABA26752A5BBD671345E86ED44,상추·깻잎·샐러드채소,shelves,baseline,1,eda9d6d8-b411-5fa7-9d05-2adb0af9db5d,[호감_0522] 꽃상추 1kg 상자,상추·깻잎·샐러드채소,1.996353,N
+33e22934-0a36-52b1-bf6e-f447dae0dc08,[호감_0529] 꽃상추 1kg 상자,SHOP_8E688FABA26752A5BBD671345E86ED44,상추·깻잎·샐러드채소,shelves,baseline,2,c6843f08-8bcc-58b9-8eee-629c60de47a0,[호감_0501] 꽃상추 1kg 상자,상추·깻잎·샐러드채소,1.9862946,N
+33e22934-0a36-52b1-bf6e-f447dae0dc08,[호감_0529] 꽃상추 1kg 상자,SHOP_8E688FABA26752A5BBD671345E86ED44,상추·깻잎·샐러드채소,shelves,baseline,3,b7ddc5bb-8156-5a33-9727-25bd29ceb4ea,[호감_0515] 꽃상추 1kg 상자,상추·깻잎·샐러드채소,1.98402,N
+33e22934-0a36-52b1-bf6e-f447dae0dc08,[호감_0529] 꽃상추 1kg 상자,SHOP_8E688FABA26752A5BBD671345E86ED44,상추·깻잎·샐러드채소,shelves,same_leaf,1,eda9d6d8-b411-5fa7-9d05-2adb0af9db5d,[호감_0522] 꽃상추 1kg 상자,상추·깻잎·샐러드채소,1.996353,N
+33e22934-0a36-52b1-bf6e-f447dae0dc08,[호감_0529] 꽃상추 1kg 상자,SHOP_8E688FABA26752A5BBD671345E86ED44,상추·깻잎·샐러드채소,shelves,same_leaf,2,c6843f08-8bcc-58b9-8eee-629c60de47a0,[호감_0501] 꽃상추 1kg 상자,상추·깻잎·샐러드채소,1.9862946,N
+33e22934-0a36-52b1-bf6e-f447dae0dc08,[호감_0529] 꽃상추 1kg 상자,SHOP_8E688FABA26752A5BBD671345E86ED44,상추·깻잎·샐러드채소,shelves,same_leaf,3,b7ddc5bb-8156-5a33-9727-25bd29ceb4ea,[호감_0515] 꽃상추 1kg 상자,상추·깻잎·샐러드채소,1.98402,N
+34d735f3-7606-506d-aa49-ca84eda2fb9d,[완도사랑] 프리미엄 뿔소라,SHOP_5BD1ED8E543A53E3A595CE0B3A59B517,조개·전복·기타 해산물,uniform,baseline,1,7f64c736-2373-5232-adff-7e2ba75337f0,[완도사랑] 프리미엄 비단가리비,조개·전복·기타 해산물,1.6951954,C
+34d735f3-7606-506d-aa49-ca84eda2fb9d,[완도사랑] 프리미엄 뿔소라,SHOP_5BD1ED8E543A53E3A595CE0B3A59B517,조개·전복·기타 해산물,uniform,baseline,2,6bb0b65f-ab24-59e8-b56a-e5c6f12a93db,[더제이마켓검단전용] 완도사랑 전복 10미,조개·전복·기타 해산물,1.4766433,C
+34d735f3-7606-506d-aa49-ca84eda2fb9d,[완도사랑] 프리미엄 뿔소라,SHOP_5BD1ED8E543A53E3A595CE0B3A59B517,조개·전복·기타 해산물,uniform,baseline,3,ca509434-512b-5bd4-b152-3874be9cbc34,[프라이스잇_0915] 사과/아오리,사과·배,1.4473374,X
+34d735f3-7606-506d-aa49-ca84eda2fb9d,[완도사랑] 프리미엄 뿔소라,SHOP_5BD1ED8E543A53E3A595CE0B3A59B517,조개·전복·기타 해산물,uniform,same_leaf,1,7f64c736-2373-5232-adff-7e2ba75337f0,[완도사랑] 프리미엄 비단가리비,조개·전복·기타 해산물,1.6951954,C
+34d735f3-7606-506d-aa49-ca84eda2fb9d,[완도사랑] 프리미엄 뿔소라,SHOP_5BD1ED8E543A53E3A595CE0B3A59B517,조개·전복·기타 해산물,uniform,same_leaf,2,6bb0b65f-ab24-59e8-b56a-e5c6f12a93db,[더제이마켓검단전용] 완도사랑 전복 10미,조개·전복·기타 해산물,1.4766433,C
+34d735f3-7606-506d-aa49-ca84eda2fb9d,[완도사랑] 프리미엄 뿔소라,SHOP_5BD1ED8E543A53E3A595CE0B3A59B517,조개·전복·기타 해산물,uniform,same_leaf,3,7e18d3c7-f487-5869-b503-5406d38d6846,완도사랑 순살전복3마리100g 자숙,조개·전복·기타 해산물,1.4384089,C
+34ebe080-2305-5336-b123-58e9bca44821,(벌크) 대극천 복숭아_2kg (12~16입),SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,baseline,1,9c012789-4f27-51cb-b225-9c7b78ee4cad,(벌크) 대극천 복숭아_2kg (15~18입),복숭아·자두·살구,1.9641863,N
+34ebe080-2305-5336-b123-58e9bca44821,(벌크) 대극천 복숭아_2kg (12~16입),SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,baseline,2,5082134a-ab21-5ead-8f3d-15275a131dc4,(벌크) 대극천 복숭아_1kg (6~8입),복숭아·자두·살구,1.9545887,N
+34ebe080-2305-5336-b123-58e9bca44821,(벌크) 대극천 복숭아_2kg (12~16입),SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,baseline,3,dbfdf9f1-97d1-5b2d-af4d-f300fe665ea9,(벌크) 대극천 복숭아_2.5kg,복숭아·자두·살구,1.9187206,N
+34ebe080-2305-5336-b123-58e9bca44821,(벌크) 대극천 복숭아_2kg (12~16입),SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,same_leaf,1,9c012789-4f27-51cb-b225-9c7b78ee4cad,(벌크) 대극천 복숭아_2kg (15~18입),복숭아·자두·살구,1.9641863,N
+34ebe080-2305-5336-b123-58e9bca44821,(벌크) 대극천 복숭아_2kg (12~16입),SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,same_leaf,2,5082134a-ab21-5ead-8f3d-15275a131dc4,(벌크) 대극천 복숭아_1kg (6~8입),복숭아·자두·살구,1.9545887,N
+34ebe080-2305-5336-b123-58e9bca44821,(벌크) 대극천 복숭아_2kg (12~16입),SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,same_leaf,3,dbfdf9f1-97d1-5b2d-af4d-f300fe665ea9,(벌크) 대극천 복숭아_2.5kg,복숭아·자두·살구,1.9187206,N
+36f8ffb9-b554-5092-87f4-b223b803aa72,해밀팜(동물복지유정란) 06.22,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,baseline,1,96e9104f-518d-5602-a7b4-cb58c08ac122,해밀팜(동물복지유정란) 04.22,달걀·기타 알,1.9797578,N
+36f8ffb9-b554-5092-87f4-b223b803aa72,해밀팜(동물복지유정란) 06.22,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,baseline,2,a89ad5e2-6e90-5c2b-af85-4541c0d81e62,해밀팜(동물복지유정란) 09.22,달걀·기타 알,1.9781623,N
+36f8ffb9-b554-5092-87f4-b223b803aa72,해밀팜(동물복지유정란) 06.22,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,baseline,3,8e0016c8-a2f1-5f97-9e8c-3822bfab783d,해밀팜(동물복지유정란) 06.25,달걀·기타 알,1.9717743,N
+36f8ffb9-b554-5092-87f4-b223b803aa72,해밀팜(동물복지유정란) 06.22,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,same_leaf,1,96e9104f-518d-5602-a7b4-cb58c08ac122,해밀팜(동물복지유정란) 04.22,달걀·기타 알,1.9797578,N
+36f8ffb9-b554-5092-87f4-b223b803aa72,해밀팜(동물복지유정란) 06.22,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,same_leaf,2,a89ad5e2-6e90-5c2b-af85-4541c0d81e62,해밀팜(동물복지유정란) 09.22,달걀·기타 알,1.9781623,N
+36f8ffb9-b554-5092-87f4-b223b803aa72,해밀팜(동물복지유정란) 06.22,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,same_leaf,3,8e0016c8-a2f1-5f97-9e8c-3822bfab783d,해밀팜(동물복지유정란) 06.25,달걀·기타 알,1.9717743,N
+38219ac6-e02e-5fd0-9f4b-a49707c534e5,더제이마켓 동탄점 활전복 12미 프로모션,SHOP_5BD1ED8E543A53E3A595CE0B3A59B517,조개·전복·기타 해산물,shelves,baseline,1,2ef2e3ce-3363-51a0-a6b5-1b91810ff491,더제이마켓 검단점 활전복 12미 프로모션,조개·전복·기타 해산물,1.9221718,N
+38219ac6-e02e-5fd0-9f4b-a49707c534e5,더제이마켓 동탄점 활전복 12미 프로모션,SHOP_5BD1ED8E543A53E3A595CE0B3A59B517,조개·전복·기타 해산물,shelves,baseline,2,2b44cf04-4011-55bd-977d-f8c4391525cf,더제이마트 위례점 활전복 12미 프로모션,조개·전복·기타 해산물,1.8978124,N
+38219ac6-e02e-5fd0-9f4b-a49707c534e5,더제이마켓 동탄점 활전복 12미 프로모션,SHOP_5BD1ED8E543A53E3A595CE0B3A59B517,조개·전복·기타 해산물,shelves,baseline,3,a9d70103-4c94-5bc2-8398-8b00a8be1f6b,온누리마켓 12월 판매분,귤·만감류,1.5978118,U
+38219ac6-e02e-5fd0-9f4b-a49707c534e5,더제이마켓 동탄점 활전복 12미 프로모션,SHOP_5BD1ED8E543A53E3A595CE0B3A59B517,조개·전복·기타 해산물,shelves,same_leaf,1,2ef2e3ce-3363-51a0-a6b5-1b91810ff491,더제이마켓 검단점 활전복 12미 프로모션,조개·전복·기타 해산물,1.9221718,N
+38219ac6-e02e-5fd0-9f4b-a49707c534e5,더제이마켓 동탄점 활전복 12미 프로모션,SHOP_5BD1ED8E543A53E3A595CE0B3A59B517,조개·전복·기타 해산물,shelves,same_leaf,2,2b44cf04-4011-55bd-977d-f8c4391525cf,더제이마트 위례점 활전복 12미 프로모션,조개·전복·기타 해산물,1.8978124,N
+38219ac6-e02e-5fd0-9f4b-a49707c534e5,더제이마켓 동탄점 활전복 12미 프로모션,SHOP_5BD1ED8E543A53E3A595CE0B3A59B517,조개·전복·기타 해산물,shelves,same_leaf,3,267e92fc-9afa-5a8e-a067-022da28c4ea3,전복(1kg/10미) 검단오픈프로모션,조개·전복·기타 해산물,1.5557401,N
+3c80febc-30c3-52f1-ad34-df29c55890db,쌈채/모듬쌈채,SHOP_8E688FABA26752A5BBD671345E86ED44,상추·깻잎·샐러드채소,uniform,baseline,1,fc78e41e-ecce-5fea-8b5c-6f305d834735,쌈채/모듬쌈채(쌈모둠),상추·깻잎·샐러드채소,1.9522657,N
+3c80febc-30c3-52f1-ad34-df29c55890db,쌈채/모듬쌈채,SHOP_8E688FABA26752A5BBD671345E86ED44,상추·깻잎·샐러드채소,uniform,baseline,2,7269173e-1b01-5424-b757-29611cad992a,쌈채/쌈채(일반),상추·깻잎·샐러드채소,1.801361,N
+3c80febc-30c3-52f1-ad34-df29c55890db,쌈채/모듬쌈채,SHOP_8E688FABA26752A5BBD671345E86ED44,상추·깻잎·샐러드채소,uniform,baseline,3,191bcd62-6fda-50da-a3b1-af3b0634774a,쌈채/와일드루꼴라,상추·깻잎·샐러드채소,1.6355214,C
+3c80febc-30c3-52f1-ad34-df29c55890db,쌈채/모듬쌈채,SHOP_8E688FABA26752A5BBD671345E86ED44,상추·깻잎·샐러드채소,uniform,same_leaf,1,fc78e41e-ecce-5fea-8b5c-6f305d834735,쌈채/모듬쌈채(쌈모둠),상추·깻잎·샐러드채소,1.9522657,N
+3c80febc-30c3-52f1-ad34-df29c55890db,쌈채/모듬쌈채,SHOP_8E688FABA26752A5BBD671345E86ED44,상추·깻잎·샐러드채소,uniform,same_leaf,2,7269173e-1b01-5424-b757-29611cad992a,쌈채/쌈채(일반),상추·깻잎·샐러드채소,1.801361,N
+3c80febc-30c3-52f1-ad34-df29c55890db,쌈채/모듬쌈채,SHOP_8E688FABA26752A5BBD671345E86ED44,상추·깻잎·샐러드채소,uniform,same_leaf,3,191bcd62-6fda-50da-a3b1-af3b0634774a,쌈채/와일드루꼴라,상추·깻잎·샐러드채소,1.6355214,C
+3f88f5a6-669f-5e70-9b90-e0320c68fc7c,열무/열무(일반),SHOP_8FE1CBD0BD315E2DBBD841A0FB8D0AB4,당근·무·뿌리채소,uniform,baseline,1,0472b0d1-d3d9-5c78-a873-9d095993f55c,열무/기타,당근·무·뿌리채소,1.8131373,N
+3f88f5a6-669f-5e70-9b90-e0320c68fc7c,열무/열무(일반),SHOP_8FE1CBD0BD315E2DBBD841A0FB8D0AB4,당근·무·뿌리채소,uniform,baseline,2,aa730e75-b479-5ff5-b9e7-9730a966774d,무/봄무/상,당근·무·뿌리채소,1.5642687,C
+3f88f5a6-669f-5e70-9b90-e0320c68fc7c,열무/열무(일반),SHOP_8FE1CBD0BD315E2DBBD841A0FB8D0AB4,당근·무·뿌리채소,uniform,baseline,3,a498bcaf-b70c-527e-92b2-c4e8850b8b41,무/봄무,당근·무·뿌리채소,1.5616088,C
+3f88f5a6-669f-5e70-9b90-e0320c68fc7c,열무/열무(일반),SHOP_8FE1CBD0BD315E2DBBD841A0FB8D0AB4,당근·무·뿌리채소,uniform,same_leaf,1,0472b0d1-d3d9-5c78-a873-9d095993f55c,열무/기타,당근·무·뿌리채소,1.8131373,N
+3f88f5a6-669f-5e70-9b90-e0320c68fc7c,열무/열무(일반),SHOP_8FE1CBD0BD315E2DBBD841A0FB8D0AB4,당근·무·뿌리채소,uniform,same_leaf,2,aa730e75-b479-5ff5-b9e7-9730a966774d,무/봄무/상,당근·무·뿌리채소,1.5642687,C
+3f88f5a6-669f-5e70-9b90-e0320c68fc7c,열무/열무(일반),SHOP_8FE1CBD0BD315E2DBBD841A0FB8D0AB4,당근·무·뿌리채소,uniform,same_leaf,3,a498bcaf-b70c-527e-92b2-c4e8850b8b41,무/봄무,당근·무·뿌리채소,1.5616088,C
+400d2712-dd3b-592e-99b1-28d525a5fb8d,양념무뼈닭발(250g),SHOP_6F3BDAAF8511531586EE580564E7649C,양념육·가공육,shelves,baseline,1,7cd30694-0fdb-5694-b9bc-5ee0d6726414,땅두릅 250g,나물,1.5203193,X
+400d2712-dd3b-592e-99b1-28d525a5fb8d,양념무뼈닭발(250g),SHOP_6F3BDAAF8511531586EE580564E7649C,양념육·가공육,shelves,baseline,2,fa34f4fe-b62e-5840-aa9e-ebbff2ae962b,쪽파/깐쪽파 200g,양파·마늘·파·생강,1.5197079,X
+400d2712-dd3b-592e-99b1-28d525a5fb8d,양념무뼈닭발(250g),SHOP_6F3BDAAF8511531586EE580564E7649C,양념육·가공육,shelves,baseline,3,1b66c1ff-1d85-54c4-8f7e-f6812408957b,감말랭이 500g / 2팩,곶감·건과일,1.5196552,X
+400d2712-dd3b-592e-99b1-28d525a5fb8d,양념무뼈닭발(250g),SHOP_6F3BDAAF8511531586EE580564E7649C,양념육·가공육,shelves,same_leaf,1,36a48938-8a2f-5074-bab0-35fcf84df3a1,훈제 슬라이스,양념육·가공육,1.1797823,U
+4229cab8-d928-5397-8fe3-95e38ee29b2f,젓갈/멸치액젓,SHOP_9E42E62410A059659768B343C8D19BB1,액젓,shelves,baseline,1,bbcdd12b-585c-5248-b52d-350c3078f461,젓갈/새우봄젓,젓갈,1.7293879,C
+4229cab8-d928-5397-8fe3-95e38ee29b2f,젓갈/멸치액젓,SHOP_9E42E62410A059659768B343C8D19BB1,액젓,shelves,baseline,2,7a9a8f2b-4274-5ab5-979e-83bf6606739e,젓갈/새우젓,젓갈,1.7263489,C
+4229cab8-d928-5397-8fe3-95e38ee29b2f,젓갈/멸치액젓,SHOP_9E42E62410A059659768B343C8D19BB1,액젓,shelves,baseline,3,d119a6f0-9b0b-5728-a2d3-d03309cfd0a8,멸치/대멸치,건어물·과메기,1.5495899,X
+4229cab8-d928-5397-8fe3-95e38ee29b2f,젓갈/멸치액젓,SHOP_9E42E62410A059659768B343C8D19BB1,액젓,shelves,same_leaf,,,,,,
+4b027c41-65f8-504d-b281-46fa7e0a3f98,도담자두 1kg (개당 70g 내외),SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,baseline,1,9361d4e4-f056-53be-a425-868690fce606,도담자두 1kg (개당 90g 내외),복숭아·자두·살구,1.9959489,N
+4b027c41-65f8-504d-b281-46fa7e0a3f98,도담자두 1kg (개당 70g 내외),SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,baseline,2,99318e17-341e-5121-a2cd-3fec951ff83f,도담자두 1kg (개당 50g 내외),복숭아·자두·살구,1.9913619,N
+4b027c41-65f8-504d-b281-46fa7e0a3f98,도담자두 1kg (개당 70g 내외),SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,baseline,3,4aba6083-1424-5c09-b357-7a889a2f05d9,도담자두 1kg,복숭아·자두·살구,1.934846,N
+4b027c41-65f8-504d-b281-46fa7e0a3f98,도담자두 1kg (개당 70g 내외),SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,same_leaf,1,9361d4e4-f056-53be-a425-868690fce606,도담자두 1kg (개당 90g 내외),복숭아·자두·살구,1.9959489,N
+4b027c41-65f8-504d-b281-46fa7e0a3f98,도담자두 1kg (개당 70g 내외),SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,same_leaf,2,99318e17-341e-5121-a2cd-3fec951ff83f,도담자두 1kg (개당 50g 내외),복숭아·자두·살구,1.9913619,N
+4b027c41-65f8-504d-b281-46fa7e0a3f98,도담자두 1kg (개당 70g 내외),SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,same_leaf,3,4aba6083-1424-5c09-b357-7a889a2f05d9,도담자두 1kg,복숭아·자두·살구,1.934846,N
+4bbd4936-ab6a-5a31-aa0b-0dd273415d4c,깐양파 10kg,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,focus,baseline,1,73055a08-dce5-58b6-8299-c8c1eaaf0d11,깐양파 10kg 소,양파·마늘·파·생강,1.963236,N
+4bbd4936-ab6a-5a31-aa0b-0dd273415d4c,깐양파 10kg,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,focus,baseline,2,e1470bfa-be75-50c0-ad30-91b7c6345629,깐양파 10kg 대,양파·마늘·파·생강,1.9572582,N
+4bbd4936-ab6a-5a31-aa0b-0dd273415d4c,깐양파 10kg,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,focus,baseline,3,9feec754-1446-59df-bdde-61c8c9731ed1,깐양파 10kg 중,양파·마늘·파·생강,1.9358816,N
+4bbd4936-ab6a-5a31-aa0b-0dd273415d4c,깐양파 10kg,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,focus,same_leaf,1,73055a08-dce5-58b6-8299-c8c1eaaf0d11,깐양파 10kg 소,양파·마늘·파·생강,1.963236,N
+4bbd4936-ab6a-5a31-aa0b-0dd273415d4c,깐양파 10kg,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,focus,same_leaf,2,e1470bfa-be75-50c0-ad30-91b7c6345629,깐양파 10kg 대,양파·마늘·파·생강,1.9572582,N
+4bbd4936-ab6a-5a31-aa0b-0dd273415d4c,깐양파 10kg,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,focus,same_leaf,3,9feec754-1446-59df-bdde-61c8c9731ed1,깐양파 10kg 중,양파·마늘·파·생강,1.9358816,N
+4ec757ca-e7a8-549e-820b-e61de71e2ad1,IQF북채 1KG,SHOP_637A76EC4B325A2E98A5508DB655E43D,닭고기,shelves,baseline,1,26fbc805-3d6d-5a52-8b71-a138432fb54d,IQF가슴살 1KG,닭고기,1.7432694,C
+4ec757ca-e7a8-549e-820b-e61de71e2ad1,IQF북채 1KG,SHOP_637A76EC4B325A2E98A5508DB655E43D,닭고기,shelves,baseline,2,463d7e51-98ed-5d7c-a1c9-3abded421ef4,깐쪽파 1kg,양파·마늘·파·생강,1.6688168,X
+4ec757ca-e7a8-549e-820b-e61de71e2ad1,IQF북채 1KG,SHOP_637A76EC4B325A2E98A5508DB655E43D,닭고기,shelves,baseline,3,580b308e-02e4-533b-839d-5d3855e3ba62,양배추 1kg,배추·양배추·브로콜리,1.6389729,X
+4ec757ca-e7a8-549e-820b-e61de71e2ad1,IQF북채 1KG,SHOP_637A76EC4B325A2E98A5508DB655E43D,닭고기,shelves,same_leaf,1,26fbc805-3d6d-5a52-8b71-a138432fb54d,IQF가슴살 1KG,닭고기,1.7432694,C
+4ec757ca-e7a8-549e-820b-e61de71e2ad1,IQF북채 1KG,SHOP_637A76EC4B325A2E98A5508DB655E43D,닭고기,shelves,same_leaf,2,276885e0-e74e-503d-8103-b29db1517214,닭볶음용1KG,닭고기,1.6198738,C
+4ec757ca-e7a8-549e-820b-e61de71e2ad1,IQF북채 1KG,SHOP_637A76EC4B325A2E98A5508DB655E43D,닭고기,shelves,same_leaf,3,f35677cb-0097-5cfc-9cab-2d960b19375b,닭볶음용700G,닭고기,1.5090798,C
+52b65973-5dcb-5388-acc4-86565e5caacf,애호박10입,SHOP_1BB4EA8BD6D45C46BECE921557B6CDB2,오이·가지·호박,uniform,baseline,1,faf7d8f4-f990-5e37-9ba3-57c6fdb7efbe,애호박 10입,오이·가지·호박,1.9814932,N
+52b65973-5dcb-5388-acc4-86565e5caacf,애호박10입,SHOP_1BB4EA8BD6D45C46BECE921557B6CDB2,오이·가지·호박,uniform,baseline,2,418aff88-103e-5c84-aa31-bfb530957df7,애호박 5입,오이·가지·호박,1.8157548,N
+52b65973-5dcb-5388-acc4-86565e5caacf,애호박10입,SHOP_1BB4EA8BD6D45C46BECE921557B6CDB2,오이·가지·호박,uniform,baseline,3,f7b85769-a137-5c81-aaae-dd706011d7dc,애호박 1입,오이·가지·호박,1.792874,N
+52b65973-5dcb-5388-acc4-86565e5caacf,애호박10입,SHOP_1BB4EA8BD6D45C46BECE921557B6CDB2,오이·가지·호박,uniform,same_leaf,1,faf7d8f4-f990-5e37-9ba3-57c6fdb7efbe,애호박 10입,오이·가지·호박,1.9814932,N
+52b65973-5dcb-5388-acc4-86565e5caacf,애호박10입,SHOP_1BB4EA8BD6D45C46BECE921557B6CDB2,오이·가지·호박,uniform,same_leaf,2,418aff88-103e-5c84-aa31-bfb530957df7,애호박 5입,오이·가지·호박,1.8157548,N
+52b65973-5dcb-5388-acc4-86565e5caacf,애호박10입,SHOP_1BB4EA8BD6D45C46BECE921557B6CDB2,오이·가지·호박,uniform,same_leaf,3,f7b85769-a137-5c81-aaae-dd706011d7dc,애호박 1입,오이·가지·호박,1.792874,N
+568e76db-88f6-5c0f-8f2e-bac6d10e43ea,구운란 중란 60구,SHOP_750728876AC55EBB97929CFF7A239C99,구운란·가공란,shelves,baseline,1,2c4150fa-51ce-54e3-b176-2c72410bee73,구운란 중란 60구 ,구운란·가공란,1.9863876,N
+568e76db-88f6-5c0f-8f2e-bac6d10e43ea,구운란 중란 60구,SHOP_750728876AC55EBB97929CFF7A239C99,구운란·가공란,shelves,baseline,2,47d1e9f8-59f5-5236-bf3b-9e325e418a59,구운란 중란 30구,구운란·가공란,1.9232659,N
+568e76db-88f6-5c0f-8f2e-bac6d10e43ea,구운란 중란 60구,SHOP_750728876AC55EBB97929CFF7A239C99,구운란·가공란,shelves,baseline,3,75e52945-eaf4-5d2d-a0bb-a6c0e7739bcb,구운란 60구 ,구운란·가공란,1.9096564,N
+568e76db-88f6-5c0f-8f2e-bac6d10e43ea,구운란 중란 60구,SHOP_750728876AC55EBB97929CFF7A239C99,구운란·가공란,shelves,same_leaf,1,2c4150fa-51ce-54e3-b176-2c72410bee73,구운란 중란 60구 ,구운란·가공란,1.9863876,N
+568e76db-88f6-5c0f-8f2e-bac6d10e43ea,구운란 중란 60구,SHOP_750728876AC55EBB97929CFF7A239C99,구운란·가공란,shelves,same_leaf,2,47d1e9f8-59f5-5236-bf3b-9e325e418a59,구운란 중란 30구,구운란·가공란,1.9232659,N
+568e76db-88f6-5c0f-8f2e-bac6d10e43ea,구운란 중란 60구,SHOP_750728876AC55EBB97929CFF7A239C99,구운란·가공란,shelves,same_leaf,3,75e52945-eaf4-5d2d-a0bb-a6c0e7739bcb,구운란 60구 ,구운란·가공란,1.9096564,N
+5a78c77f-b2c6-58fc-ab1b-f41bd8ee94d4,태추단감 중과 5kg,SHOP_B8EE493487C3525D9993E8EA79251AAE,단감·홍시,uniform,baseline,1,31034dc0-bf27-58a6-a852-59e7cb115f41,태추단감 대과 5kg,단감·홍시,1.9298608,N
+5a78c77f-b2c6-58fc-ab1b-f41bd8ee94d4,태추단감 중과 5kg,SHOP_B8EE493487C3525D9993E8EA79251AAE,단감·홍시,uniform,baseline,2,05c75d86-4b14-5b48-88a7-513df2fcb64d,태추단감 중과 2kg,단감·홍시,1.9119161,N
+5a78c77f-b2c6-58fc-ab1b-f41bd8ee94d4,태추단감 중과 5kg,SHOP_B8EE493487C3525D9993E8EA79251AAE,단감·홍시,uniform,baseline,3,06351749-4003-5208-a926-aae744fba024,태추단감 중과 1kg,단감·홍시,1.9093095,N
+5a78c77f-b2c6-58fc-ab1b-f41bd8ee94d4,태추단감 중과 5kg,SHOP_B8EE493487C3525D9993E8EA79251AAE,단감·홍시,uniform,same_leaf,1,31034dc0-bf27-58a6-a852-59e7cb115f41,태추단감 대과 5kg,단감·홍시,1.9298608,N
+5a78c77f-b2c6-58fc-ab1b-f41bd8ee94d4,태추단감 중과 5kg,SHOP_B8EE493487C3525D9993E8EA79251AAE,단감·홍시,uniform,same_leaf,2,05c75d86-4b14-5b48-88a7-513df2fcb64d,태추단감 중과 2kg,단감·홍시,1.9119161,N
+5a78c77f-b2c6-58fc-ab1b-f41bd8ee94d4,태추단감 중과 5kg,SHOP_B8EE493487C3525D9993E8EA79251AAE,단감·홍시,uniform,same_leaf,3,06351749-4003-5208-a926-aae744fba024,태추단감 중과 1kg,단감·홍시,1.9093095,N
+5e0df199-2a7e-5a5b-bdda-42054e02ada9,도란도란(대란) 11.13,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,baseline,1,e0f76324-d062-53ae-9c2c-4a7a485ac2bb,도란도란(대란) 11.25,달걀·기타 알,1.9651839,N
+5e0df199-2a7e-5a5b-bdda-42054e02ada9,도란도란(대란) 11.13,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,baseline,2,1488999f-4e07-5e44-ac58-fe5bba548bcd,도란도란(대란) 11.18,달걀·기타 알,1.9640408,N
+5e0df199-2a7e-5a5b-bdda-42054e02ada9,도란도란(대란) 11.13,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,baseline,3,426e1d89-2d7c-503f-9cce-16343346c688,도란도란(대란) 10.14,달걀·기타 알,1.9398475,N
+5e0df199-2a7e-5a5b-bdda-42054e02ada9,도란도란(대란) 11.13,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,same_leaf,1,e0f76324-d062-53ae-9c2c-4a7a485ac2bb,도란도란(대란) 11.25,달걀·기타 알,1.9651839,N
+5e0df199-2a7e-5a5b-bdda-42054e02ada9,도란도란(대란) 11.13,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,same_leaf,2,1488999f-4e07-5e44-ac58-fe5bba548bcd,도란도란(대란) 11.18,달걀·기타 알,1.9640408,N
+5e0df199-2a7e-5a5b-bdda-42054e02ada9,도란도란(대란) 11.13,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,same_leaf,3,426e1d89-2d7c-503f-9cce-16343346c688,도란도란(대란) 10.14,달걀·기타 알,1.9398475,N
+5fd293d9-0fa5-5013-b343-baa6bc7db353,소망농장(동물복지유정란) 04.09,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,baseline,1,b0946a1e-34cc-55d5-99eb-825eda647a52,소망농장(동물복지유정란) 05.09,달걀·기타 알,1.9901818,N
+5fd293d9-0fa5-5013-b343-baa6bc7db353,소망농장(동물복지유정란) 04.09,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,baseline,2,eda18d6b-2729-5f42-b3d3-873099bac9b7,소망농장(동물복지유정란) 02.09,달걀·기타 알,1.989027,N
+5fd293d9-0fa5-5013-b343-baa6bc7db353,소망농장(동물복지유정란) 04.09,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,baseline,3,b0eadac9-6ba2-5c51-8d5a-8a2001a8c0ee,소망농장(동물복지유정란) 07.09,달걀·기타 알,1.9880824,N
+5fd293d9-0fa5-5013-b343-baa6bc7db353,소망농장(동물복지유정란) 04.09,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,same_leaf,1,b0946a1e-34cc-55d5-99eb-825eda647a52,소망농장(동물복지유정란) 05.09,달걀·기타 알,1.9901818,N
+5fd293d9-0fa5-5013-b343-baa6bc7db353,소망농장(동물복지유정란) 04.09,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,same_leaf,2,eda18d6b-2729-5f42-b3d3-873099bac9b7,소망농장(동물복지유정란) 02.09,달걀·기타 알,1.989027,N
+5fd293d9-0fa5-5013-b343-baa6bc7db353,소망농장(동물복지유정란) 04.09,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,same_leaf,3,b0eadac9-6ba2-5c51-8d5a-8a2001a8c0ee,소망농장(동물복지유정란) 07.09,달걀·기타 알,1.9880824,N
+6116989f-2151-5485-a137-8d1274dad1a8,마/생장마 몽중아 10kg 상자,SHOP_8FE1CBD0BD315E2DBBD841A0FB8D0AB4,당근·무·뿌리채소,uniform,baseline,1,d0e257e5-1e6f-5f6c-8ed2-8d7fd047b6f3,마/생장마 몽중 10kg 상자,당근·무·뿌리채소,1.9945003,N
+6116989f-2151-5485-a137-8d1274dad1a8,마/생장마 몽중아 10kg 상자,SHOP_8FE1CBD0BD315E2DBBD841A0FB8D0AB4,당근·무·뿌리채소,uniform,baseline,2,2be75306-6205-5384-a2df-dbcf116772a8,마/생장마 몽중하 10kg 상자,당근·무·뿌리채소,1.9920815,N
+6116989f-2151-5485-a137-8d1274dad1a8,마/생장마 몽중아 10kg 상자,SHOP_8FE1CBD0BD315E2DBBD841A0FB8D0AB4,당근·무·뿌리채소,uniform,baseline,3,36d85945-ad4d-50eb-adc3-7754c16216a4,마/생장마 몽하 10kg 상자,당근·무·뿌리채소,1.9704458,N
+6116989f-2151-5485-a137-8d1274dad1a8,마/생장마 몽중아 10kg 상자,SHOP_8FE1CBD0BD315E2DBBD841A0FB8D0AB4,당근·무·뿌리채소,uniform,same_leaf,1,d0e257e5-1e6f-5f6c-8ed2-8d7fd047b6f3,마/생장마 몽중 10kg 상자,당근·무·뿌리채소,1.9945003,N
+6116989f-2151-5485-a137-8d1274dad1a8,마/생장마 몽중아 10kg 상자,SHOP_8FE1CBD0BD315E2DBBD841A0FB8D0AB4,당근·무·뿌리채소,uniform,same_leaf,2,2be75306-6205-5384-a2df-dbcf116772a8,마/생장마 몽중하 10kg 상자,당근·무·뿌리채소,1.9920815,N
+6116989f-2151-5485-a137-8d1274dad1a8,마/생장마 몽중아 10kg 상자,SHOP_8FE1CBD0BD315E2DBBD841A0FB8D0AB4,당근·무·뿌리채소,uniform,same_leaf,3,36d85945-ad4d-50eb-adc3-7754c16216a4,마/생장마 몽하 10kg 상자,당근·무·뿌리채소,1.9704458,N
+61226931-aad4-5bed-9d6a-030c7ca6f0ff,(벌크) 노지 황도 복숭아_4kg_주인,SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,shelves,baseline,1,474d9405-6777-5966-a942-eef0dfb084de,(벌크) 노지 황도 복숭아_1.8kg (4~6입),복숭아·자두·살구,1.899353,N
+61226931-aad4-5bed-9d6a-030c7ca6f0ff,(벌크) 노지 황도 복숭아_4kg_주인,SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,shelves,baseline,2,a7b7a60c-c24d-582e-838a-e67e2981a2e4,(벌크) 노지 황도 복숭아_1.2kg (4~6입),복숭아·자두·살구,1.8945717,N
+61226931-aad4-5bed-9d6a-030c7ca6f0ff,(벌크) 노지 황도 복숭아_4kg_주인,SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,shelves,baseline,3,81629bfa-76fd-54db-9160-1c0a7473a8f1,(벌크) 노지 황도 복숭아_2.3kg (8~12입),복숭아·자두·살구,1.8796754,N
+61226931-aad4-5bed-9d6a-030c7ca6f0ff,(벌크) 노지 황도 복숭아_4kg_주인,SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,shelves,same_leaf,1,474d9405-6777-5966-a942-eef0dfb084de,(벌크) 노지 황도 복숭아_1.8kg (4~6입),복숭아·자두·살구,1.899353,N
+61226931-aad4-5bed-9d6a-030c7ca6f0ff,(벌크) 노지 황도 복숭아_4kg_주인,SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,shelves,same_leaf,2,a7b7a60c-c24d-582e-838a-e67e2981a2e4,(벌크) 노지 황도 복숭아_1.2kg (4~6입),복숭아·자두·살구,1.8945717,N
+61226931-aad4-5bed-9d6a-030c7ca6f0ff,(벌크) 노지 황도 복숭아_4kg_주인,SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,shelves,same_leaf,3,81629bfa-76fd-54db-9160-1c0a7473a8f1,(벌크) 노지 황도 복숭아_2.3kg (8~12입),복숭아·자두·살구,1.8796754,N
+665588fe-8ecc-51c4-b950-e7f78e2129fd,[해담별_1031] 사과/로얄부사,SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,baseline,1,23115d39-d1ef-54ae-bda7-a9b76edc090f,[해담별_1028] 사과/로얄부사,사과·배,1.9661258,N
+665588fe-8ecc-51c4-b950-e7f78e2129fd,[해담별_1031] 사과/로얄부사,SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,baseline,2,3f5a4c94-3398-566b-95f8-b0f8b08cd422,[해담별_1108] 사과/로얄부사,사과·배,1.9637134,N
+665588fe-8ecc-51c4-b950-e7f78e2129fd,[해담별_1031] 사과/로얄부사,SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,baseline,3,82703e0b-cda3-5d8a-8366-5d22759cfbb0,[해담별_1120] 사과/로얄부사,사과·배,1.9600017,N
+665588fe-8ecc-51c4-b950-e7f78e2129fd,[해담별_1031] 사과/로얄부사,SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,same_leaf,1,23115d39-d1ef-54ae-bda7-a9b76edc090f,[해담별_1028] 사과/로얄부사,사과·배,1.9661258,N
+665588fe-8ecc-51c4-b950-e7f78e2129fd,[해담별_1031] 사과/로얄부사,SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,same_leaf,2,3f5a4c94-3398-566b-95f8-b0f8b08cd422,[해담별_1108] 사과/로얄부사,사과·배,1.9637134,N
+665588fe-8ecc-51c4-b950-e7f78e2129fd,[해담별_1031] 사과/로얄부사,SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,same_leaf,3,82703e0b-cda3-5d8a-8366-5d22759cfbb0,[해담별_1120] 사과/로얄부사,사과·배,1.9600017,N
+66d3280a-7510-5524-a64a-a025e93ae9bf,정원 실속 장조림 1kg,SHOP_125F06DA430959D49BB10AF6BDA8FC6D,조림·밑반찬,shelves,baseline,1,f0d567aa-5cd8-5a40-96a1-a4064ed26412,정원 꽈리고추 장조림 500g,조림·밑반찬,1.7558608,N
+66d3280a-7510-5524-a64a-a025e93ae9bf,정원 실속 장조림 1kg,SHOP_125F06DA430959D49BB10AF6BDA8FC6D,조림·밑반찬,shelves,baseline,2,6a6eab24-561f-57f3-a5ca-befc3d1b3815,풍원미 1kg,감자·고구마,1.718681,U
+66d3280a-7510-5524-a64a-a025e93ae9bf,정원 실속 장조림 1kg,SHOP_125F06DA430959D49BB10AF6BDA8FC6D,조림·밑반찬,shelves,baseline,3,cef82c76-8b91-5dc2-9482-4a0e790a29c7,가정용 부사 사이즈 랜덤 1kg,사과·배,1.6769187,X
+66d3280a-7510-5524-a64a-a025e93ae9bf,정원 실속 장조림 1kg,SHOP_125F06DA430959D49BB10AF6BDA8FC6D,조림·밑반찬,shelves,same_leaf,1,f0d567aa-5cd8-5a40-96a1-a4064ed26412,정원 꽈리고추 장조림 500g,조림·밑반찬,1.7558608,N
+66d3280a-7510-5524-a64a-a025e93ae9bf,정원 실속 장조림 1kg,SHOP_125F06DA430959D49BB10AF6BDA8FC6D,조림·밑반찬,shelves,same_leaf,2,9cebd6a3-438c-5bfe-aa55-dec6613acc0c,정원식품 실속형 장조림,조림·밑반찬,1.6747234,N
+66d3280a-7510-5524-a64a-a025e93ae9bf,정원 실속 장조림 1kg,SHOP_125F06DA430959D49BB10AF6BDA8FC6D,조림·밑반찬,shelves,same_leaf,3,3714b7ff-7cb8-5952-b46e-2df0cd40f881,알가공품/반찬단지 메추리알장조림1kg,조림·밑반찬,1.5335183,N
+66f60993-f8b6-59b7-a298-36882dab61c7,만감/천혜향(슈퍼와2/24),SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,shelves,baseline,1,4ae63473-0df1-5541-bc6b-bc7cb2dbe97f,만감/천혜향(슈퍼와3/26),귤·만감류,1.9338765,N
+66f60993-f8b6-59b7-a298-36882dab61c7,만감/천혜향(슈퍼와2/24),SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,shelves,baseline,2,5dd8f65b-efdd-5918-81c1-5556488b07cc,만감/천혜향(슈퍼와)1/24,귤·만감류,1.899956,N
+66f60993-f8b6-59b7-a298-36882dab61c7,만감/천혜향(슈퍼와2/24),SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,shelves,baseline,3,5c0dec3b-dfb3-532f-93e1-92347f740df5,만감/천혜향(슈퍼와)1/25,귤·만감류,1.8825777,N
+66f60993-f8b6-59b7-a298-36882dab61c7,만감/천혜향(슈퍼와2/24),SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,shelves,same_leaf,1,4ae63473-0df1-5541-bc6b-bc7cb2dbe97f,만감/천혜향(슈퍼와3/26),귤·만감류,1.9338765,N
+66f60993-f8b6-59b7-a298-36882dab61c7,만감/천혜향(슈퍼와2/24),SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,shelves,same_leaf,2,5dd8f65b-efdd-5918-81c1-5556488b07cc,만감/천혜향(슈퍼와)1/24,귤·만감류,1.899956,N
+66f60993-f8b6-59b7-a298-36882dab61c7,만감/천혜향(슈퍼와2/24),SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,shelves,same_leaf,3,5c0dec3b-dfb3-532f-93e1-92347f740df5,만감/천혜향(슈퍼와)1/25,귤·만감류,1.8825777,N
+67a022b9-7484-5cb0-acfa-fa178daef3c9,호풍미고구마 한입사이즈 10kg,SHOP_47F6583120B35A9A9EDDB850731EAF4E,감자·고구마,uniform,baseline,1,e6f186aa-3d64-5944-a8b9-208701a011ae,호풍미고구마 한입사이즈 5kg,감자·고구마,1.9185268,N
+67a022b9-7484-5cb0-acfa-fa178daef3c9,호풍미고구마 한입사이즈 10kg,SHOP_47F6583120B35A9A9EDDB850731EAF4E,감자·고구마,uniform,baseline,2,c71fdb97-1b20-534e-8900-5a51295ae812,호풍미고구마 한입사이즈 2kg,감자·고구마,1.8850198,N
+67a022b9-7484-5cb0-acfa-fa178daef3c9,호풍미고구마 한입사이즈 10kg,SHOP_47F6583120B35A9A9EDDB850731EAF4E,감자·고구마,uniform,baseline,3,f8734fb4-7bd7-5c33-af9f-0d6979802c32,호풍미고구마 대사이즈 10kg,감자·고구마,1.8809752,N
+67a022b9-7484-5cb0-acfa-fa178daef3c9,호풍미고구마 한입사이즈 10kg,SHOP_47F6583120B35A9A9EDDB850731EAF4E,감자·고구마,uniform,same_leaf,1,e6f186aa-3d64-5944-a8b9-208701a011ae,호풍미고구마 한입사이즈 5kg,감자·고구마,1.9185268,N
+67a022b9-7484-5cb0-acfa-fa178daef3c9,호풍미고구마 한입사이즈 10kg,SHOP_47F6583120B35A9A9EDDB850731EAF4E,감자·고구마,uniform,same_leaf,2,c71fdb97-1b20-534e-8900-5a51295ae812,호풍미고구마 한입사이즈 2kg,감자·고구마,1.8850198,N
+67a022b9-7484-5cb0-acfa-fa178daef3c9,호풍미고구마 한입사이즈 10kg,SHOP_47F6583120B35A9A9EDDB850731EAF4E,감자·고구마,uniform,same_leaf,3,f8734fb4-7bd7-5c33-af9f-0d6979802c32,호풍미고구마 대사이즈 10kg,감자·고구마,1.8809752,N
+68ff54fe-9256-5cdc-a928-346e2c6436a7,가정용 성주참외 1~1.5kg 소과 1.5kg 상자,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,baseline,1,e6907224-76bf-5457-99dc-ae27172401b4,가정용 성주참외 1~1.5kg 소과 1kg 상자,수박·참외·멜론,1.9922668,N
+68ff54fe-9256-5cdc-a928-346e2c6436a7,가정용 성주참외 1~1.5kg 소과 1.5kg 상자,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,baseline,2,d3db09fa-ccd6-5cf1-ac6b-7a3ff6062edd,가정용 성주참외 1.5~2kg 소과 2kg 상자,수박·참외·멜론,1.9785972,N
+68ff54fe-9256-5cdc-a928-346e2c6436a7,가정용 성주참외 1~1.5kg 소과 1.5kg 상자,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,baseline,3,eb817fd5-e162-5199-a722-a1407d27b99e,가정용 성주참외 1~1.5kg 대과 1.5kg 상자,수박·참외·멜론,1.9732761,N
+68ff54fe-9256-5cdc-a928-346e2c6436a7,가정용 성주참외 1~1.5kg 소과 1.5kg 상자,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,same_leaf,1,e6907224-76bf-5457-99dc-ae27172401b4,가정용 성주참외 1~1.5kg 소과 1kg 상자,수박·참외·멜론,1.9922668,N
+68ff54fe-9256-5cdc-a928-346e2c6436a7,가정용 성주참외 1~1.5kg 소과 1.5kg 상자,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,same_leaf,2,d3db09fa-ccd6-5cf1-ac6b-7a3ff6062edd,가정용 성주참외 1.5~2kg 소과 2kg 상자,수박·참외·멜론,1.9785972,N
+68ff54fe-9256-5cdc-a928-346e2c6436a7,가정용 성주참외 1~1.5kg 소과 1.5kg 상자,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,same_leaf,3,eb817fd5-e162-5199-a722-a1407d27b99e,가정용 성주참외 1~1.5kg 대과 1.5kg 상자,수박·참외·멜론,1.9732761,N
+6d340ff1-e484-5397-82bd-650eb5be02de,감자 1kg,SHOP_47F6583120B35A9A9EDDB850731EAF4E,감자·고구마,uniform,baseline,1,618801d8-2ad1-508d-bb6c-4003307861fa,감자 1kg ,감자·고구마,1.9850706,N
+6d340ff1-e484-5397-82bd-650eb5be02de,감자 1kg,SHOP_47F6583120B35A9A9EDDB850731EAF4E,감자·고구마,uniform,baseline,2,a704313e-57bb-5f86-8a03-412bc0e865cf,감자1kg,감자·고구마,1.9768895,N
+6d340ff1-e484-5397-82bd-650eb5be02de,감자 1kg,SHOP_47F6583120B35A9A9EDDB850731EAF4E,감자·고구마,uniform,baseline,3,dbf6cd8e-ea62-5aac-b58e-9b7b016f2739,감자 1KG,감자·고구마,1.969219,N
+6d340ff1-e484-5397-82bd-650eb5be02de,감자 1kg,SHOP_47F6583120B35A9A9EDDB850731EAF4E,감자·고구마,uniform,same_leaf,1,618801d8-2ad1-508d-bb6c-4003307861fa,감자 1kg ,감자·고구마,1.9850706,N
+6d340ff1-e484-5397-82bd-650eb5be02de,감자 1kg,SHOP_47F6583120B35A9A9EDDB850731EAF4E,감자·고구마,uniform,same_leaf,2,a704313e-57bb-5f86-8a03-412bc0e865cf,감자1kg,감자·고구마,1.9768895,N
+6d340ff1-e484-5397-82bd-650eb5be02de,감자 1kg,SHOP_47F6583120B35A9A9EDDB850731EAF4E,감자·고구마,uniform,same_leaf,3,dbf6cd8e-ea62-5aac-b58e-9b7b016f2739,감자 1KG,감자·고구마,1.969219,N
+6e003165-7fa0-50eb-b703-1fb50fa41b91,[호감_0411] 건다시마 1kg 상자,SHOP_F43A1D81E0105AAB86D036B8BB620790,김·미역·다시마,shelves,baseline,1,7fa31974-3442-5aa6-98d2-084e31cbcf82,[호감_0417] 건다시마 1kg 상자,김·미역·다시마,1.997134,N
+6e003165-7fa0-50eb-b703-1fb50fa41b91,[호감_0411] 건다시마 1kg 상자,SHOP_F43A1D81E0105AAB86D036B8BB620790,김·미역·다시마,shelves,baseline,2,31320295-3c96-55be-ad4b-6ffab0cf3263,[호감_0403] 건다시마 1kg 상자,김·미역·다시마,1.9835782,N
+6e003165-7fa0-50eb-b703-1fb50fa41b91,[호감_0411] 건다시마 1kg 상자,SHOP_F43A1D81E0105AAB86D036B8BB620790,김·미역·다시마,shelves,baseline,3,a3ffb5eb-24ab-599e-b2bb-07b360011ed6,[호감_0612] 건다시마 1kg 상자,김·미역·다시마,1.9832654,N
+6e003165-7fa0-50eb-b703-1fb50fa41b91,[호감_0411] 건다시마 1kg 상자,SHOP_F43A1D81E0105AAB86D036B8BB620790,김·미역·다시마,shelves,same_leaf,1,7fa31974-3442-5aa6-98d2-084e31cbcf82,[호감_0417] 건다시마 1kg 상자,김·미역·다시마,1.997134,N
+6e003165-7fa0-50eb-b703-1fb50fa41b91,[호감_0411] 건다시마 1kg 상자,SHOP_F43A1D81E0105AAB86D036B8BB620790,김·미역·다시마,shelves,same_leaf,2,31320295-3c96-55be-ad4b-6ffab0cf3263,[호감_0403] 건다시마 1kg 상자,김·미역·다시마,1.9835782,N
+6e003165-7fa0-50eb-b703-1fb50fa41b91,[호감_0411] 건다시마 1kg 상자,SHOP_F43A1D81E0105AAB86D036B8BB620790,김·미역·다시마,shelves,same_leaf,3,a3ffb5eb-24ab-599e-b2bb-07b360011ed6,[호감_0612] 건다시마 1kg 상자,김·미역·다시마,1.9832654,N
+6e97a360-1c2c-5645-bbef-b963994693dc,반납작복숭아  중과 (18-22과 내외) 2kg 상자,SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,baseline,1,e323cccf-0be9-5b12-8174-5c0d8dd737db,반납작복숭아  중대과(14-16과 내외) 2kg 상자,복숭아·자두·살구,1.892617,N
+6e97a360-1c2c-5645-bbef-b963994693dc,반납작복숭아  중과 (18-22과 내외) 2kg 상자,SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,baseline,2,93dd0813-3b16-5f36-b9df-03a2bcc9e838,반납작복숭아  중과 (9-11과 내외) 1kg 상자,복숭아·자두·살구,1.8811707,N
+6e97a360-1c2c-5645-bbef-b963994693dc,반납작복숭아  중과 (18-22과 내외) 2kg 상자,SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,baseline,3,117e014c-d69e-531a-bae8-4e9e7a953e74,반납작복숭아  중대과 (7-8과 내외) 1kg 상자,복숭아·자두·살구,1.8425621,N
+6e97a360-1c2c-5645-bbef-b963994693dc,반납작복숭아  중과 (18-22과 내외) 2kg 상자,SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,same_leaf,1,e323cccf-0be9-5b12-8174-5c0d8dd737db,반납작복숭아  중대과(14-16과 내외) 2kg 상자,복숭아·자두·살구,1.892617,N
+6e97a360-1c2c-5645-bbef-b963994693dc,반납작복숭아  중과 (18-22과 내외) 2kg 상자,SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,same_leaf,2,93dd0813-3b16-5f36-b9df-03a2bcc9e838,반납작복숭아  중과 (9-11과 내외) 1kg 상자,복숭아·자두·살구,1.8811707,N
+6e97a360-1c2c-5645-bbef-b963994693dc,반납작복숭아  중과 (18-22과 내외) 2kg 상자,SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,same_leaf,3,117e014c-d69e-531a-bae8-4e9e7a953e74,반납작복숭아  중대과 (7-8과 내외) 1kg 상자,복숭아·자두·살구,1.8425621,N
+7281bd55-f01e-5678-9887-48cdc6aff4e7,[할인지원]레몬(엔마트) 4월 표선 9kg,SHOP_483F232503D950F89A80451A7EE8D9A8,오렌지·레몬·자몽,shelves,baseline,1,60b9b293-0d32-54e1-aa86-e660d05b496f,[할인지원]레몬(엔마트) 3월 표선 10kg,오렌지·레몬·자몽,1.9148618,N
+7281bd55-f01e-5678-9887-48cdc6aff4e7,[할인지원]레몬(엔마트) 4월 표선 9kg,SHOP_483F232503D950F89A80451A7EE8D9A8,오렌지·레몬·자몽,shelves,baseline,2,12877231-f47a-5172-abb8-64a4bc8bf791,[할인지원]레몬(엔마트) 5월 표선,오렌지·레몬·자몽,1.8001474,N
+7281bd55-f01e-5678-9887-48cdc6aff4e7,[할인지원]레몬(엔마트) 4월 표선 9kg,SHOP_483F232503D950F89A80451A7EE8D9A8,오렌지·레몬·자몽,shelves,baseline,3,897db476-a51b-599f-b300-eb7de68de84f,[할인지원]감귤/금귤(엔마트) 3월 표선 16kg,귤·만감류,1.7253611,C
+7281bd55-f01e-5678-9887-48cdc6aff4e7,[할인지원]레몬(엔마트) 4월 표선 9kg,SHOP_483F232503D950F89A80451A7EE8D9A8,오렌지·레몬·자몽,shelves,same_leaf,1,60b9b293-0d32-54e1-aa86-e660d05b496f,[할인지원]레몬(엔마트) 3월 표선 10kg,오렌지·레몬·자몽,1.9148618,N
+7281bd55-f01e-5678-9887-48cdc6aff4e7,[할인지원]레몬(엔마트) 4월 표선 9kg,SHOP_483F232503D950F89A80451A7EE8D9A8,오렌지·레몬·자몽,shelves,same_leaf,2,12877231-f47a-5172-abb8-64a4bc8bf791,[할인지원]레몬(엔마트) 5월 표선,오렌지·레몬·자몽,1.8001474,N
+7281bd55-f01e-5678-9887-48cdc6aff4e7,[할인지원]레몬(엔마트) 4월 표선 9kg,SHOP_483F232503D950F89A80451A7EE8D9A8,오렌지·레몬·자몽,shelves,same_leaf,3,9ebd104c-8b7a-53aa-896a-52bc01332994,제주블러드오렌지 4kg,오렌지·레몬·자몽,1.6061057,C
+754271c0-0e72-517b-be61-ed6c9125e411,대극천 2kg 대,SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,baseline,1,b595ae01-8c17-5c43-825f-484f36a5e6a0,대극천 2kg 소,복숭아·자두·살구,1.928227,N
+754271c0-0e72-517b-be61-ed6c9125e411,대극천 2kg 대,SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,baseline,2,3705d483-84dd-5eaf-aab6-e34796d703a7,대극천 2kg 중,복숭아·자두·살구,1.9137901,N
+754271c0-0e72-517b-be61-ed6c9125e411,대극천 2kg 대,SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,baseline,3,eb9d6e68-9b13-56b0-bd78-cd7fe5b715de,대극천 1kg 대,복숭아·자두·살구,1.897864,N
+754271c0-0e72-517b-be61-ed6c9125e411,대극천 2kg 대,SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,same_leaf,1,b595ae01-8c17-5c43-825f-484f36a5e6a0,대극천 2kg 소,복숭아·자두·살구,1.928227,N
+754271c0-0e72-517b-be61-ed6c9125e411,대극천 2kg 대,SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,same_leaf,2,3705d483-84dd-5eaf-aab6-e34796d703a7,대극천 2kg 중,복숭아·자두·살구,1.9137901,N
+754271c0-0e72-517b-be61-ed6c9125e411,대극천 2kg 대,SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,same_leaf,3,eb9d6e68-9b13-56b0-bd78-cd7fe5b715de,대극천 1kg 대,복숭아·자두·살구,1.897864,N
+76538253-9eb9-56b3-9874-c27538e2e2b9,성주 벌꿀참외 가정용로얄과 11kg 내외 (박스무게포함,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,baseline,1,007fe422-e49a-5613-86f7-31635bb99590,성주 벌꿀참외 가정용로얄과 10kg 내외 (박스무게포함,수박·참외·멜론,1.9514916,N
+76538253-9eb9-56b3-9874-c27538e2e2b9,성주 벌꿀참외 가정용로얄과 11kg 내외 (박스무게포함,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,baseline,2,7da96f26-741c-58e7-831e-940cbff43480,성주 벌꿀참외 가정용로얄과 5kg 내외 (박스무게포함),수박·참외·멜론,1.9309095,N
+76538253-9eb9-56b3-9874-c27538e2e2b9,성주 벌꿀참외 가정용로얄과 11kg 내외 (박스무게포함,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,baseline,3,3219d051-b752-5d6d-9928-fd971e9e42dc,성주 봉황 벌꿀참외 가정용로얄과 11kg 내외 (박스무게포함),수박·참외·멜론,1.929873,N
+76538253-9eb9-56b3-9874-c27538e2e2b9,성주 벌꿀참외 가정용로얄과 11kg 내외 (박스무게포함,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,same_leaf,1,007fe422-e49a-5613-86f7-31635bb99590,성주 벌꿀참외 가정용로얄과 10kg 내외 (박스무게포함,수박·참외·멜론,1.9514916,N
+76538253-9eb9-56b3-9874-c27538e2e2b9,성주 벌꿀참외 가정용로얄과 11kg 내외 (박스무게포함,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,same_leaf,2,7da96f26-741c-58e7-831e-940cbff43480,성주 벌꿀참외 가정용로얄과 5kg 내외 (박스무게포함),수박·참외·멜론,1.9309095,N
+76538253-9eb9-56b3-9874-c27538e2e2b9,성주 벌꿀참외 가정용로얄과 11kg 내외 (박스무게포함,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,same_leaf,3,3219d051-b752-5d6d-9928-fd971e9e42dc,성주 봉황 벌꿀참외 가정용로얄과 11kg 내외 (박스무게포함),수박·참외·멜론,1.929873,N
+789d7dec-e367-52aa-b721-6089257adc0e,가정용 하미과멜론 내외 (14-16과내외) 4.5kg 상자,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,baseline,1,4e523047-1127-5e92-9040-4ed6e4e72b21,가정용 하미과멜론 내외 (4-6과 내외) 1.5kg 상자,수박·참외·멜론,1.9543135,N
+789d7dec-e367-52aa-b721-6089257adc0e,가정용 하미과멜론 내외 (14-16과내외) 4.5kg 상자,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,baseline,2,64f5c7c6-66fe-5b82-b368-1ca19aed38ca,가정용 하미과멜론 내외 (9-11과 내외) 3kg 상자,수박·참외·멜론,1.8964491,N
+789d7dec-e367-52aa-b721-6089257adc0e,가정용 하미과멜론 내외 (14-16과내외) 4.5kg 상자,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,baseline,3,de2f6186-ff94-5f0a-aec2-cec73c42271a,가정용 하미과멜론 4.5kg 내외 (14-16과내외),수박·참외·멜론,1.8853059,N
+789d7dec-e367-52aa-b721-6089257adc0e,가정용 하미과멜론 내외 (14-16과내외) 4.5kg 상자,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,same_leaf,1,4e523047-1127-5e92-9040-4ed6e4e72b21,가정용 하미과멜론 내외 (4-6과 내외) 1.5kg 상자,수박·참외·멜론,1.9543135,N
+789d7dec-e367-52aa-b721-6089257adc0e,가정용 하미과멜론 내외 (14-16과내외) 4.5kg 상자,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,same_leaf,2,64f5c7c6-66fe-5b82-b368-1ca19aed38ca,가정용 하미과멜론 내외 (9-11과 내외) 3kg 상자,수박·참외·멜론,1.8964491,N
+789d7dec-e367-52aa-b721-6089257adc0e,가정용 하미과멜론 내외 (14-16과내외) 4.5kg 상자,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,same_leaf,3,de2f6186-ff94-5f0a-aec2-cec73c42271a,가정용 하미과멜론 4.5kg 내외 (14-16과내외),수박·참외·멜론,1.8853059,N
+7a9a8f2b-4274-5ab5-979e-83bf6606739e,젓갈/새우젓,SHOP_ADDB1506E6505BA8ACFF015CDCFC46E8,젓갈,shelves,baseline,1,bbcdd12b-585c-5248-b52d-350c3078f461,젓갈/새우봄젓,젓갈,1.9256506,N
+7a9a8f2b-4274-5ab5-979e-83bf6606739e,젓갈/새우젓,SHOP_ADDB1506E6505BA8ACFF015CDCFC46E8,젓갈,shelves,baseline,2,4229cab8-d928-5397-8fe3-95e38ee29b2f,젓갈/멸치액젓,액젓,1.7263303,C
+7a9a8f2b-4274-5ab5-979e-83bf6606739e,젓갈/새우젓,SHOP_ADDB1506E6505BA8ACFF015CDCFC46E8,젓갈,shelves,baseline,3,b230ec7d-fd20-579c-a36b-74d7d09a1302,새우/분홍새우,새우·게,1.5559638,X
+7a9a8f2b-4274-5ab5-979e-83bf6606739e,젓갈/새우젓,SHOP_ADDB1506E6505BA8ACFF015CDCFC46E8,젓갈,shelves,same_leaf,1,bbcdd12b-585c-5248-b52d-350c3078f461,젓갈/새우봄젓,젓갈,1.9256506,N
+7bab63c4-6e35-5342-89ad-f9274564e565,[11/16]제주감귤(2S-M) 2.5kg (오아시스),SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,baseline,1,c296af42-28c7-5f60-8cdf-f3ddcd718800,[11/12]제주감귤(2S-M) 2.5kg (오아시스),귤·만감류,1.9892821,N
+7bab63c4-6e35-5342-89ad-f9274564e565,[11/16]제주감귤(2S-M) 2.5kg (오아시스),SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,baseline,2,839ce3fa-96d3-5e9a-a5d4-4cbc018f7993,[11/10]제주감귤(2S-M) 2.5kg (오아시스),귤·만감류,1.9868708,N
+7bab63c4-6e35-5342-89ad-f9274564e565,[11/16]제주감귤(2S-M) 2.5kg (오아시스),SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,baseline,3,e921dbf7-63ea-5296-b956-c9c72620f2f6,[11/19]제주감귤(2S-M) 2.5kg (오아시스),귤·만감류,1.9862404,N
+7bab63c4-6e35-5342-89ad-f9274564e565,[11/16]제주감귤(2S-M) 2.5kg (오아시스),SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,same_leaf,1,c296af42-28c7-5f60-8cdf-f3ddcd718800,[11/12]제주감귤(2S-M) 2.5kg (오아시스),귤·만감류,1.9892821,N
+7bab63c4-6e35-5342-89ad-f9274564e565,[11/16]제주감귤(2S-M) 2.5kg (오아시스),SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,same_leaf,2,839ce3fa-96d3-5e9a-a5d4-4cbc018f7993,[11/10]제주감귤(2S-M) 2.5kg (오아시스),귤·만감류,1.9868708,N
+7bab63c4-6e35-5342-89ad-f9274564e565,[11/16]제주감귤(2S-M) 2.5kg (오아시스),SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,same_leaf,3,e921dbf7-63ea-5296-b956-c9c72620f2f6,[11/19]제주감귤(2S-M) 2.5kg (오아시스),귤·만감류,1.9862404,N
+7ea8e33b-453b-52ef-8cd9-028892a32b86,통두리안 1kg 개,SHOP_A3C70F5035305891B47A10F078B3B48A,혼합과일,shelves,baseline,1,096e4d67-bbfc-5dfa-884b-9985c870c570,통두리안 1kg 상자,혼합과일,1.9027072,N
+7ea8e33b-453b-52ef-8cd9-028892a32b86,통두리안 1kg 개,SHOP_A3C70F5035305891B47A10F078B3B48A,혼합과일,shelves,baseline,2,0eb6e9a1-7c15-5672-abd4-758d9cd5029c,통두리안 2kg 개,혼합과일,1.88644,N
+7ea8e33b-453b-52ef-8cd9-028892a32b86,통두리안 1kg 개,SHOP_A3C70F5035305891B47A10F078B3B48A,혼합과일,shelves,baseline,3,3cd1343b-9aec-5af2-92ee-e52f49370e3c,통두리안 3kg 개,혼합과일,1.8682528,N
+7ea8e33b-453b-52ef-8cd9-028892a32b86,통두리안 1kg 개,SHOP_A3C70F5035305891B47A10F078B3B48A,혼합과일,shelves,same_leaf,1,096e4d67-bbfc-5dfa-884b-9985c870c570,통두리안 1kg 상자,혼합과일,1.9027072,N
+7ea8e33b-453b-52ef-8cd9-028892a32b86,통두리안 1kg 개,SHOP_A3C70F5035305891B47A10F078B3B48A,혼합과일,shelves,same_leaf,2,0eb6e9a1-7c15-5672-abd4-758d9cd5029c,통두리안 2kg 개,혼합과일,1.88644,N
+7ea8e33b-453b-52ef-8cd9-028892a32b86,통두리안 1kg 개,SHOP_A3C70F5035305891B47A10F078B3B48A,혼합과일,shelves,same_leaf,3,3cd1343b-9aec-5af2-92ee-e52f49370e3c,통두리안 3kg 개,혼합과일,1.8682528,N
+83e02fe5-de34-5ee8-839b-f68dbd219c45,수박/수박(일반)(꼭지절단) 8kg 상자,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,baseline,1,f3e3d3f2-c365-5661-8eff-fe60bb5294b0,수박/수박(일반) 8kg 상자,수박·참외·멜론,1.981041,N
+83e02fe5-de34-5ee8-839b-f68dbd219c45,수박/수박(일반)(꼭지절단) 8kg 상자,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,baseline,2,55e2afe0-306b-5610-8bf9-fd1a85b4f80f,수박/수박(일반) 일반 8kg 상자,수박·참외·멜론,1.9667557,N
+83e02fe5-de34-5ee8-839b-f68dbd219c45,수박/수박(일반)(꼭지절단) 8kg 상자,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,baseline,3,94620cf6-850d-5451-b7ac-c2042d537152,수박/수박(일반)(꼭지절단) 9kg 상자,수박·참외·멜론,1.9514456,N
+83e02fe5-de34-5ee8-839b-f68dbd219c45,수박/수박(일반)(꼭지절단) 8kg 상자,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,same_leaf,1,f3e3d3f2-c365-5661-8eff-fe60bb5294b0,수박/수박(일반) 8kg 상자,수박·참외·멜론,1.981041,N
+83e02fe5-de34-5ee8-839b-f68dbd219c45,수박/수박(일반)(꼭지절단) 8kg 상자,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,same_leaf,2,55e2afe0-306b-5610-8bf9-fd1a85b4f80f,수박/수박(일반) 일반 8kg 상자,수박·참외·멜론,1.9667557,N
+83e02fe5-de34-5ee8-839b-f68dbd219c45,수박/수박(일반)(꼭지절단) 8kg 상자,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,same_leaf,3,94620cf6-850d-5451-b7ac-c2042d537152,수박/수박(일반)(꼭지절단) 9kg 상자,수박·참외·멜론,1.9514456,N
+840e14e2-b62e-543d-848a-3e171b6c1dc9,감귤/하우스감귤 2S(7/25) 5kg 상자,SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,baseline,1,bd32733b-fd33-5ab3-b2c9-35f900d38742,감귤/하우스감귤 2S(7/27) 5kg 상자,귤·만감류,1.9859273,N
+840e14e2-b62e-543d-848a-3e171b6c1dc9,감귤/하우스감귤 2S(7/25) 5kg 상자,SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,baseline,2,dd623353-a355-5abb-ad7e-647dc0e0aebc,감귤/하우스감귤 2S(7/11) 3kg 상자,귤·만감류,1.9625053,N
+840e14e2-b62e-543d-848a-3e171b6c1dc9,감귤/하우스감귤 2S(7/25) 5kg 상자,SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,baseline,3,7bfbef25-fd24-564c-b3b0-e1bb501c95c4,감귤/하우스감귤 2S 5kg 상자,귤·만감류,1.9592997,N
+840e14e2-b62e-543d-848a-3e171b6c1dc9,감귤/하우스감귤 2S(7/25) 5kg 상자,SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,same_leaf,1,bd32733b-fd33-5ab3-b2c9-35f900d38742,감귤/하우스감귤 2S(7/27) 5kg 상자,귤·만감류,1.9859273,N
+840e14e2-b62e-543d-848a-3e171b6c1dc9,감귤/하우스감귤 2S(7/25) 5kg 상자,SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,same_leaf,2,dd623353-a355-5abb-ad7e-647dc0e0aebc,감귤/하우스감귤 2S(7/11) 3kg 상자,귤·만감류,1.9625053,N
+840e14e2-b62e-543d-848a-3e171b6c1dc9,감귤/하우스감귤 2S(7/25) 5kg 상자,SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,same_leaf,3,7bfbef25-fd24-564c-b3b0-e1bb501c95c4,감귤/하우스감귤 2S 5kg 상자,귤·만감류,1.9592997,N
+849e4669-a7f4-52f6-8d55-a3e4bd6478bd,함일농장(특란) 01.03,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,baseline,1,6fc92bb6-76e4-5d4e-b8aa-0f1210f85377,함일농장(특란) 03.07,달걀·기타 알,1.9581957,N
+849e4669-a7f4-52f6-8d55-a3e4bd6478bd,함일농장(특란) 01.03,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,baseline,2,6b9a6169-5fd3-5c41-8441-87b838e4260a,함일농장(특란) 03.21,달걀·기타 알,1.9579024,N
+849e4669-a7f4-52f6-8d55-a3e4bd6478bd,함일농장(특란) 01.03,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,baseline,3,1ec00448-4120-5e22-be69-c11abd854b07,함일농장(특란) 03.28,달걀·기타 알,1.9552252,N
+849e4669-a7f4-52f6-8d55-a3e4bd6478bd,함일농장(특란) 01.03,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,same_leaf,1,6fc92bb6-76e4-5d4e-b8aa-0f1210f85377,함일농장(특란) 03.07,달걀·기타 알,1.9581957,N
+849e4669-a7f4-52f6-8d55-a3e4bd6478bd,함일농장(특란) 01.03,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,same_leaf,2,6b9a6169-5fd3-5c41-8441-87b838e4260a,함일농장(특란) 03.21,달걀·기타 알,1.9579024,N
+849e4669-a7f4-52f6-8d55-a3e4bd6478bd,함일농장(특란) 01.03,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,same_leaf,3,1ec00448-4120-5e22-be69-c11abd854b07,함일농장(특란) 03.28,달걀·기타 알,1.9552252,N
+86d9a2ae-3ed6-58e1-a5cd-dc7efd36a1a1,[할인지원]만감/천혜향(달콤트리) (4)중문 2.5kg,SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,baseline,1,2fc8fd41-fc4d-5d3f-ae77-d7430d410b20,[할인지원]만감/천혜향(달콤트리) (4)중문 1.5kg,귤·만감류,1.9950235,N
+86d9a2ae-3ed6-58e1-a5cd-dc7efd36a1a1,[할인지원]만감/천혜향(달콤트리) (4)중문 2.5kg,SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,baseline,2,255f342d-3f7f-5fb3-8a38-53985617c7c5,[할인지원]만감/천혜향(달콤트리) (4)중문 2kg,귤·만감류,1.9937153,N
+86d9a2ae-3ed6-58e1-a5cd-dc7efd36a1a1,[할인지원]만감/천혜향(달콤트리) (4)중문 2.5kg,SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,baseline,3,a4e2da22-04e3-575f-9903-5f6619de1af1,[할인지원]만감/천혜향(달콤트리) (4)중문 1.8kg,귤·만감류,1.9933577,N
+86d9a2ae-3ed6-58e1-a5cd-dc7efd36a1a1,[할인지원]만감/천혜향(달콤트리) (4)중문 2.5kg,SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,same_leaf,1,2fc8fd41-fc4d-5d3f-ae77-d7430d410b20,[할인지원]만감/천혜향(달콤트리) (4)중문 1.5kg,귤·만감류,1.9950235,N
+86d9a2ae-3ed6-58e1-a5cd-dc7efd36a1a1,[할인지원]만감/천혜향(달콤트리) (4)중문 2.5kg,SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,same_leaf,2,255f342d-3f7f-5fb3-8a38-53985617c7c5,[할인지원]만감/천혜향(달콤트리) (4)중문 2kg,귤·만감류,1.9937153,N
+86d9a2ae-3ed6-58e1-a5cd-dc7efd36a1a1,[할인지원]만감/천혜향(달콤트리) (4)중문 2.5kg,SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,same_leaf,3,a4e2da22-04e3-575f-9903-5f6619de1af1,[할인지원]만감/천혜향(달콤트리) (4)중문 1.8kg,귤·만감류,1.9933577,N
+89d71472-6218-5375-9884-0a060165bd52,햇감자 2kg 대 (70-100g),SHOP_47F6583120B35A9A9EDDB850731EAF4E,감자·고구마,focus,baseline,1,7176d018-3d98-5c9a-9fd6-f410730d45ba,햇감자 2kg 특(100-150g),감자·고구마,1.9414865,N
+89d71472-6218-5375-9884-0a060165bd52,햇감자 2kg 대 (70-100g),SHOP_47F6583120B35A9A9EDDB850731EAF4E,감자·고구마,focus,baseline,2,2cd80158-b62e-54ab-94e5-b655c5eb177a,햇감자 5kg 대 (70-100g),감자·고구마,1.9187009,N
+89d71472-6218-5375-9884-0a060165bd52,햇감자 2kg 대 (70-100g),SHOP_47F6583120B35A9A9EDDB850731EAF4E,감자·고구마,focus,baseline,3,720a879f-eff6-5cdd-bc3e-dfe7784b3f2b,햇감자 3kg 대 (70-100g),감자·고구마,1.9106907,N
+89d71472-6218-5375-9884-0a060165bd52,햇감자 2kg 대 (70-100g),SHOP_47F6583120B35A9A9EDDB850731EAF4E,감자·고구마,focus,same_leaf,1,7176d018-3d98-5c9a-9fd6-f410730d45ba,햇감자 2kg 특(100-150g),감자·고구마,1.9414865,N
+89d71472-6218-5375-9884-0a060165bd52,햇감자 2kg 대 (70-100g),SHOP_47F6583120B35A9A9EDDB850731EAF4E,감자·고구마,focus,same_leaf,2,2cd80158-b62e-54ab-94e5-b655c5eb177a,햇감자 5kg 대 (70-100g),감자·고구마,1.9187009,N
+89d71472-6218-5375-9884-0a060165bd52,햇감자 2kg 대 (70-100g),SHOP_47F6583120B35A9A9EDDB850731EAF4E,감자·고구마,focus,same_leaf,3,720a879f-eff6-5cdd-bc3e-dfe7784b3f2b,햇감자 3kg 대 (70-100g),감자·고구마,1.9106907,N
+8a260660-c3a0-54da-a38f-e3e8c1dfcc73,만감/한라봉(엔마트) 9kg,SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,baseline,1,8b36db2d-cee8-514d-a7b6-138d83286832,만감/한라봉 9kg,귤·만감류,1.9513739,N
+8a260660-c3a0-54da-a38f-e3e8c1dfcc73,만감/한라봉(엔마트) 9kg,SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,baseline,2,9638cfb0-27f5-57c3-9f86-7c0108f9315b,만감/한라봉9kg,귤·만감류,1.9315441,N
+8a260660-c3a0-54da-a38f-e3e8c1dfcc73,만감/한라봉(엔마트) 9kg,SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,baseline,3,88241f9a-58bc-5c3f-937c-c2487992aa2a,만감/한라봉(엔마트) 4.5kg,귤·만감류,1.9281728,N
+8a260660-c3a0-54da-a38f-e3e8c1dfcc73,만감/한라봉(엔마트) 9kg,SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,same_leaf,1,8b36db2d-cee8-514d-a7b6-138d83286832,만감/한라봉 9kg,귤·만감류,1.9513739,N
+8a260660-c3a0-54da-a38f-e3e8c1dfcc73,만감/한라봉(엔마트) 9kg,SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,same_leaf,2,9638cfb0-27f5-57c3-9f86-7c0108f9315b,만감/한라봉9kg,귤·만감류,1.9315441,N
+8a260660-c3a0-54da-a38f-e3e8c1dfcc73,만감/한라봉(엔마트) 9kg,SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,same_leaf,3,88241f9a-58bc-5c3f-937c-c2487992aa2a,만감/한라봉(엔마트) 4.5kg,귤·만감류,1.9281728,N
+8ca1adc2-36fe-5179-aba8-648fc99b5b46,고구마/밤고구마,SHOP_47F6583120B35A9A9EDDB850731EAF4E,감자·고구마,focus,baseline,1,1adb3bf8-dae7-547d-817b-3ce8efc19387,고구마/밤고구마(상),감자·고구마,1.9379699,N
+8ca1adc2-36fe-5179-aba8-648fc99b5b46,고구마/밤고구마,SHOP_47F6583120B35A9A9EDDB850731EAF4E,감자·고구마,focus,baseline,2,8d19e919-6c95-541d-825c-8a615daa78ba,고구마/밤고구마(하),감자·고구마,1.9215801,N
+8ca1adc2-36fe-5179-aba8-648fc99b5b46,고구마/밤고구마,SHOP_47F6583120B35A9A9EDDB850731EAF4E,감자·고구마,focus,baseline,3,b4930bfb-8782-54f6-9b14-3e00d139bdd6,고구마/밤고구마(중),감자·고구마,1.9212918,N
+8ca1adc2-36fe-5179-aba8-648fc99b5b46,고구마/밤고구마,SHOP_47F6583120B35A9A9EDDB850731EAF4E,감자·고구마,focus,same_leaf,1,1adb3bf8-dae7-547d-817b-3ce8efc19387,고구마/밤고구마(상),감자·고구마,1.9379699,N
+8ca1adc2-36fe-5179-aba8-648fc99b5b46,고구마/밤고구마,SHOP_47F6583120B35A9A9EDDB850731EAF4E,감자·고구마,focus,same_leaf,2,8d19e919-6c95-541d-825c-8a615daa78ba,고구마/밤고구마(하),감자·고구마,1.9215801,N
+8ca1adc2-36fe-5179-aba8-648fc99b5b46,고구마/밤고구마,SHOP_47F6583120B35A9A9EDDB850731EAF4E,감자·고구마,focus,same_leaf,3,b4930bfb-8782-54f6-9b14-3e00d139bdd6,고구마/밤고구마(중),감자·고구마,1.9212918,N
+9306caf7-d160-521b-9a51-f785d6a1a540,황도복숭아 4kg (12-14과내외),SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,baseline,1,f1882a71-2300-5d69-8e59-b8a90fe553b1,황도복숭아 4kg (12-14과 내외),복숭아·자두·살구,1.9926729,N
+9306caf7-d160-521b-9a51-f785d6a1a540,황도복숭아 4kg (12-14과내외),SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,baseline,2,d9d8127b-12c4-5645-88f4-24f6742386de,황도복숭아 4kg  (12-14과 내외),복숭아·자두·살구,1.9885113,N
+9306caf7-d160-521b-9a51-f785d6a1a540,황도복숭아 4kg (12-14과내외),SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,baseline,3,b5915c66-9e00-5b83-88fb-038084426014,황도복숭아 4kg (16-18과내외),복숭아·자두·살구,1.9728603,N
+9306caf7-d160-521b-9a51-f785d6a1a540,황도복숭아 4kg (12-14과내외),SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,same_leaf,1,f1882a71-2300-5d69-8e59-b8a90fe553b1,황도복숭아 4kg (12-14과 내외),복숭아·자두·살구,1.9926729,N
+9306caf7-d160-521b-9a51-f785d6a1a540,황도복숭아 4kg (12-14과내외),SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,same_leaf,2,d9d8127b-12c4-5645-88f4-24f6742386de,황도복숭아 4kg  (12-14과 내외),복숭아·자두·살구,1.9885113,N
+9306caf7-d160-521b-9a51-f785d6a1a540,황도복숭아 4kg (12-14과내외),SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,same_leaf,3,b5915c66-9e00-5b83-88fb-038084426014,황도복숭아 4kg (16-18과내외),복숭아·자두·살구,1.9728603,N
+9451a5fa-0010-56bd-99c3-cfec41f419ae,육우/지육/20260130,SHOP_91B4F36B10B058DF83811552171DECF3,소고기,shelves,baseline,1,48ab7c7b-adfb-58a7-b78b-0270c5fcd047,육우/지육/20260128,소고기,1.9897201,N
+9451a5fa-0010-56bd-99c3-cfec41f419ae,육우/지육/20260130,SHOP_91B4F36B10B058DF83811552171DECF3,소고기,shelves,baseline,2,04e378ea-e2ef-50a2-a9ad-ce95eda88dc8,육우/지육/20260123,소고기,1.9875615,N
+9451a5fa-0010-56bd-99c3-cfec41f419ae,육우/지육/20260130,SHOP_91B4F36B10B058DF83811552171DECF3,소고기,shelves,baseline,3,a51bc34e-278b-5899-8a31-5279b94281e4,육우/지육/20260120,소고기,1.9844015,N
+9451a5fa-0010-56bd-99c3-cfec41f419ae,육우/지육/20260130,SHOP_91B4F36B10B058DF83811552171DECF3,소고기,shelves,same_leaf,1,48ab7c7b-adfb-58a7-b78b-0270c5fcd047,육우/지육/20260128,소고기,1.9897201,N
+9451a5fa-0010-56bd-99c3-cfec41f419ae,육우/지육/20260130,SHOP_91B4F36B10B058DF83811552171DECF3,소고기,shelves,same_leaf,2,04e378ea-e2ef-50a2-a9ad-ce95eda88dc8,육우/지육/20260123,소고기,1.9875615,N
+9451a5fa-0010-56bd-99c3-cfec41f419ae,육우/지육/20260130,SHOP_91B4F36B10B058DF83811552171DECF3,소고기,shelves,same_leaf,3,a51bc34e-278b-5899-8a31-5279b94281e4,육우/지육/20260120,소고기,1.9844015,N
+946b8931-cf85-5f99-a379-706ed9cf1386,가정용 고당도 봉황 꿀수박 8~9kg 내외,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,baseline,1,51d96e30-39a7-5b06-b325-b27f381f178c,가정용 고당도 봉황 꿀수박 7~8kg 내외,수박·참외·멜론,1.97631,N
+946b8931-cf85-5f99-a379-706ed9cf1386,가정용 고당도 봉황 꿀수박 8~9kg 내외,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,baseline,2,c2e2366d-80be-588f-a5ff-69138bc40461,가정용 고당도 봉황 꿀수박 6~7kg 내외,수박·참외·멜론,1.9516388,N
+946b8931-cf85-5f99-a379-706ed9cf1386,가정용 고당도 봉황 꿀수박 8~9kg 내외,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,baseline,3,6b78690e-512b-587c-a5bf-343c39af5200,가정용 고당도 봉황 꿀수박 5~6kg 내외,수박·참외·멜론,1.9379178,N
+946b8931-cf85-5f99-a379-706ed9cf1386,가정용 고당도 봉황 꿀수박 8~9kg 내외,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,same_leaf,1,51d96e30-39a7-5b06-b325-b27f381f178c,가정용 고당도 봉황 꿀수박 7~8kg 내외,수박·참외·멜론,1.97631,N
+946b8931-cf85-5f99-a379-706ed9cf1386,가정용 고당도 봉황 꿀수박 8~9kg 내외,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,same_leaf,2,c2e2366d-80be-588f-a5ff-69138bc40461,가정용 고당도 봉황 꿀수박 6~7kg 내외,수박·참외·멜론,1.9516388,N
+946b8931-cf85-5f99-a379-706ed9cf1386,가정용 고당도 봉황 꿀수박 8~9kg 내외,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,same_leaf,3,6b78690e-512b-587c-a5bf-343c39af5200,가정용 고당도 봉황 꿀수박 5~6kg 내외,수박·참외·멜론,1.9379178,N
+94fb083a-cc1f-5b70-b71f-68fd43b77ef9,보리/보리(일반),SHOP_AA249AFC19135CD1BD45D1AE5CB78081,잡곡,shelves,baseline,1,e0682bf3-8bef-54d7-83b3-662c98236864,보리/기타,잡곡,1.7561916,N
+94fb083a-cc1f-5b70-b71f-68fd43b77ef9,보리/보리(일반),SHOP_AA249AFC19135CD1BD45D1AE5CB78081,잡곡,shelves,baseline,2,ea076af7-4521-55e8-b784-504d01468918,보리/겉보리,잡곡,1.709667,N
+94fb083a-cc1f-5b70-b71f-68fd43b77ef9,보리/보리(일반),SHOP_AA249AFC19135CD1BD45D1AE5CB78081,잡곡,shelves,baseline,3,6978b213-9a21-592b-8f40-fbd8cdd7b7b9,보리/보리(일반) 1kg,잡곡,1.7065983,N
+94fb083a-cc1f-5b70-b71f-68fd43b77ef9,보리/보리(일반),SHOP_AA249AFC19135CD1BD45D1AE5CB78081,잡곡,shelves,same_leaf,1,e0682bf3-8bef-54d7-83b3-662c98236864,보리/기타,잡곡,1.7561916,N
+94fb083a-cc1f-5b70-b71f-68fd43b77ef9,보리/보리(일반),SHOP_AA249AFC19135CD1BD45D1AE5CB78081,잡곡,shelves,same_leaf,2,ea076af7-4521-55e8-b784-504d01468918,보리/겉보리,잡곡,1.709667,N
+94fb083a-cc1f-5b70-b71f-68fd43b77ef9,보리/보리(일반),SHOP_AA249AFC19135CD1BD45D1AE5CB78081,잡곡,shelves,same_leaf,3,6978b213-9a21-592b-8f40-fbd8cdd7b7b9,보리/보리(일반) 1kg,잡곡,1.7065983,N
+9535ad89-7f02-514d-ba99-7bb30751e678,천연조미료/한주소금,SHOP_C3F2DBEE39CE5CA0A90669B2A53EC090,소금,shelves,baseline,1,e1b8c098-c44b-5e55-9e05-583068dff5f1,천연조미료/천일염,소금,1.7837288,N
+9535ad89-7f02-514d-ba99-7bb30751e678,천연조미료/한주소금,SHOP_C3F2DBEE39CE5CA0A90669B2A53EC090,소금,shelves,baseline,2,d30049f4-5700-5441-a090-f5dafaa7e7c5,4.1/나주/양재소매/알뜰배/936,사과·배,1.5202465,X
+9535ad89-7f02-514d-ba99-7bb30751e678,천연조미료/한주소금,SHOP_C3F2DBEE39CE5CA0A90669B2A53EC090,소금,shelves,baseline,3,e3a2d4df-e4fe-51d3-ad0d-2cc0418c1f02,(세트) 제주오감 천혜향_2.5kg (8~11과),귤·만감류,1.4987957,X
+9535ad89-7f02-514d-ba99-7bb30751e678,천연조미료/한주소금,SHOP_C3F2DBEE39CE5CA0A90669B2A53EC090,소금,shelves,same_leaf,1,e1b8c098-c44b-5e55-9e05-583068dff5f1,천연조미료/천일염,소금,1.7837288,N
+9cb80be6-4454-5310-8499-cf559030334b,과메기 / 야채세트,SHOP_B1283259DCB4537E96F8157497ADEACF,건어물·과메기,uniform,baseline,1,6b6b2f03-0821-5280-8095-1384c1cd40ed,과메기/과메기(일반),건어물·과메기,1.6800678,C
+9cb80be6-4454-5310-8499-cf559030334b,과메기 / 야채세트,SHOP_B1283259DCB4537E96F8157497ADEACF,건어물·과메기,uniform,baseline,2,1e6843d8-2267-5b89-9f81-87860bd6794d,[해담별_1028] 사과/기타,사과·배,1.4999416,X
+9cb80be6-4454-5310-8499-cf559030334b,과메기 / 야채세트,SHOP_B1283259DCB4537E96F8157497ADEACF,건어물·과메기,uniform,baseline,3,7c16799a-4ee8-52b7-b3c0-fcf1e339bd62,(세트) 논산 설향 딸기_800g (24~30과),딸기·베리류,1.4895945,X
+9cb80be6-4454-5310-8499-cf559030334b,과메기 / 야채세트,SHOP_B1283259DCB4537E96F8157497ADEACF,건어물·과메기,uniform,same_leaf,1,6b6b2f03-0821-5280-8095-1384c1cd40ed,과메기/과메기(일반),건어물·과메기,1.6800678,C
+9cb80be6-4454-5310-8499-cf559030334b,과메기 / 야채세트,SHOP_B1283259DCB4537E96F8157497ADEACF,건어물·과메기,uniform,same_leaf,2,feb788f3-7aac-57c9-8be4-983b8b3392c9,멸치/기타,건어물·과메기,1.3488606,X
+9cb80be6-4454-5310-8499-cf559030334b,과메기 / 야채세트,SHOP_B1283259DCB4537E96F8157497ADEACF,건어물·과메기,uniform,same_leaf,3,6d8f55b6-8afe-509f-8791-133d1dc46f8d,[호감_0403] 멸치 1kg 상자,건어물·과메기,1.3227676,X
+a0a49b61-adeb-58f0-ac81-cc173ee4d0a9,명태/러시아산,SHOP_031D31858FC451AD94934841EA39F32A,생선,shelves,baseline,1,a0a52d2c-791d-5fee-9efd-9155e9374b10,명태/러시아산 5통,생선,1.8780421,N
+a0a49b61-adeb-58f0-ac81-cc173ee4d0a9,명태/러시아산,SHOP_031D31858FC451AD94934841EA39F32A,생선,shelves,baseline,2,86242ea4-d0ce-59af-98f3-51b58cc2ca4a,명태/원양산,생선,1.6948018,N
+a0a49b61-adeb-58f0-ac81-cc173ee4d0a9,명태/러시아산,SHOP_031D31858FC451AD94934841EA39F32A,생선,shelves,baseline,3,9352da65-9bc2-5160-9740-95f6070eec58,명태/명태(코다리),생선,1.600847,N
+a0a49b61-adeb-58f0-ac81-cc173ee4d0a9,명태/러시아산,SHOP_031D31858FC451AD94934841EA39F32A,생선,shelves,same_leaf,1,a0a52d2c-791d-5fee-9efd-9155e9374b10,명태/러시아산 5통,생선,1.8780421,N
+a0a49b61-adeb-58f0-ac81-cc173ee4d0a9,명태/러시아산,SHOP_031D31858FC451AD94934841EA39F32A,생선,shelves,same_leaf,2,86242ea4-d0ce-59af-98f3-51b58cc2ca4a,명태/원양산,생선,1.6948018,N
+a0a49b61-adeb-58f0-ac81-cc173ee4d0a9,명태/러시아산,SHOP_031D31858FC451AD94934841EA39F32A,생선,shelves,same_leaf,3,9352da65-9bc2-5160-9740-95f6070eec58,명태/명태(코다리),생선,1.600847,N
+a0ef4903-b413-5f55-989f-6a988793775e,사과 홍로 11/10,SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,baseline,1,272581ac-117b-5acf-9841-65c4f85a0e45,사과 홍로 11/11,사과·배,1.9537051,N
+a0ef4903-b413-5f55-989f-6a988793775e,사과 홍로 11/10,SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,baseline,2,5a333484-f292-593d-bd08-2b350a4ccf34,사과 홍로 11/12,사과·배,1.9344175,N
+a0ef4903-b413-5f55-989f-6a988793775e,사과 홍로 11/10,SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,baseline,3,bff81944-decf-5b7c-b44d-153dbac4fa89,사과 홍로 11/18,사과·배,1.9315696,N
+a0ef4903-b413-5f55-989f-6a988793775e,사과 홍로 11/10,SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,same_leaf,1,272581ac-117b-5acf-9841-65c4f85a0e45,사과 홍로 11/11,사과·배,1.9537051,N
+a0ef4903-b413-5f55-989f-6a988793775e,사과 홍로 11/10,SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,same_leaf,2,5a333484-f292-593d-bd08-2b350a4ccf34,사과 홍로 11/12,사과·배,1.9344175,N
+a0ef4903-b413-5f55-989f-6a988793775e,사과 홍로 11/10,SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,same_leaf,3,bff81944-decf-5b7c-b44d-153dbac4fa89,사과 홍로 11/18,사과·배,1.9315696,N
+a76eb97e-3e33-5d3a-b2d7-80f2c3d7e00e,토마토/완숙토마토 상 3등 5kg 상자,SHOP_C873EB779EBC593DAA418C4DB66CF382,토마토·방울토마토,shelves,baseline,1,a5a17226-e9ed-5cf4-aa56-3cc8ea67dc5d,토마토/완숙토마토 3등 5kg 상자,토마토·방울토마토,1.9786987,N
+a76eb97e-3e33-5d3a-b2d7-80f2c3d7e00e,토마토/완숙토마토 상 3등 5kg 상자,SHOP_C873EB779EBC593DAA418C4DB66CF382,토마토·방울토마토,shelves,baseline,2,fed6aafb-5b4e-54cb-a5de-51c08096d159,토마토/완숙토마토 상 3kg 상자,토마토·방울토마토,1.96622,N
+a76eb97e-3e33-5d3a-b2d7-80f2c3d7e00e,토마토/완숙토마토 상 3등 5kg 상자,SHOP_C873EB779EBC593DAA418C4DB66CF382,토마토·방울토마토,shelves,baseline,3,17d89435-065f-50b8-8959-a6d14bd1964a,토마토/완숙토마토 홍 3등 5kg 상자,토마토·방울토마토,1.9632413,N
+a76eb97e-3e33-5d3a-b2d7-80f2c3d7e00e,토마토/완숙토마토 상 3등 5kg 상자,SHOP_C873EB779EBC593DAA418C4DB66CF382,토마토·방울토마토,shelves,same_leaf,1,a5a17226-e9ed-5cf4-aa56-3cc8ea67dc5d,토마토/완숙토마토 3등 5kg 상자,토마토·방울토마토,1.9786987,N
+a76eb97e-3e33-5d3a-b2d7-80f2c3d7e00e,토마토/완숙토마토 상 3등 5kg 상자,SHOP_C873EB779EBC593DAA418C4DB66CF382,토마토·방울토마토,shelves,same_leaf,2,fed6aafb-5b4e-54cb-a5de-51c08096d159,토마토/완숙토마토 상 3kg 상자,토마토·방울토마토,1.96622,N
+a76eb97e-3e33-5d3a-b2d7-80f2c3d7e00e,토마토/완숙토마토 상 3등 5kg 상자,SHOP_C873EB779EBC593DAA418C4DB66CF382,토마토·방울토마토,shelves,same_leaf,3,17d89435-065f-50b8-8959-a6d14bd1964a,토마토/완숙토마토 홍 3등 5kg 상자,토마토·방울토마토,1.9632413,N
+a84b42e2-6228-5972-9a8c-d657686cb191,다진마늘 2kg,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,shelves,baseline,1,531e1b7d-2167-56ca-abd8-f485c833f553,다진마늘 1kg,양파·마늘·파·생강,1.8995553,N
+a84b42e2-6228-5972-9a8c-d657686cb191,다진마늘 2kg,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,shelves,baseline,2,8056710c-f9a3-5e76-a92c-b969eae24e15,다진마늘 1kg 2팩,양파·마늘·파·생강,1.894335,N
+a84b42e2-6228-5972-9a8c-d657686cb191,다진마늘 2kg,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,shelves,baseline,3,103e1c4a-1a53-52c5-8166-514ee10cf5fe,다진마늘 1KG,양파·마늘·파·생강,1.89365,N
+a84b42e2-6228-5972-9a8c-d657686cb191,다진마늘 2kg,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,shelves,same_leaf,1,531e1b7d-2167-56ca-abd8-f485c833f553,다진마늘 1kg,양파·마늘·파·생강,1.8995553,N
+a84b42e2-6228-5972-9a8c-d657686cb191,다진마늘 2kg,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,shelves,same_leaf,2,8056710c-f9a3-5e76-a92c-b969eae24e15,다진마늘 1kg 2팩,양파·마늘·파·생강,1.894335,N
+a84b42e2-6228-5972-9a8c-d657686cb191,다진마늘 2kg,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,shelves,same_leaf,3,103e1c4a-1a53-52c5-8166-514ee10cf5fe,다진마늘 1KG,양파·마늘·파·생강,1.89365,N
+a878c541-e93a-5536-80a7-48a2d0598391,새우/흰다리새우,SHOP_A5E919771DC75B478504A0D0301A457D,새우·게,shelves,baseline,1,b230ec7d-fd20-579c-a36b-74d7d09a1302,새우/분홍새우,새우·게,1.7190619,N
+a878c541-e93a-5536-80a7-48a2d0598391,새우/흰다리새우,SHOP_A5E919771DC75B478504A0D0301A457D,새우·게,shelves,baseline,2,7daa71e7-349a-51f9-8aef-c993c439b9f2,한우/앞다리,소고기,1.5517886,X
+a878c541-e93a-5536-80a7-48a2d0598391,새우/흰다리새우,SHOP_A5E919771DC75B478504A0D0301A457D,새우·게,shelves,baseline,3,7a9a8f2b-4274-5ab5-979e-83bf6606739e,젓갈/새우젓,젓갈,1.5441754,X
+a878c541-e93a-5536-80a7-48a2d0598391,새우/흰다리새우,SHOP_A5E919771DC75B478504A0D0301A457D,새우·게,shelves,same_leaf,1,b230ec7d-fd20-579c-a36b-74d7d09a1302,새우/분홍새우,새우·게,1.7190619,N
+a878c541-e93a-5536-80a7-48a2d0598391,새우/흰다리새우,SHOP_A5E919771DC75B478504A0D0301A457D,새우·게,shelves,same_leaf,2,8d33339b-54a9-5228-80a6-8e83ee6f12eb,아침애딴 활 암꽃게 1kg 활 암꽃게 1kg(kg당 4-6미),새우·게,1.2476013,C
+a88c609c-52de-58e1-bb60-6c65f15923c9,곶감/곶감(일반),SHOP_77F1227EDF1450EF91989A4A7E2F8CB4,곶감·건과일,focus,baseline,1,f3177e04-3cc7-5ab7-9a71-2f32b7217c0f,곶감/곶감,곶감·건과일,1.9627244,N
+a88c609c-52de-58e1-bb60-6c65f15923c9,곶감/곶감(일반),SHOP_77F1227EDF1450EF91989A4A7E2F8CB4,곶감·건과일,focus,baseline,2,4fe39834-768a-5bfa-96d5-b3a5dab428e4,곶감/상주곶감,곶감·건과일,1.887084,N
+a88c609c-52de-58e1-bb60-6c65f15923c9,곶감/곶감(일반),SHOP_77F1227EDF1450EF91989A4A7E2F8CB4,곶감·건과일,focus,baseline,3,5465f1e7-7712-5057-88a2-399b974e3a23,곶감/감말랭이(곶감),곶감·건과일,1.8757257,N
+a88c609c-52de-58e1-bb60-6c65f15923c9,곶감/곶감(일반),SHOP_77F1227EDF1450EF91989A4A7E2F8CB4,곶감·건과일,focus,same_leaf,1,f3177e04-3cc7-5ab7-9a71-2f32b7217c0f,곶감/곶감,곶감·건과일,1.9627244,N
+a88c609c-52de-58e1-bb60-6c65f15923c9,곶감/곶감(일반),SHOP_77F1227EDF1450EF91989A4A7E2F8CB4,곶감·건과일,focus,same_leaf,2,4fe39834-768a-5bfa-96d5-b3a5dab428e4,곶감/상주곶감,곶감·건과일,1.887084,N
+a88c609c-52de-58e1-bb60-6c65f15923c9,곶감/곶감(일반),SHOP_77F1227EDF1450EF91989A4A7E2F8CB4,곶감·건과일,focus,same_leaf,3,5465f1e7-7712-5057-88a2-399b974e3a23,곶감/감말랭이(곶감),곶감·건과일,1.8757257,N
+ab0e7e0d-e2ae-56f5-b2e2-d6fe30514955,백다다기(특),SHOP_1BB4EA8BD6D45C46BECE921557B6CDB2,오이·가지·호박,shelves,baseline,1,67fb9be4-cb76-5b67-971c-8709c0c68f08,백다다기(특)-1,오이·가지·호박,1.9696472,N
+ab0e7e0d-e2ae-56f5-b2e2-d6fe30514955,백다다기(특),SHOP_1BB4EA8BD6D45C46BECE921557B6CDB2,오이·가지·호박,shelves,baseline,2,5ff07c56-2113-586f-ad29-fe58e2d33cc2,백다다기(상),오이·가지·호박,1.937717,N
+ab0e7e0d-e2ae-56f5-b2e2-d6fe30514955,백다다기(특),SHOP_1BB4EA8BD6D45C46BECE921557B6CDB2,오이·가지·호박,shelves,baseline,3,e15e682a-43f2-59b2-9be5-a0b3ad3812d4,백다다기(상)-1,오이·가지·호박,1.9161177,N
+ab0e7e0d-e2ae-56f5-b2e2-d6fe30514955,백다다기(특),SHOP_1BB4EA8BD6D45C46BECE921557B6CDB2,오이·가지·호박,shelves,same_leaf,1,67fb9be4-cb76-5b67-971c-8709c0c68f08,백다다기(특)-1,오이·가지·호박,1.9696472,N
+ab0e7e0d-e2ae-56f5-b2e2-d6fe30514955,백다다기(특),SHOP_1BB4EA8BD6D45C46BECE921557B6CDB2,오이·가지·호박,shelves,same_leaf,2,5ff07c56-2113-586f-ad29-fe58e2d33cc2,백다다기(상),오이·가지·호박,1.937717,N
+ab0e7e0d-e2ae-56f5-b2e2-d6fe30514955,백다다기(특),SHOP_1BB4EA8BD6D45C46BECE921557B6CDB2,오이·가지·호박,shelves,same_leaf,3,e15e682a-43f2-59b2-9be5-a0b3ad3812d4,백다다기(상)-1,오이·가지·호박,1.9161177,N
+b05c1aa1-ed79-5831-aa59-8bb19f4a4e45,부사 가정용 한입과 2kg 상자,SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,baseline,1,cbee3ce6-6748-5626-9850-9f60d29155f3,부사 가정용 한입과   2kg 상자,사과·배,1.9849323,N
+b05c1aa1-ed79-5831-aa59-8bb19f4a4e45,부사 가정용 한입과 2kg 상자,SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,baseline,2,decaf599-daba-5e44-b5eb-46721c8a2e9c,부사 가정용 한입과 1kg 2kg 상자,사과·배,1.9638169,N
+b05c1aa1-ed79-5831-aa59-8bb19f4a4e45,부사 가정용 한입과 2kg 상자,SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,baseline,3,55cde964-8224-56ab-b39b-4b6c470041ec,부사 가정용 한입과 1kg 상자,사과·배,1.959616,N
+b05c1aa1-ed79-5831-aa59-8bb19f4a4e45,부사 가정용 한입과 2kg 상자,SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,same_leaf,1,cbee3ce6-6748-5626-9850-9f60d29155f3,부사 가정용 한입과   2kg 상자,사과·배,1.9849323,N
+b05c1aa1-ed79-5831-aa59-8bb19f4a4e45,부사 가정용 한입과 2kg 상자,SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,same_leaf,2,decaf599-daba-5e44-b5eb-46721c8a2e9c,부사 가정용 한입과 1kg 2kg 상자,사과·배,1.9638169,N
+b05c1aa1-ed79-5831-aa59-8bb19f4a4e45,부사 가정용 한입과 2kg 상자,SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,same_leaf,3,55cde964-8224-56ab-b39b-4b6c470041ec,부사 가정용 한입과 1kg 상자,사과·배,1.959616,N
+b0de8a0c-0b60-5701-a9a8-b6e70e26b575,가정용 성주참외  혼합과 5kg 상자,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,baseline,1,5473541e-8b8d-5a28-b004-c911fad00503,가정용 성주참외 혼합과 5kg 상자,수박·참외·멜론,1.9888041,N
+b0de8a0c-0b60-5701-a9a8-b6e70e26b575,가정용 성주참외  혼합과 5kg 상자,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,baseline,2,2da050b6-657a-5224-b05b-84f3cad3a408,가정용 성주참외  5kg 혼합과 5kg 상자,수박·참외·멜론,1.9623759,N
+b0de8a0c-0b60-5701-a9a8-b6e70e26b575,가정용 성주참외  혼합과 5kg 상자,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,baseline,3,a7f06772-7ca7-5285-aded-1f7ddc078e1f,가정용 성주참외  혼합과 10kg 상자,수박·참외·멜론,1.9444443,N
+b0de8a0c-0b60-5701-a9a8-b6e70e26b575,가정용 성주참외  혼합과 5kg 상자,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,same_leaf,1,5473541e-8b8d-5a28-b004-c911fad00503,가정용 성주참외 혼합과 5kg 상자,수박·참외·멜론,1.9888041,N
+b0de8a0c-0b60-5701-a9a8-b6e70e26b575,가정용 성주참외  혼합과 5kg 상자,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,same_leaf,2,2da050b6-657a-5224-b05b-84f3cad3a408,가정용 성주참외  5kg 혼합과 5kg 상자,수박·참외·멜론,1.9623759,N
+b0de8a0c-0b60-5701-a9a8-b6e70e26b575,가정용 성주참외  혼합과 5kg 상자,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,same_leaf,3,a7f06772-7ca7-5285-aded-1f7ddc078e1f,가정용 성주참외  혼합과 10kg 상자,수박·참외·멜론,1.9444443,N
+b0eca818-9b4b-5292-a418-c56317d18b55,참다래(키위)/골드키위 8개,SHOP_46044CA69AE552C1A3BF5DC5BA7CA387,키위·열대과일,shelves,baseline,1,8f501e36-dc1b-5564-aaa5-8984a0b2b32d,참다래(키위)/골드키위 4개,키위·열대과일,1.9340785,N
+b0eca818-9b4b-5292-a418-c56317d18b55,참다래(키위)/골드키위 8개,SHOP_46044CA69AE552C1A3BF5DC5BA7CA387,키위·열대과일,shelves,baseline,2,efd5639e-1333-541e-8995-d7e5883a468b,참다래(키위)/골드키위 5개,키위·열대과일,1.924894,N
+b0eca818-9b4b-5292-a418-c56317d18b55,참다래(키위)/골드키위 8개,SHOP_46044CA69AE552C1A3BF5DC5BA7CA387,키위·열대과일,shelves,baseline,3,96b7d003-992c-5cb1-90a9-023d4f51514d,참다래(키위)/골드키위 5개입,키위·열대과일,1.9090738,N
+b0eca818-9b4b-5292-a418-c56317d18b55,참다래(키위)/골드키위 8개,SHOP_46044CA69AE552C1A3BF5DC5BA7CA387,키위·열대과일,shelves,same_leaf,1,8f501e36-dc1b-5564-aaa5-8984a0b2b32d,참다래(키위)/골드키위 4개,키위·열대과일,1.9340785,N
+b0eca818-9b4b-5292-a418-c56317d18b55,참다래(키위)/골드키위 8개,SHOP_46044CA69AE552C1A3BF5DC5BA7CA387,키위·열대과일,shelves,same_leaf,2,efd5639e-1333-541e-8995-d7e5883a468b,참다래(키위)/골드키위 5개,키위·열대과일,1.924894,N
+b0eca818-9b4b-5292-a418-c56317d18b55,참다래(키위)/골드키위 8개,SHOP_46044CA69AE552C1A3BF5DC5BA7CA387,키위·열대과일,shelves,same_leaf,3,96b7d003-992c-5cb1-90a9-023d4f51514d,참다래(키위)/골드키위 5개입,키위·열대과일,1.9090738,N
+b2896f95-6c65-5827-adc7-141591252147,아삭한 가정용 세척사과 2.5kg (11-13과),SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,shelves,baseline,1,dfc8f448-de89-548f-a948-c3922e3a5cdb,아삭한 가정용 세척사과 2.5kg (11-13과)x2,사과·배,1.9807515,N
+b2896f95-6c65-5827-adc7-141591252147,아삭한 가정용 세척사과 2.5kg (11-13과),SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,shelves,baseline,2,24ab9424-cc98-5b34-8bcf-9ea99f5fff91,아삭한 가정용 세척사과 2.5kg (7-10과),사과·배,1.9676456,N
+b2896f95-6c65-5827-adc7-141591252147,아삭한 가정용 세척사과 2.5kg (11-13과),SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,shelves,baseline,3,b9ea3d24-a87c-5cba-8825-3b0ff3a92554,아삭한 정품 세척사과 2.5kg (11-13과)x2,사과·배,1.8423183,N
+b2896f95-6c65-5827-adc7-141591252147,아삭한 가정용 세척사과 2.5kg (11-13과),SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,shelves,same_leaf,1,dfc8f448-de89-548f-a948-c3922e3a5cdb,아삭한 가정용 세척사과 2.5kg (11-13과)x2,사과·배,1.9807515,N
+b2896f95-6c65-5827-adc7-141591252147,아삭한 가정용 세척사과 2.5kg (11-13과),SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,shelves,same_leaf,2,24ab9424-cc98-5b34-8bcf-9ea99f5fff91,아삭한 가정용 세척사과 2.5kg (7-10과),사과·배,1.9676456,N
+b2896f95-6c65-5827-adc7-141591252147,아삭한 가정용 세척사과 2.5kg (11-13과),SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,shelves,same_leaf,3,b9ea3d24-a87c-5cba-8825-3b0ff3a92554,아삭한 정품 세척사과 2.5kg (11-13과)x2,사과·배,1.8423183,N
+b3b200e6-4ca7-5cc9-8c28-153441fa997a,2606인더마켓_오리슬라이스500g,SHOP_3FE0870DE72A58CCA0A8DA2FE136EC68,오리고기,shelves,baseline,1,56133aea-2944-5057-8cca-04712baf7c2d,2606인더마켓_수향미10kg,쌀·현미·찹쌀,1.751697,X
+b3b200e6-4ca7-5cc9-8c28-153441fa997a,2606인더마켓_오리슬라이스500g,SHOP_3FE0870DE72A58CCA0A8DA2FE136EC68,오리고기,shelves,baseline,2,8b17c3c8-020c-5950-8a3d-ffae5d455ae3,2606인더마켓_수박5kg,수박·참외·멜론,1.7431098,X
+b3b200e6-4ca7-5cc9-8c28-153441fa997a,2606인더마켓_오리슬라이스500g,SHOP_3FE0870DE72A58CCA0A8DA2FE136EC68,오리고기,shelves,baseline,3,a494de00-8109-525b-80fd-d39b542a778c,2606인더마켓_쌈채소800g,상추·깻잎·샐러드채소,1.731868,X
+b3b200e6-4ca7-5cc9-8c28-153441fa997a,2606인더마켓_오리슬라이스500g,SHOP_3FE0870DE72A58CCA0A8DA2FE136EC68,오리고기,shelves,same_leaf,,,,,,
+b4c52702-1e4c-53d7-a28e-c9663fad8a08,돈육/지육 2026-02-24,SHOP_AC8B7A6261305896AD377B827F762135,돼지고기,shelves,baseline,1,47a7c1ec-69b3-515f-a5a0-ad91ec895ef9,돈육/지육 2026-02-02,돼지고기,1.9884722,N
+b4c52702-1e4c-53d7-a28e-c9663fad8a08,돈육/지육 2026-02-24,SHOP_AC8B7A6261305896AD377B827F762135,돼지고기,shelves,baseline,2,2647e2bc-361b-5d0e-aefb-48a731633223,돈육/지육 2026-02-03,돼지고기,1.9836164,N
+b4c52702-1e4c-53d7-a28e-c9663fad8a08,돈육/지육 2026-02-24,SHOP_AC8B7A6261305896AD377B827F762135,돼지고기,shelves,baseline,3,eab0c0e1-a196-5dc6-bed7-2a6c21b0e677,돈육/지육 2026-03-24,돼지고기,1.9827931,N
+b4c52702-1e4c-53d7-a28e-c9663fad8a08,돈육/지육 2026-02-24,SHOP_AC8B7A6261305896AD377B827F762135,돼지고기,shelves,same_leaf,1,47a7c1ec-69b3-515f-a5a0-ad91ec895ef9,돈육/지육 2026-02-02,돼지고기,1.9884722,N
+b4c52702-1e4c-53d7-a28e-c9663fad8a08,돈육/지육 2026-02-24,SHOP_AC8B7A6261305896AD377B827F762135,돼지고기,shelves,same_leaf,2,2647e2bc-361b-5d0e-aefb-48a731633223,돈육/지육 2026-02-03,돼지고기,1.9836164,N
+b4c52702-1e4c-53d7-a28e-c9663fad8a08,돈육/지육 2026-02-24,SHOP_AC8B7A6261305896AD377B827F762135,돼지고기,shelves,same_leaf,3,eab0c0e1-a196-5dc6-bed7-2a6c21b0e677,돈육/지육 2026-03-24,돼지고기,1.9827931,N
+b9e3e1b6-24e9-5376-8f3d-632155b13134,(11/17)청도홍시5kg박스(30-36입),SHOP_B8EE493487C3525D9993E8EA79251AAE,단감·홍시,focus,baseline,1,88cf4565-62f9-5440-9cec-5e232f172e1b,(10/11)청도반시1.5kg박스,단감·홍시,1.790007,C
+b9e3e1b6-24e9-5376-8f3d-632155b13134,(11/17)청도홍시5kg박스(30-36입),SHOP_B8EE493487C3525D9993E8EA79251AAE,단감·홍시,focus,baseline,2,51ad2660-e035-5e15-be3a-f590c063ef31,(10/23)청도반시1.5kg박스,단감·홍시,1.7790613,C
+b9e3e1b6-24e9-5376-8f3d-632155b13134,(11/17)청도홍시5kg박스(30-36입),SHOP_B8EE493487C3525D9993E8EA79251AAE,단감·홍시,focus,baseline,3,53ed55c1-d851-562b-96f4-aebb8c85dda9,(10/20)청도반시1.5kg박스,단감·홍시,1.7624125,C
+b9e3e1b6-24e9-5376-8f3d-632155b13134,(11/17)청도홍시5kg박스(30-36입),SHOP_B8EE493487C3525D9993E8EA79251AAE,단감·홍시,focus,same_leaf,1,88cf4565-62f9-5440-9cec-5e232f172e1b,(10/11)청도반시1.5kg박스,단감·홍시,1.790007,C
+b9e3e1b6-24e9-5376-8f3d-632155b13134,(11/17)청도홍시5kg박스(30-36입),SHOP_B8EE493487C3525D9993E8EA79251AAE,단감·홍시,focus,same_leaf,2,51ad2660-e035-5e15-be3a-f590c063ef31,(10/23)청도반시1.5kg박스,단감·홍시,1.7790613,C
+b9e3e1b6-24e9-5376-8f3d-632155b13134,(11/17)청도홍시5kg박스(30-36입),SHOP_B8EE493487C3525D9993E8EA79251AAE,단감·홍시,focus,same_leaf,3,53ed55c1-d851-562b-96f4-aebb8c85dda9,(10/20)청도반시1.5kg박스,단감·홍시,1.7624125,C
+bb16e0e9-a482-5c32-8936-af1bc4821fea,나주 봉황쌀 신동진 20kg,SHOP_0741E912636E5B08818B4DFE6CDA210C,쌀·현미·찹쌀,uniform,baseline,1,8448e00f-428a-5ecf-9056-fbe4135eef07,나주 봉황쌀 신동진 10kg,쌀·현미·찹쌀,1.9511379,N
+bb16e0e9-a482-5c32-8936-af1bc4821fea,나주 봉황쌀 신동진 20kg,SHOP_0741E912636E5B08818B4DFE6CDA210C,쌀·현미·찹쌀,uniform,baseline,2,78b99842-54c9-574a-b3b1-bfc993f5a8e4,나주배 20kg ,사과·배,1.6992787,X
+bb16e0e9-a482-5c32-8936-af1bc4821fea,나주 봉황쌀 신동진 20kg,SHOP_0741E912636E5B08818B4DFE6CDA210C,쌀·현미·찹쌀,uniform,baseline,3,79fc641d-ff29-58d5-a763-683b416e5261,신동진20kg,쌀·현미·찹쌀,1.6960725,N
+bb16e0e9-a482-5c32-8936-af1bc4821fea,나주 봉황쌀 신동진 20kg,SHOP_0741E912636E5B08818B4DFE6CDA210C,쌀·현미·찹쌀,uniform,same_leaf,1,8448e00f-428a-5ecf-9056-fbe4135eef07,나주 봉황쌀 신동진 10kg,쌀·현미·찹쌀,1.9511379,N
+bb16e0e9-a482-5c32-8936-af1bc4821fea,나주 봉황쌀 신동진 20kg,SHOP_0741E912636E5B08818B4DFE6CDA210C,쌀·현미·찹쌀,uniform,same_leaf,2,79fc641d-ff29-58d5-a763-683b416e5261,신동진20kg,쌀·현미·찹쌀,1.6960725,N
+bb16e0e9-a482-5c32-8936-af1bc4821fea,나주 봉황쌀 신동진 20kg,SHOP_0741E912636E5B08818B4DFE6CDA210C,쌀·현미·찹쌀,uniform,same_leaf,3,754024d7-d26a-5231-9015-3d88c1c4d35b,쌀/청결미 신동진쌀 20kg,쌀·현미·찹쌀,1.6853528,N
+bba5c47d-f54f-518e-82df-1bb18282d095,[호감_0605] 양파 10kg 상자,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,uniform,baseline,1,3a0a45a1-9f89-56d3-8242-737d43df30cc,[호감_0619] 양파 10kg 상자,양파·마늘·파·생강,1.9868654,N
+bba5c47d-f54f-518e-82df-1bb18282d095,[호감_0605] 양파 10kg 상자,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,uniform,baseline,2,2fdb4243-ab3b-52e4-ba03-b13224d68aad,[호감_0612] 양파 10kg 상자,양파·마늘·파·생강,1.9867105,N
+bba5c47d-f54f-518e-82df-1bb18282d095,[호감_0605] 양파 10kg 상자,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,uniform,baseline,3,83f85b5f-7ec1-5529-9edb-1c5207376061,[호감_0501] 양파 10kg 상자,양파·마늘·파·생강,1.986126,N
+bba5c47d-f54f-518e-82df-1bb18282d095,[호감_0605] 양파 10kg 상자,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,uniform,same_leaf,1,3a0a45a1-9f89-56d3-8242-737d43df30cc,[호감_0619] 양파 10kg 상자,양파·마늘·파·생강,1.9868654,N
+bba5c47d-f54f-518e-82df-1bb18282d095,[호감_0605] 양파 10kg 상자,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,uniform,same_leaf,2,2fdb4243-ab3b-52e4-ba03-b13224d68aad,[호감_0612] 양파 10kg 상자,양파·마늘·파·생강,1.9867105,N
+bba5c47d-f54f-518e-82df-1bb18282d095,[호감_0605] 양파 10kg 상자,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,uniform,same_leaf,3,83f85b5f-7ec1-5529-9edb-1c5207376061,[호감_0501] 양파 10kg 상자,양파·마늘·파·생강,1.986126,N
+bbeb8cdd-c30f-5e3a-9aa6-9c8f63590268,햇밤 중 4kg,SHOP_ECCB542E972E51E695CD2EBEB21D35B4,깨·견과,shelves,baseline,1,46ec96c6-796c-5b6b-b9eb-2a5a28744296,햇밤 대 4kg,깨·견과,1.954169,N
+bbeb8cdd-c30f-5e3a-9aa6-9c8f63590268,햇밤 중 4kg,SHOP_ECCB542E972E51E695CD2EBEB21D35B4,깨·견과,shelves,baseline,2,62b0378e-3be8-51c1-8969-7f1c96ea0548,햇밤 특 4kg,깨·견과,1.9518421,N
+bbeb8cdd-c30f-5e3a-9aa6-9c8f63590268,햇밤 중 4kg,SHOP_ECCB542E972E51E695CD2EBEB21D35B4,깨·견과,shelves,baseline,3,39a561de-90dc-52f1-b777-fcfd6bcb8910,햇밤 중 5kg,깨·견과,1.8911908,N
+bbeb8cdd-c30f-5e3a-9aa6-9c8f63590268,햇밤 중 4kg,SHOP_ECCB542E972E51E695CD2EBEB21D35B4,깨·견과,shelves,same_leaf,1,46ec96c6-796c-5b6b-b9eb-2a5a28744296,햇밤 대 4kg,깨·견과,1.954169,N
+bbeb8cdd-c30f-5e3a-9aa6-9c8f63590268,햇밤 중 4kg,SHOP_ECCB542E972E51E695CD2EBEB21D35B4,깨·견과,shelves,same_leaf,2,62b0378e-3be8-51c1-8969-7f1c96ea0548,햇밤 특 4kg,깨·견과,1.9518421,N
+bbeb8cdd-c30f-5e3a-9aa6-9c8f63590268,햇밤 중 4kg,SHOP_ECCB542E972E51E695CD2EBEB21D35B4,깨·견과,shelves,same_leaf,3,39a561de-90dc-52f1-b777-fcfd6bcb8910,햇밤 중 5kg,깨·견과,1.8911908,N
+bc46afc2-c26b-54e8-980e-23ce465f6b2b,소망농장(동물복지유정란) 02.20,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,baseline,1,d6a82574-87b1-5cb6-b2d2-ed19a516cf7b,소망농장(동물복지유정란) 02.19,달걀·기타 알,1.9890696,N
+bc46afc2-c26b-54e8-980e-23ce465f6b2b,소망농장(동물복지유정란) 02.20,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,baseline,2,20736021-a184-520e-8bb7-ed69e2139690,소망농장(동물복지유정란) 02.21,달걀·기타 알,1.9877176,N
+bc46afc2-c26b-54e8-980e-23ce465f6b2b,소망농장(동물복지유정란) 02.20,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,baseline,3,e3b59dc3-f9f9-5646-a1b0-8d550448fff5,소망농장(동물복지유정란) 03.20,달걀·기타 알,1.987417,N
+bc46afc2-c26b-54e8-980e-23ce465f6b2b,소망농장(동물복지유정란) 02.20,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,same_leaf,1,d6a82574-87b1-5cb6-b2d2-ed19a516cf7b,소망농장(동물복지유정란) 02.19,달걀·기타 알,1.9890696,N
+bc46afc2-c26b-54e8-980e-23ce465f6b2b,소망농장(동물복지유정란) 02.20,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,same_leaf,2,20736021-a184-520e-8bb7-ed69e2139690,소망농장(동물복지유정란) 02.21,달걀·기타 알,1.9877176,N
+bc46afc2-c26b-54e8-980e-23ce465f6b2b,소망농장(동물복지유정란) 02.20,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,same_leaf,3,e3b59dc3-f9f9-5646-a1b0-8d550448fff5,소망농장(동물복지유정란) 03.20,달걀·기타 알,1.987417,N
+c3504d06-7fd2-553e-b21b-49e53d1b4a94,아이스 고구마맛탕 200g,SHOP_F694C45A6BC6507C9A139ABAEB63816D,고구마 간식,shelves,baseline,1,dd418c28-4c94-5c76-91c8-d1f995d0018c,아이스 미니고구마 400g,고구마 간식,1.7690938,U
+c3504d06-7fd2-553e-b21b-49e53d1b4a94,아이스 고구마맛탕 200g,SHOP_F694C45A6BC6507C9A139ABAEB63816D,고구마 간식,shelves,baseline,2,aa5dfdd2-2134-5d73-98c8-3e68588b0f59,아이스꿀맛군고구마 80g,고구마 간식,1.7667468,N
+c3504d06-7fd2-553e-b21b-49e53d1b4a94,아이스 고구마맛탕 200g,SHOP_F694C45A6BC6507C9A139ABAEB63816D,고구마 간식,shelves,baseline,3,1ba35b28-2a94-5011-8358-aa93873935f6,아이스맛탕용고구마 1kg 벌크,고구마 간식,1.7489884,C
+c3504d06-7fd2-553e-b21b-49e53d1b4a94,아이스 고구마맛탕 200g,SHOP_F694C45A6BC6507C9A139ABAEB63816D,고구마 간식,shelves,same_leaf,1,dd418c28-4c94-5c76-91c8-d1f995d0018c,아이스 미니고구마 400g,고구마 간식,1.7690938,U
+c3504d06-7fd2-553e-b21b-49e53d1b4a94,아이스 고구마맛탕 200g,SHOP_F694C45A6BC6507C9A139ABAEB63816D,고구마 간식,shelves,same_leaf,2,aa5dfdd2-2134-5d73-98c8-3e68588b0f59,아이스꿀맛군고구마 80g,고구마 간식,1.7667468,N
+c3504d06-7fd2-553e-b21b-49e53d1b4a94,아이스 고구마맛탕 200g,SHOP_F694C45A6BC6507C9A139ABAEB63816D,고구마 간식,shelves,same_leaf,3,1ba35b28-2a94-5011-8358-aa93873935f6,아이스맛탕용고구마 1kg 벌크,고구마 간식,1.7489884,C
+c40c670d-ccfa-554e-bfb8-268782f64832,[호감_0213] 반건시/벌크,SHOP_77F1227EDF1450EF91989A4A7E2F8CB4,곶감·건과일,shelves,baseline,1,90211ead-470d-5e5d-8039-df22a2224004,[호감_0207] 반건시/벌크,곶감·건과일,1.987567,N
+c40c670d-ccfa-554e-bfb8-268782f64832,[호감_0213] 반건시/벌크,SHOP_77F1227EDF1450EF91989A4A7E2F8CB4,곶감·건과일,shelves,baseline,2,d9d32ad7-742a-53ae-a80a-fdfbebd85168,[호감_0130] 반건시/벌크,곶감·건과일,1.9807596,N
+c40c670d-ccfa-554e-bfb8-268782f64832,[호감_0213] 반건시/벌크,SHOP_77F1227EDF1450EF91989A4A7E2F8CB4,곶감·건과일,shelves,baseline,3,ffe12434-b0ee-51b9-89e8-376a2b6496b0,[호감_0123]반건시/벌크,곶감·건과일,1.9023347,N
+c40c670d-ccfa-554e-bfb8-268782f64832,[호감_0213] 반건시/벌크,SHOP_77F1227EDF1450EF91989A4A7E2F8CB4,곶감·건과일,shelves,same_leaf,1,90211ead-470d-5e5d-8039-df22a2224004,[호감_0207] 반건시/벌크,곶감·건과일,1.987567,N
+c40c670d-ccfa-554e-bfb8-268782f64832,[호감_0213] 반건시/벌크,SHOP_77F1227EDF1450EF91989A4A7E2F8CB4,곶감·건과일,shelves,same_leaf,2,d9d32ad7-742a-53ae-a80a-fdfbebd85168,[호감_0130] 반건시/벌크,곶감·건과일,1.9807596,N
+c40c670d-ccfa-554e-bfb8-268782f64832,[호감_0213] 반건시/벌크,SHOP_77F1227EDF1450EF91989A4A7E2F8CB4,곶감·건과일,shelves,same_leaf,3,ffe12434-b0ee-51b9-89e8-376a2b6496b0,[호감_0123]반건시/벌크,곶감·건과일,1.9023347,N
+c49c8ebc-1fde-5e08-b544-7fef8908c575,<12월 31일 도착>HACCP 해남참 절임배추20kg,SHOP_19C3261031F654E4BE27808F30481671,절임배추,focus,baseline,1,a8232e28-e1af-52ac-9b8a-471be639411f,<12월 30일 도착>HACCP 해남참 절임배추20kg,절임배추,1.9727161,N
+c49c8ebc-1fde-5e08-b544-7fef8908c575,<12월 31일 도착>HACCP 해남참 절임배추20kg,SHOP_19C3261031F654E4BE27808F30481671,절임배추,focus,baseline,2,7309d413-aae7-5e48-abfe-d7a51d51302c,<12월 1일 도착>HACCP 해남참 절임배추20kg,절임배추,1.9690224,N
+c49c8ebc-1fde-5e08-b544-7fef8908c575,<12월 31일 도착>HACCP 해남참 절임배추20kg,SHOP_19C3261031F654E4BE27808F30481671,절임배추,focus,baseline,3,6c77360d-18ed-515b-abde-03394a940b93,<12월 20일 도착>HACCP 해남참 절임배추20kg,절임배추,1.9657354,N
+c49c8ebc-1fde-5e08-b544-7fef8908c575,<12월 31일 도착>HACCP 해남참 절임배추20kg,SHOP_19C3261031F654E4BE27808F30481671,절임배추,focus,same_leaf,1,a8232e28-e1af-52ac-9b8a-471be639411f,<12월 30일 도착>HACCP 해남참 절임배추20kg,절임배추,1.9727161,N
+c49c8ebc-1fde-5e08-b544-7fef8908c575,<12월 31일 도착>HACCP 해남참 절임배추20kg,SHOP_19C3261031F654E4BE27808F30481671,절임배추,focus,same_leaf,2,7309d413-aae7-5e48-abfe-d7a51d51302c,<12월 1일 도착>HACCP 해남참 절임배추20kg,절임배추,1.9690224,N
+c49c8ebc-1fde-5e08-b544-7fef8908c575,<12월 31일 도착>HACCP 해남참 절임배추20kg,SHOP_19C3261031F654E4BE27808F30481671,절임배추,focus,same_leaf,3,6c77360d-18ed-515b-abde-03394a940b93,<12월 20일 도착>HACCP 해남참 절임배추20kg,절임배추,1.9657354,N
+c5e43f2f-9697-59c3-a3fd-b1d8f575f3b6,[호감_0130] 양파,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,uniform,baseline,1,ee6da81c-9d72-5a92-9896-51e660378e73,[호감_0213] 양파,양파·마늘·파·생강,1.9688442,N
+c5e43f2f-9697-59c3-a3fd-b1d8f575f3b6,[호감_0130] 양파,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,uniform,baseline,2,eb7cb3d2-c97e-539d-927c-7bb7327919a5,[호감_0123] 양파,양파·마늘·파·생강,1.9666908,N
+c5e43f2f-9697-59c3-a3fd-b1d8f575f3b6,[호감_0130] 양파,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,uniform,baseline,3,04e08196-6641-5f2e-a179-c8be4c09fa2b,[호감_0313] 양파,양파·마늘·파·생강,1.963285,N
+c5e43f2f-9697-59c3-a3fd-b1d8f575f3b6,[호감_0130] 양파,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,uniform,same_leaf,1,ee6da81c-9d72-5a92-9896-51e660378e73,[호감_0213] 양파,양파·마늘·파·생강,1.9688442,N
+c5e43f2f-9697-59c3-a3fd-b1d8f575f3b6,[호감_0130] 양파,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,uniform,same_leaf,2,eb7cb3d2-c97e-539d-927c-7bb7327919a5,[호감_0123] 양파,양파·마늘·파·생강,1.9666908,N
+c5e43f2f-9697-59c3-a3fd-b1d8f575f3b6,[호감_0130] 양파,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,uniform,same_leaf,3,04e08196-6641-5f2e-a179-c8be4c09fa2b,[호감_0313] 양파,양파·마늘·파·생강,1.963285,N
+c6c07bfd-130f-5018-acb0-c06ee000541c,"오미자청 1,000ml 2set",SHOP_4A64AE54F1CF50F5AA3DB96F83514CB7,과일청,shelves,baseline,1,10b9a1ee-f41b-59df-ac9a-c6299fb6845d,"오미자청 1,000ml 4set",과일청,1.9638189,N
+c6c07bfd-130f-5018-acb0-c06ee000541c,"오미자청 1,000ml 2set",SHOP_4A64AE54F1CF50F5AA3DB96F83514CB7,과일청,shelves,baseline,2,0f3f3aab-801b-57f8-8b3a-f58b5710ac73,감자/수미 1kg 봉지,감자·고구마,1.5288446,X
+c6c07bfd-130f-5018-acb0-c06ee000541c,"오미자청 1,000ml 2set",SHOP_4A64AE54F1CF50F5AA3DB96F83514CB7,과일청,shelves,baseline,3,c23d4148-b1d6-584c-9212-31f9b1af6f68,샤인머스캣 1kg 2수,포도,1.5133116,X
+c6c07bfd-130f-5018-acb0-c06ee000541c,"오미자청 1,000ml 2set",SHOP_4A64AE54F1CF50F5AA3DB96F83514CB7,과일청,shelves,same_leaf,1,10b9a1ee-f41b-59df-ac9a-c6299fb6845d,"오미자청 1,000ml 4set",과일청,1.9638189,N
+c71968dd-4b70-5090-af8e-7e68ea72a85b,서운농장(대란) 10.13,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,baseline,1,3661bba6-b713-5794-8323-0cacb61a2561,서운농장(대란) 10.27,달걀·기타 알,1.9498117,N
+c71968dd-4b70-5090-af8e-7e68ea72a85b,서운농장(대란) 10.13,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,baseline,2,d05e8355-826b-5d40-bece-688464aaac3f,서운농장(대란) 10.17,달걀·기타 알,1.9429095,N
+c71968dd-4b70-5090-af8e-7e68ea72a85b,서운농장(대란) 10.13,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,baseline,3,afe98fda-6cfb-5584-8236-e5a4d2e73dca,서운농장(대란) 10.23,달걀·기타 알,1.9379098,N
+c71968dd-4b70-5090-af8e-7e68ea72a85b,서운농장(대란) 10.13,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,same_leaf,1,3661bba6-b713-5794-8323-0cacb61a2561,서운농장(대란) 10.27,달걀·기타 알,1.9498117,N
+c71968dd-4b70-5090-af8e-7e68ea72a85b,서운농장(대란) 10.13,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,same_leaf,2,d05e8355-826b-5d40-bece-688464aaac3f,서운농장(대란) 10.17,달걀·기타 알,1.9429095,N
+c71968dd-4b70-5090-af8e-7e68ea72a85b,서운농장(대란) 10.13,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,same_leaf,3,afe98fda-6cfb-5584-8236-e5a4d2e73dca,서운농장(대란) 10.23,달걀·기타 알,1.9379098,N
+c766f2b2-4a98-539a-bea1-16dd8910ae2e,구성주 참외 한입꼬마 3kg,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,shelves,baseline,1,efe1a5ea-9011-5cdc-a549-154c51c7dd3e,구성주 참외 한입꼬마 2kg,수박·참외·멜론,1.932416,N
+c766f2b2-4a98-539a-bea1-16dd8910ae2e,구성주 참외 한입꼬마 3kg,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,shelves,baseline,2,1cc19978-95af-571c-a23a-14a9a8b808e8,구성주 참외 한입꼬마 5kg,수박·참외·멜론,1.9271095,N
+c766f2b2-4a98-539a-bea1-16dd8910ae2e,구성주 참외 한입꼬마 3kg,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,shelves,baseline,3,50890646-0294-50e3-81d9-b887c75b8a05,성주 가정용 참외 한입꼬마 3kg,수박·참외·멜론,1.8585987,N
+c766f2b2-4a98-539a-bea1-16dd8910ae2e,구성주 참외 한입꼬마 3kg,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,shelves,same_leaf,1,efe1a5ea-9011-5cdc-a549-154c51c7dd3e,구성주 참외 한입꼬마 2kg,수박·참외·멜론,1.932416,N
+c766f2b2-4a98-539a-bea1-16dd8910ae2e,구성주 참외 한입꼬마 3kg,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,shelves,same_leaf,2,1cc19978-95af-571c-a23a-14a9a8b808e8,구성주 참외 한입꼬마 5kg,수박·참외·멜론,1.9271095,N
+c766f2b2-4a98-539a-bea1-16dd8910ae2e,구성주 참외 한입꼬마 3kg,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,shelves,same_leaf,3,50890646-0294-50e3-81d9-b887c75b8a05,성주 가정용 참외 한입꼬마 3kg,수박·참외·멜론,1.8585987,N
+c7a237cc-a982-5cdf-b960-4cde731d0365,[호감_0612] 참비름나물 0.5kg 상자,SHOP_E1E8E8F7B5F75D6D92CFB838DAEDB1A4,나물,shelves,baseline,1,05c6adcf-192e-5d7a-8a99-ae8753a2648a,[호감_0619] 참비름나물 0.5kg 상자,나물,1.995832,N
+c7a237cc-a982-5cdf-b960-4cde731d0365,[호감_0612] 참비름나물 0.5kg 상자,SHOP_E1E8E8F7B5F75D6D92CFB838DAEDB1A4,나물,shelves,baseline,2,90a8e9aa-b214-5e4c-8618-bb71a31cac66,[호감_0605] 참비름나물 0.5kg 상자,나물,1.9872766,N
+c7a237cc-a982-5cdf-b960-4cde731d0365,[호감_0612] 참비름나물 0.5kg 상자,SHOP_E1E8E8F7B5F75D6D92CFB838DAEDB1A4,나물,shelves,baseline,3,348f4c9d-dd85-54a5-8370-ca0c1ee3aa04,[호감_0612] 참비름나물 1kg 상자,나물,1.9719334,N
+c7a237cc-a982-5cdf-b960-4cde731d0365,[호감_0612] 참비름나물 0.5kg 상자,SHOP_E1E8E8F7B5F75D6D92CFB838DAEDB1A4,나물,shelves,same_leaf,1,05c6adcf-192e-5d7a-8a99-ae8753a2648a,[호감_0619] 참비름나물 0.5kg 상자,나물,1.995832,N
+c7a237cc-a982-5cdf-b960-4cde731d0365,[호감_0612] 참비름나물 0.5kg 상자,SHOP_E1E8E8F7B5F75D6D92CFB838DAEDB1A4,나물,shelves,same_leaf,2,90a8e9aa-b214-5e4c-8618-bb71a31cac66,[호감_0605] 참비름나물 0.5kg 상자,나물,1.9872766,N
+c7a237cc-a982-5cdf-b960-4cde731d0365,[호감_0612] 참비름나물 0.5kg 상자,SHOP_E1E8E8F7B5F75D6D92CFB838DAEDB1A4,나물,shelves,same_leaf,3,348f4c9d-dd85-54a5-8370-ca0c1ee3aa04,[호감_0612] 참비름나물 1kg 상자,나물,1.9719334,N
+c83181ed-c135-58d4-9463-b13fe9d42335,실속란(특란)30구 (26년7월6일),SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,baseline,1,887fd354-7569-52cb-bf59-21b8260371bb,실속란(특란)30구 (26년7월3일),달걀·기타 알,1.9972411,N
+c83181ed-c135-58d4-9463-b13fe9d42335,실속란(특란)30구 (26년7월6일),SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,baseline,2,0c370867-ba3e-50b5-abfa-02a50dcf8435,실속란(특란)30구 (26년7월7일),달걀·기타 알,1.9965252,N
+c83181ed-c135-58d4-9463-b13fe9d42335,실속란(특란)30구 (26년7월6일),SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,baseline,3,baf85af2-e585-5e33-975e-bca10668b029,실속란(특란)30구 (26년7월9일),달걀·기타 알,1.9948748,N
+c83181ed-c135-58d4-9463-b13fe9d42335,실속란(특란)30구 (26년7월6일),SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,same_leaf,1,887fd354-7569-52cb-bf59-21b8260371bb,실속란(특란)30구 (26년7월3일),달걀·기타 알,1.9972411,N
+c83181ed-c135-58d4-9463-b13fe9d42335,실속란(특란)30구 (26년7월6일),SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,same_leaf,2,0c370867-ba3e-50b5-abfa-02a50dcf8435,실속란(특란)30구 (26년7월7일),달걀·기타 알,1.9965252,N
+c83181ed-c135-58d4-9463-b13fe9d42335,실속란(특란)30구 (26년7월6일),SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,same_leaf,3,baf85af2-e585-5e33-975e-bca10668b029,실속란(특란)30구 (26년7월9일),달걀·기타 알,1.9948748,N
+cb0a7327-e1cd-5d5a-83e1-eed5e04ac5b6,[디콤마_0403] 배/기타 3kg 상자,SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,baseline,1,82ed180f-309b-5993-b536-4e7f0d436bbd,[디콤마_0411] 배/기타 3kg 상자,사과·배,1.9820564,N
+cb0a7327-e1cd-5d5a-83e1-eed5e04ac5b6,[디콤마_0403] 배/기타 3kg 상자,SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,baseline,2,fcb95f8c-ff18-5f15-9770-9022b5ec740e,[디콤마_0403] 배/기타 5kg 상자,사과·배,1.9488709,N
+cb0a7327-e1cd-5d5a-83e1-eed5e04ac5b6,[디콤마_0403] 배/기타 3kg 상자,SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,baseline,3,ed8d8d32-50b7-5977-8769-45d39bf7b83f,[디콤마_0306] 배/기타 5kg 상자,사과·배,1.9338578,N
+cb0a7327-e1cd-5d5a-83e1-eed5e04ac5b6,[디콤마_0403] 배/기타 3kg 상자,SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,same_leaf,1,82ed180f-309b-5993-b536-4e7f0d436bbd,[디콤마_0411] 배/기타 3kg 상자,사과·배,1.9820564,N
+cb0a7327-e1cd-5d5a-83e1-eed5e04ac5b6,[디콤마_0403] 배/기타 3kg 상자,SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,same_leaf,2,fcb95f8c-ff18-5f15-9770-9022b5ec740e,[디콤마_0403] 배/기타 5kg 상자,사과·배,1.9488709,N
+cb0a7327-e1cd-5d5a-83e1-eed5e04ac5b6,[디콤마_0403] 배/기타 3kg 상자,SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,same_leaf,3,ed8d8d32-50b7-5977-8769-45d39bf7b83f,[디콤마_0306] 배/기타 5kg 상자,사과·배,1.9338578,N
+cc068eef-2a61-51cf-a025-496a529dcd65,수박/수박(일반) 7kg 개,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,baseline,1,7164ecc1-9a73-5491-9f1a-6aa10621cfbb,수박/수박(일반)(꼭지절단) 7kg 개,수박·참외·멜론,1.9787402,N
+cc068eef-2a61-51cf-a025-496a529dcd65,수박/수박(일반) 7kg 개,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,baseline,2,3b71b3bf-4404-5cc1-9822-bc2df8d1f541,수박/수박(일반) 7kg,수박·참외·멜론,1.9590759,N
+cc068eef-2a61-51cf-a025-496a529dcd65,수박/수박(일반) 7kg 개,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,baseline,3,9f32ca0d-cf2f-58c4-ae2b-c52975a4bca6,수박/수박(일반)7kg,수박·참외·멜론,1.9575937,N
+cc068eef-2a61-51cf-a025-496a529dcd65,수박/수박(일반) 7kg 개,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,same_leaf,1,7164ecc1-9a73-5491-9f1a-6aa10621cfbb,수박/수박(일반)(꼭지절단) 7kg 개,수박·참외·멜론,1.9787402,N
+cc068eef-2a61-51cf-a025-496a529dcd65,수박/수박(일반) 7kg 개,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,same_leaf,2,3b71b3bf-4404-5cc1-9822-bc2df8d1f541,수박/수박(일반) 7kg,수박·참외·멜론,1.9590759,N
+cc068eef-2a61-51cf-a025-496a529dcd65,수박/수박(일반) 7kg 개,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,same_leaf,3,9f32ca0d-cf2f-58c4-ae2b-c52975a4bca6,수박/수박(일반)7kg,수박·참외·멜론,1.9575937,N
+cce89df9-149a-5c84-92a3-fd4644a2596a,(세트) 럭스 킹스베리_550g (9입),SHOP_1FFF7AD50F875F5995D28C833B1B93E4,딸기·베리류,shelves,baseline,1,16de2230-9953-5ce4-9a4f-b0ac88426991,(세트) 럭스 킹스베리_550g (8~9입),딸기·베리류,1.9776703,N
+cce89df9-149a-5c84-92a3-fd4644a2596a,(세트) 럭스 킹스베리_550g (9입),SHOP_1FFF7AD50F875F5995D28C833B1B93E4,딸기·베리류,shelves,baseline,2,47c284e3-f15c-5e6f-a0f5-3a45715c0758,(세트) 럭스 킹스베리_500g (8~9입),딸기·베리류,1.9495132,N
+cce89df9-149a-5c84-92a3-fd4644a2596a,(세트) 럭스 킹스베리_550g (9입),SHOP_1FFF7AD50F875F5995D28C833B1B93E4,딸기·베리류,shelves,baseline,3,38320408-60b2-5372-a76c-e6c88068afce,(세트) 럭스 킹스베리_750g (12입),딸기·베리류,1.9127483,N
+cce89df9-149a-5c84-92a3-fd4644a2596a,(세트) 럭스 킹스베리_550g (9입),SHOP_1FFF7AD50F875F5995D28C833B1B93E4,딸기·베리류,shelves,same_leaf,1,16de2230-9953-5ce4-9a4f-b0ac88426991,(세트) 럭스 킹스베리_550g (8~9입),딸기·베리류,1.9776703,N
+cce89df9-149a-5c84-92a3-fd4644a2596a,(세트) 럭스 킹스베리_550g (9입),SHOP_1FFF7AD50F875F5995D28C833B1B93E4,딸기·베리류,shelves,same_leaf,2,47c284e3-f15c-5e6f-a0f5-3a45715c0758,(세트) 럭스 킹스베리_500g (8~9입),딸기·베리류,1.9495132,N
+cce89df9-149a-5c84-92a3-fd4644a2596a,(세트) 럭스 킹스베리_550g (9입),SHOP_1FFF7AD50F875F5995D28C833B1B93E4,딸기·베리류,shelves,same_leaf,3,38320408-60b2-5372-a76c-e6c88068afce,(세트) 럭스 킹스베리_750g (12입),딸기·베리류,1.9127483,N
+cd7af539-da4d-5029-81c9-ec07ad01cb8d,레드향 4.5kg,SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,baseline,1,3df055f0-0f93-584e-92d5-637a9ddbd89b,레드향 3.4kg,귤·만감류,1.890901,N
+cd7af539-da4d-5029-81c9-ec07ad01cb8d,레드향 4.5kg,SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,baseline,2,bf4ff980-6c50-5009-8143-50d9e74401b6,레드향 3.5kg,귤·만감류,1.8900666,N
+cd7af539-da4d-5029-81c9-ec07ad01cb8d,레드향 4.5kg,SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,baseline,3,25822e6e-e7b2-57b5-b733-a2d439d5c4f8,레드향 3.3kg,귤·만감류,1.8741524,N
+cd7af539-da4d-5029-81c9-ec07ad01cb8d,레드향 4.5kg,SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,same_leaf,1,3df055f0-0f93-584e-92d5-637a9ddbd89b,레드향 3.4kg,귤·만감류,1.890901,N
+cd7af539-da4d-5029-81c9-ec07ad01cb8d,레드향 4.5kg,SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,same_leaf,2,bf4ff980-6c50-5009-8143-50d9e74401b6,레드향 3.5kg,귤·만감류,1.8900666,N
+cd7af539-da4d-5029-81c9-ec07ad01cb8d,레드향 4.5kg,SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,same_leaf,3,25822e6e-e7b2-57b5-b733-a2d439d5c4f8,레드향 3.3kg,귤·만감류,1.8741524,N
+cf8e8f73-1d4d-54c8-92b5-4cb112073071,손질 통오징어 260g(2미) x 3팩 총 6미,SHOP_09496DA08C905008871BEFFA729A5DD1,오징어·주꾸미,shelves,baseline,1,871a3de0-66eb-5bc2-9199-121ca6622432,쫄깃한 몸통건오징어(5-9미)220g 내외 내외,오징어·주꾸미,1.6233737,C
+cf8e8f73-1d4d-54c8-92b5-4cb112073071,손질 통오징어 260g(2미) x 3팩 총 6미,SHOP_09496DA08C905008871BEFFA729A5DD1,오징어·주꾸미,shelves,baseline,2,dfa0378d-193f-5aa5-80b1-600d84180b99,아침애딴 중갑오징어 중갑오징어 1kg x2팩 (5-12미 / 1팩),오징어·주꾸미,1.6046425,N
+cf8e8f73-1d4d-54c8-92b5-4cb112073071,손질 통오징어 260g(2미) x 3팩 총 6미,SHOP_09496DA08C905008871BEFFA729A5DD1,오징어·주꾸미,shelves,baseline,3,2bc9860f-68ab-5287-8945-fd0cca9d1b19,두백 감자 대 3kg,감자·고구마,1.6004267,X
+cf8e8f73-1d4d-54c8-92b5-4cb112073071,손질 통오징어 260g(2미) x 3팩 총 6미,SHOP_09496DA08C905008871BEFFA729A5DD1,오징어·주꾸미,shelves,same_leaf,1,871a3de0-66eb-5bc2-9199-121ca6622432,쫄깃한 몸통건오징어(5-9미)220g 내외 내외,오징어·주꾸미,1.6233737,C
+cf8e8f73-1d4d-54c8-92b5-4cb112073071,손질 통오징어 260g(2미) x 3팩 총 6미,SHOP_09496DA08C905008871BEFFA729A5DD1,오징어·주꾸미,shelves,same_leaf,2,dfa0378d-193f-5aa5-80b1-600d84180b99,아침애딴 중갑오징어 중갑오징어 1kg x2팩 (5-12미 / 1팩),오징어·주꾸미,1.6046425,N
+cf8e8f73-1d4d-54c8-92b5-4cb112073071,손질 통오징어 260g(2미) x 3팩 총 6미,SHOP_09496DA08C905008871BEFFA729A5DD1,오징어·주꾸미,shelves,same_leaf,3,09a1d2c1-55c3-59a4-a172-dfd3ea10ad50,오징어/기타,오징어·주꾸미,1.4385868,N
+d2972289-a937-59f4-b211-60986c095f36,(진짜작아요) 왕궁 신선복숭아  소과 32-34과 [아이스박스포장] 2kg 상자,SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,baseline,1,591b359f-83fd-5553-a78d-d80571e0e716,(진짜작아요) 왕궁 신선복숭아 소과 32-34과 [아이스박스포장] 2kg 상자,복숭아·자두·살구,1.9855111,N
+d2972289-a937-59f4-b211-60986c095f36,(진짜작아요) 왕궁 신선복숭아  소과 32-34과 [아이스박스포장] 2kg 상자,SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,baseline,2,9b5eb0b9-5b79-5f44-8fd4-9f53f8522358,(진짜작아요) 왕궁 신선복숭아  소과 32-34과 2kg 상자,복숭아·자두·살구,1.9440167,N
+d2972289-a937-59f4-b211-60986c095f36,(진짜작아요) 왕궁 신선복숭아  소과 32-34과 [아이스박스포장] 2kg 상자,SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,baseline,3,a21ecf01-2a64-5ff7-b53e-8b3b2b817db1,(진짜작아요) 왕궁 신선복숭아 소과 32-34과 2kg 상자,복숭아·자두·살구,1.9288054,N
+d2972289-a937-59f4-b211-60986c095f36,(진짜작아요) 왕궁 신선복숭아  소과 32-34과 [아이스박스포장] 2kg 상자,SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,same_leaf,1,591b359f-83fd-5553-a78d-d80571e0e716,(진짜작아요) 왕궁 신선복숭아 소과 32-34과 [아이스박스포장] 2kg 상자,복숭아·자두·살구,1.9855111,N
+d2972289-a937-59f4-b211-60986c095f36,(진짜작아요) 왕궁 신선복숭아  소과 32-34과 [아이스박스포장] 2kg 상자,SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,same_leaf,2,9b5eb0b9-5b79-5f44-8fd4-9f53f8522358,(진짜작아요) 왕궁 신선복숭아  소과 32-34과 2kg 상자,복숭아·자두·살구,1.9440167,N
+d2972289-a937-59f4-b211-60986c095f36,(진짜작아요) 왕궁 신선복숭아  소과 32-34과 [아이스박스포장] 2kg 상자,SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,same_leaf,3,a21ecf01-2a64-5ff7-b53e-8b3b2b817db1,(진짜작아요) 왕궁 신선복숭아 소과 32-34과 2kg 상자,복숭아·자두·살구,1.9288054,N
+d37d4802-0894-580e-bfc8-76371df44941,[호감_0411] 청도미나리 0.4kg 상자,SHOP_E1E8E8F7B5F75D6D92CFB838DAEDB1A4,나물,uniform,baseline,1,fd2ab971-e80c-5de1-ba69-d0acb8de03ae,[호감_0417] 청도미나리 0.4kg 상자,나물,1.9982527,N
+d37d4802-0894-580e-bfc8-76371df44941,[호감_0411] 청도미나리 0.4kg 상자,SHOP_E1E8E8F7B5F75D6D92CFB838DAEDB1A4,나물,uniform,baseline,2,ade60769-26b4-52d7-907f-117e4f5483c8,[호감_0424] 청도미나리 0.4kg 상자,나물,1.9940207,N
+d37d4802-0894-580e-bfc8-76371df44941,[호감_0411] 청도미나리 0.4kg 상자,SHOP_E1E8E8F7B5F75D6D92CFB838DAEDB1A4,나물,uniform,baseline,3,98ec79d8-d832-5135-bb74-7871e3b52974,[호감_0403] 청도미나리 0.4kg 상자,나물,1.9917141,N
+d37d4802-0894-580e-bfc8-76371df44941,[호감_0411] 청도미나리 0.4kg 상자,SHOP_E1E8E8F7B5F75D6D92CFB838DAEDB1A4,나물,uniform,same_leaf,1,fd2ab971-e80c-5de1-ba69-d0acb8de03ae,[호감_0417] 청도미나리 0.4kg 상자,나물,1.9982527,N
+d37d4802-0894-580e-bfc8-76371df44941,[호감_0411] 청도미나리 0.4kg 상자,SHOP_E1E8E8F7B5F75D6D92CFB838DAEDB1A4,나물,uniform,same_leaf,2,ade60769-26b4-52d7-907f-117e4f5483c8,[호감_0424] 청도미나리 0.4kg 상자,나물,1.9940207,N
+d37d4802-0894-580e-bfc8-76371df44941,[호감_0411] 청도미나리 0.4kg 상자,SHOP_E1E8E8F7B5F75D6D92CFB838DAEDB1A4,나물,uniform,same_leaf,3,98ec79d8-d832-5135-bb74-7871e3b52974,[호감_0403] 청도미나리 0.4kg 상자,나물,1.9917141,N
+d38e2f7f-d0db-5ed1-bdb1-0e3033d3d98e,다온(대란) 10.18,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,baseline,1,1030af0a-94c9-5b23-9ab3-f6ccb4989e42,다온(대란) 10.17,달걀·기타 알,1.9365892,N
+d38e2f7f-d0db-5ed1-bdb1-0e3033d3d98e,다온(대란) 10.18,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,baseline,2,337c7348-f970-530f-8872-2d3aa811bfd8,다온(특란) 10.18,달걀·기타 알,1.9311085,N
+d38e2f7f-d0db-5ed1-bdb1-0e3033d3d98e,다온(대란) 10.18,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,baseline,3,2caeca90-8bca-5859-a8af-7c44dd134d0b,다온(대란) 09.18,달걀·기타 알,1.9140251,N
+d38e2f7f-d0db-5ed1-bdb1-0e3033d3d98e,다온(대란) 10.18,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,same_leaf,1,1030af0a-94c9-5b23-9ab3-f6ccb4989e42,다온(대란) 10.17,달걀·기타 알,1.9365892,N
+d38e2f7f-d0db-5ed1-bdb1-0e3033d3d98e,다온(대란) 10.18,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,same_leaf,2,337c7348-f970-530f-8872-2d3aa811bfd8,다온(특란) 10.18,달걀·기타 알,1.9311085,N
+d38e2f7f-d0db-5ed1-bdb1-0e3033d3d98e,다온(대란) 10.18,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,uniform,same_leaf,3,2caeca90-8bca-5859-a8af-7c44dd134d0b,다온(대란) 09.18,달걀·기타 알,1.9140251,N
+d445b32e-c333-5400-a226-127dd9edb333,초당옥수수 특품 10개 300g 상자,SHOP_E99E2FB0801B5F62923FD71F5D163117,옥수수·아스파라거스,shelves,baseline,1,97714da8-694c-567c-a4da-c14f985839b7,초당옥수수 최상품 10개 300g 상자,옥수수·아스파라거스,1.9653194,N
+d445b32e-c333-5400-a226-127dd9edb333,초당옥수수 특품 10개 300g 상자,SHOP_E99E2FB0801B5F62923FD71F5D163117,옥수수·아스파라거스,shelves,baseline,2,33e4f310-5d61-5d3d-b434-98d03348e458,초당옥수수 특품 20개 300g 상자,옥수수·아스파라거스,1.9622314,N
+d445b32e-c333-5400-a226-127dd9edb333,초당옥수수 특품 10개 300g 상자,SHOP_E99E2FB0801B5F62923FD71F5D163117,옥수수·아스파라거스,shelves,baseline,3,55df218b-b307-5bbc-883d-c0393f0d8843,초당옥수수 상품 10개 100g 상자,옥수수·아스파라거스,1.9526403,N
+d445b32e-c333-5400-a226-127dd9edb333,초당옥수수 특품 10개 300g 상자,SHOP_E99E2FB0801B5F62923FD71F5D163117,옥수수·아스파라거스,shelves,same_leaf,1,97714da8-694c-567c-a4da-c14f985839b7,초당옥수수 최상품 10개 300g 상자,옥수수·아스파라거스,1.9653194,N
+d445b32e-c333-5400-a226-127dd9edb333,초당옥수수 특품 10개 300g 상자,SHOP_E99E2FB0801B5F62923FD71F5D163117,옥수수·아스파라거스,shelves,same_leaf,2,33e4f310-5d61-5d3d-b434-98d03348e458,초당옥수수 특품 20개 300g 상자,옥수수·아스파라거스,1.9622314,N
+d445b32e-c333-5400-a226-127dd9edb333,초당옥수수 특품 10개 300g 상자,SHOP_E99E2FB0801B5F62923FD71F5D163117,옥수수·아스파라거스,shelves,same_leaf,3,55df218b-b307-5bbc-883d-c0393f0d8843,초당옥수수 상품 10개 100g 상자,옥수수·아스파라거스,1.9526403,N
+d46b2347-7ece-5fcf-be89-f04dd04d2b12,봉황 백도복숭아 4kg  (10과내외),SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,baseline,1,5343eb12-c038-58c8-a53d-5433b97dd3fd,봉황 백도복숭아 4kg  (20-22과내외),복숭아·자두·살구,1.9605026,N
+d46b2347-7ece-5fcf-be89-f04dd04d2b12,봉황 백도복숭아 4kg  (10과내외),SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,baseline,2,a024bd0a-8e20-5b9d-81a4-d41a72f06ce6,봉황 백도복숭아 4kg  (12-14과 내외),복숭아·자두·살구,1.9513476,N
+d46b2347-7ece-5fcf-be89-f04dd04d2b12,봉황 백도복숭아 4kg  (10과내외),SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,baseline,3,8b2fb051-ac9b-56e6-9780-c8a55fc15c82,봉황 백도복숭아 4kg  (16-18과내외),복숭아·자두·살구,1.946073,N
+d46b2347-7ece-5fcf-be89-f04dd04d2b12,봉황 백도복숭아 4kg  (10과내외),SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,same_leaf,1,5343eb12-c038-58c8-a53d-5433b97dd3fd,봉황 백도복숭아 4kg  (20-22과내외),복숭아·자두·살구,1.9605026,N
+d46b2347-7ece-5fcf-be89-f04dd04d2b12,봉황 백도복숭아 4kg  (10과내외),SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,same_leaf,2,a024bd0a-8e20-5b9d-81a4-d41a72f06ce6,봉황 백도복숭아 4kg  (12-14과 내외),복숭아·자두·살구,1.9513476,N
+d46b2347-7ece-5fcf-be89-f04dd04d2b12,봉황 백도복숭아 4kg  (10과내외),SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,same_leaf,3,8b2fb051-ac9b-56e6-9780-c8a55fc15c82,봉황 백도복숭아 4kg  (16-18과내외),복숭아·자두·살구,1.946073,N
+d4dabbdd-8cb5-5a3a-a2b2-10f09b00472e,생강1kg 내외,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,uniform,baseline,1,797480a0-9136-5c12-bb7d-3fe1e75a8bcf,생강2kg 내외,양파·마늘·파·생강,1.8989812,N
+d4dabbdd-8cb5-5a3a-a2b2-10f09b00472e,생강1kg 내외,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,uniform,baseline,2,0f68d011-cb5c-5364-9a63-024bc18f6f6b,생강10kg 내외,양파·마늘·파·생강,1.8738565,N
+d4dabbdd-8cb5-5a3a-a2b2-10f09b00472e,생강1kg 내외,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,uniform,baseline,3,2b32cd61-8ff6-5001-a33b-66be30118142,생강5kg 내외,양파·마늘·파·생강,1.8650413,N
+d4dabbdd-8cb5-5a3a-a2b2-10f09b00472e,생강1kg 내외,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,uniform,same_leaf,1,797480a0-9136-5c12-bb7d-3fe1e75a8bcf,생강2kg 내외,양파·마늘·파·생강,1.8989812,N
+d4dabbdd-8cb5-5a3a-a2b2-10f09b00472e,생강1kg 내외,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,uniform,same_leaf,2,0f68d011-cb5c-5364-9a63-024bc18f6f6b,생강10kg 내외,양파·마늘·파·생강,1.8738565,N
+d4dabbdd-8cb5-5a3a-a2b2-10f09b00472e,생강1kg 내외,SHOP_0D3BE3E212FE521DA5EA2D400CE0F567,양파·마늘·파·생강,uniform,same_leaf,3,2b32cd61-8ff6-5001-a33b-66be30118142,생강5kg 내외,양파·마늘·파·생강,1.8650413,N
+d6633efc-dc00-55b1-b798-1763fe70c7e7,찰진쌀 20kg,SHOP_0741E912636E5B08818B4DFE6CDA210C,쌀·현미·찹쌀,shelves,baseline,1,754024d7-d26a-5231-9015-3d88c1c4d35b,쌀/청결미 신동진쌀 20kg,쌀·현미·찹쌀,1.7776539,N
+d6633efc-dc00-55b1-b798-1763fe70c7e7,찰진쌀 20kg,SHOP_0741E912636E5B08818B4DFE6CDA210C,쌀·현미·찹쌀,shelves,baseline,2,d1138eb3-51a4-5995-90c7-ba76cf1cd9e5,쌀/청결미 신동진쌀 20kg 포,쌀·현미·찹쌀,1.7603859,N
+d6633efc-dc00-55b1-b798-1763fe70c7e7,찰진쌀 20kg,SHOP_0741E912636E5B08818B4DFE6CDA210C,쌀·현미·찹쌀,shelves,baseline,3,2ab565aa-91b6-5848-a769-31c881ff234f,삼광쌀20kg,쌀·현미·찹쌀,1.7550514,N
+d6633efc-dc00-55b1-b798-1763fe70c7e7,찰진쌀 20kg,SHOP_0741E912636E5B08818B4DFE6CDA210C,쌀·현미·찹쌀,shelves,same_leaf,1,754024d7-d26a-5231-9015-3d88c1c4d35b,쌀/청결미 신동진쌀 20kg,쌀·현미·찹쌀,1.7776539,N
+d6633efc-dc00-55b1-b798-1763fe70c7e7,찰진쌀 20kg,SHOP_0741E912636E5B08818B4DFE6CDA210C,쌀·현미·찹쌀,shelves,same_leaf,2,d1138eb3-51a4-5995-90c7-ba76cf1cd9e5,쌀/청결미 신동진쌀 20kg 포,쌀·현미·찹쌀,1.7603859,N
+d6633efc-dc00-55b1-b798-1763fe70c7e7,찰진쌀 20kg,SHOP_0741E912636E5B08818B4DFE6CDA210C,쌀·현미·찹쌀,shelves,same_leaf,3,2ab565aa-91b6-5848-a769-31c881ff234f,삼광쌀20kg,쌀·현미·찹쌀,1.7550514,N
+d66fe9e6-7ed8-5b7e-9d1d-4ae27fb9bf5f,콩/백태,SHOP_AC9250B3A9EE5F4E8EAE55BFE67992C9,콩·팥,shelves,baseline,1,ca69a1e5-e761-5b0b-b7b2-2feb24d2b0cd,콩/백태(2등급),콩·팥,1.8439941,N
+d66fe9e6-7ed8-5b7e-9d1d-4ae27fb9bf5f,콩/백태,SHOP_AC9250B3A9EE5F4E8EAE55BFE67992C9,콩·팥,shelves,baseline,2,7647cc36-6f6b-5b1c-aca6-3ae5434e88f3,콩/백태(3등급),콩·팥,1.8196697,N
+d66fe9e6-7ed8-5b7e-9d1d-4ae27fb9bf5f,콩/백태,SHOP_AC9250B3A9EE5F4E8EAE55BFE67992C9,콩·팥,shelves,baseline,3,4768e800-eeaa-5593-911c-8d9dd3a5da2f,콩/백태(4등급),콩·팥,1.7878033,N
+d66fe9e6-7ed8-5b7e-9d1d-4ae27fb9bf5f,콩/백태,SHOP_AC9250B3A9EE5F4E8EAE55BFE67992C9,콩·팥,shelves,same_leaf,1,ca69a1e5-e761-5b0b-b7b2-2feb24d2b0cd,콩/백태(2등급),콩·팥,1.8439941,N
+d66fe9e6-7ed8-5b7e-9d1d-4ae27fb9bf5f,콩/백태,SHOP_AC9250B3A9EE5F4E8EAE55BFE67992C9,콩·팥,shelves,same_leaf,2,7647cc36-6f6b-5b1c-aca6-3ae5434e88f3,콩/백태(3등급),콩·팥,1.8196697,N
+d66fe9e6-7ed8-5b7e-9d1d-4ae27fb9bf5f,콩/백태,SHOP_AC9250B3A9EE5F4E8EAE55BFE67992C9,콩·팥,shelves,same_leaf,3,4768e800-eeaa-5593-911c-8d9dd3a5da2f,콩/백태(4등급),콩·팥,1.7878033,N
+d7693de1-ed6b-5af1-9f1d-0331917012aa,가정용 노지 한라봉 10kg 중대과 (15-56과 내외),SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,baseline,1,fc46051a-9d59-54c2-a573-40ef8edca10f,가정용 노지 한라봉 10kg 중소과 (56-98과 내외),귤·만감류,1.940984,N
+d7693de1-ed6b-5af1-9f1d-0331917012aa,가정용 노지 한라봉 10kg 중대과 (15-56과 내외),SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,baseline,2,57e52fb4-2d33-5a4d-ac62-45c528f16a30,가정용 노지 한라봉 10kg 중대과 (15-56과 내외) 10kg 상자,귤·만감류,1.9365435,N
+d7693de1-ed6b-5af1-9f1d-0331917012aa,가정용 노지 한라봉 10kg 중대과 (15-56과 내외),SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,baseline,3,beb4e4fa-01ed-51ac-98d1-2b37fc628612,가정용 노지 한라봉 중대과 5kg (6~28과 내외),귤·만감류,1.9240184,N
+d7693de1-ed6b-5af1-9f1d-0331917012aa,가정용 노지 한라봉 10kg 중대과 (15-56과 내외),SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,same_leaf,1,fc46051a-9d59-54c2-a573-40ef8edca10f,가정용 노지 한라봉 10kg 중소과 (56-98과 내외),귤·만감류,1.940984,N
+d7693de1-ed6b-5af1-9f1d-0331917012aa,가정용 노지 한라봉 10kg 중대과 (15-56과 내외),SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,same_leaf,2,57e52fb4-2d33-5a4d-ac62-45c528f16a30,가정용 노지 한라봉 10kg 중대과 (15-56과 내외) 10kg 상자,귤·만감류,1.9365435,N
+d7693de1-ed6b-5af1-9f1d-0331917012aa,가정용 노지 한라봉 10kg 중대과 (15-56과 내외),SHOP_79548BCEC8265CC084F9BC125BEC8BD1,귤·만감류,uniform,same_leaf,3,beb4e4fa-01ed-51ac-98d1-2b37fc628612,가정용 노지 한라봉 중대과 5kg (6~28과 내외),귤·만감류,1.9240184,N
+da81ddf8-1717-5dea-b32f-39eef1557793,취나물/건취나물,SHOP_7A559F9BE1815B4FBA1FF42C2BF11168,건채소·건나물,shelves,baseline,1,eac1726d-f833-591c-9b36-89cd33499aeb,취나물/곰취나물,나물,1.9068533,C
+da81ddf8-1717-5dea-b32f-39eef1557793,취나물/건취나물,SHOP_7A559F9BE1815B4FBA1FF42C2BF11168,건채소·건나물,shelves,baseline,2,59e5fdcd-81bc-5cf8-84f9-f2cbdaa86970,취나물/취나물(일반),나물,1.8589603,C
+da81ddf8-1717-5dea-b32f-39eef1557793,취나물/건취나물,SHOP_7A559F9BE1815B4FBA1FF42C2BF11168,건채소·건나물,shelves,baseline,3,d528d95d-7bd4-5d98-89f3-edf355385944,취나물/삶은취나물,나물,1.7789968,C
+da81ddf8-1717-5dea-b32f-39eef1557793,취나물/건취나물,SHOP_7A559F9BE1815B4FBA1FF42C2BF11168,건채소·건나물,shelves,same_leaf,1,bbb24a3b-485f-5928-b8a0-8242e529d5c2,[할인지원]취나물/건취나물,건채소·건나물,1.701482,N
+da81ddf8-1717-5dea-b32f-39eef1557793,취나물/건취나물,SHOP_7A559F9BE1815B4FBA1FF42C2BF11168,건채소·건나물,shelves,same_leaf,2,064d2e40-244d-5d32-ac8d-8eea45fb318d,유채나물/건유채나물,건채소·건나물,1.6506233,C
+da81ddf8-1717-5dea-b32f-39eef1557793,취나물/건취나물,SHOP_7A559F9BE1815B4FBA1FF42C2BF11168,건채소·건나물,shelves,same_leaf,3,f424fc24-b60c-58ec-bbfe-e7b178d8100b,곤드레나물/건곤드레나물,건채소·건나물,1.5716087,C
+de86a297-ff81-54e5-87cc-e9b89d54f3d5,털복숭아 황도/백도랜덤 1kg  (3~4과 내외),SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,baseline,1,c7406b2c-cc74-58d1-95d0-5558894787ff,털복숭아 황도/백도랜덤 1kg  (4~5과 내외),복숭아·자두·살구,1.985069,N
+de86a297-ff81-54e5-87cc-e9b89d54f3d5,털복숭아 황도/백도랜덤 1kg  (3~4과 내외),SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,baseline,2,a0c3c8e3-d0ff-5a2c-858d-17f6cd4e5373,털복숭아 황도/백도랜덤 1kg  (3과 내외),복숭아·자두·살구,1.980552,N
+de86a297-ff81-54e5-87cc-e9b89d54f3d5,털복숭아 황도/백도랜덤 1kg  (3~4과 내외),SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,baseline,3,7e1d25e7-df8d-5b68-b89c-2dd20c52240e,털복숭아 황도/백도랜덤 1kg  (5~6과 내외),복숭아·자두·살구,1.970218,N
+de86a297-ff81-54e5-87cc-e9b89d54f3d5,털복숭아 황도/백도랜덤 1kg  (3~4과 내외),SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,same_leaf,1,c7406b2c-cc74-58d1-95d0-5558894787ff,털복숭아 황도/백도랜덤 1kg  (4~5과 내외),복숭아·자두·살구,1.985069,N
+de86a297-ff81-54e5-87cc-e9b89d54f3d5,털복숭아 황도/백도랜덤 1kg  (3~4과 내외),SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,same_leaf,2,a0c3c8e3-d0ff-5a2c-858d-17f6cd4e5373,털복숭아 황도/백도랜덤 1kg  (3과 내외),복숭아·자두·살구,1.980552,N
+de86a297-ff81-54e5-87cc-e9b89d54f3d5,털복숭아 황도/백도랜덤 1kg  (3~4과 내외),SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,same_leaf,3,7e1d25e7-df8d-5b68-b89c-2dd20c52240e,털복숭아 황도/백도랜덤 1kg  (5~6과 내외),복숭아·자두·살구,1.970218,N
+e3314bf8-845d-5a26-ab35-c6c98e75cccd,감홍사과 가정용 A급 중소과 5kg,SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,baseline,1,e4744301-3147-57dd-a79f-ae81459a9851,감홍사과 가정용 A급 중소과 3kg,사과·배,1.9599152,N
+e3314bf8-845d-5a26-ab35-c6c98e75cccd,감홍사과 가정용 A급 중소과 5kg,SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,baseline,2,a3679ccc-9448-57b5-a975-4d05afeb68c7,감홍사과 가정용 A급 중소과 1kg,사과·배,1.9417145,N
+e3314bf8-845d-5a26-ab35-c6c98e75cccd,감홍사과 가정용 A급 중소과 5kg,SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,baseline,3,f11ea8b7-dfa4-5dd1-a632-a19e68da5cf7,감홍사과 가정용 B급 중소과 3kg,사과·배,1.910624,N
+e3314bf8-845d-5a26-ab35-c6c98e75cccd,감홍사과 가정용 A급 중소과 5kg,SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,same_leaf,1,e4744301-3147-57dd-a79f-ae81459a9851,감홍사과 가정용 A급 중소과 3kg,사과·배,1.9599152,N
+e3314bf8-845d-5a26-ab35-c6c98e75cccd,감홍사과 가정용 A급 중소과 5kg,SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,same_leaf,2,a3679ccc-9448-57b5-a975-4d05afeb68c7,감홍사과 가정용 A급 중소과 1kg,사과·배,1.9417145,N
+e3314bf8-845d-5a26-ab35-c6c98e75cccd,감홍사과 가정용 A급 중소과 5kg,SHOP_E73DE5ADAA4B594CB3FE6CC36A58B796,사과·배,uniform,same_leaf,3,f11ea8b7-dfa4-5dd1-a632-a19e68da5cf7,감홍사과 가정용 B급 중소과 3kg,사과·배,1.910624,N
+e65abca5-103a-52ba-acb8-2df192c12da6,시금치 500g,SHOP_53235992FDC45B1F838A11D86E481AF9,시금치·부추·잎채소,shelves,baseline,1,cb095109-3443-59bb-a815-071c27fee496,★시금치 500g,시금치·부추·잎채소,1.9491596,N
+e65abca5-103a-52ba-acb8-2df192c12da6,시금치 500g,SHOP_53235992FDC45B1F838A11D86E481AF9,시금치·부추·잎채소,shelves,baseline,2,31925029-1eff-5300-8b47-ca2d4de00701,***시금치 500g,시금치·부추·잎채소,1.9469315,N
+e65abca5-103a-52ba-acb8-2df192c12da6,시금치 500g,SHOP_53235992FDC45B1F838A11D86E481AF9,시금치·부추·잎채소,shelves,baseline,3,a81fd6a7-ff4f-5591-8a5f-70e70f111ce0,(팜보스)시금치 500g,시금치·부추·잎채소,1.8241351,N
+e65abca5-103a-52ba-acb8-2df192c12da6,시금치 500g,SHOP_53235992FDC45B1F838A11D86E481AF9,시금치·부추·잎채소,shelves,same_leaf,1,cb095109-3443-59bb-a815-071c27fee496,★시금치 500g,시금치·부추·잎채소,1.9491596,N
+e65abca5-103a-52ba-acb8-2df192c12da6,시금치 500g,SHOP_53235992FDC45B1F838A11D86E481AF9,시금치·부추·잎채소,shelves,same_leaf,2,31925029-1eff-5300-8b47-ca2d4de00701,***시금치 500g,시금치·부추·잎채소,1.9469315,N
+e65abca5-103a-52ba-acb8-2df192c12da6,시금치 500g,SHOP_53235992FDC45B1F838A11D86E481AF9,시금치·부추·잎채소,shelves,same_leaf,3,a81fd6a7-ff4f-5591-8a5f-70e70f111ce0,(팜보스)시금치 500g,시금치·부추·잎채소,1.8241351,N
+e72aad80-c932-5764-984c-b8c41bf442ed,수제꿀맛 고구마말랭이3종 45g 특화상품 5입,SHOP_F694C45A6BC6507C9A139ABAEB63816D,고구마 간식,focus,baseline,1,851ec8f2-738a-5fdc-bf5d-4f9afbb120ca,수제꿀맛 고구마말랭이3종 45g 특화상품 75입,고구마 간식,1.9817168,N
+e72aad80-c932-5764-984c-b8c41bf442ed,수제꿀맛 고구마말랭이3종 45g 특화상품 5입,SHOP_F694C45A6BC6507C9A139ABAEB63816D,고구마 간식,focus,baseline,2,8fa8fd73-4bf3-59dd-9c70-4535b346c35a,[특화상품 25-17호] 고구마말랭이3종 45g  5입,고구마 간식,1.7838116,N
+e72aad80-c932-5764-984c-b8c41bf442ed,수제꿀맛 고구마말랭이3종 45g 특화상품 5입,SHOP_F694C45A6BC6507C9A139ABAEB63816D,고구마 간식,focus,baseline,3,fb9952a1-69fa-568c-a81d-963c55e71491,[특화상품 25-17호] 고구마말랭이3종 45g 75입,고구마 간식,1.7732412,N
+e72aad80-c932-5764-984c-b8c41bf442ed,수제꿀맛 고구마말랭이3종 45g 특화상품 5입,SHOP_F694C45A6BC6507C9A139ABAEB63816D,고구마 간식,focus,same_leaf,1,851ec8f2-738a-5fdc-bf5d-4f9afbb120ca,수제꿀맛 고구마말랭이3종 45g 특화상품 75입,고구마 간식,1.9817168,N
+e72aad80-c932-5764-984c-b8c41bf442ed,수제꿀맛 고구마말랭이3종 45g 특화상품 5입,SHOP_F694C45A6BC6507C9A139ABAEB63816D,고구마 간식,focus,same_leaf,2,8fa8fd73-4bf3-59dd-9c70-4535b346c35a,[특화상품 25-17호] 고구마말랭이3종 45g  5입,고구마 간식,1.7838116,N
+e72aad80-c932-5764-984c-b8c41bf442ed,수제꿀맛 고구마말랭이3종 45g 특화상품 5입,SHOP_F694C45A6BC6507C9A139ABAEB63816D,고구마 간식,focus,same_leaf,3,fb9952a1-69fa-568c-a81d-963c55e71491,[특화상품 25-17호] 고구마말랭이3종 45g 75입,고구마 간식,1.7732412,N
+eb3609db-56fb-538c-8ec8-26b642b501c9,왕궁 신비복숭아 2kg 중소과 28-30과,SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,baseline,1,49cc7587-86c3-5cdf-a7ff-43abed1b3469,왕궁 신비복숭아 2kg 소과 32-34과,복숭아·자두·살구,1.8998189,N
+eb3609db-56fb-538c-8ec8-26b642b501c9,왕궁 신비복숭아 2kg 중소과 28-30과,SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,baseline,2,68562cf5-f99d-5418-918c-0ed859417cf9,왕궁 신비복숭아  중소과 28-30과 2kg 상자,복숭아·자두·살구,1.8827585,N
+eb3609db-56fb-538c-8ec8-26b642b501c9,왕궁 신비복숭아 2kg 중소과 28-30과,SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,baseline,3,ea67d086-45b3-5990-abbf-0c72f2373478,왕궁 신비복숭아 중소과 28-30과 2kg 상자,복숭아·자두·살구,1.8809121,N
+eb3609db-56fb-538c-8ec8-26b642b501c9,왕궁 신비복숭아 2kg 중소과 28-30과,SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,same_leaf,1,49cc7587-86c3-5cdf-a7ff-43abed1b3469,왕궁 신비복숭아 2kg 소과 32-34과,복숭아·자두·살구,1.8998189,N
+eb3609db-56fb-538c-8ec8-26b642b501c9,왕궁 신비복숭아 2kg 중소과 28-30과,SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,same_leaf,2,68562cf5-f99d-5418-918c-0ed859417cf9,왕궁 신비복숭아  중소과 28-30과 2kg 상자,복숭아·자두·살구,1.8827585,N
+eb3609db-56fb-538c-8ec8-26b642b501c9,왕궁 신비복숭아 2kg 중소과 28-30과,SHOP_E322292F44AB58668A553FDD75D3BF10,복숭아·자두·살구,uniform,same_leaf,3,ea67d086-45b3-5990-abbf-0c72f2373478,왕궁 신비복숭아 중소과 28-30과 2kg 상자,복숭아·자두·살구,1.8809121,N
+eb46232d-281a-5e2d-b06e-025571bef442,헛개나무/헛개나무(일반),SHOP_C2EC551C02015E8AA0A10471C5BE8477,약용작물 원물,shelves,baseline,1,a2164be5-3bfa-5a5c-be7e-5c1905c68af9,방풍나물/방풍나물(일반),나물,1.5147762,X
+eb46232d-281a-5e2d-b06e-025571bef442,헛개나무/헛개나무(일반),SHOP_C2EC551C02015E8AA0A10471C5BE8477,약용작물 원물,shelves,baseline,2,9d709123-cb42-587e-bd17-78f9ba61e635,미나리/미나리(일반),나물,1.5093712,X
+eb46232d-281a-5e2d-b06e-025571bef442,헛개나무/헛개나무(일반),SHOP_C2EC551C02015E8AA0A10471C5BE8477,약용작물 원물,shelves,baseline,3,dcf6a7a7-0871-53a9-9182-c5ef6b879f76,돌나물/돌나물(일반),나물,1.4981611,X
+eb46232d-281a-5e2d-b06e-025571bef442,헛개나무/헛개나무(일반),SHOP_C2EC551C02015E8AA0A10471C5BE8477,약용작물 원물,shelves,same_leaf,1,98dab6cb-6fe9-5f22-81ac-96e8323d3b9a,작약/백작약,약용작물 원물,1.2807122,C
+edcf3820-c26b-5811-a7d5-6df129cb00bc,해밀팜(동물복지유정란) 01.12,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,shelves,baseline,1,456f9a88-42f1-5054-91da-eb5b3723e185,해밀팜(동물복지유정란) 09.12,달걀·기타 알,1.9795377,N
+edcf3820-c26b-5811-a7d5-6df129cb00bc,해밀팜(동물복지유정란) 01.12,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,shelves,baseline,2,d8b6725c-84b0-5c66-9e7e-810ee9bad393,해밀팜(동물복지유정란) 12.01,달걀·기타 알,1.9708638,N
+edcf3820-c26b-5811-a7d5-6df129cb00bc,해밀팜(동물복지유정란) 01.12,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,shelves,baseline,3,92c3b4fb-eea3-56b3-86e3-956c973f0c2d,해밀팜(동물복지유정란) 01.02,달걀·기타 알,1.9637766,N
+edcf3820-c26b-5811-a7d5-6df129cb00bc,해밀팜(동물복지유정란) 01.12,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,shelves,same_leaf,1,456f9a88-42f1-5054-91da-eb5b3723e185,해밀팜(동물복지유정란) 09.12,달걀·기타 알,1.9795377,N
+edcf3820-c26b-5811-a7d5-6df129cb00bc,해밀팜(동물복지유정란) 01.12,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,shelves,same_leaf,2,d8b6725c-84b0-5c66-9e7e-810ee9bad393,해밀팜(동물복지유정란) 12.01,달걀·기타 알,1.9708638,N
+edcf3820-c26b-5811-a7d5-6df129cb00bc,해밀팜(동물복지유정란) 01.12,SHOP_F88F498156D4520C8985FCBAE5979105,달걀·기타 알,shelves,same_leaf,3,92c3b4fb-eea3-56b3-86e3-956c973f0c2d,해밀팜(동물복지유정란) 01.02,달걀·기타 알,1.9637766,N
+edfc94c6-63d2-5337-82d2-3fb53cc05fdf,보양삼계탕,SHOP_22FF4B63931658028816B62EB202E212,국·탕,shelves,baseline,1,847e9abf-8195-5f2f-ba1c-beba9aa58a46,장연양계-순창(동물복지란) 08.14,달걀·기타 알,1.4250674,X
+edfc94c6-63d2-5337-82d2-3fb53cc05fdf,보양삼계탕,SHOP_22FF4B63931658028816B62EB202E212,국·탕,shelves,baseline,2,f5d1f86c-f195-5ed8-80f1-171ed1a3eb01,장연양계-순창(동물복지란) 06.15,달걀·기타 알,1.4218948,X
+edfc94c6-63d2-5337-82d2-3fb53cc05fdf,보양삼계탕,SHOP_22FF4B63931658028816B62EB202E212,국·탕,shelves,baseline,3,71851f6c-f3d5-54a4-a564-db5787ab4e60,장연양계-순창(동물복지란) 06.29,달걀·기타 알,1.418726,X
+edfc94c6-63d2-5337-82d2-3fb53cc05fdf,보양삼계탕,SHOP_22FF4B63931658028816B62EB202E212,국·탕,shelves,same_leaf,,,,,,
+ee08267a-d992-5eec-841d-389430d4bcd7,[7/22-7/28] 허니짱멜론 1kg,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,baseline,1,b1af8216-e876-50fc-9a77-9a9a3abb3445,[7/15-7/21] 허니짱멜론 1kg,수박·참외·멜론,1.9606423,N
+ee08267a-d992-5eec-841d-389430d4bcd7,[7/22-7/28] 허니짱멜론 1kg,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,baseline,2,920dd874-526f-5c8a-af93-3ee1833653c5,[7/1-7/7] 허니짱멜론 1kg,수박·참외·멜론,1.955445,N
+ee08267a-d992-5eec-841d-389430d4bcd7,[7/22-7/28] 허니짱멜론 1kg,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,baseline,3,45decbcf-5c80-5885-ae40-913f83eb82b7,[7/8-7/14] 허니짱멜론 1kg,수박·참외·멜론,1.940206,N
+ee08267a-d992-5eec-841d-389430d4bcd7,[7/22-7/28] 허니짱멜론 1kg,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,same_leaf,1,b1af8216-e876-50fc-9a77-9a9a3abb3445,[7/15-7/21] 허니짱멜론 1kg,수박·참외·멜론,1.9606423,N
+ee08267a-d992-5eec-841d-389430d4bcd7,[7/22-7/28] 허니짱멜론 1kg,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,same_leaf,2,920dd874-526f-5c8a-af93-3ee1833653c5,[7/1-7/7] 허니짱멜론 1kg,수박·참외·멜론,1.955445,N
+ee08267a-d992-5eec-841d-389430d4bcd7,[7/22-7/28] 허니짱멜론 1kg,SHOP_1C871333C61354368D9AAA9E74AE55D0,수박·참외·멜론,uniform,same_leaf,3,45decbcf-5c80-5885-ae40-913f83eb82b7,[7/8-7/14] 허니짱멜론 1kg,수박·참외·멜론,1.940206,N
+ef682970-d9fa-5f03-af2f-0011cc56cd0b,배추/고냉지배추 55 3-3,SHOP_9C3D55B787285C79B5810C137B2C3CBA,배추·양배추·브로콜리,shelves,baseline,1,cb13c3c2-c082-590b-bac7-b7aa6751f234,배추/고냉지배추 55 3-2,배추·양배추·브로콜리,1.9681118,N
+ef682970-d9fa-5f03-af2f-0011cc56cd0b,배추/고냉지배추 55 3-3,SHOP_9C3D55B787285C79B5810C137B2C3CBA,배추·양배추·브로콜리,shelves,baseline,2,6b96523c-31a5-52b2-a187-add4980304d2,배추/고냉지배추 55 3-1,배추·양배추·브로콜리,1.9676456,N
+ef682970-d9fa-5f03-af2f-0011cc56cd0b,배추/고냉지배추 55 3-3,SHOP_9C3D55B787285C79B5810C137B2C3CBA,배추·양배추·브로콜리,shelves,baseline,3,a219b835-3823-54a0-9ed7-63c50a84a230,배추/고냉지배추 3/55-2,배추·양배추·브로콜리,1.9507552,N
+ef682970-d9fa-5f03-af2f-0011cc56cd0b,배추/고냉지배추 55 3-3,SHOP_9C3D55B787285C79B5810C137B2C3CBA,배추·양배추·브로콜리,shelves,same_leaf,1,cb13c3c2-c082-590b-bac7-b7aa6751f234,배추/고냉지배추 55 3-2,배추·양배추·브로콜리,1.9681118,N
+ef682970-d9fa-5f03-af2f-0011cc56cd0b,배추/고냉지배추 55 3-3,SHOP_9C3D55B787285C79B5810C137B2C3CBA,배추·양배추·브로콜리,shelves,same_leaf,2,6b96523c-31a5-52b2-a187-add4980304d2,배추/고냉지배추 55 3-1,배추·양배추·브로콜리,1.9676456,N
+ef682970-d9fa-5f03-af2f-0011cc56cd0b,배추/고냉지배추 55 3-3,SHOP_9C3D55B787285C79B5810C137B2C3CBA,배추·양배추·브로콜리,shelves,same_leaf,3,a219b835-3823-54a0-9ed7-63c50a84a230,배추/고냉지배추 3/55-2,배추·양배추·브로콜리,1.9507552,N
+f366d520-150d-577b-af90-1e37d9653a9e,[디콤마0715]제주미니밤호박(로얄과)10kg,SHOP_1BB4EA8BD6D45C46BECE921557B6CDB2,오이·가지·호박,uniform,baseline,1,9594614a-1dc3-5bbd-9959-5f841b8fd3dd,[디콤마0630]제주미니밤호박(로얄과)10kg,오이·가지·호박,1.9810116,N
+f366d520-150d-577b-af90-1e37d9653a9e,[디콤마0715]제주미니밤호박(로얄과)10kg,SHOP_1BB4EA8BD6D45C46BECE921557B6CDB2,오이·가지·호박,uniform,baseline,2,e072feb3-7fc4-561f-94f3-541638857538,[디콤마0715]제주미니밤호박(로얄과)5kg,오이·가지·호박,1.9747703,N
+f366d520-150d-577b-af90-1e37d9653a9e,[디콤마0715]제주미니밤호박(로얄과)10kg,SHOP_1BB4EA8BD6D45C46BECE921557B6CDB2,오이·가지·호박,uniform,baseline,3,e289fee7-16e2-510d-a806-7914a8ce3233,[디콤마0630]제주미니밤호박(로얄과)5kg,오이·가지·호박,1.9598635,N
+f366d520-150d-577b-af90-1e37d9653a9e,[디콤마0715]제주미니밤호박(로얄과)10kg,SHOP_1BB4EA8BD6D45C46BECE921557B6CDB2,오이·가지·호박,uniform,same_leaf,1,9594614a-1dc3-5bbd-9959-5f841b8fd3dd,[디콤마0630]제주미니밤호박(로얄과)10kg,오이·가지·호박,1.9810116,N
+f366d520-150d-577b-af90-1e37d9653a9e,[디콤마0715]제주미니밤호박(로얄과)10kg,SHOP_1BB4EA8BD6D45C46BECE921557B6CDB2,오이·가지·호박,uniform,same_leaf,2,e072feb3-7fc4-561f-94f3-541638857538,[디콤마0715]제주미니밤호박(로얄과)5kg,오이·가지·호박,1.9747703,N
+f366d520-150d-577b-af90-1e37d9653a9e,[디콤마0715]제주미니밤호박(로얄과)10kg,SHOP_1BB4EA8BD6D45C46BECE921557B6CDB2,오이·가지·호박,uniform,same_leaf,3,e289fee7-16e2-510d-a806-7914a8ce3233,[디콤마0630]제주미니밤호박(로얄과)5kg,오이·가지·호박,1.9598635,N
+f5297dfc-51d4-51da-a04d-092736661148,[호감_0227] 냉동산딸기,SHOP_67D693A426CB513B8E436F12DF64AE58,냉동과일,shelves,baseline,1,12490c98-4bbb-553e-88ea-195da265e437,[호감_0213] 냉동산딸기,냉동과일,1.9863944,N
+f5297dfc-51d4-51da-a04d-092736661148,[호감_0227] 냉동산딸기,SHOP_67D693A426CB513B8E436F12DF64AE58,냉동과일,shelves,baseline,2,d6680038-268b-5a1b-9f62-d3e5f7dc771a,[호감_0220] 냉동산딸기,냉동과일,1.9824908,N
+f5297dfc-51d4-51da-a04d-092736661148,[호감_0227] 냉동산딸기,SHOP_67D693A426CB513B8E436F12DF64AE58,냉동과일,shelves,baseline,3,d6b0ca20-59d4-59c2-99ea-0b93bf9e4de1,[호감_0123] 냉동산딸기,냉동과일,1.9816078,N
+f5297dfc-51d4-51da-a04d-092736661148,[호감_0227] 냉동산딸기,SHOP_67D693A426CB513B8E436F12DF64AE58,냉동과일,shelves,same_leaf,1,12490c98-4bbb-553e-88ea-195da265e437,[호감_0213] 냉동산딸기,냉동과일,1.9863944,N
+f5297dfc-51d4-51da-a04d-092736661148,[호감_0227] 냉동산딸기,SHOP_67D693A426CB513B8E436F12DF64AE58,냉동과일,shelves,same_leaf,2,d6680038-268b-5a1b-9f62-d3e5f7dc771a,[호감_0220] 냉동산딸기,냉동과일,1.9824908,N
+f5297dfc-51d4-51da-a04d-092736661148,[호감_0227] 냉동산딸기,SHOP_67D693A426CB513B8E436F12DF64AE58,냉동과일,shelves,same_leaf,3,d6b0ca20-59d4-59c2-99ea-0b93bf9e4de1,[호감_0123] 냉동산딸기,냉동과일,1.9816078,N
+f887d343-5b6a-533f-bcb7-a4175b42d367,(벌크) 거봉_1.3kg (2입),SHOP_90897F6763CD5B37803C6FB7E9FA2832,포도,shelves,baseline,1,51b338b7-5bed-56df-b80c-3ea204b88027,(벌크) 배_3kg (5-7입),사과·배,1.8201435,C
+f887d343-5b6a-533f-bcb7-a4175b42d367,(벌크) 거봉_1.3kg (2입),SHOP_90897F6763CD5B37803C6FB7E9FA2832,포도,shelves,baseline,2,c2a4b268-3516-5b90-a61c-c01b5cf1335a,(벌크) 레드향 3kg (12~15입),귤·만감류,1.7851702,C
+f887d343-5b6a-533f-bcb7-a4175b42d367,(벌크) 거봉_1.3kg (2입),SHOP_90897F6763CD5B37803C6FB7E9FA2832,포도,shelves,baseline,3,eb0d6430-a4e4-500d-9e4c-7d3664ef0005,(벌크) 샤인_1.3kg (2입),포도,1.7818234,N
+f887d343-5b6a-533f-bcb7-a4175b42d367,(벌크) 거봉_1.3kg (2입),SHOP_90897F6763CD5B37803C6FB7E9FA2832,포도,shelves,same_leaf,1,eb0d6430-a4e4-500d-9e4c-7d3664ef0005,(벌크) 샤인_1.3kg (2입),포도,1.7818234,N
+f887d343-5b6a-533f-bcb7-a4175b42d367,(벌크) 거봉_1.3kg (2입),SHOP_90897F6763CD5B37803C6FB7E9FA2832,포도,shelves,same_leaf,2,b6cb5cda-4d48-5a02-a485-938b3d359160,(벌크) 샤인_1.2kg (2입),포도,1.7770371,N
+f887d343-5b6a-533f-bcb7-a4175b42d367,(벌크) 거봉_1.3kg (2입),SHOP_90897F6763CD5B37803C6FB7E9FA2832,포도,shelves,same_leaf,3,8dfaf9f4-52cf-5dd6-bcbe-0d64dd6a5b9f,(벌크) 샤인_2.4kg (4입),포도,1.7651892,N
+f9b23221-5bef-5fde-ae9d-90895fa76dda,제주 정품 구좌당근 4.5kg 상,SHOP_8FE1CBD0BD315E2DBBD841A0FB8D0AB4,당근·무·뿌리채소,shelves,baseline,1,c9abb402-8528-5bb0-9cb4-653c171b61f8,제주 정품 구좌당근 4kg 상,당근·무·뿌리채소,1.9868734,N
+f9b23221-5bef-5fde-ae9d-90895fa76dda,제주 정품 구좌당근 4.5kg 상,SHOP_8FE1CBD0BD315E2DBBD841A0FB8D0AB4,당근·무·뿌리채소,shelves,baseline,2,0d022993-c52d-5bec-9945-c441e5ca1201,제주 정품 구좌당근 4.5kg 중,당근·무·뿌리채소,1.9772172,N
+f9b23221-5bef-5fde-ae9d-90895fa76dda,제주 정품 구좌당근 4.5kg 상,SHOP_8FE1CBD0BD315E2DBBD841A0FB8D0AB4,당근·무·뿌리채소,shelves,baseline,3,55eddc28-38f5-5f35-81e2-02b215d18280,제주 정품 구좌당근 4kg 특,당근·무·뿌리채소,1.9634907,N
+f9b23221-5bef-5fde-ae9d-90895fa76dda,제주 정품 구좌당근 4.5kg 상,SHOP_8FE1CBD0BD315E2DBBD841A0FB8D0AB4,당근·무·뿌리채소,shelves,same_leaf,1,c9abb402-8528-5bb0-9cb4-653c171b61f8,제주 정품 구좌당근 4kg 상,당근·무·뿌리채소,1.9868734,N
+f9b23221-5bef-5fde-ae9d-90895fa76dda,제주 정품 구좌당근 4.5kg 상,SHOP_8FE1CBD0BD315E2DBBD841A0FB8D0AB4,당근·무·뿌리채소,shelves,same_leaf,2,0d022993-c52d-5bec-9945-c441e5ca1201,제주 정품 구좌당근 4.5kg 중,당근·무·뿌리채소,1.9772172,N
+f9b23221-5bef-5fde-ae9d-90895fa76dda,제주 정품 구좌당근 4.5kg 상,SHOP_8FE1CBD0BD315E2DBBD841A0FB8D0AB4,당근·무·뿌리채소,shelves,same_leaf,3,55eddc28-38f5-5f35-81e2-02b215d18280,제주 정품 구좌당근 4kg 특,당근·무·뿌리채소,1.9634907,N
+fb420a74-39b5-5094-a97a-cdcccbc38da8,산양삼 20년산 이상 프리미엄 선물용 // 10뿌리+가,SHOP_8C60FCF31AC65400BDC61E19A6D238DF,인삼·수삼,shelves,baseline,1,8b9cd629-b289-5c75-94ca-e65a69edcd76,산양삼 20년산 이상 프리미엄 선물용 // 2뿌리,인삼·수삼,1.940414,N
+fb420a74-39b5-5094-a97a-cdcccbc38da8,산양삼 20년산 이상 프리미엄 선물용 // 10뿌리+가,SHOP_8C60FCF31AC65400BDC61E19A6D238DF,인삼·수삼,shelves,baseline,2,11855abd-0c1c-5dba-a70a-9d18cefd0776,산양삼 20년산 이상 프리미엄 선물용 // 5뿌리+가족,인삼·수삼,1.9253869,N
+fb420a74-39b5-5094-a97a-cdcccbc38da8,산양삼 20년산 이상 프리미엄 선물용 // 10뿌리+가,SHOP_8C60FCF31AC65400BDC61E19A6D238DF,인삼·수삼,shelves,baseline,3,05d0ed50-b353-5b57-83bc-bc17d6943494,산양삼 20년산 이상 선물용 // 2뿌리,인삼·수삼,1.8492376,N
+fb420a74-39b5-5094-a97a-cdcccbc38da8,산양삼 20년산 이상 프리미엄 선물용 // 10뿌리+가,SHOP_8C60FCF31AC65400BDC61E19A6D238DF,인삼·수삼,shelves,same_leaf,1,8b9cd629-b289-5c75-94ca-e65a69edcd76,산양삼 20년산 이상 프리미엄 선물용 // 2뿌리,인삼·수삼,1.940414,N
+fb420a74-39b5-5094-a97a-cdcccbc38da8,산양삼 20년산 이상 프리미엄 선물용 // 10뿌리+가,SHOP_8C60FCF31AC65400BDC61E19A6D238DF,인삼·수삼,shelves,same_leaf,2,11855abd-0c1c-5dba-a70a-9d18cefd0776,산양삼 20년산 이상 프리미엄 선물용 // 5뿌리+가족,인삼·수삼,1.9253869,N
+fb420a74-39b5-5094-a97a-cdcccbc38da8,산양삼 20년산 이상 프리미엄 선물용 // 10뿌리+가,SHOP_8C60FCF31AC65400BDC61E19A6D238DF,인삼·수삼,shelves,same_leaf,3,05d0ed50-b353-5b57-83bc-bc17d6943494,산양삼 20년산 이상 선물용 // 2뿌리,인삼·수삼,1.8492376,N

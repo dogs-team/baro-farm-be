@@ -44,19 +44,28 @@ def cached(names):
             (line.split("\t", 1) for line in result.splitlines())}
 
 
-# 응답 순번과 차원을 검증한 벡터를 MySQL에 먼저 저장해 색인 실패 후에도 재사용한다.
-def embed(names, key):
+# 요청 순서에 맞춰 검증된 벡터를 반환한다. 평가용 모델은 호출자가 지정한다.
+def request_embeddings(names, key, model):
     uri = "https://api.openai.com/v1/embeddings"
-    data = {"model": MODEL, "input": names, "dimensions": DIMS, "encoding_format": "float"}
+    data = {"model": model, "input": names, "dimensions": DIMS, "encoding_format": "float"}
     request = urllib.request.Request(uri, json.dumps(data, ensure_ascii=False).encode(),
                                      headers={"Content-Type": "application/json", "Authorization": "Bearer " + key})
     with urllib.request.urlopen(request, timeout=50) as response:
-        items = sorted(json.load(response)["data"], key=lambda item: item["index"])
+        payload = json.load(response)
+        if payload["model"] != model:
+            raise ValueError("Unexpected embedding response model")
+        items = sorted(payload["data"], key=lambda item: item["index"])
         if [item["index"] for item in items] != list(range(len(names))):
             raise ValueError("Unexpected embedding response indices")
         values = [item["embedding"] for item in items]
     if len(values) != len(names) or any(len(v) != DIMS or not all(math.isfinite(x) for x in v) for v in values):
         raise ValueError("Unexpected embedding response shape")
+    return values
+
+
+# 상품 색인용 벡터는 MySQL에 먼저 저장해 색인 실패 후에도 재사용한다.
+def embed(names, key):
+    values = request_embeddings(names, key, MODEL)
     rows = [f"('{MODEL}',{DIMS},UNHEX('{sha(name)}'),{sql_text(name)},{sql_text(json.dumps(v))})"
             for name, v in zip(names, values)]
     cache_sql("INSERT INTO catalog_name_embeddings VALUES " + ",".join(rows)

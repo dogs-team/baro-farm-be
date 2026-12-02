@@ -131,6 +131,7 @@ class ProductIndexAndSearchIntegrationTest {
                 .asCompatibleSubstituteFor("docker.elastic.co/elasticsearch/elasticsearch"))
             .withEnv("xpack.security.enabled", "false")
             .withEnv("discovery.type", "single-node")
+            .withStartupTimeout(Duration.ofMinutes(3))
             .withEnv("ES_JAVA_OPTS", "-Xms512m -Xmx512m");
         elasticsearch.start();
 
@@ -277,7 +278,7 @@ class ProductIndexAndSearchIntegrationTest {
     @DisplayName("상품 상세는 기준 상품을 제외하고 같은 카테고리의 상위 세 상품을 유사도 순으로 보여준다")
     void similarProductsKeepTopThreeInSearchOrder() {
         ProductDocument source = rankedProduct("기준 사과", "APPLE", 0);
-        operations.save(List.of(source, rankedProduct("배", "PEAR", 4), rankedProduct("부사", "APPLE", 2),
+        operations.save(List.of(source, rankedProduct("배", "PEAR", 0), rankedProduct("부사", "APPLE", 2),
             rankedProduct("감홍", "APPLE", 3), rankedProduct("홍로", "APPLE", 1)));
         refresh();
         var service = similarProductService(operations);
@@ -292,7 +293,7 @@ class ProductIndexAndSearchIntegrationTest {
     void similarProductsUseRequestedSearchSize(int topK) {
         ProductDocument source = rankedProduct("기준 사과", "APPLE", 0);
         ProductDocument candidate = rankedProduct("홍로", "APPLE", 1);
-        operations.save(List.of(source, candidate));
+        operations.save(List.of(source, candidate, rankedProduct("배", "PEAR", 0)));
         refresh();
         var observedOperations = spy(operations);
         var service = similarProductService(observedOperations);
@@ -310,7 +311,9 @@ class ProductIndexAndSearchIntegrationTest {
         var source = rankedProduct("기준 사과", "APPLE", 0);
         var noVector = new ProductDocument(UUID.randomUUID(), "새 사과", null, "APPLE", "사과", 1000L,
             "ON_SALE", Instant.now(), null, null);
-        operations.save(List.of(source, noVector));
+        var noCategory = rankedProduct("구분 미정", null, 1);
+        var blankCategory = rankedProduct("분류 확인 중", " ", 1);
+        operations.save(List.of(source, noVector, noCategory, blankCategory, rankedProduct("배", "PEAR", 0)));
         refresh();
         var searchOperations = spy(operations);
         var controller = new RecommendationController(mock(PersonalizedRecommendService.class),
@@ -319,7 +322,8 @@ class ProductIndexAndSearchIntegrationTest {
             .addPlaceholderValue("api.v1", "/api/v1").build();
         String route = "/api/v1/recommendations/similar/{id}";
 
-        for (UUID id : List.of(UUID.randomUUID(), noVector.getProductId(), source.getProductId())) {
+        for (UUID id : List.of(UUID.randomUUID(), noVector.getProductId(), source.getProductId(),
+            noCategory.getProductId(), blankCategory.getProductId())) {
             mvc.perform(get(route, id)).andExpect(status().isOk()).andExpect(jsonPath("$.data").isEmpty());
         }
         mvc.perform(get(route, source.getProductId()).param("topK", "51")).andExpect(status().isBadRequest());
