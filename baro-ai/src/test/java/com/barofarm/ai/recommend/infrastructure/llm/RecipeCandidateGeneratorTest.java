@@ -160,6 +160,42 @@ class RecipeCandidateGeneratorTest {
     }
 
     @Test
+    void purchaseTermsFollowTheRequestedFormOfEachIngredient() {
+        record Example(String sourceText, String prep, String message, String term, String expected) {}
+        for (var example : List.of(
+            new Example("다진 마늘 1큰술", "다진", "", "마늘", "마늘"),
+            new Example("깐 메추리알 10개", "깐", "", "메추리알", "메추리알"),
+            new Example("마늘 1큰술", "", "마늘은 다져진 것만", "다진 마늘", "다진 마늘"),
+            new Example("깐 메추리알 10개", "깐", "메추리알은 이미 깐 것만", "깐 메추리알", "깐 메추리알"),
+            new Example("마늘맛 소스 1큰술", "", "", "마늘맛 소스", "마늘맛 소스"),
+            new Example("다진마늘 1큰술", "다진", "", "마늘", "마늘"),
+            new Example("껍질 벗긴 감귤 2개", "껍질 벗긴", "", "감귤", "감귤"),
+            new Example("순두부 40g", "순", "", "두부", ""),
+            new Example("마늘맛 소스 1큰술", "", "", "마늘", ""))) {
+            var recipe = sourceWithIngredients("감자 100g, " + example.sourceText());
+            var missing = new Ingredient(example.sourceText(), "", IngredientState.NOT_FOUND_IN_CART,
+                example.term(), example.prep(), example.message());
+            reply(Choice.class, choice(List.of(anchor, missing)));
+            var chat = example.message().isEmpty() ? List.<String>of() : List.of(example.message());
+            assertThat(grounding.choose(cart, chat, interpretation(List.of(potato)), List.of(recipe))).get()
+                .satisfies(chosen -> assertThat(chosen.ingredients().getLast().searchTerm())
+                    .as("%s / %s", example.sourceText(), chat).isEqualTo(example.expected()));
+        }
+    }
+
+    @Test
+    void buyingPeeledEggsDoesNotRestrictTheGarlicPurchase() {
+        var recipe = sourceWithIngredients("감자 100g, 깐 메추리알 10개, 다진 마늘 1큰술");
+        var eggs = new Ingredient("깐 메추리알 10개", "", IngredientState.NOT_FOUND_IN_CART, "깐 메추리알");
+        var requestedEggs = new Ingredient(eggs.sourceText(), "", eggs.state(), eggs.searchTerm(), "깐", "이미 깐 것만");
+        var garlic = new Ingredient("다진 마늘 1큰술", "", IngredientState.NOT_FOUND_IN_CART, "마늘");
+        reply(Choice.class, choice(List.of(anchor, requestedEggs,
+            new Ingredient(garlic.sourceText(), "", garlic.state(), "다진 마늘", "다진", "이미 깐 것만"))));
+        assertThat(grounding.choose(cart, List.of("메추리알은 이미 깐 것만, 감자는 집에 있어"),
+            interpretation(List.of(potato)), List.of(recipe))).get().extracting(Choice::ingredients).isEqualTo(List.of(anchor, eggs, garlic));
+    }
+
+    @Test
     @DisplayName("원문의 새우젓을 새우로 줄이면 그 구매 카드만 비운다")
     void groundingClearsOnlyTheUnjustifiedPurchaseTermAndRetainsTheSource() {
         var shrimp = new Ingredient("새우젓 1큰술", "", IngredientState.NOT_FOUND_IN_CART, "새우");
