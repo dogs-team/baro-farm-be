@@ -34,11 +34,11 @@
 | `updatedAt` | `date` | 이벤트가 실어 보낸 값(발행 시각). 정렬 2순위 |
 | `description` | `text`, 색인 제외 | 쇼핑 서비스에서 받은 설명을 보관한다. 장바구니 레시피 모델 입력에서는 제외한다. 도매 파일의 등록 행 번호는 설명으로 보내지 않는다. |
 | `sourceHash`, `sourceRow` | `keyword`, `integer` | 수집 스냅샷과 원본 행 번호. 원상품명은 원본에 적힌 그대로 저장한다. |
-| `vector` | `dense_vector`, `dims=768` | OpenAI `text-embedding-3-small`을 사용한다. 개발과 팀 배포가 같은 매핑과 모델을 쓴다. |
+| `vector` | `dense_vector`, `dims=768` | OpenAI `text-embedding-3-small`을 사용한다. 로컬 Docker는 물리 인덱스 `product`를 읽는다. |
 
 analyzer 설정은 `src/main/resources/settings/autocomplete-analyzer.json`(`ProductDocument`의 `@Setting`이 가리킨다): `edge_ngram_tokenizer`(`min_gram=1`, `max_gram=20`, `token_chars` letter·digit) + `lowercase`.
 
-2026-11-30 중복 통합 직후, 쇼핑 분류에서 비상품 413건을 제외하기 전 로컬 `product`와 `similar-product-catalog`에서 각각 21,674건, `exists(vector)`로 각각 991건을 확인했다. 분류를 적용한 뒤에는 두 별칭 모두 21,261건이고 기존 벡터 991개는 보존됐다. 두 별칭이 같은 물리 색인을 가리키므로 두 건수를 더하지 않는다. 기본 프로필의 상세·개인화 추천은 `ProductDocument`의 `product`를 조회한다. [대표 CSV](../data/recommendations/wholesale-products.csv) · [벡터 검색](../src/main/java/com/barofarm/ai/search/application/VectorProductSearchService.java)
+2026-12-03 로컬 도매 카탈로그의 대표 상품 21,261건에 OpenAI 벡터가 각각 한 개씩 있는 것을 확인했다. 상품명 중복을 정리할 때 선택한 원본 행 번호도 보존한다. `similar-product-catalog`는 같은 물리 인덱스에 필터를 적용한 읽기 별칭이다. [대표 CSV](../data/recommendations/wholesale-products.csv) · [벡터 검색](../src/main/java/com/barofarm/ai/search/application/VectorProductSearchService.java)
 
 벡터가 없는 상품도 일반 검색과 장바구니 레시피에 사용할 수 있다. 상세·개인화의 벡터 검색은 `exists(vector)`인 문서로 제한한다.
 

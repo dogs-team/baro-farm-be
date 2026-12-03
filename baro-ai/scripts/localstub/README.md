@@ -142,9 +142,7 @@ curl -fsS -H 'X-User-Id: 9123e478-d8c7-4102-bbab-6c365540d8b4' \
 
 ## 실제 모델을 사용하는 RAG 평가 앱
 
-로컬 RAG의 기본 주소는 `http://127.0.0.1:18097`이다. 그 포트에서 현재 실행 중인 빌드의 OpenAPI 명세는 `http://127.0.0.1:18097/v3/api-docs`에서 볼 수 있다. 컨테이너 이름은 `baro-ai-recipe-rag-latest`이고 이미지 태그는 `baro-ai-recipe-rag:843d95dcc948`다. 고정 이미지와 현재 소스 빌드는 구분한다. 현재 두 추천 API는 재료별 `products`에 선택된 상품을 함께 담는다. 비교용으로 기존 GET 확인 앱(18092), 첫 RAG 평가본(18095), 두 번째 평가본(18096)도 각자 고정한 이미지로 보존했다.
-
-[로컬 응답 확인 화면](http://127.0.0.1:18107/)에서 첫 추천과 후속 질문을 보낼 수 있다. 화면이 닫혀 있으면 저장소 루트에서 `python3 baro-ai/scripts/cartrecipe/response_viewer.py`를 실행한다. 18097의 앱은 쇼핑 API(18083)의 실제 장바구니와 Elasticsearch(19200)의 `product`·`recipe` 별칭을 읽는다. 도매 품목을 별도 입력으로 보내지 않고 원상품명과 쇼핑 카테고리를 사용한다.
+현재 추천 앱의 API 명세는 [18098의 Swagger UI](http://127.0.0.1:18098/swagger-ui/index.html)에서 확인한다. 저장소 루트에서 `python3 baro-ai/scripts/cartrecipe/response_viewer.py`를 실행하면 [응답 확인 화면](http://127.0.0.1:18107/)이 이 앱으로 요청을 보낸다. 이전 측정에 사용한 18092·18095·18096·18097의 응답은 당시 빌드의 기록이다.
 
 가공 상태와 일부 미조회 장바구니의 구매 카드 보류 기준을 반영한 최종 빌드에서 API 명세와 응답 화면이 모두 200을 반환했다. 실제 고사리 장바구니의 첫 추천은 3.9초 뒤 ‘고사리나물’이었으며 보유 재료는 ‘고사리’였다.
 
@@ -154,10 +152,10 @@ curl -fsS -H 'X-User-Id: 9123e478-d8c7-4102-bbab-6c365540d8b4' \
 
 ```bash
 curl -fsS -H "X-User-Id: $BUYER_ID" \
-  "http://127.0.0.1:18097/api/v1/recommendations/recipes/$BUYER_ID"
+  "http://127.0.0.1:18098/api/v1/recommendations/recipes/$BUYER_ID"
 curl -fsS -H "X-User-Id: $BUYER_ID" -H 'Content-Type: application/json' \
   --data '{"messages":["양파 없는 다른 요리를 추천해줘"],"currentRecipeId":null}' \
-  "http://127.0.0.1:18097/api/v1/recommendations/recipes/$BUYER_ID/chat"
+  "http://127.0.0.1:18098/api/v1/recommendations/recipes/$BUYER_ID/chat"
 ```
 
 직전 요리에 대한 질문이면 첫 응답의 `source.recipeId`를 `currentRecipeId`에 넣고, 같은 대화에서 누적한 발화를 `messages`에 전달한다. 18096에서 빈 장바구니는 GET·POST 모두 `EMPTY_CART`를 반환했다. 채팅이 받는 사용자 헤더가 비면 400, URL의 소유자와 다르면 403이었다. 모델을 호출하는 평가에서는 시작한 셸의 무료 키를 이름으로 전달하고 검색 후보·토큰 수·지연·제한된 실패 유형만 별도의 비공개 측정 파일에 남겼다.

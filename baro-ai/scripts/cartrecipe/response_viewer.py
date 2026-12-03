@@ -60,7 +60,7 @@ class Viewer(BaseHTTPRequestHandler):
             return
         try:
             with actual_shopping_cart(live_basket()) as owner:
-                url = f"http://127.0.0.1:18097/api/v1/recommendations/recipes/{owner}"
+                url = f"http://127.0.0.1:18098/api/v1/recommendations/recipes/{owner}"
                 if messages:
                     status, data = local_http(url + "/chat", "POST", owner,
                                               {"messages": messages, "currentRecipeId": previous})

@@ -100,6 +100,7 @@ baro-auth/.env
 /baro-ai/docs/harness/
 /baro-ai/docs/harness-engineering.md
 /baro-ai/docs/audits/harness-retro.md
+/baro-ai/docs/audits/harness-retro-codex.md
 
 # Personal interview notes and Python bytecode
 /baro-ai/docs/reports/cart-recipe-interview.md

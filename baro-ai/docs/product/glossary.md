@@ -54,7 +54,7 @@ baro-ai 코드·문서에서 반복해서 쓰는 도메인 용어의 SSOT. 같�
 
 | 용어 | 의미 | 코드/문서 근거 |
 |------|------|-----------------|
-| 상품 벡터 | 상품명을 Gemini `gemini-embedding-001`로 임베딩한 768차원 벡터. 실패 시 `null` | `ProductEmbeddingService`, `ProductDocument.vector` |
+| 상품 벡터 | 상품명을 OpenAI `text-embedding-3-small`로 임베딩한 768차원 벡터. 실패 시 `null` | `ProductEmbeddingService`, `ProductDocument.vector` |
 | 후보 규모 | 고르기 전에 ES에서 가져오는 상품 수. 상세는 `topK`, 개인화는 `topK`의 3배다(값: `vector-similarity` 스펙 비즈니스 규칙) | `candidateSize` |
 | 카테고리 상한 | 개인화에서 유사도 순서를 지키면서 같은 카테고리를 최대 2개까지만 추천에 담는 규칙. 모자라면 상한을 풀어 개수를 채운다. 2026-09-09 이전에는 max-min 다양화(서로 가장 먼 것을 고르는 greedy)를 썼다 | `VectorRecommendPipeline.selectWithCategorySpread` |
 | 개인화 후보 선택 | 사용자 취향 벡터로 검색한 후보에 카테고리 상한을 적용하고 응답으로 변환한다 | `VectorRecommendPipeline.recommend` |

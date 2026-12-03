@@ -11,7 +11,11 @@ docker compose -f baro-ai/docker/local/docker-compose.yml up -d --build
 ES(9201, nori 포함)와 Kafka(9093)가 뜬다. 그다음 앱을 로컬 인프라에 붙여 띄운다 — 로그 파일 경로를 기억해 둔다(아래 스크립트가 그 파일을 읽는다).
 
 ```bash
-eval "$(grep -m1 '^export BARO_AI_GEMINI_KEY' ~/.zshrc)"   # 값은 출력하지 않는다
+# 상품 임베딩은 OpenAI, 리뷰 요약은 Gemini를 사용한다.
+# 이 벤치에서 리뷰를 호출하지 않을 때만 리뷰 키에 임시 값을 사용한다.
+OPENAI_API_KEY="$(security find-generic-password -a "$USER" -s baro-farm-dev.openai -w)" || exit 1
+export OPENAI_API_KEY
+export BARO_AI_GEMINI_KEY="${BARO_AI_GEMINI_KEY:-local-readonly-placeholder}"
 ELASTICSEARCH_URIS=http://localhost:9201 \
 KAFKA_BOOTSTRAP_SERVERS=localhost:9093 \
 SHOPPING_SERVICE_URL=http://localhost:8099 \

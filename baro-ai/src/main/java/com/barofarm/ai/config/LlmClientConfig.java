@@ -32,29 +32,14 @@ import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 
 /**
- * AI 호출 클라이언트를 배치와 요청 경로로 나눠 등록한다. 리뷰 요약은 Gemini 배치 클라이언트를 쓴다.
- *
- * 나눈 이유: 같은 30초 × 3회 정책을 두 경로가 공유하고 있었는데, 두 경로가 견딜 수 있는 지연이 30배 다르다.
- * 색인·요약은 사람이 기다리지 않으므로 오래 걸려도 되지만, 레시피 추천은 사용자가 화면 앞에서 기다린다.
- * 한쪽에 맞춘 값이 다른 쪽에서 장애가 됐다 — 요청 스레드 하나가 30초 넘게 묶일 수 있었고, 그 스레드는
- * Tomcat 공용 풀에서 나오므로 Gemini가 느려지면 검색·자동완성처럼 LLM과 무관한 API까지 함께 죽는 구조였다.
- *
- * <p>SDK가 호출별 타임아웃을 받지 않아({@link HttpOptions}는 클라이언트 단위다) 클라이언트를 둘로 나눴다.
- * 요청 경로 클라이언트는 3초에 끊고 재시도하지 않는다 — 재시도는 사용자를 더 기다리게 할 뿐이고,
- * 레시피를 못 만든 것은 오류가 아니라 빈 응답으로 나가는 것이 이 도메인의 정책이기 때문이다.
- *
- * <p><b>재시도 옵션은 두 경로 모두 반드시 명시한다.</b> google-genai SDK는 {@code retryOptions}가 비어 있으면
- * 기본값(5회 시도, 지수 백오프, 408·429·5xx와 타임아웃 취소까지 재시도)으로 인터셉터를 항상 설치한다.
- * 2026-09-09까지 요청 경로는 "재시도 없음"이라며 옵션을 비워 뒀는데, 그 결과 3초 타임아웃 뒤에도 SDK가
- * 평균 18초·최악 약 33초를 더 잠들며 재시도하고 있었다(docs/audits/cart-recipe/010 A-1). 타임아웃은
- * 호출 전체({@code callTimeout})를 감싸므로 배치 경로의 최악도 "30초 × 3회"가 아니라 약 36초다.
- *
- * <p>동시 호출 수 제한(격벽)은 여기가 아니라 {@code LlmGateway}가 맡는다.
+ * 상품 임베딩과 레시피 호출에는 OpenAI를, 리뷰 요약에는 Gemini를 사용한다.
+ * 사용자가 기다리는 레시피 요청에는 읽기 제한 3초와 단일 시도를 적용한다.
+ * 배치 클라이언트는 읽기 제한 30초를 사용하며 일시적 실패 시 최대 세 번 시도한다.
  */
 @Configuration
 public class LlmClientConfig {
 
-    /** 배치 경로(색인 재료명 추출·리뷰 요약) 호출 1회의 상한 */
+    /** 배치 경로의 타임아웃 */
     private static final Duration BATCH_CALL_TIMEOUT = Duration.ofSeconds(30);
 
     /** 배치 경로에서 일시적 오류(429·5xx)에 대응하는 총 시도 횟수 */
@@ -75,7 +60,7 @@ public class LlmClientConfig {
     private static final Duration INTERACTIVE_CALL_TIMEOUT = Duration.ofSeconds(3);
 
     /**
-     * 요청 경로에서 저수준 통신 클라이언트({@link Client})를 만든다.
+     * 리뷰 요약에 사용할 저수준 통신 클라이언트({@link Client})를 만든다.
      *
      * @param timeout  호출 1회의 상한
      * @param attempts 총 시도 횟수 (1이면 재시도 없음)
@@ -110,10 +95,7 @@ public class LlmClientConfig {
     }
 
     /**
-     * 배치 경로용 Google GenAI 클라이언트.
-     *
-     * {@code @Primary}인 이유: Spring AI 자동설정이 채팅 모델과 임베딩 모델을 만들 때 이 타입의 빈을 찾는다.
-     * 임베딩(색인 경로)과 리뷰 요약은 둘 다 배치 성격이라 이쪽 정책이 맞다.
+     * 리뷰 요약용 Google GenAI 채팅 모델이 사용할 배치 클라이언트.
      */
     @Bean
     @Primary

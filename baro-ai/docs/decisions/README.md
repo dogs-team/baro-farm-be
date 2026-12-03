@@ -8,3 +8,5 @@
 - `core-guardrails.md` ⛔ §1이 이 폴더를 구현보다 우선하는 근거로 삼는다
 
 2026년 9월에 채택한 [상품 색인 시 재료명 추출](002-ingredient-name-at-index-time.md)은 11월에 대체되었다. 현재 장바구니 추천은 [요청 시 재료 해석과 원문 검색](../specs/cart-recipe/recipe-retrieval-evaluation.md)을 따른다.
+
+[Gemini 전환 기록](003-gemini-migration.md)은 당시의 모델 선택 근거를 보관한다. 현재 로컬 Docker의 상품 임베딩과 레시피 호출은 [OpenAI 연동 명세](../specs/cross-cutting/openai-dev-integration.md)를 따른다.

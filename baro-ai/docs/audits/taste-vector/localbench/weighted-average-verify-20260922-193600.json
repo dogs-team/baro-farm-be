@@ -1,0 +1,910 @@
+{
+  "what": "취향 벡터(상품 벡터 가중 평균 + L2 정규화) 로컬 검증 원본. A = 직교 단위 벡터로 정확 검증, B = 실제 Gemini 임베딩으로 상대 검증",
+  "rule_source": "specs/taste-vector/taste-vector-pipeline.md 비즈니스 규칙(2026-09-15 기준): 주문 3·담기 2·수량 변경 1·삭제는 같은 상품의 이전 장바구니 비중을 지움(주문 비중은 남김), 비중이 남은 서로 다른 상품 3개 미만이면 빈 결과",
+  "environment": {
+    "code": "HEAD 28e7bbcf + application.yml 설정 수정 2건(기동 결함, refactor-log 2026-09-22 참고) + 임시 확인 엔드포인트(검증 뒤 삭제)",
+    "infra": "baro-ai/docker/local/docker-compose.yml — Elasticsearch 9.1.2 (localhost:9201), Kafka cp-kafka 7.6.0 (localhost:9093)",
+    "app": "ELASTICSEARCH_URIS=http://localhost:9201 KAFKA_BOOTSTRAP_SERVERS=localhost:9093 SHOPPING_SERVICE_URL=http://localhost:8099 ./gradlew :baro-ai:bootRun (Gemini 키는 환경변수, 이 파일에 없음)",
+    "probe": "GET /tmp-localbench/taste-profile/{userId} — UserProfileEmbeddingService.computeProfile 결과(vector, experiencedProductIds)를 그대로 돌려주는 임시 컨트롤러. 검증 뒤 삭제했다",
+    "log_input_path": "cart-events·order-events에 kafka-console-producer로 발행(키 = userId, 값 = HistoryEnvelope 모양 JSON). 컨슈머 → LogWriteService → user_behavior_logs 경로를 그대로 탔다",
+    "product_input_path": {
+      "A": "product 인덱스에 REST로 직접 색인(앱이 만든 매핑, ProductDocument 필드 이름)",
+      "B": "product-events 발행 → ProductEventConsumer → Gemini 임베딩(gemini-embedding-001, 768)"
+    },
+    "timing": "로그 ts를 시나리오 표 순서대로 2초 간격으로 직접 지정하고, 적재 뒤 user_behavior_logs를 occurredAt 오름차순으로 읽어 순서를 먼저 대조했다(stored_order_matches_plan, gaps_seconds)"
+  },
+  "tolerance_exact": 1e-06,
+  "A": {
+    "run_at": "2026-09-22T19:36:00+09:00",
+    "products": {
+      "P1": {
+        "productId": "42f07dc4-8a3b-44b9-ad9f-7a7b3875c9b7",
+        "vector": "e1 (index 0 = 1.0, 나머지 0)",
+        "readback_equals_indexed": true
+      },
+      "P2": {
+        "productId": "b5b7c7fb-1b92-46f7-a5da-fd1a11b56d9d",
+        "vector": "e2 (index 1 = 1.0, 나머지 0)",
+        "readback_equals_indexed": true
+      },
+      "P3": {
+        "productId": "c1cfa520-4bdf-4b9d-837a-33d710024024",
+        "vector": "e3 (index 2 = 1.0, 나머지 0)",
+        "readback_equals_indexed": true
+      },
+      "P4": {
+        "productId": "a3a6ccc4-3252-49be-9747-7fa26d4cea47",
+        "vector": "e4 (index 3 = 1.0, 나머지 0)",
+        "readback_equals_indexed": true
+      }
+    },
+    "scenarios": [
+      {
+        "id": "A1",
+        "title": "기본",
+        "userId": "42bcc123-5a8c-48df-825d-aeb631be101b",
+        "planned": [
+          {
+            "seq": 1,
+            "action": "담기",
+            "product": "P1",
+            "eventType": "CART_ITEM_ADDED",
+            "ts": "2026-09-22T19:06:00.000+09:00"
+          },
+          {
+            "seq": 2,
+            "action": "담기",
+            "product": "P2",
+            "eventType": "CART_ITEM_ADDED",
+            "ts": "2026-09-22T19:06:02.000+09:00"
+          },
+          {
+            "seq": 3,
+            "action": "담기",
+            "product": "P3",
+            "eventType": "CART_ITEM_ADDED",
+            "ts": "2026-09-22T19:06:04.000+09:00"
+          }
+        ],
+        "stored": [
+          {
+            "_id": "cart-0-22",
+            "eventType": "CART_ITEM_ADDED",
+            "product": "P1",
+            "occurredAt": "2026-09-22T10:06:00.000Z"
+          },
+          {
+            "_id": "cart-0-23",
+            "eventType": "CART_ITEM_ADDED",
+            "product": "P2",
+            "occurredAt": "2026-09-22T10:06:02.000Z"
+          },
+          {
+            "_id": "cart-0-24",
+            "eventType": "CART_ITEM_ADDED",
+            "product": "P3",
+            "occurredAt": "2026-09-22T10:06:04.000Z"
+          }
+        ],
+        "stored_order_matches_plan": true,
+        "gaps_seconds": [
+          2.0,
+          2.0
+        ],
+        "present": true,
+        "expected_weights": {
+          "P1": 2,
+          "P2": 2,
+          "P3": 2
+        },
+        "expected_components": {
+          "P1": 0.5774,
+          "P2": 0.5774,
+          "P3": 0.5774,
+          "P4": 0.0
+        },
+        "observed_components": {
+          "P1": 0.5774,
+          "P2": 0.5774,
+          "P3": 0.5774,
+          "P4": 0.0
+        },
+        "observed_max_abs_other_components": 0.0,
+        "max_abs_diff_vs_expected": 9.189625838068594e-09,
+        "observed_norm": 0.9999999840831013,
+        "dims": 768,
+        "expected_experienced": [
+          "P1",
+          "P2",
+          "P3"
+        ],
+        "observed_experienced": [
+          "P1",
+          "P2",
+          "P3"
+        ],
+        "pass": true
+      },
+      {
+        "id": "A2",
+        "title": "주문 가중",
+        "userId": "9a2c1aa7-715a-42eb-a40e-77069d2d610e",
+        "planned": [
+          {
+            "seq": 1,
+            "action": "주문",
+            "product": "P1",
+            "eventType": "ORDER_CONFIRMED",
+            "ts": "2026-09-22T19:07:00.000+09:00"
+          },
+          {
+            "seq": 2,
+            "action": "담기",
+            "product": "P2",
+            "eventType": "CART_ITEM_ADDED",
+            "ts": "2026-09-22T19:07:02.000+09:00"
+          },
+          {
+            "seq": 3,
+            "action": "담기",
+            "product": "P3",
+            "eventType": "CART_ITEM_ADDED",
+            "ts": "2026-09-22T19:07:04.000+09:00"
+          }
+        ],
+        "stored": [
+          {
+            "_id": "order-0-0-0",
+            "eventType": "ORDER_CONFIRMED",
+            "product": "P1",
+            "occurredAt": "2026-09-22T10:07:00.000Z"
+          },
+          {
+            "_id": "cart-0-25",
+            "eventType": "CART_ITEM_ADDED",
+            "product": "P2",
+            "occurredAt": "2026-09-22T10:07:02.000Z"
+          },
+          {
+            "_id": "cart-0-26",
+            "eventType": "CART_ITEM_ADDED",
+            "product": "P3",
+            "occurredAt": "2026-09-22T10:07:04.000Z"
+          }
+        ],
+        "stored_order_matches_plan": true,
+        "gaps_seconds": [
+          2.0,
+          2.0
+        ],
+        "present": true,
+        "expected_weights": {
+          "P1": 3,
+          "P2": 2,
+          "P3": 2
+        },
+        "expected_components": {
+          "P1": 0.7276,
+          "P2": 0.4851,
+          "P3": 0.4851,
+          "P4": 0.0
+        },
+        "observed_components": {
+          "P1": 0.7276,
+          "P2": 0.4851,
+          "P3": 0.4851,
+          "P4": 0.0
+        },
+        "observed_max_abs_other_components": 0.0,
+        "max_abs_diff_vs_expected": 2.4891001038085392e-08,
+        "observed_norm": 1.0000000083389424,
+        "dims": 768,
+        "expected_experienced": [
+          "P1",
+          "P2",
+          "P3"
+        ],
+        "observed_experienced": [
+          "P1",
+          "P2",
+          "P3"
+        ],
+        "pass": true
+      },
+      {
+        "id": "A3",
+        "title": "삭제",
+        "userId": "b3fb5f95-c0d7-42b8-9822-72c337282919",
+        "planned": [
+          {
+            "seq": 1,
+            "action": "담기",
+            "product": "P1",
+            "eventType": "CART_ITEM_ADDED",
+            "ts": "2026-09-22T19:08:00.000+09:00"
+          },
+          {
+            "seq": 2,
+            "action": "담기",
+            "product": "P2",
+            "eventType": "CART_ITEM_ADDED",
+            "ts": "2026-09-22T19:08:02.000+09:00"
+          },
+          {
+            "seq": 3,
+            "action": "담기",
+            "product": "P3",
+            "eventType": "CART_ITEM_ADDED",
+            "ts": "2026-09-22T19:08:04.000+09:00"
+          },
+          {
+            "seq": 4,
+            "action": "담기",
+            "product": "P4",
+            "eventType": "CART_ITEM_ADDED",
+            "ts": "2026-09-22T19:08:06.000+09:00"
+          },
+          {
+            "seq": 5,
+            "action": "삭제",
+            "product": "P1",
+            "eventType": "CART_ITEM_REMOVED",
+            "ts": "2026-09-22T19:08:08.000+09:00"
+          }
+        ],
+        "stored": [
+          {
+            "_id": "cart-0-27",
+            "eventType": "CART_ITEM_ADDED",
+            "product": "P1",
+            "occurredAt": "2026-09-22T10:08:00.000Z"
+          },
+          {
+            "_id": "cart-0-28",
+            "eventType": "CART_ITEM_ADDED",
+            "product": "P2",
+            "occurredAt": "2026-09-22T10:08:02.000Z"
+          },
+          {
+            "_id": "cart-0-29",
+            "eventType": "CART_ITEM_ADDED",
+            "product": "P3",
+            "occurredAt": "2026-09-22T10:08:04.000Z"
+          },
+          {
+            "_id": "cart-0-30",
+            "eventType": "CART_ITEM_ADDED",
+            "product": "P4",
+            "occurredAt": "2026-09-22T10:08:06.000Z"
+          },
+          {
+            "_id": "cart-0-31",
+            "eventType": "CART_ITEM_REMOVED",
+            "product": "P1",
+            "occurredAt": "2026-09-22T10:08:08.000Z"
+          }
+        ],
+        "stored_order_matches_plan": true,
+        "gaps_seconds": [
+          2.0,
+          2.0,
+          2.0,
+          2.0
+        ],
+        "present": true,
+        "expected_weights": {
+          "P2": 2,
+          "P3": 2,
+          "P4": 2
+        },
+        "expected_components": {
+          "P1": 0.0,
+          "P2": 0.5774,
+          "P3": 0.5774,
+          "P4": 0.5774
+        },
+        "observed_components": {
+          "P1": 0.0,
+          "P2": 0.5774,
+          "P3": 0.5774,
+          "P4": 0.5774
+        },
+        "observed_max_abs_other_components": 0.0,
+        "max_abs_diff_vs_expected": 9.189625838068594e-09,
+        "observed_norm": 0.9999999840831013,
+        "dims": 768,
+        "expected_experienced": [
+          "P2",
+          "P3",
+          "P4"
+        ],
+        "observed_experienced": [
+          "P2",
+          "P3",
+          "P4"
+        ],
+        "pass": true
+      },
+      {
+        "id": "A4",
+        "title": "주문 뒤 장바구니 정리",
+        "userId": "7de419f7-1545-4ab0-b520-f6288cc5d896",
+        "planned": [
+          {
+            "seq": 1,
+            "action": "주문",
+            "product": "P1",
+            "eventType": "ORDER_CONFIRMED",
+            "ts": "2026-09-22T19:09:00.000+09:00"
+          },
+          {
+            "seq": 2,
+            "action": "담기",
+            "product": "P1",
+            "eventType": "CART_ITEM_ADDED",
+            "ts": "2026-09-22T19:09:02.000+09:00"
+          },
+          {
+            "seq": 3,
+            "action": "삭제",
+            "product": "P1",
+            "eventType": "CART_ITEM_REMOVED",
+            "ts": "2026-09-22T19:09:04.000+09:00"
+          },
+          {
+            "seq": 4,
+            "action": "담기",
+            "product": "P2",
+            "eventType": "CART_ITEM_ADDED",
+            "ts": "2026-09-22T19:09:06.000+09:00"
+          },
+          {
+            "seq": 5,
+            "action": "담기",
+            "product": "P3",
+            "eventType": "CART_ITEM_ADDED",
+            "ts": "2026-09-22T19:09:08.000+09:00"
+          }
+        ],
+        "stored": [
+          {
+            "_id": "order-0-1-0",
+            "eventType": "ORDER_CONFIRMED",
+            "product": "P1",
+            "occurredAt": "2026-09-22T10:09:00.000Z"
+          },
+          {
+            "_id": "cart-0-32",
+            "eventType": "CART_ITEM_ADDED",
+            "product": "P1",
+            "occurredAt": "2026-09-22T10:09:02.000Z"
+          },
+          {
+            "_id": "cart-0-33",
+            "eventType": "CART_ITEM_REMOVED",
+            "product": "P1",
+            "occurredAt": "2026-09-22T10:09:04.000Z"
+          },
+          {
+            "_id": "cart-0-34",
+            "eventType": "CART_ITEM_ADDED",
+            "product": "P2",
+            "occurredAt": "2026-09-22T10:09:06.000Z"
+          },
+          {
+            "_id": "cart-0-35",
+            "eventType": "CART_ITEM_ADDED",
+            "product": "P3",
+            "occurredAt": "2026-09-22T10:09:08.000Z"
+          }
+        ],
+        "stored_order_matches_plan": true,
+        "gaps_seconds": [
+          2.0,
+          2.0,
+          2.0,
+          2.0
+        ],
+        "present": true,
+        "expected_weights": {
+          "P1": 3,
+          "P2": 2,
+          "P3": 2
+        },
+        "expected_components": {
+          "P1": 0.7276,
+          "P2": 0.4851,
+          "P3": 0.4851,
+          "P4": 0.0
+        },
+        "observed_components": {
+          "P1": 0.7276,
+          "P2": 0.4851,
+          "P3": 0.4851,
+          "P4": 0.0
+        },
+        "observed_max_abs_other_components": 0.0,
+        "max_abs_diff_vs_expected": 2.4891001038085392e-08,
+        "observed_norm": 1.0000000083389424,
+        "dims": 768,
+        "expected_experienced": [
+          "P1",
+          "P2",
+          "P3"
+        ],
+        "observed_experienced": [
+          "P1",
+          "P2",
+          "P3"
+        ],
+        "pass": true
+      },
+      {
+        "id": "A5",
+        "title": "게이트",
+        "userId": "7220c200-8e8b-4054-a53b-ba17cac8bed3",
+        "planned": [
+          {
+            "seq": 1,
+            "action": "담기",
+            "product": "P1",
+            "eventType": "CART_ITEM_ADDED",
+            "ts": "2026-09-22T19:10:00.000+09:00"
+          },
+          {
+            "seq": 2,
+            "action": "담기",
+            "product": "P2",
+            "eventType": "CART_ITEM_ADDED",
+            "ts": "2026-09-22T19:10:02.000+09:00"
+          }
+        ],
+        "stored": [
+          {
+            "_id": "cart-0-36",
+            "eventType": "CART_ITEM_ADDED",
+            "product": "P1",
+            "occurredAt": "2026-09-22T10:10:00.000Z"
+          },
+          {
+            "_id": "cart-0-37",
+            "eventType": "CART_ITEM_ADDED",
+            "product": "P2",
+            "occurredAt": "2026-09-22T10:10:02.000Z"
+          }
+        ],
+        "stored_order_matches_plan": true,
+        "gaps_seconds": [
+          2.0
+        ],
+        "present": false,
+        "expected": "빈 결과(present=false)",
+        "pass": true
+      },
+      {
+        "id": "A6",
+        "title": "삭제로 게이트 미달",
+        "userId": "4f92b609-5411-479a-bf1a-e3700ce8e447",
+        "planned": [
+          {
+            "seq": 1,
+            "action": "담기",
+            "product": "P1",
+            "eventType": "CART_ITEM_ADDED",
+            "ts": "2026-09-22T19:11:00.000+09:00"
+          },
+          {
+            "seq": 2,
+            "action": "담기",
+            "product": "P2",
+            "eventType": "CART_ITEM_ADDED",
+            "ts": "2026-09-22T19:11:02.000+09:00"
+          },
+          {
+            "seq": 3,
+            "action": "담기",
+            "product": "P3",
+            "eventType": "CART_ITEM_ADDED",
+            "ts": "2026-09-22T19:11:04.000+09:00"
+          },
+          {
+            "seq": 4,
+            "action": "삭제",
+            "product": "P1",
+            "eventType": "CART_ITEM_REMOVED",
+            "ts": "2026-09-22T19:11:06.000+09:00"
+          }
+        ],
+        "stored": [
+          {
+            "_id": "cart-0-38",
+            "eventType": "CART_ITEM_ADDED",
+            "product": "P1",
+            "occurredAt": "2026-09-22T10:11:00.000Z"
+          },
+          {
+            "_id": "cart-0-39",
+            "eventType": "CART_ITEM_ADDED",
+            "product": "P2",
+            "occurredAt": "2026-09-22T10:11:02.000Z"
+          },
+          {
+            "_id": "cart-0-40",
+            "eventType": "CART_ITEM_ADDED",
+            "product": "P3",
+            "occurredAt": "2026-09-22T10:11:04.000Z"
+          },
+          {
+            "_id": "cart-0-41",
+            "eventType": "CART_ITEM_REMOVED",
+            "product": "P1",
+            "occurredAt": "2026-09-22T10:11:06.000Z"
+          }
+        ],
+        "stored_order_matches_plan": true,
+        "gaps_seconds": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "present": false,
+        "expected": "빈 결과(present=false)",
+        "pass": true
+      }
+    ]
+  },
+  "B": {
+    "run_at": "2026-09-22T19:36:27+09:00",
+    "products": {
+      "사과": {
+        "productId": "7bfe2719-7ce6-4bdf-a04d-1c0980eb54c0",
+        "name": "부사 사과 2kg",
+        "category": "과일",
+        "vector_dims": 768,
+        "vector_norm": 0.5958
+      },
+      "배": {
+        "productId": "1572870f-f5fa-4f17-9a53-4ff55aaa7177",
+        "name": "신고 배 3kg",
+        "category": "과일",
+        "vector_dims": 768,
+        "vector_norm": 0.5933
+      },
+      "귤": {
+        "productId": "1e443045-493c-467e-b901-199550ded6b6",
+        "name": "제주 감귤 5kg",
+        "category": "과일",
+        "vector_dims": 768,
+        "vector_norm": 0.5923
+      },
+      "한우": {
+        "productId": "4ebf7536-c310-4af1-9fe4-f63e59f3ad1c",
+        "name": "한우 등심 1++ 500g",
+        "category": "축산",
+        "vector_dims": 768,
+        "vector_norm": 0.593
+      },
+      "삼겹살": {
+        "productId": "0c6974d1-8319-4fe7-b980-604e44b7e4a8",
+        "name": "국내산 돼지 삼겹살 1kg",
+        "category": "축산",
+        "vector_dims": 768,
+        "vector_norm": 0.5893
+      },
+      "양파": {
+        "productId": "bd9d96d4-2b48-4f99-95c2-2a4ee8715930",
+        "name": "무안 양파 3kg",
+        "category": "채소",
+        "vector_dims": 768,
+        "vector_norm": 0.5957
+      }
+    },
+    "product_pairwise_cosine": {
+      "사과-배": 0.6984,
+      "사과-귤": 0.6925,
+      "사과-한우": 0.6394,
+      "사과-삼겹살": 0.6468,
+      "사과-양파": 0.6699,
+      "배-귤": 0.6959,
+      "배-한우": 0.6041,
+      "배-삼겹살": 0.6506,
+      "배-양파": 0.687,
+      "귤-한우": 0.6324,
+      "귤-삼겹살": 0.6361,
+      "귤-양파": 0.6413,
+      "한우-삼겹살": 0.7047,
+      "한우-양파": 0.6036,
+      "삼겹살-양파": 0.6286
+    },
+    "scenarios": [
+      {
+        "id": "B1",
+        "title": "과일 셋 담기",
+        "userId": "9b04ada5-df59-4626-afd7-a24aa874b7ff",
+        "planned": [
+          {
+            "seq": 1,
+            "action": "담기",
+            "product": "사과",
+            "eventType": "CART_ITEM_ADDED",
+            "ts": "2026-09-22T19:16:27.000+09:00"
+          },
+          {
+            "seq": 2,
+            "action": "담기",
+            "product": "배",
+            "eventType": "CART_ITEM_ADDED",
+            "ts": "2026-09-22T19:16:29.000+09:00"
+          },
+          {
+            "seq": 3,
+            "action": "담기",
+            "product": "귤",
+            "eventType": "CART_ITEM_ADDED",
+            "ts": "2026-09-22T19:16:31.000+09:00"
+          }
+        ],
+        "stored": [
+          {
+            "_id": "cart-0-42",
+            "eventType": "CART_ITEM_ADDED",
+            "product": "사과",
+            "occurredAt": "2026-09-22T10:16:27.000Z"
+          },
+          {
+            "_id": "cart-0-43",
+            "eventType": "CART_ITEM_ADDED",
+            "product": "배",
+            "occurredAt": "2026-09-22T10:16:29.000Z"
+          },
+          {
+            "_id": "cart-0-44",
+            "eventType": "CART_ITEM_ADDED",
+            "product": "귤",
+            "occurredAt": "2026-09-22T10:16:31.000Z"
+          }
+        ],
+        "stored_order_matches_plan": true,
+        "gaps_seconds": [
+          2.0,
+          2.0
+        ],
+        "present": true,
+        "observed_norm": 0.999999996086634,
+        "cosine": {
+          "사과": 0.893,
+          "배": 0.8938,
+          "귤": 0.8915,
+          "한우": 0.7004,
+          "삼겹살": 0.7219,
+          "양파": 0.7461
+        },
+        "mean_cosine_fruits": 0.8928,
+        "exact_check_max_abs_diff_vs_expected": 1.3227647421842903e-08,
+        "observed_experienced": [
+          "귤",
+          "배",
+          "사과"
+        ]
+      },
+      {
+        "id": "B2",
+        "title": "사과 주문 + 배·귤 담기",
+        "userId": "91b46625-c862-43bf-b6e8-6e5ad8ebe42f",
+        "planned": [
+          {
+            "seq": 1,
+            "action": "주문",
+            "product": "사과",
+            "eventType": "ORDER_CONFIRMED",
+            "ts": "2026-09-22T19:17:27.000+09:00"
+          },
+          {
+            "seq": 2,
+            "action": "담기",
+            "product": "배",
+            "eventType": "CART_ITEM_ADDED",
+            "ts": "2026-09-22T19:17:29.000+09:00"
+          },
+          {
+            "seq": 3,
+            "action": "담기",
+            "product": "귤",
+            "eventType": "CART_ITEM_ADDED",
+            "ts": "2026-09-22T19:17:31.000+09:00"
+          }
+        ],
+        "stored": [
+          {
+            "_id": "order-0-2-0",
+            "eventType": "ORDER_CONFIRMED",
+            "product": "사과",
+            "occurredAt": "2026-09-22T10:17:27.000Z"
+          },
+          {
+            "_id": "cart-0-45",
+            "eventType": "CART_ITEM_ADDED",
+            "product": "배",
+            "occurredAt": "2026-09-22T10:17:29.000Z"
+          },
+          {
+            "_id": "cart-0-46",
+            "eventType": "CART_ITEM_ADDED",
+            "product": "귤",
+            "occurredAt": "2026-09-22T10:17:31.000Z"
+          }
+        ],
+        "stored_order_matches_plan": true,
+        "gaps_seconds": [
+          2.0,
+          2.0
+        ],
+        "present": true,
+        "observed_norm": 1.000000006707121,
+        "cosine": {
+          "사과": 0.9231,
+          "배": 0.8755,
+          "귤": 0.8726,
+          "한우": 0.7008,
+          "삼겹살": 0.7203,
+          "양파": 0.7447
+        },
+        "mean_cosine_fruits": 0.8904,
+        "exact_check_max_abs_diff_vs_expected": 8.885525593083088e-09,
+        "observed_experienced": [
+          "귤",
+          "배",
+          "사과"
+        ]
+      },
+      {
+        "id": "B3",
+        "title": "과일 셋 + 한우 담기 후 한우 삭제",
+        "userId": "ee5795b1-cec0-441d-8b21-8578b28e74e1",
+        "planned": [
+          {
+            "seq": 1,
+            "action": "담기",
+            "product": "사과",
+            "eventType": "CART_ITEM_ADDED",
+            "ts": "2026-09-22T19:18:27.000+09:00"
+          },
+          {
+            "seq": 2,
+            "action": "담기",
+            "product": "배",
+            "eventType": "CART_ITEM_ADDED",
+            "ts": "2026-09-22T19:18:29.000+09:00"
+          },
+          {
+            "seq": 3,
+            "action": "담기",
+            "product": "귤",
+            "eventType": "CART_ITEM_ADDED",
+            "ts": "2026-09-22T19:18:31.000+09:00"
+          },
+          {
+            "seq": 4,
+            "action": "담기",
+            "product": "한우",
+            "eventType": "CART_ITEM_ADDED",
+            "ts": "2026-09-22T19:18:33.000+09:00"
+          },
+          {
+            "seq": 5,
+            "action": "삭제",
+            "product": "한우",
+            "eventType": "CART_ITEM_REMOVED",
+            "ts": "2026-09-22T19:18:35.000+09:00"
+          }
+        ],
+        "stored": [
+          {
+            "_id": "cart-0-47",
+            "eventType": "CART_ITEM_ADDED",
+            "product": "사과",
+            "occurredAt": "2026-09-22T10:18:27.000Z"
+          },
+          {
+            "_id": "cart-0-48",
+            "eventType": "CART_ITEM_ADDED",
+            "product": "배",
+            "occurredAt": "2026-09-22T10:18:29.000Z"
+          },
+          {
+            "_id": "cart-0-49",
+            "eventType": "CART_ITEM_ADDED",
+            "product": "귤",
+            "occurredAt": "2026-09-22T10:18:31.000Z"
+          },
+          {
+            "_id": "cart-0-50",
+            "eventType": "CART_ITEM_ADDED",
+            "product": "한우",
+            "occurredAt": "2026-09-22T10:18:33.000Z"
+          },
+          {
+            "_id": "cart-0-51",
+            "eventType": "CART_ITEM_REMOVED",
+            "product": "한우",
+            "occurredAt": "2026-09-22T10:18:35.000Z"
+          }
+        ],
+        "stored_order_matches_plan": true,
+        "gaps_seconds": [
+          2.0,
+          2.0,
+          2.0,
+          2.0
+        ],
+        "present": true,
+        "observed_norm": 0.999999996086634,
+        "cosine": {
+          "사과": 0.893,
+          "배": 0.8938,
+          "귤": 0.8915,
+          "한우": 0.7004,
+          "삼겹살": 0.7219,
+          "양파": 0.7461
+        },
+        "mean_cosine_fruits": 0.8928,
+        "exact_check_max_abs_diff_vs_expected": 1.3227647421842903e-08,
+        "observed_experienced": [
+          "귤",
+          "배",
+          "사과"
+        ]
+      }
+    ],
+    "checks": {
+      "B1_fruits_all_above_others": true,
+      "B2_apple_ge_pear": true,
+      "B2_apple_ge_tangerine": true,
+      "B3_hanwoo_within_0.01_of_B1": true,
+      "B3_vs_B1_max_abs_vector_diff": 0.0,
+      "norms_within_1e-6": true,
+      "stored_order_matches_plan_all": true,
+      "embedding_calls_during_taste_calc": {
+        "log_lines": {
+          "product_embedding_service": 0,
+          "spring_ai_logger": 0
+        },
+        "lines_in_window": 3,
+        "metrics_before": {
+          "gen_ai.client.operation(embedding)": 2.0,
+          "product.index.enrichment(embedding,recomputed)": 6.0
+        },
+        "metrics_after": {
+          "gen_ai.client.operation(embedding)": 2.0,
+          "product.index.enrichment(embedding,recomputed)": 6.0
+        }
+      },
+      "embedding_calls_during_product_indexing (positive control)": {
+        "log_lines": {
+          "product_embedding_service": 2,
+          "spring_ai_logger": 0
+        },
+        "metrics_before": {
+          "gen_ai.client.operation(embedding)": null,
+          "product.index.enrichment(embedding,recomputed)": null
+        },
+        "metrics_after": {
+          "gen_ai.client.operation(embedding)": 2.0,
+          "product.index.enrichment(embedding,recomputed)": 6.0
+        }
+      }
+    }
+  },
+  "notes": [
+    "과제가 정한 '앱 로그의 org.springframework.ai 임베딩 요청 줄' 기준은 쓸 수 없었다 — 그 로거를 DEBUG로 올려도 실제 임베딩이 나간 상품 색인 구간에서조차 0줄이었다(양성 대조 실패). 대신 Spring AI 관측 지표 gen_ai.client.operation{gen_ai.operation.name=embedding}의 COUNT와 ProductEmbeddingService의 [PRODUCT_EMBEDDING] 줄로 셌다",
+    "B의 상품 벡터 길이는 0.589~0.596으로 1이 아니다(768차원으로 자른 임베딩). 계산은 이 벡터를 그대로 비중대로 더하므로 길이 차이만큼 실제 기여가 비중과 어긋날 수 있으나, 이번 표본에서는 차이가 1.1% 이내였다",
+    "B 상품끼리의 코사인은 0.60~0.70이다. 절대값 임계(0.99 등)를 두지 않고 상대 관계만 본 이유다"
+  ],
+  "not_verified": [
+    "개인화 추천 API 응답(GET /api/v1/recommendations/personalized/{userId}) — 벡터를 보려고 임시 엔드포인트로 computeProfile을 직접 불렀다",
+    "실제 발행 모듈(baro-shopping·baro-order)이 보낸 이벤트 — 컨슈머 DTO와 HistoryLogWriter의 발행 모양에 맞춰 직접 만든 메시지다",
+    "30일 조회 창과 최신 10건 상한 — 모든 시나리오가 30분 이내·10건 이하라 이 두 조건은 결과에 작동하지 않았다",
+    "수량 변경(CART_QUANTITY_UPDATED, 비중 1) — 시나리오에 없다",
+    "추천 품질 — 이 실험은 계산이 규칙대로 도는지만 보여 준다"
+  ]
+}

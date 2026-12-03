@@ -15,13 +15,13 @@
 
 ## 현재 데이터 흐름
 
-상품 이벤트는 원상품명과 판매 정보로 검색 문서를 갱신한다. 상품명 벡터는 같은 이름이면 재사용하고 누락되거나 이름이 바뀌면 생성한다. 장바구니 재료는 사용자가 추천을 요청하는 시점에 해석한다. 부족 재료가 있으면 판매 상품을 검색한 뒤 모델이 상품명이나 설명에서 근거를 찾은 후보만 구매 카드로 연결한다. [상품 색인](../src/main/java/com/barofarm/ai/search/application/ProductIndexService.java)
+상품 이벤트는 원상품명과 판매 정보로 검색 문서를 갱신한다. 상품명 벡터는 같은 이름이면 재사용하고 누락되거나 이름이 바뀌면 생성한다. 장바구니 재료는 사용자가 추천을 요청하는 시점에 해석한다. 부족 재료가 있으면 판매 상품을 검색한 뒤 모델이 판매명에서 근거를 확인한 후보만 구매 카드로 연결한다. [상품 색인](../src/main/java/com/barofarm/ai/search/application/ProductIndexService.java)
 
 장바구니와 주문 이벤트는 행동 로그에 저장한다. 개인화 추천 요청이 들어오면 로그에 나타난 상품의 벡터를 담기·주문 등의 비중에 따라 합친다. 레시피 요청은 쇼핑 서비스에서 사용자의 현재 장바구니를 별도로 읽는다. [취향 계산](../src/main/java/com/barofarm/ai/embedding/application/UserProfileEmbeddingService.java) · [레시피 서비스](../src/main/java/com/barofarm/ai/recommend/application/RecipeRecommendService.java)
 
 ## 로컬에서 확인하기
 
-저장소 루트에서 Java 21과 Gradle Wrapper를 사용한다. 전체 테스트는 `./gradlew :baro-ai:test --rerun`, 빌드는 `./gradlew :baro-ai:build`다. Elasticsearch 통합 테스트에는 Docker가 필요하다. 이번 장바구니 개발 환경은 쇼핑 API 18083, RAG API 18097, 상품·레시피 검색 19200을 사용한다. 수집 원본과 쇼핑 상품은 각각 로컬 MySQL에 보관한다. 장바구니 화면 시안과 별도로 [실제 응답 확인 화면](http://127.0.0.1:18107/)에서 직접 요청할 수 있다. [Docker 환경 안내](../scripts/localstub/README.md)
+저장소 루트에서 Java 21과 Gradle Wrapper를 사용한다. 전체 테스트는 `./gradlew :baro-ai:test --rerun`, 빌드는 `./gradlew :baro-ai:build`다. Elasticsearch 통합 테스트에는 Docker가 필요하다. 로컬 Docker에서 상품·레시피 추천은 18098, 쇼핑 API는 18083, Elasticsearch는 19200을 사용한다. 수집 원본과 쇼핑 상품은 각각 로컬 MySQL에 보관한다. 장바구니 화면 시안과 별도로 [실제 응답 확인 화면](http://127.0.0.1:18107/)에서 직접 요청할 수 있다. [Docker 환경 안내](../scripts/localstub/README.md)
 
 별도의 모듈 테스트용 로컬 Compose는 Nori 분석기가 있는 Elasticsearch를 9201, Kafka를 9093 포트에 제공한다. 앱의 기본 포트는 8092다. [로컬 Compose](../docker/local/docker-compose.yml) · [런타임 설정](../src/main/resources/application.yml)
 
