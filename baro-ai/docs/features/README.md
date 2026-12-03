@@ -15,6 +15,6 @@
 
 레시피와 재료 해석에는 OpenAI 채팅 모델을 사용한다. 모든 실행 환경에서 상품명은 OpenAI 768차원 벡터로 변환하며 검색과 추천은 `product`를 읽는다. 리뷰 요약은 Gemini를 사용한다.
 
-`OPENAI_API_KEY`를 실행 환경에 주입한다. 팀 배포 전에 기존 인덱스의 벡터 생성 모델과 전체 문서 수를 확인한다. [OpenAI 연동과 색인 전환](../specs/cross-cutting/openai-dev-integration.md)
+`OPENAI_API_KEY`를 실행 환경에 주입한다. 로컬 Docker는 도매 카탈로그가 있는 Elasticsearch의 `product`를 읽는다. [OpenAI 연동과 색인 전환](../specs/cross-cutting/openai-dev-integration.md)
 
 중복 통합 후 대표 상품과 카테고리는 [실제 카탈로그](../product/catalog-categories.md)에서 확인한다. [실제 응답 확인 화면](../reports/recipe-response-viewer.html)에서는 최신 로컬 모델에 첫 추천과 후속 질문을 보내거나 저장된 응답을 읽을 수 있다.

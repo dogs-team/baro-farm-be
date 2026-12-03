@@ -8,7 +8,7 @@
 | 레시피·재료 해석 | `gpt-6-luna`, 구조화 출력, 요청 경로 3초·1회 |
 | 리뷰 요약 | 기존 Gemini 채팅 클라이언트 |
 
-팀 배포는 Kubernetes의 `default/baro-ai-secrets`에 있는 `BARO_AI_OPENAI_KEY`를 앱의 `OPENAI_API_KEY`에 연결한다. 팀 담당자는 새 버전을 가동하기 전에 해당 키의 사용 권한과 운영 색인의 모델을 확인한다. 기존 Gemini 벡터와 OpenAI 벡터는 차원이 같아도 서로 비교할 수 없다. 쓰기를 중지하고, 같은 환경에서 생성한 OpenAI 상품 색인의 ID·벡터 수와 대표 목록의 원본 행을 대조한 뒤 교체한다. 운영 카탈로그에 맞는 OpenAI 색인이 없으면 그 환경의 쇼핑 원본으로 새 색인을 먼저 구축한다. 전체 벡터와 상품 ID 대조가 끝난 물리 인덱스에 `mappings._meta.embedding_model=text-embedding-3-small`을 기록한다. 이미지 게시 전 GitHub Actions가 팀 클러스터에서 이 값과 768차원 매핑, Secret 키의 존재를 확인한다. 교체 중에는 기존 앱의 상품 색인 쓰기를 중지하고 새 버전 준비 후 재개한다.
+로컬 Docker는 `OPENAI_API_KEY`를 실행 시 주입받는다. 이 Mac에서는 로그인 키체인의 서비스 이름이 `baro-farm-dev.openai`, 계정이 macOS 로그인 사용자명이다. 키체인 접근 앱에서 서비스 이름을 검색하면 찾을 수 있다. 새 환경에서는 해당 환경에서 만든 상품 벡터의 생성 모델과 차원을 먼저 확인한다. [로컬 실행](../../../scripts/localstub/README.md#openai-상품-추천-앱)
 
 ## 개발 프로필에서 확인했던 결과
 

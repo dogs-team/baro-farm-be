@@ -1,0 +1,29 @@
+name: baro-ai-recommendation
+services:
+  app:
+    build:
+      context: ../../build/libs
+      dockerfile_inline: |
+        FROM eclipse-temurin:21-jre
+        COPY baro-ai-0.0.1-SNAPSHOT.jar /app.jar
+        ENTRYPOINT ["java", "-Xmx384m", "-jar", "/app.jar"]
+    ports:
+      - "127.0.0.1:18098:8092"
+    environment:
+      SERVER_PORT: "8092"
+      SPRING_CONFIG_IMPORT: "configtree:/run/secrets/"
+      ELASTICSEARCH_URIS: "http://host.docker.internal:19200"
+      SHOPPING_SERVICE_URL: "http://host.docker.internal:18083"
+      SPRING_DATA_ELASTICSEARCH_SKIP_REPOSITORY_INIT: "true"
+      SPRING_KAFKA_LISTENER_AUTO_STARTUP: "false"
+      SPRING_KAFKA_ADMIN_AUTO_CREATE: "false"
+      BEST_REVIEW_BATCH_CRON: "-"
+      BARO_AI_GEMINI_KEY: "local-readonly-placeholder"
+      SPRING_CLOUD_CONFIG_ENABLED: "false"
+      EUREKA_CLIENT_ENABLED: "false"
+      CLOUD_AWS_S3_LOG_UPLOAD_ENABLED: "false"
+    secrets:
+      - OPENAI_API_KEY
+secrets:
+  OPENAI_API_KEY:
+    environment: OPENAI_API_KEY

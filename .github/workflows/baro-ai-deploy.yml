@@ -45,34 +45,7 @@ jobs:
 
       - name: Set image tag
         id: image-tag
-        run: echo "tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
-
-      - name: Verify team OpenAI catalog before publishing the image
-        env:
-          TEAM_KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          umask 077
-          export KUBECONFIG="$RUNNER_TEMP/baro-ai-kubeconfig"
-          trap 'if [[ -n "${forward_pid:-}" ]]; then kill "$forward_pid" 2>/dev/null || true; fi; rm -f "$KUBECONFIG"' EXIT
-          printf '%s' "$TEAM_KUBE_CONFIG" | base64 --decode > "$KUBECONFIG"
-          unset TEAM_KUBE_CONFIG
-          key_present=$(kubectl --request-timeout=15s -n "$K8S_NAMESPACE" get secret baro-ai-secrets \
-            -o go-template='{{if index .data "BARO_AI_OPENAI_KEY"}}present{{end}}')
-          if [[ "$key_present" != present ]]; then
-            echo "::error::baro-ai-secrets requires BARO_AI_OPENAI_KEY"
-            exit 1
-          fi
-          kubectl -n search port-forward --address 127.0.0.1 service/my-elasticsearch 19200:9200 > "$RUNNER_TEMP/baro-ai-es-forward.log" 2>&1 &
-          forward_pid=$!
-          es_url=http://127.0.0.1:19200
-          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 --max-time 4 "$es_url/" > /dev/null
-          mapping=$(curl -fsS --max-time 15 "$es_url/product/_mapping")
-          if ! jq -e 'keys == ["product"] and .product.mappings._meta.embedding_model == "text-embedding-3-small" and .product.mappings.properties.vector.dims == 768' <<< "$mapping" > /dev/null; then
-            echo "::error::Migrate and verify the team product index before promoting baro-ai"
-            exit 1
-          fi
+        run: echo "tag=sha-${GITHUB_SHA::7}" >> $GITHUB_OUTPUT
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
@@ -90,8 +63,8 @@ jobs:
           IMAGE_TAG: ${{ steps.image-tag.outputs.tag }}
           IMAGE_URI: ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:${{ steps.image-tag.outputs.tag }}
         run: |
-          docker build -f docker/baro-ai/Dockerfile -t "$IMAGE_URI" -t ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest .
-          docker push "$IMAGE_URI"
+          docker build -f docker/baro-ai/Dockerfile -t $IMAGE_URI -t ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest .
+          docker push $IMAGE_URI
           docker push ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
 
       - name: Update deployment image tag

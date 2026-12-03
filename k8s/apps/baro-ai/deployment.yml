@@ -34,12 +34,6 @@ spec:
               value: "false"
             - name: SPRING_CLOUD_CONFIG_IMPORT_CHECK_ENABLED
               value: "false"
-            - name: OPENAI_API_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: baro-ai-secrets
-                  key: BARO_AI_OPENAI_KEY
-                  optional: true
             - name: BARO_AI_GEMINI_KEY
               valueFrom:
                 secretKeyRef:

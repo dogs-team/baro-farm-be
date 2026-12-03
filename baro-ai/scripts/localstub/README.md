@@ -101,7 +101,7 @@ docker run -d --name baro-ai-recipe-app --network baro-recipe-private \
   -e SPRING_CLOUD_CONFIG_ENABLED=false -e EUREKA_CLIENT_ENABLED=false -e CLOUD_AWS_S3_LOG_UPLOAD_ENABLED=false \
   -e KAFKA_BOOTSTRAP_SERVERS=127.0.0.1:9092 -e SPRING_KAFKA_LISTENER_AUTO_STARTUP=false \
   -e SPRING_KAFKA_ADMIN_AUTO_CREATE=false -e LOGGING_LEVEL_ORG_APACHE_KAFKA=ERROR \
-  -e BARO_AI_GEMINI_KEY=local-readonly-placeholder \
+  -e BARO_AI_GEMINI_KEY=local-readonly-placeholder -e OPENAI_API_KEY=local-readonly-placeholder \
   baro-ai-recipe-runtime:local
 docker create --name baro-ai-recipe-http -p 127.0.0.1:18092:80 \
   --log-opt max-size=2m --log-opt max-file=2 nginx:1.27-alpine \
@@ -125,6 +125,20 @@ curl -fsS -H 'X-User-Id: 9123e478-d8c7-4102-bbab-6c365540d8b4' \
 공유 개발 환경의 개인화는 행동 0건에서 HTTP 200과 빈 목록을 반환했다. 상품과 이력이 있는 경로는 같은 앱 이미지·별도 Elasticsearch에 원본 상품 47건을 복사해 확인했다. 유효한 벡터가 없는 상품 3개의 행동은 빈 목록이었다. 상품 3개에 주문 확정·담기·수량 변경을 각각 적용했을 때, 감자 이력의 1위는 ‘감자/홍감자’, 사과 이력의 1위는 ‘사과/시나노골드’였다. 두 결과는 후보 벡터의 코사인 유사도를 별도로 계산한 1위와 같았고, 본인이 이미 경험한 상품은 제외됐다. 각 추천에서 1위 상품의 격리 사본을 품절로 바꾸면 추천에서 빠졌다. 이 결과는 순위 계산과 구매 가능 여부의 회귀 확인이며 사용자 선호도 측정은 별도 평가가 필요하다.
 
 확인한 ID·추천 상세·점수는 로컬 결과 `baro-ai/build/cartrecipe-evaluation/legacy-recommend-regression.json`에 기록했다. 공유 로컬 행동 인덱스는 검증 전후 모두 0건이었다.
+
+## OpenAI 상품 추천 앱
+
+저장소 루트에서 아래 명령을 실행하면 로컬 상품·레시피 Elasticsearch(19200)와 쇼핑 서비스(18083)에 연결된다. 로그인 키체인의 서비스 이름은 `baro-farm-dev.openai`다. 추천 API는 `http://127.0.0.1:18098`에서 확인한다. 읽기 전용 로컬 실행이므로 상품 이벤트와 리뷰 배치를 중지한다.
+
+```bash
+./gradlew :baro-ai:bootJar
+(
+  set -e
+  OPENAI_API_KEY="$(security find-generic-password -a "$USER" -s baro-farm-dev.openai -w)"
+  export OPENAI_API_KEY
+  docker compose -f baro-ai/docker/local/compose.recommendation.yml up --build -d
+)
+```
 
 ## 실제 모델을 사용하는 RAG 평가 앱
 
