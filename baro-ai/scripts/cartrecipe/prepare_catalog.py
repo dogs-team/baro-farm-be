@@ -40,7 +40,8 @@ def mapping():
         productName={"type": "text", "analyzer": "nori", "fields": {
             "word": {"type": "text", "analyzer": "standard"},
             "ac": {"type": "text", "analyzer": "autocomplete_analyzer", "search_analyzer": "standard"}}})
-    return {"settings": settings, "mappings": {"properties": properties}}
+    return {"settings": settings, "mappings": {"_meta": {"embedding_model": "text-embedding-3-small"},
+                                              "properties": properties}}
 
 
 def category_id(path):
@@ -231,13 +232,14 @@ def main():
     digest = hashlib.sha256(args.csv_file.read_bytes()).hexdigest()
     secret = dict(line.split("=", 1) for line in args.mysql_env.read_text().splitlines() if "=" in line)
     env = dict(os.environ, MYSQL_PWD=secret["MYSQL_PASSWORD"])
-    index = "product-wholesale-v2-" + digest[:24]
-    # [2단계: 검색 준비] 최초에는 적재 뒤 공개한다. 재실행은 같은 인덱스를 부분 갱신한다.
-    aliases = existing_es("/_alias/product")
-    if any(not name.startswith("product-wholesale-") for name in aliases):
-        raise RuntimeError("product alias belongs to a different catalog")
-    if not aliases and existing_es("/product"):
-        raise RuntimeError("Existing product is a concrete index; inspect it before replacement")
+    index = "product"
+    current = existing_es("/product")
+    if current and set(current) != {index}:
+        raise RuntimeError("Migrate the product alias before importing the catalog")
+    if current:
+        other = {"query": {"bool": {"must_not": [{"term": {"sourceHash": digest}}]}}}
+        if local_es("POST", "/product/_count", other)["count"]:
+            raise RuntimeError("Existing products do not belong to this source snapshot")
     counts = Counter()
     omitted = Counter()
     chosen = {}
@@ -263,17 +265,6 @@ def main():
     save_categories(paths, env)
     if not existing_es("/"+index):
         local_es("PUT","/"+index,mapping())
-    # 동일 스냅샷을 새 매핑으로 옮길 때 이미 계산한 벡터를 포함한 상품 문서를 먼저 복사한다.
-    previous = "product-wholesale-v1-" + digest[:24]
-    if previous in aliases:
-        copied = local_es("POST", "/_reindex?refresh=true", {
-            "source": {"index": previous, "_source": {"excludes": ["ingredientName", "listedItem", "purchaseMatchName"]}},
-            "dest": {"index": index}})
-        if copied.get("timed_out") or copied.get("failures"):
-            raise RuntimeError("Product index migration incomplete; aliases still point to the previous catalog")
-        vectors = {"query": {"exists": {"field": "vector"}}}
-        if local_es("POST", f"/{previous}/_count", vectors)["count"] != local_es("POST", f"/{index}/_count", vectors)["count"]:
-            raise RuntimeError("Embedding count changed during migration")
     counts["excluded_nonproducts"] = len(excluded)
     counts["hidden_referenced_or_changed"] = withdraw_nonproducts(excluded, index, env)
     counts["eligible_rows"] = len(chosen)
@@ -289,21 +280,17 @@ def main():
     es_count = local_es("GET",f"/{index}/_count")["count"]
     if not es_count or es_count != counts["eligible_rows"]:
         raise RuntimeError(f"ES count mismatch: {es_count} vs {counts['eligible_rows']}")
-    if set(aliases)!={index}:
-        actions = [{"remove":{"index":name,"alias":"product"}} for name in aliases if name!=index]
-        actions.append({"add":{"index":index,"alias":"product"}})
-        similar = "similar-product-catalog"
-        targets = existing_es("/_alias/" + similar)
-        if targets:
-            if not set(targets).issubset(aliases):
-                raise RuntimeError("Recommendation alias belongs to a different catalog")
-            actions.extend({"remove": {"index": target, "alias": similar}} for target in targets)
-            selection = {"bool": {"filter": [
-                {"term": {"sourceHash": digest}},
-                {"terms": {"sourceRow": [entry[0]["sourceRow"] for entry in chosen.values()]}},
-                {"terms": {"status": ["ON_SALE", "DISCOUNTED"]}}]}}
-            actions.append({"add": {"index": index, "alias": similar, "filter": selection, "is_write_index": False}})
-        local_es("POST","/_aliases",{"actions":actions})
+    similar = "similar-product-catalog"
+    targets = existing_es("/_alias/" + similar)
+    if targets:
+        if set(targets) != {index}:
+            raise RuntimeError("Recommendation alias belongs to a different catalog")
+        selection = {"bool": {"filter": [
+            {"term": {"sourceHash": digest}},
+            {"terms": {"sourceRow": [entry[0]["sourceRow"] for entry in chosen.values()]}},
+            {"terms": {"status": ["ON_SALE", "DISCOUNTED"]}}]}}
+        local_es("POST", "/_aliases", {"actions": [{"add": {
+            "index": index, "alias": similar, "filter": selection, "is_write_index": False}}]})
     retire_categories(old_items, paths, env)
     print(json.dumps({"source_hash":digest, "index":index, "counts":dict(counts), "exclusions":dict(omitted),
                       "shopping_categories":len(paths)+len({p for p, _ in paths}), "distinct_included_titles":len(chosen),"indexed_rows":es_count},ensure_ascii=False))

@@ -11,4 +11,10 @@
 
 상품명 벡터는 상세 페이지의 유사 상품과 행동 기반 개인화 추천에 쓴다. 레시피는 요청할 때 현재 장바구니를 해석한다. 답변에서 선택한 원문에 없는 다른 후보의 요리까지 권하면 보류한다. 같은 대화에서 입력한 조리 조건을 다시 보내면 후속 채팅에 함께 반영한다. 첫 추천과 채팅에는 게이트웨이가 확인한 사용자 헤더가 필요하다. 로컬 게이트웨이와 별도로 운영 프로필의 AI 경로에는 인증 필터 적용이 필요하다. [원문 추천 계약](../specs/cart-recipe/recipe-retrieval-evaluation.md) · [상품 색인](../../src/main/java/com/barofarm/ai/search/application/ProductIndexService.java)
 
+## 로컬에서 OpenAI 사용
+
+레시피와 재료 해석에는 OpenAI 채팅 모델을 사용한다. 모든 실행 환경에서 상품명은 OpenAI 768차원 벡터로 변환하며 검색과 추천은 `product`를 읽는다. 리뷰 요약은 Gemini를 사용한다.
+
+`OPENAI_API_KEY`를 실행 환경에 주입한다. 팀 배포 전에 기존 인덱스의 벡터 생성 모델과 전체 문서 수를 확인한다. [OpenAI 연동과 색인 전환](../specs/cross-cutting/openai-dev-integration.md)
+
 중복 통합 후 대표 상품과 카테고리는 [실제 카탈로그](../product/catalog-categories.md)에서 확인한다. [실제 응답 확인 화면](../reports/recipe-response-viewer.html)에서는 최신 로컬 모델에 첫 추천과 후속 질문을 보내거나 저장된 응답을 읽을 수 있다.

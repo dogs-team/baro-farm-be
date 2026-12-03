@@ -90,17 +90,6 @@ spring:
             model: ${SPRING_AI_GEMINI_MODEL:gemini-3.5-flash-lite}
             # 레시피 후보 생성용 기본값. 결정적 추출이 필요한 호출은 호출부에서 0으로 덮어쓴다
             temperature: 0.7
-        embedding:
-          api-key: ${BARO_AI_GEMINI_KEY:}
-          text:
-            options:
-              model: ${SPRING_AI_GEMINI_EMBEDDING_MODEL:gemini-embedding-001}
-              # ES 매핑(dims=768)과 같은 값으로 고정한다. 3072(기본값)에서 줄인 값이라
-              # 모델이 앞쪽 차원만 잘라 돌려준다(MRL) — 공식 문서가 권장하는 값은 768·1536·3072다.
-              # 1536에서 768로 줄인 근거: 후보 15건 응답이 507KB에서 255KB로, 동시 30 p95가
-              # 183ms에서 53ms로 줄고, 상위 5개 유사 상품은 94.5% 그대로다(상품명 154개 실측).
-              # 근거: docs/audits/vector-similarity/003-embedding-dims-and-candidate-multiplier.md
-              dimensions: 768
 
 # 로깅 설정
 logging:

@@ -79,7 +79,7 @@
 
 ## 모델 출력과 서버 검증
 
-현재 바로팜의 Spring AI 1.1.8 관문은 Java 응답 타입의 JSON 스키마를 Gemini의 `responseSchema`로 전송하고, 응답을 같은 타입으로 읽는다. 재료 해석, 원문 선택, 상품 확인에 각각 별도 응답 타입을 정의해 이 경로를 재사용한다. 제공자가 지원하는 JSON 스키마는 필드 모양을 제한한다. 아래 필드 간 관계와 원문 일치는 서버가 검사한다. [현재 모델 관문](../../../src/main/java/com/barofarm/ai/common/llm/LlmGateway.java) · [Gemini 구조화 출력](https://ai.google.dev/gemini-api/docs/structured-output)
+바로팜은 Java 응답 타입의 JSON 스키마를 모델에 보내고, 응답을 같은 타입으로 읽는다. 모든 프로필에서 OpenAI의 `response_format`을 사용한다. 재료 해석, 원문 선택, 상품 확인에 각각 별도 응답 타입을 정의해 이 경로를 재사용한다. 제공자가 지원하는 JSON 스키마는 필드 모양을 제한한다. 아래 필드 간 관계와 원문 일치는 서버가 검사한다. [현재 모델 관문](../../../src/main/java/com/barofarm/ai/common/llm/LlmGateway.java)
 
 **첫 호출의 예시.** 입력에 상품 A ‘국산 오이 5개’와 상품 C ‘부사 사과 3kg’이 있다. `evidence`는 입력에서 복사한 근거다.
 

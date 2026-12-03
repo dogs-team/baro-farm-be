@@ -4,22 +4,35 @@ import com.google.genai.Client;
 import com.google.genai.types.HttpOptions;
 import com.google.genai.types.HttpRetryOptions;
 import io.micrometer.observation.ObservationRegistry;
+import java.io.IOException;
+import java.net.URI;
 import java.time.Duration;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
-import org.springframework.ai.google.genai.GoogleGenAiChatModel;
-import org.springframework.ai.google.genai.GoogleGenAiChatOptions;
-import org.springframework.ai.model.tool.ToolCallingManager;
-import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.ai.document.MetadataMode;
+import org.springframework.ai.openai.OpenAiChatModel;
+import org.springframework.ai.openai.OpenAiChatOptions;
+import org.springframework.ai.openai.OpenAiEmbeddingModel;
+import org.springframework.ai.openai.OpenAiEmbeddingOptions;
+import org.springframework.ai.openai.api.OpenAiApi;
+import org.springframework.ai.retry.NonTransientAiException;
+import org.springframework.ai.retry.TransientAiException;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import org.springframework.core.env.Environment;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.client.ClientHttpResponse;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.retry.support.RetryTemplate;
+import org.springframework.web.client.DefaultResponseErrorHandler;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestClient;
 
 /**
- * Gemini 호출 클라이언트를 **경로 두 개로 나눠** 등록한다.
+ * AI 호출 클라이언트를 배치와 요청 경로로 나눠 등록한다. 리뷰 요약은 Gemini 배치 클라이언트를 쓴다.
  *
  * 나눈 이유: 같은 30초 × 3회 정책을 두 경로가 공유하고 있었는데, 두 경로가 견딜 수 있는 지연이 30배 다르다.
  * 색인·요약은 사람이 기다리지 않으므로 오래 걸려도 되지만, 레시피 추천은 사용자가 화면 앞에서 기다린다.
@@ -108,12 +121,6 @@ public class LlmClientConfig {
         return buildClient(apiKey(environment), BATCH_CALL_TIMEOUT, BATCH_RETRY_ATTEMPTS);
     }
 
-    /** 요청 경로용 Google GenAI 클라이언트 — 3초에 끊고 재시도하지 않는다(SDK 기본 재시도까지 끈 상태). */
-    @Bean
-    Client interactiveGenAiClient(Environment environment) {
-        return buildClient(apiKey(environment), INTERACTIVE_CALL_TIMEOUT, 1);
-    }
-
     /**
      * 배치 경로 {@link ChatClient}. 자동설정이 만든 채팅 모델을 그대로 감싼다.
      *
@@ -126,38 +133,84 @@ public class LlmClientConfig {
         return ChatClient.builder(chatModel).build();
     }
 
-    /**
-     * 요청 경로 {@link ChatClient}.
-     *
-     * 자동설정은 클라이언트 하나로 채팅 모델 하나만 만들므로, 짧은 상한을 가진 클라이언트로
-     * 모델을 직접 조립한다. 재시도는 SDK 쪽에서 이미 끈 상태이고, Spring AI 쪽 {@link RetryTemplate}도
-     * 1회로 맞춰 두 겹이 겹치지 않게 한다.
-     */
-    @Bean
-    public ChatClient interactiveChatClient(
-        @Qualifier("interactiveGenAiClient") Client interactiveGenAiClient,
-        ToolCallingManager toolCallingManager,
-        ObjectProvider<ObservationRegistry> observationRegistry,
-        Environment environment
+    @Bean("interactiveChatClient")
+    ChatClient openAiInteractiveChatClient(
+        Environment environment, ObservationRegistry observationRegistry
     ) {
-        // 온도를 여기서 반드시 넣는다. 자동설정이 만드는 배치 경로 모델은 `spring.ai.google.genai.chat.options.*`를
-        // 알아서 읽지만, 직접 조립하는 이 모델은 넣지 않으면 비어 있는 채로 나가 Gemini 자체 기본값이 적용된다.
-        // 레시피 프롬프트는 온도 0.7에서 골든셋으로 검증한 문장이라(실행 합격률 69.0% → 90.5%),
-        // 값이 조용히 달라지면 그 측정이 무효가 된다. 그래서 없으면 기동을 실패시킨다 —
-        // 여기서 기본값을 대신 적어 두면 yml과 코드 두 곳에 같은 값이 생겨 또 갈라진다.
-        GoogleGenAiChatOptions options = GoogleGenAiChatOptions.builder()
-            .model(environment.getRequiredProperty("spring.ai.google.genai.chat.options.model"))
-            .temperature(environment.getRequiredProperty(
-                "spring.ai.google.genai.chat.options.temperature", Double.class))
+        return openAiChatClient(environment, observationRegistry,
+            INTERACTIVE_CALL_TIMEOUT, RetryTemplate.builder().maxAttempts(1).build());
+    }
+
+    @Bean("recommendationBatchChatClient")
+    ChatClient openAiBatchChatClient(
+        Environment environment, ObservationRegistry observationRegistry
+    ) {
+        return openAiChatClient(environment, observationRegistry, BATCH_CALL_TIMEOUT, openAiBatchRetry());
+    }
+
+    @Bean
+    @Primary
+    OpenAiEmbeddingModel openAiEmbeddingModel(
+        Environment environment, ObservationRegistry observationRegistry
+    ) {
+        var options = OpenAiEmbeddingOptions.builder()
+            .model("text-embedding-3-small")
+            .dimensions(768)
             .build();
+        return new OpenAiEmbeddingModel(openAiApi(environment, BATCH_CALL_TIMEOUT),
+            MetadataMode.EMBED, options, openAiBatchRetry(), observationRegistry);
+    }
 
-        GoogleGenAiChatModel chatModel = new GoogleGenAiChatModel(
-            interactiveGenAiClient,
-            options,
-            toolCallingManager,
-            RetryTemplate.builder().maxAttempts(1).build(),
-            observationRegistry.getIfAvailable(() -> ObservationRegistry.NOOP));
+    private static RetryTemplate openAiBatchRetry() {
+        return RetryTemplate.builder()
+            .maxAttempts(BATCH_RETRY_ATTEMPTS)
+            .exponentialBackoff(Math.round(RETRY_INITIAL_DELAY_SECONDS * 1000), 2.0,
+                Math.round(RETRY_MAX_DELAY_SECONDS * 1000))
+            .retryOn(TransientAiException.class)
+            .retryOn(ResourceAccessException.class)
+            .build();
+    }
 
-        return ChatClient.builder(chatModel).build();
+    private static DefaultResponseErrorHandler openAiResponseErrorHandler() {
+        return new DefaultResponseErrorHandler() {
+            @Override
+            public void handleError(URI url, HttpMethod method, ClientHttpResponse response) throws IOException {
+                HttpStatusCode status = response.getStatusCode();
+                // 제공자 응답 본문에는 인증 정보나 요청 내용이 담길 수 있다.
+                String message = "OpenAI returned HTTP " + status.value();
+                if (status.is5xxServerError() || status.value() == 429 || status.value() == 408) {
+                    throw new TransientAiException(message);
+                }
+                throw new NonTransientAiException(message);
+            }
+        };
+    }
+
+    private static ChatClient openAiChatClient(
+        Environment environment, ObservationRegistry observationRegistry, Duration timeout, RetryTemplate retryTemplate
+    ) {
+        OpenAiChatOptions options = OpenAiChatOptions.builder()
+            .model("gpt-6-luna")
+            .reasoningEffort("none")
+            .store(false)
+            .build();
+        OpenAiChatModel model = OpenAiChatModel.builder()
+            .openAiApi(openAiApi(environment, timeout))
+            .defaultOptions(options)
+            .retryTemplate(retryTemplate)
+            .observationRegistry(observationRegistry)
+            .build();
+        return ChatClient.builder(model).build();
+    }
+
+    private static OpenAiApi openAiApi(Environment environment, Duration timeout) {
+        var requestFactory = new JdkClientHttpRequestFactory();
+        requestFactory.setReadTimeout(timeout);
+        return OpenAiApi.builder()
+            .baseUrl(environment.getProperty("spring.ai.openai.base-url", "https://api.openai.com"))
+            .apiKey(environment.getRequiredProperty("OPENAI_API_KEY"))
+            .restClientBuilder(RestClient.builder().requestFactory(requestFactory))
+            .responseErrorHandler(openAiResponseErrorHandler())
+            .build();
     }
 }

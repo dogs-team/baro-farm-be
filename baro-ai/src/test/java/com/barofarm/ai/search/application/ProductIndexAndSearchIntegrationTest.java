@@ -1,6 +1,7 @@
 package com.barofarm.ai.search.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyIterable;
 import static org.mockito.ArgumentMatchers.anyList;
@@ -17,7 +18,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.json.jackson.JacksonJsonpMapper;
 import co.elastic.clients.transport.rest_client.RestClientTransport;
+import com.barofarm.ai.AiApplication;
 import com.barofarm.ai.common.exception.GlobalExceptionHandler;
+import com.barofarm.ai.common.llm.LlmCallKind;
+import com.barofarm.ai.common.llm.LlmGateway;
 import com.barofarm.ai.embedding.application.ProductEmbeddingService;
 import com.barofarm.ai.recommend.application.PersonalizedRecommendService;
 import com.barofarm.ai.recommend.application.RecipeRecommendService;
@@ -33,22 +37,43 @@ import com.barofarm.ai.search.application.dto.product.ProductSummaryResponse;
 import com.barofarm.ai.search.domain.ProductDocument;
 import com.barofarm.ai.search.infrastructure.elasticsearch.ProductSearchRepository;
 import com.barofarm.dto.CustomPage;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import org.apache.http.HttpHost;
 import org.elasticsearch.client.RestClient;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
+import org.springframework.ai.embedding.EmbeddingModel;
+import org.springframework.boot.WebApplicationType;
+import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.context.support.StaticApplicationContext;
 import org.springframework.data.elasticsearch.client.elc.ElasticsearchTemplate;
 import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
 import org.springframework.data.elasticsearch.core.convert.ElasticsearchCustomConversions;
@@ -86,6 +111,7 @@ class ProductIndexAndSearchIntegrationTest {
 
     private static ElasticsearchContainer elasticsearch;
     private static RestClient restClient;
+    private static StaticApplicationContext mappingApplicationContext;
     private static ElasticsearchOperations operations;
 
     private ProductIndexService indexService;
@@ -116,7 +142,10 @@ class ProductIndexAndSearchIntegrationTest {
         // 매핑 컨텍스트가 UUID를 "값 하나"가 아니라 "필드를 가진 객체"로 보고 그 안을 들여다보려 하는데,
         // JDK 21에서는 java.util 내부 필드에 접근할 수 없어 인덱스를 만드는 첫 호출부터 실패한다.
         ElasticsearchCustomConversions conversions = new ElasticsearchCustomConversions(List.of());
+        mappingApplicationContext = new StaticApplicationContext();
+        mappingApplicationContext.refresh();
         SimpleElasticsearchMappingContext mappingContext = new SimpleElasticsearchMappingContext();
+        mappingContext.setApplicationContext(mappingApplicationContext);
         mappingContext.setSimpleTypeHolder(conversions.getSimpleTypeHolder());
         mappingContext.afterPropertiesSet();
 
@@ -129,6 +158,9 @@ class ProductIndexAndSearchIntegrationTest {
 
     @AfterAll
     static void stopElasticsearch() throws Exception {
+        if (mappingApplicationContext != null) {
+            mappingApplicationContext.close();
+        }
         if (restClient != null) {
             restClient.close();
         }
@@ -373,6 +405,196 @@ class ProductIndexAndSearchIntegrationTest {
         assertThat(sources.findById("A")).contains(a);
         assertThat(sources.findById("0")).contains(noServings);
         assertThat(sources.findById("없는-ID")).isEmpty();
+    }
+
+    @Test
+    @DisplayName("OpenAI 상품 임베딩을 공통 product 인덱스에서 읽고 쓴다")
+    void openAiIndexesAndReadsCanonicalProducts() throws Exception {
+        ProductIndexRequest existing = product("기존 배", "ON_SALE");
+        ProductIndexRequest candidate = product("개발 사과", "ON_SALE");
+        indexService.indexProducts(List.of(existing));
+        assertThat(operations.get(existing.productId().toString(), ProductDocument.class)).isNotNull();
+
+        ObjectMapper mapper = new ObjectMapper();
+        AtomicReference<JsonNode> externalRequest = new AtomicReference<>();
+        HttpServer openAi = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        openAi.createContext("/v1/embeddings", exchange -> {
+            try {
+                externalRequest.set(mapper.readTree(exchange.getRequestBody()));
+                byte[] response = mapper.writeValueAsBytes(Map.of(
+                    "object", "list",
+                    "model", "text-embedding-3-small",
+                    "data", List.of(Map.of("object", "embedding", "index", 0, "embedding", unitVector(0))),
+                    "usage", Map.of("prompt_tokens", 3, "total_tokens", 3)));
+                exchange.getResponseHeaders().set("Content-Type", "application/json");
+                exchange.sendResponseHeaders(200, response.length);
+                exchange.getResponseBody().write(response);
+            } finally {
+                exchange.close();
+            }
+        });
+        openAi.start();
+
+        try (var context = startOpenAiProfile(openAi)) {
+            var devOperations = context.getBean(ElasticsearchOperations.class);
+            assertThat(devOperations.get(existing.productId().toString(), ProductDocument.class))
+                .as("기존 상품도 product에서 조회한다")
+                .isNotNull();
+
+            context.getBean(ProductIndexService.class).indexProducts(List.of(candidate));
+
+            var indexed = devOperations.get(candidate.productId().toString(), ProductDocument.class);
+            assertThat(indexed).isNotNull();
+            assertThat(indexed.getVector()).hasSize(768).containsExactly(unitVector(0));
+            assertThat(operations.get(candidate.productId().toString(), ProductDocument.class)).isNotNull();
+            assertThat(context.getBean(EmbeddingModel.class)).isInstanceOf(org.springframework.ai.openai.OpenAiEmbeddingModel.class);
+
+            JsonNode request = externalRequest.get();
+            assertThat(request).isNotNull();
+            assertThat(request.path("model").asText()).isEqualTo("text-embedding-3-small");
+            assertThat(request.path("dimensions").asInt()).isEqualTo(768);
+            assertThat(request.path("input").path(0).asText()).isEqualTo("개발 사과");
+        } finally {
+            openAi.stop(0);
+        }
+    }
+
+    private static ConfigurableApplicationContext startOpenAiProfile(HttpServer openAi) {
+        return new SpringApplicationBuilder(AiApplication.class)
+            .web(WebApplicationType.NONE)
+            .profiles("prod")
+            .run(
+                "--spring.elasticsearch.uris=http://" + elasticsearch.getHttpHostAddress(),
+                "--spring.kafka.listener.auto-startup=false",
+                "--spring.ai.google.genai.api-key=test-gemini-key",
+                "--spring.ai.openai.base-url=http://127.0.0.1:" + openAi.getAddress().getPort(),
+                "--OPENAI_API_KEY=test-openai-key");
+    }
+
+    private record OpenAiAnswer(String text) { }
+
+    @Nested
+    @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+    class OpenAiChat {
+
+        private final ObjectMapper mapper = new ObjectMapper();
+        private final Map<String, AtomicInteger> attempts = new ConcurrentHashMap<>();
+        private final AtomicReference<JsonNode> structuredRequest = new AtomicReference<>();
+        private final CountDownLatch releaseSlowResponse = new CountDownLatch(1);
+
+        private HttpServer openAi;
+        private ConfigurableApplicationContext context;
+        private LlmGateway gateway;
+
+        @BeforeAll
+        void startChatStub() throws IOException {
+            openAi = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+            openAi.createContext("/v1/chat/completions", this::respond);
+            openAi.start();
+            context = startOpenAiProfile(openAi);
+            gateway = context.getBean(LlmGateway.class);
+        }
+
+        @AfterAll
+        void stopChatStub() {
+            releaseSlowResponse.countDown();
+            if (context != null) {
+                context.close();
+            }
+            if (openAi != null) {
+                openAi.stop(0);
+            }
+        }
+
+        @Test
+        @DisplayName("OpenAI 개발 프로필의 구조화 응답은 기존 DTO로 파싱된다")
+        void parsesStructuredOutput() {
+            assertThat(gateway.call(LlmCallKind.INTERACTIVE, "structured", OpenAiAnswer.class, null))
+                .contains(new OpenAiAnswer("사과"));
+
+            JsonNode request = structuredRequest.get();
+            assertThat(request.path("model").asText()).isEqualTo("gpt-6-luna");
+            assertThat(request.path("reasoning_effort").asText()).isEqualTo("none");
+            JsonNode responseFormat = request.path("response_format");
+            assertThat(responseFormat.path("type").asText()).isEqualTo("json_schema");
+            assertThat(responseFormat.path("json_schema").path("schema").path("properties").has("text")).isTrue();
+        }
+
+        @Test
+        @DisplayName("요청 경로에서 429가 오면 한 번만 보내고 빈 결과로 끝난다")
+        void interactiveRateLimitDoesNotRetry() {
+            assertThat(gateway.call(LlmCallKind.INTERACTIVE, "rate-limited", OpenAiAnswer.class, null)).isEmpty();
+            assertThat(attempts.get("rate-limited")).hasValue(1);
+        }
+
+        @Test
+        @DisplayName("요청 경로에서 응답이 지연되면 3초 제한으로 빈 결과를 반환한다")
+        void interactiveRequestTimesOut() {
+            try {
+                // 3초 통신 제한에 테스트 머신의 스케줄링 여유 1초를 더한다.
+                assertThat(assertTimeoutPreemptively(Duration.ofSeconds(4),
+                    () -> gateway.call(LlmCallKind.INTERACTIVE, "slow", OpenAiAnswer.class, null))).isEmpty();
+                assertThat(attempts.get("slow")).hasValue(1);
+            } finally {
+                releaseSlowResponse.countDown();
+            }
+        }
+
+        @Test
+        @DisplayName("배치 경로에서 서버 오류가 계속되면 세 번 시도한 뒤 빈 결과로 끝난다")
+        void batchServerErrorExhaustsRetries() {
+            assertThat(gateway.call(LlmCallKind.BATCH, "server-error", OpenAiAnswer.class, 0.0)).isEmpty();
+            assertThat(attempts.get("server-error")).hasValue(3);
+        }
+
+        private void respond(HttpExchange exchange) throws IOException {
+            try {
+                JsonNode request = mapper.readTree(exchange.getRequestBody());
+                JsonNode messages = request.path("messages");
+                String probe = messages.path(messages.size() - 1).path("content").asText();
+                attempts.computeIfAbsent(probe, ignored -> new AtomicInteger()).incrementAndGet();
+
+                switch (probe) {
+                    case "structured" -> {
+                        structuredRequest.set(request);
+                        sendJson(exchange, 200, """
+                            {
+                              "id": "chatcmpl-test", "object": "chat.completion", "created": 1,
+                              "model": "gpt-6-luna", "choices": [{
+                                "index": 0, "finish_reason": "stop",
+                                "message": {"role": "assistant", "content": "{\\"text\\":\\"사과\\"}"}
+                              }]
+                            }
+                            """);
+                    }
+                    case "rate-limited" -> sendJson(exchange, 429, """
+                        {"error":{"message":"rate limited","type":"rate_limit_error","code":"rate_limit_exceeded"}}
+                        """);
+                    case "server-error" -> sendJson(exchange, 500, """
+                        {"error":{"message":"unavailable","type":"server_error","code":"server_error"}}
+                        """);
+                    case "slow" -> {
+                        try {
+                            releaseSlowResponse.await(8, TimeUnit.SECONDS);
+                        } catch (InterruptedException interrupted) {
+                            Thread.currentThread().interrupt();
+                        }
+                    }
+                    default -> sendJson(exchange, 400, """
+                        {"error":{"message":"unknown test prompt","type":"invalid_request_error"}}
+                        """);
+                }
+            } finally {
+                exchange.close();
+            }
+        }
+
+        private void sendJson(HttpExchange exchange, int status, String json) throws IOException {
+            byte[] body = json.getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().set("Content-Type", "application/json");
+            exchange.sendResponseHeaders(status, body.length);
+            exchange.getResponseBody().write(body);
+        }
     }
 
     /** 상품 문서와 별개인 테스트 컨테이너 레시피 색인에 원문을 넣는다. */

@@ -14,13 +14,12 @@ import org.springframework.ai.chat.metadata.EmptyUsage;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.converter.BeanOutputConverter;
-import org.springframework.ai.google.genai.GoogleGenAiChatOptions;
+import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 
 /**
- * Gemini 호출이 지나가는 단일 관문.
+ * 레시피와 재료 해석이 모델을 호출하는 관문.
  *
  * 이 클래스를 만든 이유는 호출 지점마다 정책이 달랐기 때문이다. 색인 경로와 추천 경로가 같은
  * 30초 × 3회를 쓰고 있었고, 응답 형식을 스키마로 못 박는 곳과 프롬프트 문장으로만 부탁하는 곳이
@@ -31,10 +30,10 @@ import org.springframework.stereotype.Component;
  * <ol>
  *   <li><b>예산</b> — {@link LlmCallKind}에 따라 3초짜리 클라이언트와 30초짜리 클라이언트 중 하나를 고른다</li>
  *   <li><b>격벽</b> — 요청 경로의 동시 호출을 {@value #INTERACTIVE_MAX_CONCURRENT}개로 묶는다.
- *       Gemini가 느려져도 Tomcat 요청 스레드가 그 수만큼만 잡히므로, 검색·자동완성 같은
+ *       모델 제공자가 느려져도 Tomcat 요청 스레드가 그 수만큼만 잡히므로, 검색·자동완성 같은
  *       LLM과 무관한 API가 함께 죽지 않는다. 자리가 없으면 기다리지 않고 즉시 빈 결과다 —
  *       기다리게 하면 격벽을 둔 의미가 없다</li>
- *   <li><b>구조화 출력</b> — 응답 타입의 JSON 스키마를 Gemini에 그대로 넘긴다. 프롬프트로 형식을
+ *   <li><b>구조화 출력</b> — 응답 타입의 JSON 스키마를 모델에 넘긴다. 프롬프트로 형식을
  *       부탁하는 것보다 훨씬 안정적이다(그래도 파싱 실패가 0이 되지는 않아 아래에서 예외를 잡는다)</li>
  *   <li><b>관측</b> — 호출 수·지연·결과를 {@code llm.call} 타이머에 남긴다. 태그는 종류와 결과이고,
  *       결과는 {@code success}·{@code empty}·{@code failed}(타임아웃·429·파싱 실패)·{@code rejected}(격벽) 넷이다</li>
@@ -53,7 +52,7 @@ public class LlmGateway {
     /**
      * 요청 경로에서 동시에 나갈 수 있는 LLM 호출 수.
      *
-     * 5로 정한 근거: 이 값이 곧 "Gemini가 완전히 멈췄을 때 묶이는 Tomcat 요청 스레드 수"의 상한이다.
+     * 5로 정한 근거: 이 값이 곧 "모델 제공자가 완전히 멈췄을 때 묶이는 Tomcat 요청 스레드 수"의 상한이다.
      * 요청 경로 상한이 3초이므로 최악에도 5개 스레드가 3초씩 잡히고, 기본 스레드 수(200)의 2.5%다.
      * 나머지 195개는 검색·추천처럼 LLM을 거치지 않는 요청을 계속 받는다.
      */
@@ -74,7 +73,7 @@ public class LlmGateway {
 
     // @Qualifier가 생성자 파라미터에 걸려야 두 ChatClient 빈이 구분되므로 수동 생성자를 쓴다.
     public LlmGateway(
-        @Qualifier("chatClient") ChatClient batchChatClient,
+        @Qualifier("recommendationBatchChatClient") ChatClient batchChatClient,
         @Qualifier("interactiveChatClient") ChatClient interactiveChatClient,
         MeterRegistry meterRegistry
     ) {
@@ -105,8 +104,8 @@ public class LlmGateway {
      *
      * @param kind         호출 경로 — 예산과 격벽이 여기서 갈린다
      * @param prompt       완성된 프롬프트. 외부 값은 {@link #asData(String)}를 거쳐 넣는다
-     * @param responseType 받을 타입. 이 타입의 JSON 스키마가 Gemini에 그대로 전달된다
-     * @param temperature  샘플링 온도. {@code null}이면 전역 기본값(레시피 생성 기준)을 쓴다
+     * @param responseType 받을 타입. 이 타입의 JSON 스키마가 모델에 전달된다
+     * @param temperature  이전 호출자와 호환하기 위한 값. OpenAI 요청은 모델 기본 온도를 사용한다
      * @return 파싱된 응답. 격벽 거절·호출 실패·파싱 실패는 전부 {@link Optional#empty()}
      */
     public <T> Optional<T> call(LlmCallKind kind, String prompt, Class<T> responseType, Double temperature) {
@@ -134,16 +133,9 @@ public class LlmGateway {
     private <T> Optional<T> invoke(ChatClient client, String prompt, Class<T> responseType, Double temperature) {
         BeanOutputConverter<T> converter = converterFor(responseType);
 
-        GoogleGenAiChatOptions.Builder options = GoogleGenAiChatOptions.builder()
-            .responseMimeType(MediaType.APPLICATION_JSON_VALUE)
-            .responseSchema(converter.getJsonSchema());
-        if (temperature != null) {
-            options.temperature(temperature);
-        }
-
         long started = System.nanoTime();
         ChatResponse response = client.prompt()
-            .options(options.build())
+            .options(OpenAiChatOptions.builder().outputSchema(converter.getJsonSchema()).build())
             // 이미 완성된 메시지를 전달해 JSON 예시와 판매명이 템플릿 치환을 거치지 않게 한다.
             .messages(new UserMessage(prompt))
             .call()
@@ -181,12 +173,8 @@ public class LlmGateway {
             return result;
         } catch (RuntimeException e) {
             record(kind, "failed", System.nanoTime() - startedAt);
-            if (kind == LlmCallKind.INTERACTIVE) {
-                log.warn("LLM 호출 실패 ({}) category={} elapsedMs={}", responseType.getSimpleName(),
+            log.warn("LLM 호출 실패 ({}) category={} elapsedMs={}", responseType.getSimpleName(),
                     failureCategory(e), (System.nanoTime() - startedAt) / 1_000_000);
-            } else {
-                log.warn("LLM 호출 실패 ({})", responseType.getSimpleName(), e);
-            }
             return Optional.empty();
         }
     }
@@ -203,6 +191,7 @@ public class LlmGateway {
                 return "provider_" + api.code();
             }
             if (cause instanceof java.io.InterruptedIOException
+                || cause instanceof java.net.http.HttpTimeoutException
                 || cause instanceof java.util.concurrent.TimeoutException) {
                 return "timeout";
             }

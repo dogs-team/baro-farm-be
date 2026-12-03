@@ -2,7 +2,6 @@ package com.barofarm.ai.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.mock;
 
 import com.google.genai.Client;
 import com.sun.net.httpserver.HttpServer;
@@ -14,10 +13,6 @@ import java.time.Duration;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.model.tool.ToolCallingManager;
-import org.springframework.beans.BeansException;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.mock.env.MockEnvironment;
 
 /**
@@ -31,49 +26,14 @@ import org.springframework.mock.env.MockEnvironment;
 class LlmClientConfigTest {
 
     @Test
-    @DisplayName("요청 경로 ChatClient가 예외 없이 조립된다 — 기동 시점에야 드러나는 배선 오류를 여기서 잡는다")
-    void interactiveChatClient_isAssembled() {
-        LlmClientConfig config = new LlmClientConfig();
-        MockEnvironment environment = new MockEnvironment()
-            .withProperty("spring.ai.google.genai.api-key", "test-key")
-            .withProperty("spring.ai.google.genai.chat.options.model", "gemini-3.5-flash-lite")
-            .withProperty("spring.ai.google.genai.chat.options.temperature", "0.7");
-
-        Client interactiveClient = config.interactiveGenAiClient(environment);
-
-        ChatClient chatClient = config.interactiveChatClient(
-            interactiveClient,
-            mock(ToolCallingManager.class),
-            noopObservationRegistry(),
-            environment);
-
-        assertThat(chatClient).isNotNull();
-    }
-
-    @Test
-    @DisplayName("요청 경로에 온도 설정이 빠지면 기동을 실패시킨다 — 골든셋 측정 조건이 조용히 달라지는 것을 막는다")
-    void interactiveChatClient_requiresTemperature() {
-        LlmClientConfig config = new LlmClientConfig();
-        MockEnvironment noTemperature = new MockEnvironment()
-            .withProperty("spring.ai.google.genai.api-key", "test-key")
-            .withProperty("spring.ai.google.genai.chat.options.model", "gemini-3.5-flash-lite");
-
-        Client client = config.interactiveGenAiClient(noTemperature);
-
-        assertThatThrownBy(() -> config.interactiveChatClient(
-            client, mock(ToolCallingManager.class), noopObservationRegistry(), noTemperature))
+    void recommendationClientsRequireOpenAiKey() {
+        var config = new LlmClientConfig();
+        var env = new MockEnvironment();
+        assertThatThrownBy(() -> config.openAiInteractiveChatClient(env, ObservationRegistry.NOOP))
             .isInstanceOf(IllegalStateException.class);
-    }
-
-    @Test
-    @DisplayName("배치 경로와 요청 경로가 서로 다른 클라이언트를 쓴다 — 예산이 갈리는 지점이다")
-    void batchAndInteractiveClientsAreSeparate() {
-        LlmClientConfig config = new LlmClientConfig();
-        MockEnvironment environment = new MockEnvironment()
-            .withProperty("spring.ai.google.genai.api-key", "test-key");
-
-        assertThat(config.googleGenAiClient(environment))
-            .isNotSameAs(config.interactiveGenAiClient(environment));
+        env.setProperty("OPENAI_API_KEY", "test-key");
+        assertThat(config.openAiInteractiveChatClient(env, ObservationRegistry.NOOP))
+            .isNotSameAs(config.openAiBatchChatClient(env, ObservationRegistry.NOOP));
     }
 
     /**
@@ -117,15 +77,5 @@ class LlmClientConfigTest {
         } finally {
             stub.stop(0);
         }
-    }
-
-    /** 지표 수집기가 없는 환경을 흉내 낸다 — 설정이 그 경우를 견디는지도 함께 본다. */
-    private static ObjectProvider<ObservationRegistry> noopObservationRegistry() {
-        return new ObjectProvider<>() {
-            @Override
-            public ObservationRegistry getObject() throws BeansException {
-                return ObservationRegistry.NOOP;
-            }
-        };
     }
 }

@@ -16,7 +16,7 @@ import org.springframework.data.elasticsearch.annotations.MultiField;
 import org.springframework.data.elasticsearch.annotations.Setting;
 
 /**
- * Elasticsearch 메인 상품 검색 인덱스(`product`)에 매핑되는 상품 도메인 엔티티입니다.
+ * Elasticsearch 상품 검색 문서입니다. 상품명 OpenAI 벡터를 product 인덱스에서 읽고 씁니다.
  *
  * [인덱스 매핑 및 검색 필드 구성]
  * - productId: 상품 고유 식별자 (문서 ID)
@@ -26,7 +26,7 @@ import org.springframework.data.elasticsearch.annotations.Setting;
  * - status: 현재 판매 상태 (ON_SALE, DISCOUNTED 상태만 검색 및 추천에 노출)
  * - updatedAt: 최신순 정렬(2순위)에 쓰는 이벤트 발행 시각 — 상품이 바뀐 시각이 아니다
  * - description: 판매자가 제공한 설명. 모델이 재료를 해석할 때만 읽는다.
- * - vector: Google Gemini 임베딩 모델로 생성된 768차원 dense_vector (`script_score` 코사인 유사도 검색용)
+ * - vector: 활성 프로필의 임베딩 모델로 생성된 768차원 dense_vector (`script_score` 코사인 유사도 검색용)
  */
 @Getter
 @Document(indexName = "product")
@@ -124,7 +124,7 @@ public class ProductDocument {
     @Field(type = FieldType.Integer)
     private Integer sourceRow;
 
-    /** Google Gemini 임베딩 모델로 생성된 768차원 상품 임베딩 벡터. 유사 상품·개인화 추천의 코사인 유사도 계산에 쓴다. */
+    /** 활성 프로필의 모델이 생성한 768차원 상품 벡터. 유사 상품·개인화 추천의 코사인 유사도 계산에 쓴다. */
     @Field(type = FieldType.Dense_Vector, dims = 768)
     private float[] vector;
 

@@ -4,11 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.embedding.EmbeddingModel;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 /**
- * 상품명을 기반으로 Google GenAI 텍스트 임베딩 모델(gemini-embedding-001)을 호출하여
+ * 상품명을 기반으로 OpenAI 임베딩 모델을 호출하여
  * 768차원 dense_vector를 생성하는 임베딩 애플리케이션 서비스입니다.
  *
  * 실패는 예외로 올리지 않고 {@code null} 벡터로 표현합니다. 임베딩은 색인 경로에서만 부르고 그 경로는
@@ -17,24 +16,16 @@ import org.springframework.stereotype.Service;
  *
  * [주요 동작]
  * 1. 상품 색인 시점(`ProductIndexService.indexProducts`)에 호출되어 상품명 텍스트를 고차원 벡터 공간으로 투영합니다.
- * 2. `application.yml`의 `spring.ai.google.genai.embedding.text.options.dimensions: 768` 설정에 따라
- *    Elasticsearch 매핑(`dims=768`) 규격과 정확히 일치하는 768차원 float 배열을 생성합니다.
- * 3. 상품 여러 개는 {@link #embedProducts(List)}로 한 번에 보낸다. Spring AI의 Gemini 구현은 목록 전체를
- *    `batchEmbedContents` 한 번으로 보내므로 왕복이 N번에서 1번이 된다. 실측(2026-09-06, 무료 티어): 1건씩 보내면
- *    13회 성공 뒤 14번째 호출부터 429가 났고, 10건 묶음은 5번 연속 성공했다 — 배치는 속도보다 한도 문제다.
- *    근거: docs/audits/keyword-search/002-index-throughput-and-search-log.md M-3
+ * 2. OpenAI text-embedding-3-small로 768차원 벡터를 생성합니다.
+ * 3. 상품 여러 개는 {@link #embedProducts(List)}에서 입력 순서대로 일괄 처리합니다.
  */
 @Slf4j
 @Service
 public class ProductEmbeddingService {
 
-    /** Spring AI Google GenAI 텍스트 임베딩 모델 Bean */
     private final EmbeddingModel embeddingModel;
 
-    /**
-     * Google GenAI 텍스트 임베딩 모델을 명시적 한정자(@Qualifier)로 주입받는 생성자.
-     */
-    public ProductEmbeddingService(@Qualifier("googleGenAiTextEmbedding") EmbeddingModel embeddingModel) {
+    public ProductEmbeddingService(EmbeddingModel embeddingModel) {
         this.embeddingModel = embeddingModel;
     }
 
@@ -82,7 +73,7 @@ public class ProductEmbeddingService {
             return List.of();
         }
 
-        // [1단계: 배치 호출 — 목록 전체가 batchEmbedContents 한 번으로 나간다]
+        // [1단계: 배치 호출 — 목록 전체를 모델에 한 번에 보낸다]
         try {
             List<float[]> vectors = embeddingModel.embed(productNames);
             if (vectors.size() == productNames.size()) {

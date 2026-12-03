@@ -36,7 +36,7 @@
 
 | 단계 | 어디서 | 무엇을 | 근거 |
 |------|--------|--------|------|
-| 1. 상품 벡터 생성 | `ProductIndexService.indexProducts` → `ProductEmbeddingService.embedProducts` | 상품 묶음당 `batchEmbedContents` 1회. 묶음 크기는 호출 경로가 정한다 — Kafka 이벤트는 poll당 최대 5건, 재색인 API는 한 페이지(최대 100건). 묶음 호출이 실패하면 상품별로 폴백하고, 그래도 실패하면 벡터 `null`로 색인 계속 | [`ProductIndexService.java`](../../../src/main/java/com/barofarm/ai/search/application/ProductIndexService.java), [`ProductEmbeddingService.java`](../../../src/main/java/com/barofarm/ai/embedding/application/ProductEmbeddingService.java) |
+| 1. 상품 벡터 생성 | `ProductIndexService.indexProducts` → `ProductEmbeddingService.embedProducts` | 상품 묶음당 임베딩 요청 1회. 묶음 크기는 호출 경로가 정한다 — Kafka 이벤트는 poll당 최대 5건, 재색인 API는 한 페이지(최대 100건). 묶음 호출이 실패하면 상품별로 폴백하고, 그래도 실패하면 벡터 `null`로 색인 계속 | [`ProductIndexService.java`](../../../src/main/java/com/barofarm/ai/search/application/ProductIndexService.java), [`ProductEmbeddingService.java`](../../../src/main/java/com/barofarm/ai/embedding/application/ProductEmbeddingService.java) |
 | 2. 기준 벡터 확보 | `SimilarProductRecommendService` / `PersonalizedRecommendService` | 유사 상품은 기준 상품 문서의 벡터, 개인화는 프로필 벡터. 두 경로는 같은 벡터 검색 서비스를 사용한다 | 각 서비스 |
 | 3. 벡터 검색 | `VectorProductSearchService.findSimilarProductDocumentsByVector` | `script_score` + `cosineSimilarity(params.query_vector,'vector') + 1.0`, 상태·`exists(vector)` 필터, `mustNot ids`(자기 자신 또는 경험 상품). **응답에서 벡터는 제외한다**(`_source` 필터). 2026-09-09에 고르기가 카테고리 상한으로 바뀌면서 앱이 후보 벡터를 볼 이유가 없어졌다 | [`VectorProductSearchService.java`](../../../src/main/java/com/barofarm/ai/search/application/VectorProductSearchService.java) |
 | 4. 개인화 후보 선택 | `VectorRecommendPipeline.selectWithCategorySpread` | 유사도 순으로 훑으며 카테고리당 2개까지 담고, 모자라면 남은 후보로 채운다. 후보는 이미 ES가 유사도 순으로 정렬해 주므로 다시 정렬하지 않는다 | [`VectorRecommendPipeline.java`](../../../src/main/java/com/barofarm/ai/recommend/application/VectorRecommendPipeline.java) |
@@ -72,7 +72,7 @@
 | 사용자 벡터 | 저장하지 않는다. 개인화 추천 요청 시 행동 로그로 계산해 만든 768차원 `float[]`을 그대로 쓴다(2026-09-08) | `TasteProfile`, `UserProfileEmbeddingService.computeProfile` |
 | 매핑 옵션 | `index`·`similarity`를 명시하지 않는다. 로컬 ES 8.12·운영 ES 9.1.2 모두 기본값이 `index=true`라 HNSW 그래프가 만들어질 가능성이 높으나, `script_score`는 그 그래프를 쓰지 않는다 | `@Field(type = Dense_Vector, dims = 768)` |
 | 인덱스 생성 | 운영은 `es-init-indices` Job이 nori 애널라이저 설정만 만들고 매핑은 Spring Data가 문서 어노테이션으로 만든다. 로컬 docker-compose ES(8.12.0)에는 nori 플러그인이 없다 | `k8s/infra/elasticsearch/templates/es-init-indices-job.yaml`, `docker-compose.data.yml:108` |
-| 임베딩 모델 | Gemini `gemini-embedding-001`, 출력 차원 768 고정(공식 권장값 768·1536·3072 중 하나) | [`decisions/003`](../../decisions/003-gemini-migration.md) · 차원 근거는 [`audits/vector-similarity/003`](../../audits/vector-similarity/003-embedding-dims-and-candidate-multiplier.md) A-1 |
+| 임베딩 모델 | 모든 환경에서 OpenAI `text-embedding-3-small`의 출력 차원을 768로 지정한다. | [OpenAI 연동](../cross-cutting/openai-dev-integration.md) |
 
 ## 비즈니스 규칙
 

@@ -2,7 +2,7 @@
 
 > 상태: 확정 (2026-09-04)
 
-baro-ai가 쓰는 LLM 제공자와, 그 전제가 되는 Spring AI 버전을 정한 결정이다.
+당시 Gemini를 선택한 결정 기록이다. 현재 상품 임베딩과 레시피 호출은 OpenAI를 사용하고, 리뷰 요약은 Gemini를 사용한다. [현재 모델과 인덱스](../specs/cross-cutting/openai-dev-integration.md)
 
 ## 맥락
 

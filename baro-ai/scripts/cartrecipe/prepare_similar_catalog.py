@@ -69,8 +69,8 @@ def main():
     if cfg.source.resolve() == cfg.output.resolve():
         raise ValueError("The source and output paths must differ")
     digest = hashlib.sha256(cfg.source.read_bytes()).hexdigest()
-    index = "product-wholesale-v2-" + digest[:24]
-    if set(existing_es("/_alias/product")) != {index}:
+    index = "product"
+    if set(existing_es("/product")) != {index}:
         raise ValueError("The source does not match the current product catalog")
     chosen, counts = representatives(cfg.source, indexed_products(index, digest))
     row_numbers = [row["원본행"] for row in chosen.values()]

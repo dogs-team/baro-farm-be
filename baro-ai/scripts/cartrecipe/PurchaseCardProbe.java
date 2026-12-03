@@ -31,8 +31,8 @@ public class PurchaseCardProbe {
     private static class RecordingGateway extends LlmGateway {
         private RecipeGrounding.PurchaseSelection modelOutput;
 
-        RecordingGateway(ChatClient client, MeterRegistry registry) {
-            super(client, client, registry);
+        RecordingGateway(ChatClient client, MeterRegistry registry, StandardEnvironment environment) {
+            super(client, client, registry, environment);
         }
 
         @Override
@@ -74,7 +74,7 @@ public class PurchaseCardProbe {
             var chat = config.interactiveChatClient(client, ToolCallingManager.builder().build(),
                 new DefaultListableBeanFactory().getBeanProvider(ObservationRegistry.class), environment);
             var meter = new SimpleMeterRegistry();
-            var gateway = new RecordingGateway(chat, meter);
+            var gateway = new RecordingGateway(chat, meter, environment);
             if ("series".equals(args[1])) {
                 for (var request : json.readValue(input, new TypeReference<List<Scenario>>() { })) {
                     observe(json, gateway, environment, request);

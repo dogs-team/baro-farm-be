@@ -1,7 +1,7 @@
 """Backfill the source catalog's real 768-dimensional vectors, resuming from local MySQL.
 
 python3 embed_catalog.py PATH_TO_WHOLESALE_CSV --mysql-env PATH_TO_LOCAL_MYSQL_ENV
-Only original public product names are sent to the configured Gemini embedding model.
+Only original public product names are sent to the configured OpenAI embedding model.
 Quotas stop the pass. Repeat the command to resume with persisted vectors.
 """
 import argparse
@@ -10,8 +10,6 @@ import hashlib
 import json
 import math
 import os
-import re
-import time
 from pathlib import Path
 import subprocess
 import urllib.error
@@ -22,7 +20,7 @@ from import_source import CATALOG, MYSQL, local_es, rows_for, sql_text
 from prepare_catalog import mysql
 
 # application.yml의 상품 임베딩 모델과 기존 벡터 공간을 맞춘다.
-MODEL = "gemini-embedding-001"
+MODEL = "text-embedding-3-small"
 # product 인덱스와 상세·개인화 검색이 함께 사용하는 출력 차원이다.
 DIMS = 768
 
@@ -44,13 +42,15 @@ def cached(names):
 
 
 def embed(names, key):
-    uri = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:batchEmbedContents"
-    data = {"requests": [{"model": "models/" + MODEL, "content": {"parts": [{"text": name}]},
-                           "outputDimensionality": DIMS} for name in names]}
+    uri = "https://api.openai.com/v1/embeddings"
+    data = {"model": MODEL, "input": names, "dimensions": DIMS, "encoding_format": "float"}
     request = urllib.request.Request(uri, json.dumps(data, ensure_ascii=False).encode(),
-                                     headers={"Content-Type": "application/json", "x-goog-api-key": key})
+                                     headers={"Content-Type": "application/json", "Authorization": "Bearer " + key})
     with urllib.request.urlopen(request, timeout=50) as response:
-        values = [entry["values"] for entry in json.load(response)["embeddings"]]
+        items = sorted(json.load(response)["data"], key=lambda item: item["index"])
+        if [item["index"] for item in items] != list(range(len(names))):
+            raise ValueError("Unexpected embedding response indices")
+        values = [item["embedding"] for item in items]
     if len(values) != len(names) or any(len(v) != DIMS or not all(math.isfinite(x) for x in v) for v in values):
         raise ValueError("Unexpected embedding response shape")
     rows = [f"('{MODEL}',{DIMS},UNHEX('{sha(name)}'),{sql_text(name)},{sql_text(json.dumps(v))})"
@@ -108,12 +108,12 @@ def main():
     args.add_argument("--mysql-env", type=Path, required=True)
     cfg = args.parse_args()
     digest = hashlib.sha256(cfg.source.read_bytes()).hexdigest()
-    index = next(iter(local_es("GET", "/_alias/product")))
-    if not index.startswith("product-wholesale-") or digest[:16] not in index:
-        raise ValueError("Product alias does not match the expected source snapshot")
+    index = "product"
+    if set(local_es("GET", "/product")) != {index}:
+        raise ValueError("Migrate the product alias before embedding")
     secret = dict(line.split("=", 1) for line in cfg.mysql_env.read_text().splitlines() if "=" in line)
     env = dict(os.environ, MYSQL_PWD=secret["MYSQL_PASSWORD"])
-    key = os.environ["BARO_AI_GEMINI_KEY"]
+    key = os.environ["OPENAI_API_KEY"]
     cache_sql("CREATE TABLE IF NOT EXISTS catalog_name_embeddings (model_name VARCHAR(64) NOT NULL, "
               "dims INT NOT NULL,name_sha BINARY(32) NOT NULL,product_name TEXT NOT NULL,embedding JSON NOT NULL,"
               "PRIMARY KEY(model_name,dims,name_sha)) ENGINE=InnoDB;")
@@ -132,24 +132,11 @@ def main():
         # [2단계: 이름별 임베딩을 재사용] 같은 이름으로 등록된 여러 상품은 모델을 한 번만 부른다.
         vectors = cached(batch)
         missing = [n for n in batch if n not in vectors]
-        while missing:
+        if missing:
             try:
                 vectors.update(embed(missing, key))
-                break
             except urllib.error.HTTPError as exc:
-                err = json.load(exc).get("error", {})
-                details = err.get("details", [])
-                quotas = [v.get("quotaId", v.get("quotaMetric", "unspecified")) for d in details
-                          for v in d.get("violations", [])]
-                retry_after = next((d["retryDelay"] for d in details if "retryDelay" in d), "")
-                if exc.code == 429 and quotas and all("PerMinute" in q for q in quotas):
-                    # 제공자가 명시한 분당 한도만 기다린다. 일일 할당량·권한 오류는 수동 재개 대상이다.
-                    seconds = float(retry_after[:-1]) if re.fullmatch(r"\d+(?:\.\d+)?s", retry_after) else 60
-                    print(f"Minute quota; vendor retry after {seconds:g}s", flush=True)
-                    time.sleep(max(seconds + 1, 2))
-                    continue
-                print(f"Gemini HTTP {exc.code}: {err.get('status')}; quota={quotas}, retry={retry_after}, "
-                      f"completed documents {processed}/{total}", flush=True)
+                print(f"OpenAI HTTP {exc.code}; completed documents {processed}/{total}", flush=True)
                 raise SystemExit(2) from None
         docs = [(pid, n) for n in batch for pid in groups[n]]
         # [3단계: 해당 원본의 개별 문서에 반영] 이미 받은 벡터는 실패 뒤에도 로컬 DB에서 재사용한다.
