@@ -9,6 +9,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -30,8 +31,6 @@ import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.Intent;
 import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.Interpretation;
 import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.Item;
 import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.ItemState;
-import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.PurchaseCheck;
-import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.PurchaseFit;
 import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.PurchaseMatch;
 import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.Status;
 import com.barofarm.ai.recommend.presentation.RecommendationController;
@@ -105,7 +104,7 @@ class RecipeRecommendServiceTest {
     }
 
     @Test
-    void firstRecommendationUsesRawCartAndSourceEvenWithoutPriorIngredientIndex() {
+    void firstRecommendationUsesRawCartAndSourceEvenWithoutPriorIngredientIndex() throws Exception {
         fillCart();
         var intent = interpretation(Intent.RECOMMEND, List.of(), List.of(potato), List.of());
         when(sources.search(List.of("감자"), List.of(), List.of())).thenReturn(List.of(SOURCE));
@@ -121,6 +120,19 @@ class RecipeRecommendServiceTest {
         assertThat(result.ingredientMatches()).hasSize(2);
         assertThat(result.missingRecommendations()).isEmpty();
         verify(products).searchPurchaseCandidates(List.of("새우젓"), 2);
+
+        var sku = food(UUID.randomUUID(), "저염 새우젓", "젓갈");
+        when(products.searchPurchaseCandidates(List.of("새우젓"), 2)).thenReturn(List.of(List.of(sku)));
+        when(grounding.confirmPurchases(anyList(), eq(List.of()), eq(SOURCE.steps()))).thenReturn(Map.of("m1",
+            List.of(new PurchaseMatch(sku.getProductId().toString(), EvidenceField.NAME, "새우젓"))));
+        var controller = new RecommendationController(mock(PersonalizedRecommendService.class),
+            service, mock(SimilarProductRecommendService.class));
+        var mvc = MockMvcBuilders.standaloneSetup(controller).addPlaceholderValue("api.v1", "/api/v1").build();
+        String card = "$.data.missingRecommendations[0]";
+        mvc.perform(get("/api/v1/recommendations/recipes/{id}", USER).header("X-User-Id", USER))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath(card + ".products[0].productId").value(sku.getProductId().toString()))
+            .andExpect(jsonPath(card + ".conditionalProducts").doesNotHaveJsonPath());
     }
 
     @Test
@@ -133,14 +145,13 @@ class RecipeRecommendServiceTest {
         var secondSku = food(UUID.randomUUID(), "저염 새우젓", "젓갈");
         when(grounding.confirmPurchases(anyList(), eq(List.of("이 요리에는 뭐가 들어가?")), eq(SOURCE.steps())))
             .thenReturn(Map.of("m1", List.of(
-                new PurchaseMatch(secondSku.getProductId().toString(), EvidenceField.NAME, "새우젓", PurchaseFit.DIRECT, PurchaseCheck.NONE),
-                new PurchaseMatch(sku.getProductId().toString(), EvidenceField.NAME, "새우젓", PurchaseFit.DIRECT, PurchaseCheck.NONE))));
+                new PurchaseMatch(secondSku.getProductId().toString(), EvidenceField.NAME, "새우젓"),
+                new PurchaseMatch(sku.getProductId().toString(), EvidenceField.NAME, "새우젓"))));
         when(products.searchPurchaseCandidates(List.of("새우젓"), 2)).thenReturn(List.of(List.of(sku, secondSku)))
             .thenThrow(new IllegalStateException("product ES down"));
         var first = service.recommend(USER, List.of("이 요리에는 뭐가 들어가?"), SOURCE.recipeId());
         assertThat(first.missingRecommendations().get(0).products())
             .containsExactly(ProductSummaryResponse.from(sku), ProductSummaryResponse.from(secondSku));
-        assertThat(first.missingRecommendations().get(0).conditionalProducts()).isEmpty();
         var retry = service.recommend(USER, List.of("이 요리에는 뭐가 들어가?"), SOURCE.recipeId());
         assertThat(retry.source().recipeId()).isEqualTo(SOURCE.recipeId());
         assertThat(retry.missingRecommendations()).isEmpty();
@@ -263,7 +274,7 @@ class RecipeRecommendServiceTest {
     }
 
     @Test
-    void chatKeepsProductsEmptyAndReturnsPreparationNoteBesideConditionalProduct() throws Exception {
+    void chatShowsSelectedGarlicInOneProductList() throws Exception {
         fillCart();
         var messages = List.of("마늘을 넣고 싶어");
         var intent = interpretation(Intent.RECOMMEND, messages, List.of(potato), List.of());
@@ -275,11 +286,9 @@ class RecipeRecommendServiceTest {
                 new Ingredient("감자 1개", POTATO.toString(), IngredientState.IN_CART, ""),
                 new Ingredient("다진 마늘 1큰술", "", IngredientState.NOT_FOUND_IN_CART, "다진 마늘")))));
         var sku = food(UUID.randomUUID(), "깐마늘", "양파·마늘·파·생강");
-        String note = "상품 상세에서 손질 상태를 확인해 주세요.";
         when(products.searchPurchaseCandidates(List.of("다진 마늘"), 2)).thenReturn(List.of(List.of(sku)));
         when(grounding.confirmPurchases(anyList(), eq(messages), eq(source.steps()))).thenReturn(Map.of("m1", List.of(
-            new PurchaseMatch(sku.getProductId().toString(), EvidenceField.NAME, "깐마늘", PurchaseFit.CONDITIONAL,
-                PurchaseCheck.PREPARATION))));
+            new PurchaseMatch(sku.getProductId().toString(), EvidenceField.NAME, "깐마늘"))));
 
         var controller = new RecommendationController(mock(PersonalizedRecommendService.class),
             service, mock(SimilarProductRecommendService.class));
@@ -289,9 +298,8 @@ class RecipeRecommendServiceTest {
                 .contentType("application/json").content("{\"messages\":[\"마늘을 넣고 싶어\"]}"))
             .andExpect(status().isOk())
             .andExpect(jsonPath(card + ".ingredientName").value("다진 마늘 1큰술"))
-            .andExpect(jsonPath(card + ".products").isEmpty())
-            .andExpect(jsonPath(card + ".conditionalProducts[0].product.productId").value(sku.getProductId().toString()))
-            .andExpect(jsonPath(card + ".conditionalProducts[0].note").value(note));
+            .andExpect(jsonPath(card + ".products[0].productId").value(sku.getProductId().toString()))
+            .andExpect(jsonPath(card + ".conditionalProducts").doesNotHaveJsonPath());
     }
 
     private void fillCart() {

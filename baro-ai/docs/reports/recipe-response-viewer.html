@@ -11,7 +11,7 @@
 <details><summary>확인 화면 다시 켜기</summary><p>로컬 Docker의 쇼핑·AI·DB·검색 서버를 실행한 상태에서, 저장소 루트에서 아래 명령을 실행하고 이 화면을 엽니다.</p><pre>python3 baro-ai/scripts/cartrecipe/response_viewer.py</pre></details></section>
 <section class="live" aria-labelledby="example-title"><h2 id="example-title">다진 마늘이 부족할 때</h2><p>아래는 구매 카드의 표시 예시입니다. 판매 상품과 대화 조건을 바꾸어 결과를 비교할 수 있습니다.</p>
 <label for="sample">검색 결과와 요청</label>
-<select id="sample"><option value="direct">다진마늘과 깐마늘이 모두 있음</option><option value="conditional">깐마늘만 있음 · 직접 다져도 됨</option><option value="excluded">깐마늘만 있음 · “다진 상품만 보여줘”</option></select>
+<select id="sample"><option value="both">다진마늘과 깐마늘이 모두 있음</option><option value="whole">깐마늘만 있음 · 직접 다져도 됨</option><option value="excluded">깐마늘만 있음 · “다진 상품만 보여줘”</option></select>
 <div id="sampleCards" aria-live="polite"></div></section>
 <section id="archive"><h2>저장된 실제 응답</h2><p>2026년 11월 30일 상품 통합 전에 받은 응답입니다. 첫 두 건은 18097에서 이어진 대화이고, 나머지는 18096의 평가 기록입니다. 응답 JSON에는 당시 상품 ID가 들어 있습니다. 파일만 열어도 읽을 수 있습니다.</p>
 <nav><a href="#case-0">첫 추천</a><a href="#case-1">양파 없이 다른 요리</a><a href="#case-2">구매 카드</a><a href="#case-3">맞는 원문 없음</a><a href="#case-4">생성 실패</a></nav><article id="case-0"><div class="meta">이전 빌드 · 18097　/　4.87초</div>
@@ -382,11 +382,10 @@ function drawPurchases(target,ingredients,groups){
     title.textContent="부족한 재료 · "+ingredient.sourceText;
     block.append(title);
     const group=groups.find(item=>item.ingredientName===ingredient.sourceText);
-    const direct=group?.products||[], alternatives=group?.conditionalProducts||[];
-    const rows=direct.length?direct.map(product=>({product})):alternatives;
-    if(rows.length){
+    const products=group?.products||[];
+    if(products.length){
       const list=document.createElement("ul");
-      for(const {product,note} of rows){
+      for(const product of products){
         const row=document.createElement("li");
         if(product.productId){
           const link=document.createElement("a");
@@ -396,7 +395,6 @@ function drawPurchases(target,ingredients,groups){
         }else{
           row.append(product.productName);
         }
-        if(note)row.append(" · "+note);
         list.append(row);
       }
       block.append(list);
@@ -406,11 +404,10 @@ function drawPurchases(target,ingredients,groups){
 }
 function showExample(){
   const name="다진 마늘 1큰술";
-  const group={ingredientName:name,products:[],conditionalProducts:[]};
-  if(el("sample").value==="direct")group.products.push({productName:"다진마늘"});
-  if(el("sample").value==="conditional")group.conditionalProducts.push({
-    product:{productName:"깐마늘"},note:"상품 상세에서 손질 상태를 확인해 주세요."
-  });
+  const group={ingredientName:name,products:[]};
+  const sample=el("sample").value;
+  if(sample==="both")group.products.push({productName:"다진마늘"});
+  if(sample==="both" || sample==="whole")group.products.push({productName:"깐마늘"});
   drawPurchases(el("sampleCards"),[{sourceText:name,state:"NOT_FOUND_IN_CART"}],[group]);
 }
 el("sample").onchange=showExample;

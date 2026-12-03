@@ -21,8 +21,7 @@ import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.Intent;
 import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.Interpretation;
 import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.Item;
 import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.ItemState;
-import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.PurchaseCheck;
-import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.PurchaseFit;
+import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.PurchaseDecision;
 import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.PurchaseGroup;
 import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.PurchaseMatch;
 import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.PurchaseResult;
@@ -300,17 +299,17 @@ class RecipeCandidateGeneratorTest {
         var groups = List.of(
             new PurchaseGroup("m1", "새우젓", List.of(salt, kimchi)),
             new PurchaseGroup("m2", "순두부", List.of(tofu)));
-        var valid = new PurchaseMatch("s1", EvidenceField.NAME, "저염 새우젓", PurchaseFit.DIRECT, PurchaseCheck.NONE);
-        var anotherProductQuote = new PurchaseMatch("s2", EvidenceField.NAME, "저염 새우젓", PurchaseFit.DIRECT, PurchaseCheck.NONE);
-        var anotherIngredientCandidate = new PurchaseMatch("s1", EvidenceField.NAME, "저염 새우젓", PurchaseFit.DIRECT, PurchaseCheck.NONE);
-        var unknownId = new PurchaseMatch("t2", EvidenceField.NAME, "순두부", PurchaseFit.DIRECT, PurchaseCheck.NONE);
+        var valid = new PurchaseDecision("s1", true, EvidenceField.NAME, "저염 새우젓");
+        var anotherProductQuote = new PurchaseDecision("s2", true, EvidenceField.NAME, "저염 새우젓");
+        var anotherIngredientCandidate = new PurchaseDecision("s1", true, EvidenceField.NAME, "저염 새우젓");
+        var unknownId = new PurchaseDecision("t2", true, EvidenceField.NAME, "순두부");
         reply(PurchaseSelection.class, new PurchaseSelection(List.of(
             new PurchaseResult("m1", List.of(valid, anotherProductQuote)),
             new PurchaseResult("m2", List.of(anotherIngredientCandidate, unknownId)))));
 
         var matches = grounding.confirmPurchases(groups, List.of(), List.of());
 
-        assertThat(matches.getOrDefault("m1", List.of())).containsExactly(valid);
+        assertThat(matches.getOrDefault("m1", List.of())).extracting(PurchaseMatch::productId).containsExactly("s1");
         assertThat(matches.getOrDefault("m2", List.of())).isEmpty();
     }
 
@@ -319,7 +318,7 @@ class RecipeCandidateGeneratorTest {
     void repeatedIngredientIdCannotAuthorizePurchaseCards() {
         var salt = new CartProduct("s1", "저염 새우젓 500g", "젓갈");
         var group = new PurchaseGroup("m1", "새우젓", List.of(salt));
-        var match = new PurchaseMatch("s1", EvidenceField.NAME, "저염 새우젓", PurchaseFit.DIRECT, PurchaseCheck.NONE);
+        var match = new PurchaseDecision("s1", true, EvidenceField.NAME, "저염 새우젓");
         var result = new PurchaseResult("m1", List.of(match));
         reply(PurchaseSelection.class, new PurchaseSelection(List.of(result, result)));
 
@@ -338,27 +337,74 @@ class RecipeCandidateGeneratorTest {
     }
 
     @Test
-    void directMatchWinsWithinItsIngredientAndConditionalRequiresANote() {
+    void keepsAllSelectedFormsOfTheSameIngredient() {
         var mince = new CartProduct("g", "다진마늘", "마늘");
         var garlic = new CartProduct("w", "깐마늘", "마늘");
-        var egg = new CartProduct("e", "메추리알", "알류");
-        var groups = List.of(new PurchaseGroup("m1", "다진마늘", List.of(mince, garlic)),
-            new PurchaseGroup("m2", "깐메추리알", List.of(egg)),
-            new PurchaseGroup("m3", "깐메추리알", List.of(egg)));
-        var direct = new PurchaseMatch("g", EvidenceField.NAME, "다진마늘", PurchaseFit.DIRECT, PurchaseCheck.NONE);
-        var prep = new PurchaseMatch("w", EvidenceField.NAME, "깐마늘", PurchaseFit.CONDITIONAL,
-            PurchaseCheck.PREPARATION);
-        var check = new PurchaseMatch("e", EvidenceField.NAME, "메추리알", PurchaseFit.CONDITIONAL,
-            PurchaseCheck.PREPARATION);
-        var noNote = new PurchaseMatch("e", EvidenceField.NAME, "메추리알", PurchaseFit.CONDITIONAL, PurchaseCheck.NONE);
-        reply(PurchaseSelection.class, new PurchaseSelection(List.of(
-            new PurchaseResult("m1", List.of(prep, direct)), new PurchaseResult("m2", List.of(check)),
-            new PurchaseResult("m3", List.of(noNote)))));
-        var matches = grounding.confirmPurchases(groups, List.of(), List.of());
-        assertThat(matches.get("m1")).containsExactly(direct);
-        assertThat(matches.get("m2")).containsExactly(check);
-        assertThat(check.note()).isEqualTo("상품 상세에서 손질 상태를 확인해 주세요.");
-        assertThat(matches.get("m3")).isEmpty();
+        var groups = List.of(new PurchaseGroup("m1", "다진마늘", List.of(mince, garlic)));
+        var minced = new PurchaseDecision("g", true, EvidenceField.NAME, "다진마늘");
+        var whole = new PurchaseDecision("w", true, EvidenceField.NAME, "깐마늘");
+        reply(PurchaseSelection.class, new PurchaseSelection(List.of(new PurchaseResult("m1", List.of(whole, minced)))));
+
+        assertThat(grounding.confirmPurchases(groups, List.of(), List.of()).get("m1"))
+            .extracting(PurchaseMatch::productId).containsExactly("w", "g");
+    }
+
+    @Test
+    void incompleteDecisionsSuppressOnlyTheirIngredient() throws Exception {
+        var groups = List.of(
+            new PurchaseGroup("garlic", "마늘", List.of(
+                new CartProduct("g1", "통마늘", "채소"), new CartProduct("g2", "다진 마늘", "채소"))),
+            new PurchaseGroup("tofu", "두부", List.of(new CartProduct("t1", "부침 두부", "두부"))));
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        String whole = """
+            {"productId":"g1","selected":true,"evidenceField":"NAME","evidence":"통마늘"}
+            """;
+        String minced = """
+            {"productId":"g2","selected":true,"evidenceField":"NAME","evidence":"다진 마늘"}
+            """;
+        String tofu = """
+            {"productId":"t1","selected":true,"evidenceField":"NAME","evidence":"부침 두부"}
+            """;
+        for (var invalid : List.of(List.of(whole), List.of(whole, whole), List.of(whole, tofu),
+                List.of(whole, minced.replace("true", "null")))) {
+            String json = """
+                {"results":[{"ingredientId":"garlic","decisions":[%s]},{"ingredientId":"tofu","decisions":[%s]}]}
+                """.formatted(String.join(",", invalid), tofu);
+            reply(PurchaseSelection.class, mapper.readValue(json, PurchaseSelection.class));
+            var result = grounding.confirmPurchases(groups, List.of(), List.of("마늘과 두부를 볶는다."));
+
+            assertThat(result).doesNotContainKey("garlic");
+            assertThat(result.get("tofu")).extracting(PurchaseMatch::productId).containsExactly("t1");
+        }
+    }
+
+    @Test
+    void absentOrRepeatedIngredientDoesNotSuppressOtherGroups() {
+        var garlic = new PurchaseGroup("garlic", "마늘", List.of(new CartProduct("g1", "통마늘", "채소")));
+        var tofu = new PurchaseGroup("tofu", "두부", List.of(new CartProduct("t1", "부침 두부", "두부")));
+        var valid = new PurchaseResult("tofu", List.of(new PurchaseDecision("t1", true, EvidenceField.NAME, "두부")));
+        var other = new PurchaseResult("garlic", List.of(new PurchaseDecision("g1", true, EvidenceField.NAME, "마늘")));
+        for (var results : List.of(List.of(valid), List.of(other, valid, other))) {
+            reply(PurchaseSelection.class, new PurchaseSelection(results));
+            var cards = grounding.confirmPurchases(List.of(garlic, tofu), List.of(), List.of());
+            assertThat(cards).containsOnlyKeys("tofu");
+            assertThat(cards.get("tofu")).extracting(PurchaseMatch::productId).containsExactly("t1");
+        }
+    }
+
+    @Test
+    void allExplicitlySkippedCandidatesLeaveACompletedIngredient() throws Exception {
+        var group = new PurchaseGroup("garlic", "마늘", List.of(new CartProduct("s1", "마늘맛 소스", "소스")));
+        String json = """
+            {"results":[{"ingredientId":"garlic","decisions":[
+              {"productId":"s1","selected":false,"evidenceField":"NONE","evidence":""}]}]}
+            """;
+        reply(PurchaseSelection.class, new com.fasterxml.jackson.databind.ObjectMapper()
+            .readValue(json, PurchaseSelection.class));
+        var result = grounding.confirmPurchases(List.of(group), List.of(), List.of("마늘을 다져 넣는다."));
+
+        assertThat(result).containsKey("garlic");
+        assertThat(result.get("garlic")).isEmpty();
     }
 
     private static RecipeSource candidateWithTitle(String title) {

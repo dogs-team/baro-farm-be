@@ -1,7 +1,6 @@
 package com.barofarm.ai.recommend.application;
 
 import com.barofarm.ai.recommend.application.dto.IngredientRecommendResponse;
-import com.barofarm.ai.recommend.application.dto.IngredientRecommendResponse.ConditionalProduct;
 import com.barofarm.ai.recommend.application.dto.RecipeRecommendReason;
 import com.barofarm.ai.recommend.application.dto.RecipeRecommendResponse;
 import com.barofarm.ai.recommend.application.dto.RecipeRecommendResponse.EvidenceStep;
@@ -17,7 +16,6 @@ import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.Ingredient;
 import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.IngredientState;
 import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.Intent;
 import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.ItemState;
-import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.PurchaseFit;
 import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.PurchaseGroup;
 import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.PurchaseMatch;
 import com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.Status;
@@ -30,7 +28,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
-import java.util.function.Function;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -187,25 +184,13 @@ public class RecipeRecommendService {
             var matches = grounding.confirmPurchases(groups, messages, steps);
             var cards = new ArrayList<IngredientRecommendResponse>();
             for (int i = 0; i < hits.size(); i++) {
-                var byProductId = matches.getOrDefault("m" + (i + 1), List.of()).stream()
-                    .collect(Collectors.toMap(PurchaseMatch::productId, Function.identity()));
-                var direct = new ArrayList<ProductSummaryResponse>();
-                var conditional = new ArrayList<ConditionalProduct>();
-                for (var doc : hits.get(i)) {
-                    var match = byProductId.get(doc.getProductId().toString());
-                    if (match == null || !doc.isPurchasableFood()) {
-                        continue;
-                    }
-                    var product = ProductSummaryResponse.from(doc);
-                    if (match.fit() == PurchaseFit.DIRECT) {
-                        direct.add(product);
-                    } else {
-                        conditional.add(new ConditionalProduct(product, match.note()));
-                    }
-                }
-                if (!direct.isEmpty() || !conditional.isEmpty()) {
-                    cards.add(new IngredientRecommendResponse(missing.get(i).sourceText(), direct,
-                        direct.isEmpty() ? conditional : List.of()));
+                var selectedIds = matches.getOrDefault("m" + (i + 1), List.of()).stream()
+                    .map(PurchaseMatch::productId).collect(Collectors.toSet());
+                var selected = hits.get(i).stream().filter(ProductDocument::isPurchasableFood)
+                    .filter(doc -> selectedIds.contains(doc.getProductId().toString()))
+                    .map(ProductSummaryResponse::from).toList();
+                if (!selected.isEmpty()) {
+                    cards.add(new IngredientRecommendResponse(missing.get(i).sourceText(), selected));
                 }
             }
             return cards;

@@ -131,7 +131,7 @@
 
 모델은 요청의 모든 재료 ID를 정확히 한 번씩 포함해야 한다. 응답이 이 조건을 어기면 구매 카드 전체를 생략한다. 각 상품 ID는 그 재료로 찾은 후보 안에 있어야 하고 인용은 해당 상품의 판매명에 실제로 있어야 한다. 다른 후보의 인용, 가짜 상품 ID, 중복된 상품 ID는 카드에 쓸 수 없다. 카드 확인에 실패해도 레시피 원문과 부족 재료 표기는 화면에 남는다. [구조화 입력과 응답 예시](cart-product-evidence.md) · [구매 카드 검색](../../../src/main/java/com/barofarm/ai/search/infrastructure/elasticsearch/ProductQueryFactory.java) · [서버 검증](../../../src/main/java/com/barofarm/ai/recommend/infrastructure/llm/RecipeGrounding.java)
 
-바로 쓸 상품은 `DIRECT`와 `NONE`을 반환한다. 같은 재료를 준비하거나 상태를 확인한 뒤 쓸 수 있는 상품은 `CONDITIONAL`과 확인할 항목(`PREPARATION`, `COMPOSITION`, `PRODUCT_DETAILS`)을 반환한다. 명시한 조건을 어기거나 조건 충족 여부를 확인할 수 없으면 고르지 않는다. 서버는 등급에 맞지 않는 확인 항목과 확인할 수 없는 ID·인용을 거르고, 확인 항목을 정해 둔 한국어 문구로 바꾼다. 손질 상태라면 안내는 “상품 상세에서 손질 상태를 확인해 주세요.”다. 재료별로 직접 쓸 수 있는 후보를 우선한다. 같은 등급 안에서는 검색 순서를 유지한다.
+서버는 원재료와 조리법 및 사용자 조건에 맞는 후보의 ID와 판매명 인용을 검증한다. 손질해서 쓸 상품도 함께 반환한다. [구매 카드 선택 기준](unknown-cart-purchase-cards.md)
 
 ## 승인된 API와 응답
 
@@ -144,7 +144,7 @@
 
 첫 GET과 후속 POST는 `X-User-Id`가 없으면 400, 경로의 `userId`와 다르면 403을 반환한다. AI 서비스는 그 헤더를 신뢰한다. 로컬 게이트웨이의 AI 라우트는 JWT 확인 뒤 헤더를 교체한다. 배포 프로필의 같은 라우트에는 경로 재작성만 설정돼 있다. 두 프로필의 게이트웨이 응답 제한은 5초이고, 추천은 상품·원문 조회와 모델을 최대 세 번 순차 호출한다. 실측은 게이트웨이를 우회해 로컬 서비스 API를 호출했다. 외부 인증 경로와 5초 안에 응답할 수 있는지는 게이트웨이를 통과하는 요청으로 따로 검증해야 한다. [컨트롤러](../../../src/main/java/com/barofarm/ai/recommend/presentation/RecommendationController.java) · [로컬 게이트웨이](../../../../baro-gateway/src/main/resources/application-local.yml) · [배포 게이트웨이](../../../../baro-gateway/src/main/resources/application-prod.yml)
 
-기존 응답의 `missingCoreIngredients`는 핵심 재료만 뜻한다. 현재 응답은 원문 재료표와 장바구니를 대조하여 별도 `ingredientMatches`에 원문·보유 상태·검색어를 담고, 핵심 구분이 없는 원문에서 기존 핵심 목록을 임의로 채우지 않는다. `recipeName`·`instructions`·`source`·전체 재료·`evidenceSteps`는 선택한 원문에서 구성하고 설명은 `answer`에 담는다. 구매 카드와 해당 원문 재료를 연결한다. 각 재료의 `products`는 바로 쓸 수 있는 상품 목록이다. 이 목록이 비었을 때만 `conditionalProducts`에 `product`와 사용자가 확인할 `note`를 함께 담는다. 두 목록에 넣을 상품이 모두 없으면 해당 재료의 카드를 생략하고 `ingredientMatches`에 부족 재료를 남긴다. 기존 필드를 유지하고 새 정보를 추가하는 범위, 첫 GET 교체와 후속 POST 추가를 사용자가 2026-11-30 승인했다. [응답 타입](../../../src/main/java/com/barofarm/ai/recommend/application/dto/RecipeRecommendResponse.java)
+기존 응답의 `missingCoreIngredients`는 핵심 재료만 뜻한다. 현재 응답은 원문 재료표와 장바구니를 대조하여 별도 `ingredientMatches`에 원문·보유 상태·검색어를 담고, 핵심 구분이 없는 원문에서 기존 핵심 목록을 임의로 채우지 않는다. `recipeName`·`instructions`·`source`·전체 재료·`evidenceSteps`는 선택한 원문에서 구성하고 설명은 `answer`에 담는다. 구매 카드와 해당 원문 재료를 연결한다. 각 재료의 `products`는 구매할 수 있는 상품 한 목록이다. 선택된 상품이 없으면 카드를 생략하고 원문 재료를 남긴다. 기존 필드를 유지하고 새 정보를 추가하는 범위, 첫 GET 교체와 후속 POST 추가를 사용자가 2026-11-30 승인했다. [응답 타입](../../../src/main/java/com/barofarm/ai/recommend/application/dto/RecipeRecommendResponse.java)
 
 빈 장바구니·유효한 상품 ID 없음은 기존 이유를 따른다. 상품을 전부 해석하지 못하면 `NO_IDENTIFIED_INGREDIENT`, 겹치는 후보가 없으면 `NO_RECIPE_MATCH`, 확인한 후보로 조건을 충족할 수 없으면 `NO_CONDITION_MATCH`를 반환한다. 요리와 카드는 비워 반환한다. 장바구니 해석 전체나 요리 선택의 구조 검증 실패는 `GENERATION_FAILED`, 장바구니나 원문 조회 장애는 `UPSTREAM_ERROR`다. 구매 상품 검색 또는 구매 후보 확인 호출에 실패하면 요리와 재료를 보존하고 카드만 비운다. 선택한 요리·단계·원문에 없는 재료를 조작하면 원문 선택을 거절한다. 장바구니 해석 단계의 상품별 인용과 구매 카드의 인용은 각 단계의 별도 검증을 따른다. 원문 재료 자체는 맞지만 구매 검색어만 잘못 뽑은 경우에는 해당 카드만 생략한다. 실패 뒤에 자유 생성으로 답을 채우거나 자동 재질문을 추가하지 않는다. 호출 수를 셀 때는 관문의 실제 재시도도 따로 기록한다.
 

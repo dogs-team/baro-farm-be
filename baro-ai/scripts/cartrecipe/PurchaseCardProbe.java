@@ -15,7 +15,6 @@ import io.micrometer.core.instrument.MeterRegistry;
 import java.io.StringWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -80,15 +79,10 @@ public class PurchaseCardProbe {
             List<String> recipeSteps = json.readValue(args[2], new TypeReference<List<String>>() { });
             long start = System.nanoTime();
             var selected = new RecipeGrounding(gateway).confirmPurchases(cases, messages, recipeSteps);
-            // note() is the same server-rendered text the purchase response displays.
-            var cards = new LinkedHashMap<String, List<Map<String, Object>>>();
-            selected.forEach((id, matches) -> cards.put(id, matches.stream().map(match -> Map.<String, Object>of(
-                "productId", match.productId(), "fit", match.fit(), "check", match.check(), "note", match.note(),
-                "evidence", match.evidence(), "evidenceField", match.evidenceField())).toList()));
             System.out.println("CARD_OBSERVATION " + json.writeValueAsString(Map.of(
                 "messages", messages, "elapsedMs", (System.nanoTime() - start) / 1_000_000,
                 "model", environment.getRequiredProperty("spring.ai.google.genai.chat.options.model"),
-                "allGroupsObserved", selected.size() == cases.size(), "selected", cards,
+                "allGroupsObserved", selected.size() == cases.size(), "selected", selected,
                 "modelOutput", json.valueToTree(gateway.modelOutput))));
         }
     }

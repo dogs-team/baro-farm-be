@@ -168,9 +168,8 @@ RETRIEVED_LABELS = {
 }
 
 
-# The source pairs above record the original direct-purchase labels. These changes
-# describe acceptable substitutes before suppressing them when a direct option exists.
-CONDITIONAL_CARDS = {
+# These frozen candidates can be prepared into the requested ingredient.
+PREPARABLE_CARDS = {
     "깐메추리알": {"b6031818-7be8-5057-9671-399e07a440a9", "acd83d59-aa9b-53d4-887b-04f36baf8d3f"},
     "다진마늘": {"f495f250-e20f-5df0-9e70-b303a2fb4fd3"},
     "볶은 참깨": {"82f5dd3b-aabd-5143-8850-8c1aa6535348"},
@@ -178,27 +177,17 @@ CONDITIONAL_CARDS = {
 
 
 def expected_cards(term, pairs, ready_only):
-    direct = {pid: "DIRECT" for pid, fits in pairs if fits}
-    if direct or (ready_only and term == "깐메추리알"):
-        return direct
-    return {pid: "CONDITIONAL" for pid, _ in pairs if pid in CONDITIONAL_CARDS.get(term, set())}
+    preparable = set() if ready_only and term == "깐메추리알" else PREPARABLE_CARDS.get(term, set())
+    return sorted(pid for pid, fits in pairs if fits or pid in preparable)
 
 
 def card_metrics(expected, selected):
-    shown = sum(len(cards) for cards in selected.values())
-    wrong, missed, wrong_fit, missing_note, wrong_check = 0, 0, 0, 0, 0
+    wrong = missed = 0
     for key, wanted in expected.items():
-        found = {card["productId"]: card for card in selected[key]}
-        wrong += len(found.keys() - wanted.keys())
-        missed += len(wanted.keys() - found.keys())
-        for pid in wanted.keys() & found.keys():
-            wrong_fit += found[pid].get("fit") != wanted[pid]
-            missing_note += found[pid].get("fit") == "CONDITIONAL" and not (found[pid].get("note") or "").strip()
-            # Each conditional label in this fixture concerns preparation (peeling or roasting).
-            if wanted[pid] == "CONDITIONAL" and found[pid].get("fit") == "CONDITIONAL":
-                wrong_check += found[pid].get("check") != "PREPARATION"
-    return {"shown": shown, "wrong": wrong, "missed": missed, "wrongFit": wrong_fit,
-            "missingNote": missing_note, "wrongCheck": wrong_check}
+        found = {card["productId"] for card in selected[key]}
+        wrong += len(found - set(wanted))
+        missed += len(set(wanted) - found)
+    return {"shown": sum(map(len, selected.values())), "wrong": wrong, "missed": missed}
 
 
 def server_only_cards(groups, restricted_terms):
@@ -208,7 +197,7 @@ def server_only_cards(groups, restricted_terms):
     for group in groups:
         term = group["searchTerm"]
         output[group["ingredientId"]] = [
-            {"productId": p["productId"], "fit": "DIRECT"} for p in group["candidates"]
+            {"productId": p["productId"]} for p in group["candidates"]
             if term not in restricted_terms and term in [part.strip() for part in p["rawName"].split("/")]
         ]
     return output
@@ -217,39 +206,32 @@ def server_only_cards(groups, restricted_terms):
 def purchase_trace(groups, observation):
     raw = observation["modelOutput"]
     results = (raw or {}).get("results") or []
-    model = {g["ingredientId"]: g["matches"] for g in results if g and g.get("ingredientId")}
     trace = []
     for group in groups:
         key = group["ingredientId"]
-        accepted = {card["productId"]: card for card in observation["selected"].get(key, [])}
-        matches = model.get(key) or []
+        accepted = {card["productId"] for card in observation["selected"].get(key, [])}
+        decisions = [d for g in results if g and g.get("ingredientId") == key
+                     for d in (g.get("decisions") or []) if d]
         for candidate in group["candidates"]:
             pid = candidate["productId"]
-            returned = [m for m in matches if m and m.get("productId") == pid]
-            if not raw:
+            returned = [d for d in decisions if d.get("productId") == pid]
+            selected = returned[0].get("selected") if len(returned) == 1 else None
+            if raw is None:
                 outcome = "no_parsed_model_response"
-            elif not observation["allGroupsObserved"]:
+            elif not returned:
+                outcome = "missing_candidate_decision"
+            elif len(returned) > 1:
+                outcome = "duplicate_candidate_decision"
+            elif key not in observation["selected"]:
                 outcome = "server_rejected_group_contract"
             elif pid in accepted:
                 outcome = "shown"
-            elif not returned:
-                outcome = "model_omitted"
-            elif len(returned) > 1:
-                outcome = "server_rejected_duplicate"
+            elif selected is False:
+                outcome = "model_skipped"
             else:
-                match = returned[0]
-                fit, check = match.get("fit"), match.get("check")
-                quote = match.get("evidence") or ""
-                if fit is None or check is None or ((fit == "DIRECT") != (check == "NONE")):
-                    outcome = "server_rejected_fit_check"
-                elif match.get("evidenceField") != "NAME" or not quote.strip() or quote not in candidate["rawName"]:
-                    outcome = "server_rejected_evidence"
-                elif fit == "CONDITIONAL" and any(c["fit"] == "DIRECT" for c in accepted.values()):
-                    outcome = "server_preferred_direct"
-                else:
-                    outcome = "server_rejected_unclassified"
-            trace.append({"ingredientId": key, "productId": pid, "modelFits": [m.get("fit") for m in returned],
-                          "finalFit": accepted.get(pid, {}).get("fit"), "outcome": outcome})
+                outcome = "server_rejected_evidence"
+            trace.append({"ingredientId": key, "productId": pid, "modelSelected": selected,
+                          "shown": pid in accepted, "outcome": outcome})
     return trace
 
 
@@ -326,7 +308,7 @@ def probe_cards(folder, jar, repeats, retrieved, case_set, ready_only):
                 labels[key] = expected_cards(term, RETRIEVED_LABELS[term].items(), ready_only)
             fixture = folder / "retrieved-candidates.json"
             write(fixture, inputs)
-        raw_search = {g["ingredientId"]: [{"productId": p["productId"], "fit": "DIRECT"}
+        raw_search = {g["ingredientId"]: [{"productId": p["productId"]}
                                           for p in g["candidates"]] for g in inputs}
         # The service sends only nonempty groups to the model. Empty results are known from search.
         active = [group for group in inputs if group["candidates"]]
@@ -753,9 +735,7 @@ def capture_rag(folder, api_port, logfile, repeats, interval_seconds=15, case_id
                     for group in data.get("missingRecommendations", []):
                         source_text = group["ingredientName"]
                         ref = {"sourceText": source_text, "ingredient": shopping_terms.get(source_text, "")}
-                        cards.extend({**ref, "fit": "DIRECT", "productId": p["productId"]} for p in group["products"])
-                        cards.extend({**ref, "fit": "CONDITIONAL", "productId": c["product"]["productId"],
-                                      "note": c["note"]} for c in group.get("conditionalProducts", []))
+                        cards.extend({**ref, "productId": p["productId"]} for p in group["products"])
                     row={k:request[k] for k in ("caseId","turn","run","inputSha256")}
                     row.update(arm="rag",reason=data.get("reason","HTTP_ERROR"),recipeName=data.get("recipeName"),
                                httpStatus=status,recipeIndex=manifest["evaluatedIndex"],candidateIds=candidates,
