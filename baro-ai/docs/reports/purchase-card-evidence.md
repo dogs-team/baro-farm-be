@@ -94,7 +94,7 @@
 
 **자주고구마의 실제 경로.** 세 번 모두 검색 후보에 ‘고구마/자주고구마’의 ID가 있었다. 모델이 반환한 첫 구조화 응답에는 그 ID가 없었다. 서버의 등급 우선순위나 인용 검사로 빠진 건수는 0건이었다. 별도로 같은 여덟 후보에 “메추리알은 이미 깐 상품만”을 요청한 한 번의 실행에서는 자주고구마를 직접 구매로 반환했다. 이때 모델과 서버 규칙은 각각 다섯 기대 카드 중 네 개를 노출했다. 모델은 홍청양을, 서버는 닭가슴살을 누락했다. 이 기록은 V2에서 재현한 누락 단계만 설명한다. V1 당시의 모델 응답과 특정 품종을 건너뛴 모델 내부 이유는 확인할 수 없다.
 
-재현 시 `candidateTrace`의 후보 ID, 모델이 고른 등급, 최종 등급, 제외 단계를 대조한다. `modelOutput`은 서버 검증 전 구조화 결과다. 제공자 오류와 그룹 응답 오류는 정상 보류와 구분한다. 새 데이터에 대해 검색 결과 ID가 바뀌면 다시 정답을 판독한 뒤 채점한다.
+당시 평가기는 `candidateTrace`에 후보 ID, 모델이 고른 등급, 최종 등급과 제외 단계를 기록했다. 현재 평가기는 후보별 선택 여부와 제외 단계를 기록한다. `modelOutput`은 서버 검증 전 구조화 결과다. 제공자 오류와 그룹 응답 오류는 정상 보류와 구분한다. 새 데이터에 대해 검색 결과 ID가 바뀌면 다시 정답을 판독한 뒤 채점한다.
 
 ### 같은 재료에서 실제로 갈린 선택
 
@@ -140,12 +140,17 @@
 
 재현 자료는 로컬 빌드 폴더의 `new-recipe-card-ab`, `rda-cabbage-retail-ab`, `rda-shredded-only-ab`에 있다. 각 폴더에 사전에 정한 후보와 기대값, 모델의 원래 선택, 최종 카드와 회차별 결과를 보관했다. 세 조건의 반복을 서로 다른 상품으로 세지 않는다. 배포 코드의 상품 선택 정책은 이번 실험에서 변경하지 않았다.
 
+## 단일 목록의 구매 카드 검증
+
+직접·조건부 등급을 사용한 위 실험은 당시 정책의 결과다. 현행 코드는 손질 가능한 후보까지 한 목록으로 반환한다. 고정 후보 검증은 상품 ID의 누락과 오선택을 확인한다. 검색 결과를 새로 조회하는 평가는 별도로 실행한다. [현재 스펙과 고정 후보 결과](../specs/cart-recipe/unknown-cart-purchase-cards.md)
+
 ## 현재 버전 다시 실행하기
 
 로컬 ES와 쇼핑 서비스, Gemini 인증이 설정된 개발 환경에서 실행한다. `--dir`에는 실행별로 새 경로를 지정한다. 모델에 보낼 입력과 사전에 판정한 상품 ID는 별개 파일에 기록한다. 호출별 로그에는 선택 ID, 보류, 틀린 카드, 누락, 응답시간, 모델 호출 오류와 JAR 해시가 남는다. 모델 오류로 모든 재료의 결과가 도착하지 않으면 누락 수치는 미측정으로 남긴다.
 
 ```bash
 cd baro-ai
+python3 scripts/cartrecipe/evaluate_baskets.py --dir build/card-preparation card-preparation --jar build/libs/baro-ai-0.0.1-SNAPSHOT.jar
 python3 scripts/cartrecipe/evaluate_baskets.py --dir build/card-replay card-fixtures
 python3 scripts/cartrecipe/evaluate_baskets.py --dir build/card-replay card-probe --jar build/libs/baro-ai-0.0.1-SNAPSHOT.jar
 python3 scripts/cartrecipe/evaluate_baskets.py --dir build/card-replay card-probe --retrieved --jar build/libs/baro-ai-0.0.1-SNAPSHOT.jar

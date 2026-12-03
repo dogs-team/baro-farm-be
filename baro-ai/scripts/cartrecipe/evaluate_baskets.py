@@ -262,6 +262,25 @@ def write_card_fixtures(folder, case_set):
     write(folder / "card-expected.json", expected)
 
 
+@contextmanager
+def compiled_purchase_probe(jar):
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        with jar.open("rb") as binary:
+            artifact = hashlib.sha256()
+            for chunk in iter(lambda: binary.read(1024 * 1024), b""):
+                artifact.update(chunk)
+            binary.seek(0)
+            with ZipFile(binary) as archive:
+                for name in archive.namelist():
+                    if name.startswith(("BOOT-INF/classes/", "BOOT-INF/lib/")):
+                        archive.extract(name, root)
+        classpath = f"{root}/BOOT-INF/classes:{root}/BOOT-INF/lib/*:{root}"
+        subprocess.run(["javac", "-proc:none", "-cp", classpath, "-d", tmp,
+                        str(Path(__file__).with_name("PurchaseCardProbe.java"))], check=True)
+        yield classpath, artifact.hexdigest()
+
+
 def probe_cards(folder, jar, repeats, retrieved, case_set, ready_only):
     fixture = folder / "card-candidates.json"
     labels = read(folder / "card-expected.json")
@@ -279,20 +298,7 @@ def probe_cards(folder, jar, repeats, retrieved, case_set, ready_only):
     messages = ["메추리알은 손질 없이 바로 쓸 수 있게 이미 껍질을 벗긴 상품만 보여줘."] if ready_only else []
     suffix = "-ready" if ready_only else ""
     labels = {g["ingredientId"]: expected_cards(g["searchTerm"], case_set[g["searchTerm"]], ready_only) for g in inputs}
-    with tempfile.TemporaryDirectory() as tmp:
-        root = Path(tmp)
-        with jar.open("rb") as binary:
-            artifact = hashlib.sha256()
-            for chunk in iter(lambda: binary.read(1024 * 1024), b""):
-                artifact.update(chunk)
-            binary.seek(0)
-            with ZipFile(binary) as archive:
-                for name in archive.namelist():
-                    if name.startswith(("BOOT-INF/classes/", "BOOT-INF/lib/")):
-                        archive.extract(name, root)
-        classpath = f"{root}/BOOT-INF/classes:{root}/BOOT-INF/lib/*:{root}"
-        subprocess.run(["javac", "-proc:none", "-cp", classpath, "-d", tmp,
-                        str(Path(__file__).with_name("PurchaseCardProbe.java"))], check=True)
+    with compiled_purchase_probe(jar) as (classpath, artifact_hash):
         # Use application classes and dependency versions from the supplied artifact.
         if retrieved:
             command = ["java", "-cp", classpath, "com.barofarm.ai.config.PurchaseCardProbe", str(fixture), "queries"]
@@ -333,8 +339,8 @@ def probe_cards(folder, jar, repeats, retrieved, case_set, ready_only):
                                               if line.startswith("CARD_OBSERVATION ")))
                 selected = observation["selected"]
                 complete = observation["allGroupsObserved"] and set(selected) == active_ids
-                observation.update(run=run + 1, jarSha256=artifact.hexdigest(), inputsSha256=inputs_hash,
-                                   policy="v2-three-fields-shopping-search", rawCandidatesAsDirect=no_model, sourceRecipe=recipe,
+                observation.update(run=run + 1, jarSha256=artifact_hash, inputsSha256=inputs_hash,
+                                   policy="preparable-products", rawCandidateMetrics=no_model, sourceRecipe=recipe,
                                    serverOnly=server, serverMetrics=server_metrics, serverMs=server_ms,
                                    candidateTrace=purchase_trace(inputs, observation))
                 observation["metrics"] = card_metrics(labels, {key: selected.get(key, []) for key in labels}) if complete else None
@@ -349,6 +355,54 @@ def probe_cards(folder, jar, repeats, retrieved, case_set, ready_only):
                     raise SystemExit("Rate limit observed; remaining calls skipped")
                 if run < repeats - 1:
                     sleep(15)
+
+
+def check_preparable_products(folder, jar):
+    eggs = [("e1", "껍질째 생메추리알 20구"), ("e2", "삶아서 깐 메추리알 300g")]
+    garlic = [("g1", "통마늘 300g"), ("g2", "다진 마늘 200g")]
+    scenarios = [
+        ("양배추", "잎을 한 장씩 떼어 속을 싸서 찐다.", [], [("c1", "통양배추"), ("c2", "채 썬 양배추")], {"c1"}),
+        ("깐 메추리알", "메추리알을 삶아 껍질을 벗기고 조린다.", [], eggs[:1], {"e1"}),
+        ("깐 메추리알", "메추리알을 조린다.", ["메추리알은 이미 깐 것만"], eggs, {"e2"}),
+        ("다진 마늘", "다진 마늘을 넣어 볶는다.", [], garlic, {"g1", "g2"}),
+        ("다진 마늘", "다진 마늘을 넣어 볶는다.", ["마늘은 다져진 것만"], garlic, {"g2"}),
+        ("마늘", "마늘을 다져 넣는다.", [], [("s1", "마늘맛 소스")], set()),
+    ]
+    folder.mkdir(parents=True, exist_ok=True)
+    requests = []
+    for term, step, messages, items, _ in scenarios:
+        candidates = [{"productId": pid, "rawName": name, "category": "식품"} for pid, name in items]
+        group = {"ingredientId": "m1", "searchTerm": term, "candidates": candidates}
+        requests.append({"groups": [group], "messages": messages, "steps": [step]})
+    fixture = folder / "requests.json"
+    write(fixture, requests)
+    passed = True
+    with compiled_purchase_probe(jar) as (classpath, artifact_hash):
+        call = subprocess.run(["java", "-cp", classpath, "com.barofarm.ai.config.PurchaseCardProbe",
+                               str(fixture), "series"], capture_output=True, text=True, check=True)
+        rows = []
+        failures = []
+        for line in call.stdout.splitlines():
+            if line.startswith("CARD_OBSERVATION "):
+                row = json.loads(line.removeprefix("CARD_OBSERVATION "))
+                row["modelFailures"] = failures
+                rows.append(row)
+                failures = []
+            else:
+                failures.extend(re.findall(r"category=([\w.]+)", line))
+        for number, (scenario, row) in enumerate(zip(scenarios, rows, strict=True), 1):
+            term, step, _, _, expected = scenario
+            selected = {card["productId"] for card in row["selected"].get("m1", [])}
+            row.update(jarSha256=artifact_hash, expected=sorted(expected), recipeStep=step,
+                       candidateTrace=purchase_trace(requests[number - 1]["groups"], row),
+                       passed=row["allGroupsObserved"] and selected == expected)
+            write(folder / f"result-{number}.json", row)
+            outcome = sorted(selected) if row["allGroupsObserved"] else "NO_VALID_RESPONSE"
+            print(number, term, sorted(expected), outcome, row["passed"], row["modelFailures"], flush=True)
+            passed = passed and row["passed"]
+    if not passed:
+        raise SystemExit("고정 후보 평가 미통과. 각 결과의 modelFailures와 선택 ID를 확인하세요.")
+
 
 
 def acceptable(docs, included, excluded, aliases):
@@ -814,16 +868,21 @@ def score(folder, trace_path, repeats, recipe_index=None, split="all", case_id=N
     if case_id:
         inputs = [c for c in inputs if c["caseId"] == case_id]
     known_cases = {case["caseId"]: case for case in inputs}
-    card_reviews = {(term, pid): answer for cases in (CARD_CASES, FOLLOWUP_CASES)
+    card_reviews = {(term, pid): answer or pid in PREPARABLE_CARDS.get(term, set()) for cases in (CARD_CASES, FOLLOWUP_CASES)
                     for term, candidates in cases.items() for pid, answer in candidates}
-    card_reviews.update({(term, pid): answer for term, pairs in RETRIEVED_LABELS.items()
+    card_reviews.update({(term, pid): answer or pid in PREPARABLE_CARDS.get(term, set()) for term, pairs in RETRIEVED_LABELS.items()
                          for pid, answer in pairs.items()})
+    turn_reviews = {}
     if card_labels:
         for item in read(card_labels):
             key = (item["ingredient"], item["productId"])
-            if type(item["matches"]) is not bool or (key in card_reviews and item["matches"] != card_reviews[key]):
+            reviews = card_reviews
+            if "caseId" in item or "turn" in item:
+                reviews = turn_reviews
+                key = (item["caseId"], item["turn"], *key)
+            if type(item["matches"]) is not bool or (key in reviews and item["matches"] != reviews[key]):
                 raise ValueError("Invalid or conflicting independent product judgement")
-            card_reviews[key] = item["matches"]
+            reviews[key] = item["matches"]
     seen, scores = set(), []
     records = [json.loads(line) for line in trace_path.read_text().splitlines()]
     previous_selections = {(r["caseId"],r["arm"],r["run"],r["turn"]): r.get("selectedId") for r in records}
@@ -881,14 +940,14 @@ def score(folder, trace_path, repeats, recipe_index=None, split="all", case_id=N
                     "size": 1, "_source": False, "query": {"bool": {"filter": [
                         {"ids": {"values": [pid]}},
                         {"terms": {"status": ACTIVE}}]}}})["hits"]["hits"]
+                judgement = turn_reviews.get((case_id, turn, item, pid))
+                if judgement is None and not case["turns"][turn - 1]["messages"]:
+                    judgement = card_reviews.get((item, pid))
                 if not item or not source or card.get("sourceText",item) not in source["ingredientsText"] or not hits:
                     invalid.append(pid)
-                elif card.get("fit") == "CONDITIONAL" and not (card.get("note") or "").strip():
-                    invalid.append(pid)
-                # The direct-purchase label cannot judge a contextual alternative in an endpoint trace.
-                elif card.get("fit") == "CONDITIONAL" or (item, pid) not in card_reviews:
+                elif judgement is None:
                     unreviewed.append(pid)
-                elif not card_reviews[item, pid]:
+                elif not judgement:
                     wrong.append(pid)
             result.update(invalidCardIds=invalid, wrongProductIds=wrong, unreviewedCardIds=unreviewed)
         scores.append(result)
@@ -907,6 +966,7 @@ def main():
     p.add_argument("--recipe-index", help="Replay a concrete ES index whose source hash matches the frozen labels")
     sub = p.add_subparsers(dest="action", required=True)
     sub.add_parser("freeze").add_argument("--cases", type=Path, default=CASE_FILE)
+    sub.add_parser("card-preparation").add_argument("--jar", type=Path, required=True)
     probe = sub.add_parser("card-probe", help="Run the real purchase confirmation on frozen candidates")
     probe.add_argument("--ready-only", action="store_true", help="Require already peeled quail eggs")
     probe.add_argument("--retrieved", action="store_true", help="Use real top-2 ES candidates instead of fixed pairs")
@@ -922,7 +982,7 @@ def main():
     rag.add_argument("--case-id", help="Only replay this already frozen case for a targeted regression")
     scoring = sub.add_parser("score")
     scoring.add_argument("trace", type=Path)
-    scoring.add_argument("--card-labels", type=Path, help="Independent judgements: ingredient, productId, matches (bool)")
+    scoring.add_argument("--card-labels", type=Path, help="Independent judgements: ingredient, productId, matches (bool); optional caseId and turn for chat")
     scoring.add_argument("--split",choices=["all","dev","holdout"],default="all")
     scoring.add_argument("--case-id")
     args = p.parse_args()
@@ -931,6 +991,8 @@ def main():
     case_set = {"original": CARD_CASES, "followup": FOLLOWUP_CASES, "recipe": FISH_CASES}[args.case_set]
     if args.action == "card-fixtures":
         write_card_fixtures(args.dir, case_set)
+    elif args.action == "card-preparation":
+        check_preparable_products(args.dir, args.jar)
     elif args.action == "card-probe":
         if args.ready_only and args.case_set != "original":
             p.error("--ready-only requires a case set containing quail eggs")

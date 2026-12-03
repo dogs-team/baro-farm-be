@@ -48,11 +48,11 @@ public class PurchaseCardProbe {
         ((ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory.getLogger(LlmGateway.class))
             .setLevel(ch.qos.logback.classic.Level.DEBUG);
         var json = new ObjectMapper();
-        var cases = json.readValue(Files.readString(Path.of(args[0])), new TypeReference<List<PurchaseGroup>>() { });
+        var input = Files.readString(Path.of(args[0]));
         if ("queries".equals(args[1])) {
             var queries = json.createObjectNode();
             var mapper = new JacksonJsonpMapper();
-            for (var group : cases) {
+            for (var group : json.readValue(input, new TypeReference<List<PurchaseGroup>>() { })) {
                 var q = ProductQueryFactory.purchaseCandidates(group.searchTerm(), PageRequest.of(0, 2));
                 var request = SearchRequest.of(b -> b.query(q.getQuery()).sort(q.getSortOptions()).size(2)
                     .source(source -> source.filter(f -> f.includes(
@@ -75,15 +75,30 @@ public class PurchaseCardProbe {
                 new DefaultListableBeanFactory().getBeanProvider(ObservationRegistry.class), environment);
             var meter = new SimpleMeterRegistry();
             var gateway = new RecordingGateway(chat, meter);
-            List<String> messages = json.readValue(args[1], new TypeReference<List<String>>() { });
-            List<String> recipeSteps = json.readValue(args[2], new TypeReference<List<String>>() { });
-            long start = System.nanoTime();
-            var selected = new RecipeGrounding(gateway).confirmPurchases(cases, messages, recipeSteps);
-            System.out.println("CARD_OBSERVATION " + json.writeValueAsString(Map.of(
-                "messages", messages, "elapsedMs", (System.nanoTime() - start) / 1_000_000,
-                "model", environment.getRequiredProperty("spring.ai.google.genai.chat.options.model"),
-                "allGroupsObserved", selected.size() == cases.size(), "selected", selected,
-                "modelOutput", json.valueToTree(gateway.modelOutput))));
+            if ("series".equals(args[1])) {
+                for (var request : json.readValue(input, new TypeReference<List<Scenario>>() { })) {
+                    observe(json, gateway, environment, request);
+                }
+            } else {
+                observe(json, gateway, environment, new Scenario(
+                    json.readValue(input, new TypeReference<List<PurchaseGroup>>() { }),
+                    json.readValue(args[1], new TypeReference<List<String>>() { }),
+                    json.readValue(args[2], new TypeReference<List<String>>() { })));
+            }
         }
+    }
+
+    private record Scenario(List<PurchaseGroup> groups, List<String> messages, List<String> steps) {}
+
+    private static void observe(ObjectMapper json, RecordingGateway gateway, StandardEnvironment environment,
+                                Scenario request) throws Exception {
+        gateway.modelOutput = null;
+        long start = System.nanoTime();
+        var selected = new RecipeGrounding(gateway).confirmPurchases(request.groups(), request.messages(), request.steps());
+        System.out.println("CARD_OBSERVATION " + json.writeValueAsString(Map.of(
+            "messages", request.messages(), "elapsedMs", (System.nanoTime() - start) / 1_000_000,
+            "model", environment.getRequiredProperty("spring.ai.google.genai.chat.options.model"),
+            "allGroupsObserved", selected.size() == request.groups().size(), "selected", selected,
+            "modelOutput", json.valueToTree(gateway.modelOutput))));
     }
 }
