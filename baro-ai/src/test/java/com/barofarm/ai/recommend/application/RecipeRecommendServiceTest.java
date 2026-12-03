@@ -85,6 +85,26 @@ class RecipeRecommendServiceTest {
     }
 
     @Test
+    void homeGarlicCannotReplaceExcludedCartOnion() {
+        UUID onion = UUID.randomUUID();
+        var messages = List.of("양파는 빼고, 집에 마늘은 있어");
+        var listed = List.of(new CartProduct(onion.toString(), "양파 1kg", "양파·마늘·파·생강"));
+        when(cart.getCart(USER)).thenReturn(ResponseDto.ok(new CartInfo(List.of(new CartItemInfo(onion, "양파 1kg")))));
+        when(products.findByIds(List.of(onion))).thenReturn(List.of(food(onion, "양파 1kg", "양파·마늘·파·생강")));
+        var request = new Interpretation(Intent.RECOMMEND,
+            List.of(new Item(onion.toString(), ItemState.KNOWN, "양파", EvidenceField.NAME, "양파")),
+            List.of("양파"), List.of("마늘"), List.of(), List.of());
+        when(grounding.interpret(listed, messages)).thenReturn(Optional.of(request));
+
+        var result = service.recommend(USER, messages, null);
+
+        assertThat(result.reason()).isEqualTo(RecipeRecommendReason.NO_CONDITION_MATCH);
+        assertThat(result.missingRecommendations()).isEmpty();
+        verifyNoInteractions(sources);
+        verify(products, never()).searchPurchaseCandidates(anyList(), org.mockito.ArgumentMatchers.anyInt());
+    }
+
+    @Test
     void firstRecommendationUsesRawCartAndSourceEvenWithoutPriorIngredientIndex() {
         fillCart();
         var intent = interpretation(Intent.RECOMMEND, List.of(), List.of(potato), List.of());

@@ -146,6 +146,21 @@ class RecipeCandidateGeneratorTest {
     }
 
     @Test
+    @DisplayName("조회한 상품의 판매명이 모호해도 다른 재료의 보유 상태와 검색어를 보존한다")
+    void ambiguousCartProductDoesNotHideOtherIngredients() {
+        var mixedCart = List.of(cart.getFirst(), new CartProduct("B", "오늘의 꾸러미", "기타"));
+        var unknown = new Item("B", ItemState.UNKNOWN, "", EvidenceField.NONE, "");
+        var request = new Interpretation(Intent.RECOMMEND, List.of(potato, unknown), List.of(),
+            List.of("두부"), List.of(), List.of());
+        var missing = new Ingredient("새우젓 1큰술", "", IngredientState.NOT_FOUND_IN_CART, "새우젓");
+        var uncertain = new Ingredient("김치 5g", "", IngredientState.UNCERTAIN, "");
+        var atHome = new Ingredient("두부 50g", "", IngredientState.AT_HOME, "");
+        reply(Choice.class, choice(List.of(anchor, missing, uncertain, atHome)));
+        assertThat(grounding.choose(mixedCart, messages, request, List.of(source))).get()
+            .extracting(Choice::ingredients).isEqualTo(List.of(anchor, missing, uncertain, atHome));
+    }
+
+    @Test
     @DisplayName("원문의 새우젓을 새우로 줄이면 그 구매 카드만 비운다")
     void groundingClearsOnlyTheUnjustifiedPurchaseTermAndRetainsTheSource() {
         var shrimp = new Ingredient("새우젓 1큰술", "", IngredientState.NOT_FOUND_IN_CART, "새우");

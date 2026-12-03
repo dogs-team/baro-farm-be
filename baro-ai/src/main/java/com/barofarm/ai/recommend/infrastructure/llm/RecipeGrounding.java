@@ -332,13 +332,8 @@ public class RecipeGrounding {
                 return Optional.empty();
             }
             if (item.state() == IngredientState.NOT_FOUND_IN_CART) {
-                // 미확인 장바구니 상품이 있으면 부족하다고 단정해 상품을 팔지 않는다.
-                if (intent.items().stream().anyMatch(i -> i.state() == ItemState.UNKNOWN)) {
-                    result.add(new Ingredient(item.sourceText(), "", IngredientState.UNCERTAIN, ""));
-                } else {
-                    String key = validPurchaseTerm(sourceFields, item) ? item.searchTerm() : "";
-                    result.add(new Ingredient(item.sourceText(), "", item.state(), key));
-                }
+                String key = validPurchaseTerm(sourceFields, item) ? item.searchTerm() : "";
+                result.add(new Ingredient(item.sourceText(), "", item.state(), key));
             } else {
                 result.add(new Ingredient(item.sourceText(), item.cartId(), item.state(), ""));
             }
