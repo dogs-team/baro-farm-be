@@ -192,7 +192,7 @@ class ProductIndexAndSearchIntegrationTest {
         // 색인 서비스가 실제로 쓰는 저장소 메서드 둘만 같은 템플릿으로 넘겨 준다. Spring 컨텍스트를 띄우지
         // 않는 이유는 여기서 보려는 것이 빈 배선이 아니라 매핑과 쿼리이기 때문이다.
         indexService = new ProductIndexService(
-            templateBackedRepository(), embeddingService, new SimpleMeterRegistry());
+            templateBackedRepository(), embeddingService, new SimpleMeterRegistry(), mock(ProductIngredientIndexer.class));
         searchService = new ProductSearchService(operations);
         autocompleteService = new ProductAutocompleteService(operations);
         vectorSearchService = new VectorProductSearchService(operations, new SimpleMeterRegistry());
@@ -272,6 +272,26 @@ class ProductIndexAndSearchIntegrationTest {
         assertThat(searchService.searchPurchaseCandidates(List.of("새우젓"), 2)).singleElement()
             .satisfies(cards -> assertThat(cards).extracting(ProductDocument::getProductId)
                 .containsExactly(newest, middle));
+    }
+
+    @Test
+    @DisplayName("늦게 도착한 추출 결과는 판매명이 바뀐 상품을 덮어쓰지 않는다")
+    void delayedIngredientResponseCannotOverwriteChangedListing() {
+        var doc = rankedProduct("손질 꽁치", "FISH", 0);
+        operations.save(doc);
+        var gateway = mock(LlmGateway.class);
+        var indexer = new ProductIngredientIndexer(operations, gateway, new ObjectMapper());
+        when(gateway.call(eq(LlmCallKind.BATCH), any(), eq(ProductIngredientIndexer.Batch.class), any()))
+            .thenAnswer(invocation -> {
+                operations.update(org.springframework.data.elasticsearch.core.query.UpdateQuery.builder(
+                    doc.getProductId().toString()).withDocument(Document.from(Map.of("productName", "고등어",
+                        "normalizedIngredientName", "고등어"))).build(), operations.getIndexCoordinatesFor(ProductDocument.class));
+                return java.util.Optional.of(new ProductIngredientIndexer.Batch(
+                    List.of(new ProductIngredientIndexer.Extracted("0", "꽁치", "꽁치"))));
+            });
+        indexer.enrich(List.of(doc));
+        assertThat(operations.get(doc.getProductId().toString(), ProductDocument.class).getNormalizedIngredientName())
+            .isEqualTo("고등어");
     }
 
     @Test

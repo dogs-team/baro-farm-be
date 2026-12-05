@@ -5,21 +5,26 @@ Usage: python3 import_source.py wholesale path/to/products.csv
        python3 import_source.py mfds path/to/sample.json
        python3 import_source.py forest path/to/forest.json
        python3 import_source.py publish-recipes EXPERT_SHA256 MFDS_SHA256 [FOREST_SHA256]
+Publishing uses OPENAI_API_KEY and caches verified ingredient evidence in BARO_RECIPE_INGREDIENT_CACHE
+(default ~/.cache/baro-ai/recipe-ingredients). A failed extraction leaves the existing recipe alias in place.
 The primary key includes the source file digest so replay preserves existing snapshots.
 """
 import argparse
+import csv
+import hashlib
 import html
+import json
+import os
 import re
+import subprocess
 import sys
 import unicodedata
 import urllib.error
 import urllib.request
 from collections import Counter
-import csv
-import hashlib
-import json
-import subprocess
 from pathlib import Path
+
+from normalize_ingredients import enrich_recipe
 
 CATALOG = {
     "wholesale": ("https://www.data.go.kr/data/15151266/fileData.do", "판매상품명"),
@@ -406,10 +411,17 @@ def publish_recipes(expert_digest, mfds_digest, forest_digest=None):
         raise ValueError("No eligible recipes")
     # 2. 문서와 매핑으로 스냅샷 이름을 정하고 해당 인덱스에 원문을 묶어서 저장한다.
     records = list(documents.values())
+    cache = Path(os.environ.get("BARO_RECIPE_INGREDIENT_CACHE",
+                                Path.home() / ".cache/baro-ai/recipe-ingredients"))
+    for doc in records:
+        enrich_recipe(doc, cache)
     text_mapping = {"type": "text", "analyzer": "nori"}
     properties = {k: {"type": "keyword"} for k in ("recipeId", "sourceUrl", "sourceKind", "sourceHash")}
     properties.update(title=text_mapping, ingredientsText=text_mapping, steps=text_mapping,
                       sourceRow={"type": "integer"}, sourceCredit={"type": "keyword", "index": False})
+    properties.update(normalizationVersion={"type": "keyword"}, ingredientKeys={"type": "keyword"},
+                      stepIngredientKeys={"type": "keyword"}, stepIngredientEvidence={"type": "object", "enabled": False},
+                      ingredientEvidence={"type": "object", "enabled": False})
     if forest_digest:
         properties.update(servingCount={"type": "integer"}, sourceTip={"type": "text", "index": False})
     mapping = {"mappings": {"dynamic": "strict", "properties": properties}}

@@ -64,7 +64,7 @@ public class LlmGateway {
     /** 응답 타입마다 한 번만 만들어 두는 변환기 — 스키마 생성이 매 호출 반복될 이유가 없다 */
     private final Map<Class<?>, BeanOutputConverter<?>> converters = new ConcurrentHashMap<>();
 
-    /** 추천 평가의 배치 호출에 사용하는 채팅 클라이언트. 일시적인 실패는 설정에 따라 재시도한다. */
+    /** 상품 색인과 배치 평가에 사용하는 채팅 클라이언트. 일시적인 실패는 설정에 따라 재시도한다. */
     private final ChatClient batchChatClient;
 
     /** 사용자가 응답을 기다리는 레시피 요청용 클라이언트. 호출 한 번의 읽기 제한이 짧다. */

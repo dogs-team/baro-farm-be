@@ -1,6 +1,8 @@
 # 공개 레시피를 가져올 때 원문 번호·재료 인용·문단 경계를 보존하는지 검증한다.
 import unittest
-from unittest.mock import patch
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import Mock, patch
 
 import import_source
 
@@ -13,6 +15,165 @@ class CatalogSourceRowsTest(unittest.TestCase):
         with patch.object(import_source, "rows_for", return_value=rows):
             self.assertEqual(list(import_source.catalog_source_rows("wholesale", None)),
                              [(1, rows[0]), (3, rows[2])])
+
+
+class RecipeNormalizationTest(unittest.TestCase):
+    @staticmethod
+    def recipe(ingredients="강원도찰옥수수 알맹이 80g"):
+        return {"recipeId": "fixture-1", "ingredientsText": ingredients, "steps": ["옥수수 알을 익힌다."]}
+
+    def test_republish_reuses_same_source_and_extracts_edited_source(self):
+        with TemporaryDirectory() as cache_dir:
+            cache = Path(cache_dir)
+            extract = Mock(return_value={
+                "ingredients": [{"key": "옥수수", "quote": "강원도찰옥수수 알맹이 80g"}],
+                "steps": [{"stepNumber": 1, "key": "옥수수", "quote": "옥수수 알"}],
+            })
+            first, second = self.recipe(), self.recipe()
+            import_source.enrich_recipe(first, cache, extract)
+            import_source.enrich_recipe(second, cache, extract)
+            self.assertEqual(first["ingredientKeys"], ["옥수수"])
+            self.assertEqual(first["ingredientEvidence"], [dict(extract.return_value["ingredients"][0], form="INGREDIENT")])
+            self.assertEqual(first["stepIngredientKeys"], ["옥수수"])
+            self.assertEqual(second, first)
+            self.assertEqual(extract.call_count, 1)
+
+            edited = self.recipe("옥수수전분 1큰술")
+            extract.return_value = {
+                "ingredients": [{"key": "옥수수전분", "quote": "옥수수전분 1큰술"}],
+                "steps": [{"stepNumber": 1, "key": "옥수수", "quote": "옥수수 알"}],
+            }
+            import_source.enrich_recipe(edited, cache, extract)
+            self.assertEqual(edited["ingredientKeys"], ["옥수수전분"])
+            self.assertEqual(edited["stepIngredientKeys"], ["옥수수"])
+            self.assertEqual(extract.call_count, 2)
+
+    def test_minced_garlic_found_only_in_a_step_keeps_its_quote_and_one_based_number(self):
+        doc = {"recipeId": "garlic-step", "ingredientsText": "토마토 1개",
+               "steps": ["토마토를 으깬다.", "다진 마늘을 넣고 끓인다."]}
+        extraction = {
+            "ingredients": [{"key": "토마토", "quote": "토마토 1개"}],
+            "steps": [{"stepNumber": 2, "key": "마늘", "quote": "다진 마늘"}],
+        }
+        with TemporaryDirectory() as folder:
+            import_source.enrich_recipe(doc, Path(folder), lambda _: extraction)
+
+        self.assertEqual(doc["stepIngredientEvidence"], [
+            {"stepNumber": 2, "key": "마늘", "quote": "다진 마늘"},
+        ])
+        self.assertEqual(doc["ingredientKeys"], ["토마토"])
+        self.assertEqual(doc["stepIngredientKeys"], ["마늘"])
+
+    def test_updated_prompt_reextracts_red_onion_and_keeps_the_original_quotes(self):
+        doc = {"recipeId": "onion", "ingredientsText": "적양파1½개, 양파가루 1작은술",
+               "steps": ["적양파와 양파가루를 볶는다."]}
+
+        def extraction(onion_key):
+            return {"ingredients": [{"key": onion_key, "quote": "적양파1½개"},
+                                    {"key": "양파가루", "quote": "양파가루 1작은술"}],
+                    "steps": [{"key": onion_key, "quote": "적양파", "stepNumber": 1}]}
+
+        model = Mock(side_effect=[extraction("적양파"), extraction("양파")])
+        with TemporaryDirectory() as folder:
+            with patch("normalize_ingredients.INSTRUCTIONS", "기존 게시 프롬프트"):
+                import_source.enrich_recipe(doc, Path(folder), model)
+            self.assertIn("적양파", doc["ingredientKeys"])
+            import_source.enrich_recipe(doc, Path(folder), model)
+
+        self.assertEqual(model.call_count, 2)
+        self.assertEqual(doc["ingredientKeys"], ["양파", "양파가루"])
+        self.assertEqual(doc["stepIngredientKeys"], ["양파"])
+        self.assertEqual([(e["key"], e["quote"]) for e in doc["ingredientEvidence"]],
+                         [("양파", "적양파1½개"), ("양파가루", "양파가루 1작은술")])
+
+    def test_omitted_step_ingredient_still_publishes_the_verified_ingredient(self):
+        doc = {"recipeId": "omitted-garlic", "ingredientsText": "토마토 1개",
+               "steps": ["토마토에 다진 마늘을 넣는다."]}
+        extraction = {"ingredients": [{"key": "토마토", "quote": "토마토 1개"}], "steps": []}
+        with TemporaryDirectory() as folder:
+            import_source.enrich_recipe(doc, Path(folder), lambda _: extraction)
+
+        self.assertEqual(doc["ingredientKeys"], ["토마토"])
+        self.assertEqual(doc["stepIngredientKeys"], [])
+        self.assertEqual(doc["stepIngredientEvidence"], [])
+
+    def test_processed_names_stay_distinct_even_if_the_model_returns_a_raw_key(self):
+        entries = [("토마토케첩", "토마토케첩 1큰술"), ("토마토", "토마토케첩 2큰술"),
+                   ("옥수수전분", "옥수수전분 1큰술"), ("다진 마늘", "다진 마늘 5g")]
+        doc = self.recipe(", ".join(quote for _, quote in entries))
+        extraction = {"ingredients": [dict(key=key, quote=quote) for key, quote in entries], "steps": []}
+        with TemporaryDirectory() as folder:
+            import_source.enrich_recipe(doc, Path(folder), lambda _: extraction)
+        self.assertCountEqual(doc["ingredientKeys"], ["토마토케첩", "옥수수전분", "마늘"])
+        self.assertCountEqual([pair["form"] for pair in doc["ingredientEvidence"]], ["SAUCE", "STARCH", "INGREDIENT"])
+
+    def test_partial_processed_quote_cannot_create_a_fresh_key_in_either_field(self):
+        doc = {"recipeId": "sauce", "ingredientsText": "감자 1개, 토마토 케첩 1큰술",
+               "steps": ["토마토케첩을 섞는다."]}
+        partial = {"key": "토마토", "quote": "토마토"}
+        result = {"ingredients": [{"key": "감자", "quote": "감자 1개"}, partial],
+                  "steps": [dict(partial, stepNumber=1)]}
+        with TemporaryDirectory() as folder:
+            import_source.enrich_recipe(doc, Path(folder), lambda _: result)
+        self.assertEqual(doc["ingredientKeys"], ["감자"])
+        self.assertEqual(doc["stepIngredientKeys"], [])
+
+    def test_no_accepted_ingredient_does_not_create_a_cache_entry(self):
+        doc = self.recipe("토마토케첩 1큰술")
+        result = {"ingredients": [{"key": "토마토", "quote": doc["ingredientsText"]}], "steps": []}
+        with TemporaryDirectory() as folder:
+            with self.assertRaises(ValueError):
+                import_source.enrich_recipe(doc, Path(folder), lambda _: result)
+            self.assertEqual(list(Path(folder).iterdir()), [])
+
+    def test_verified_quote_ends_before_particle_in_a_sentence_ingredient_list(self):
+        doc = self.recipe("감자랑 치커리 랑 마늘 조금이에요 그리고 간을 할 소금이 필요해요")
+        extraction = {"ingredients": [{"key": "감자", "quote": "감자"},
+                                      {"key": "마늘", "quote": "마늘 조금"},
+                                      {"key": "소금", "quote": "소금"}], "steps": []}
+        with TemporaryDirectory() as cache:
+            import_source.enrich_recipe(doc, Path(cache), lambda _: extraction)
+        self.assertCountEqual(doc["ingredientKeys"], ["감자", "마늘", "소금"])
+
+    def test_a_truncated_compound_does_not_discard_other_verified_ingredients(self):
+        doc = self.recipe("감자 1개, 옥수수전분 10g")
+        result = {"ingredients": [{"key": "감자", "quote": "감자 1개"},
+                                  {"key": "옥수수", "quote": "옥수수"}], "steps": []}
+        with TemporaryDirectory() as cache:
+            import_source.enrich_recipe(doc, Path(cache), lambda _: result)
+        self.assertEqual(doc["ingredientKeys"], ["감자"])
+        self.assertEqual(doc["ingredientsText"], "감자 1개, 옥수수전분 10g")
+
+    def test_shared_quote_cannot_assign_two_ingredients_to_one_span(self):
+        with TemporaryDirectory() as folder:
+            entries = [{"key": key, "quote": "국간장·소금약간씩"} for key in ("국간장", "소금")]
+            with self.assertRaises(ValueError):
+                import_source.enrich_recipe(self.recipe("국간장·소금약간씩"), Path(folder),
+                                            lambda _: {"ingredients": entries, "steps": []})
+
+    def test_partial_quote_cannot_turn_cornstarch_into_fresh_corn(self):
+        with TemporaryDirectory() as folder:
+            partial = {"ingredients": [{"key": "옥수수", "quote": "옥수수"}], "steps": []}
+            with self.assertRaises(ValueError):
+                import_source.enrich_recipe(self.recipe("옥수수전분 1큰술"), Path(folder), lambda _: partial)
+
+    def test_unquoted_ingredient_is_rejected_and_retry_can_publish_correct_result(self):
+        with TemporaryDirectory() as cache_dir:
+            cache = Path(cache_dir)
+            extract = Mock(return_value={
+                "ingredients": [{"key": "감자", "quote": "감자 한 알"}], "steps": [],
+            })
+            with self.assertRaises(ValueError):
+                import_source.enrich_recipe(self.recipe(), cache, extract)
+
+            extract.return_value = {
+                "ingredients": [{"key": "옥수수", "quote": "강원도찰옥수수 알맹이 80g"}],
+                "steps": [{"stepNumber": 1, "key": "옥수수", "quote": "옥수수 알"}],
+            }
+            retry = self.recipe()
+            import_source.enrich_recipe(retry, cache, extract)
+            self.assertEqual(retry["ingredientKeys"], ["옥수수"])
+            self.assertEqual(extract.call_count, 2)
 
 
 class NumberedStepsTest(unittest.TestCase):

@@ -26,8 +26,7 @@ import org.springframework.stereotype.Service;
  * 있었습니다 — 자동완성에는 뜨는데 검색에는 없는 상품이 남을 수 있었다는 뜻입니다. 자동완성을
  * 상품 문서의 `productName.ac` 서브필드로 옮겨 그 경우를 없앴습니다.
  *
- * <p>상품명으로 만든 임베딩은 이름이 그대로면 재사용한다. 재료 해석은 장바구니 추천을
- * 요청할 때 수행한다. 상품명과 카테고리 코드·이름이 같으면 기존 도매 원본의 해시와 행 번호를 보존한다.
+ * <p>상품명이 같으면 기존 임베딩을 재사용한다. 재료명 추출은 상품 문서를 저장한 뒤 수행한다.
  */
 @Slf4j
 @Service
@@ -41,22 +40,21 @@ public class ProductIndexService {
 
     /** 색인할 때 상품 벡터를 재사용했는지 새로 만들었는지 세는 지표 */
     private final MeterRegistry meterRegistry;
+    private final ProductIngredientIndexer ingredients;
 
-    /** 상품 저장소, 이름을 벡터로 변환할 모델 서비스, 벡터 재사용 여부를 기록할 지표 등록기를 받는다. */
     public ProductIndexService(
         ProductSearchRepository repository,
         ProductEmbeddingService productEmbeddingService,
-        MeterRegistry meterRegistry
+        MeterRegistry meterRegistry,
+        ProductIngredientIndexer ingredients
     ) {
         this.repository = repository;
         this.productEmbeddingService = productEmbeddingService;
         this.meterRegistry = meterRegistry;
+        this.ingredients = ingredients;
     }
 
-    /**
-     * 무거운 값을 다시 만들었는지 남긴다. 재사용 비율이 낮으면 상류가 상품명·카테고리를 자주 바꾸고
-     * 있다는 뜻이고, 그건 곧 외부 AI 호출량이다.
-     */
+    /** 기존 상품 벡터의 재사용 여부를 기록한다. */
     private void countEnrichment(String kind, boolean reused) {
         Counter.builder("product.index.enrichment")
             .tag("kind", kind)
@@ -92,7 +90,7 @@ public class ProductIndexService {
 
         Map<Integer, float[]> freshVectors = embedChanged(requests, toEmbed);
 
-        // 3. 상품 문서 조립 — 검증했던 판매 품목은 같은 상품에만 보존한다
+        // 3. 새 문서에 벡터를 넣고 이전 문서에서 재사용할 수 있는 값을 옮긴다.
         List<ProductDocument> docs = new ArrayList<>(requests.size());
         for (int i = 0; i < requests.size(); i++) {
             ProductIndexRequest request = requests.get(i);
@@ -132,9 +130,10 @@ public class ProductIndexService {
             docs.add(document);
         }
 
-        // 4. 완성한 문서를 한 묶음으로 저장하고 저장 결과를 반환한다.
+        // 4. 상품을 먼저 저장하고, 재료명이 아직 평가되지 않은 상품의 판매명과 매대로 추출을 요청한다.
         List<ProductDocument> saved = new ArrayList<>(requests.size());
         repository.saveAll(docs).forEach(saved::add);
+        ingredients.enrich(saved);
         return saved;
     }
 

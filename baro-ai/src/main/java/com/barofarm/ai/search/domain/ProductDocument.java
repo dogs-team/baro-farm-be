@@ -42,6 +42,7 @@ public class ProductDocument {
      */
     public static final List<String> PURCHASABLE_STATUSES = List.of("ON_SALE", "DISCOUNTED");
 
+    /** 상품 고유 식별자 (Elasticsearch 문서의 @Id) */
     /** 상품별 쇼핑 분류표의 식품 중분류. 카테고리를 확인하지 못한 상품은 레시피 판단에서 보류한다. */
     public static final Set<String> RECIPE_FOOD_CATEGORIES = Set.of(
         "감자·고구마", "건어물·과메기", "건채소·건나물", "고구마 간식", "고추·피망·파프리카", "고춧가루", "곶감·건과일", "과일청",
@@ -52,7 +53,6 @@ public class ProductDocument {
         "인삼·수삼", "잡곡", "절임배추", "젓갈", "조개·전복·기타 해산물", "조림·밑반찬", "콩·팥", "키위·열대과일", "토마토·방울토마토",
         "포도", "혼합과일");
 
-    /** 상품 고유 식별자 (Elasticsearch 문서의 @Id) */
     @Id
     @Field(type = FieldType.Keyword)
     private UUID productId;
@@ -108,6 +108,9 @@ public class ProductDocument {
     @Field(type = FieldType.Keyword)
     private String productShelfCode;
 
+    @Field(type = FieldType.Keyword)
+    private String normalizedIngredientName;
+
     /** 쇼핑이 판매자의 매대 선택을 확인했는지 표시한다. */
     @Field(type = FieldType.Boolean)
     private Boolean categoryResolved;
@@ -146,13 +149,29 @@ public class ProductDocument {
     @Field(type = FieldType.Dense_Vector, dims = 768)
     private float[] vector;
 
-    /** 가격·재고 갱신에서도 같은 상품의 수집 원본을 찾을 수 있게 한다. */
+    @Field(type = FieldType.Object, enabled = false)
+    private IngredientNormalization ingredientNormalization;
+
+    public record IngredientNormalization(String version, String key, String evidence, String form) {
+        public static final String VERSION = "product-ko-v3";
+    }
+
+    /** 판매명과 카테고리 코드·이름이 같으면 수집 출처와 현재 버전의 재료 판정을 보존한다. */
     public void retainSourceFrom(ProductDocument previous) {
-        if (previous != null && previous.sourceHash != null && Objects.equals(productName, previous.productName)
-            && Objects.equals(productCategoryCode, previous.productCategoryCode)
-            && Objects.equals(productCategoryName, previous.productCategoryName)) {
+        if (previous == null) {
+            return;
+        }
+        if (Objects.equals(productName, previous.productName)) {
             sourceHash = previous.sourceHash;
             sourceRow = previous.sourceRow;
+        }
+        if (Objects.equals(productName, previous.productName)
+            && Objects.equals(productCategoryCode, previous.productCategoryCode)
+            && Objects.equals(productCategoryName, previous.productCategoryName)
+            && previous.ingredientNormalization != null
+            && IngredientNormalization.VERSION.equals(previous.ingredientNormalization.version())) {
+            ingredientNormalization = previous.ingredientNormalization;
+            normalizedIngredientName = previous.normalizedIngredientName;
         }
     }
 

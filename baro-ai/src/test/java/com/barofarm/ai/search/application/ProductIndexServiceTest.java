@@ -59,7 +59,7 @@ class ProductIndexServiceTest {
         embeddingService = mock(ProductEmbeddingService.class);
         when(repository.saveAll(anyList())).thenAnswer(inv -> inv.getArgument(0));
         when(repository.findAllById(anyList())).thenReturn(List.of());
-        service = new ProductIndexService(repository, embeddingService, new SimpleMeterRegistry());
+        service = new ProductIndexService(repository, embeddingService, new SimpleMeterRegistry(), mock(ProductIngredientIndexer.class));
     }
 
     @Test
@@ -258,6 +258,35 @@ class ProductIndexServiceTest {
         MappingElasticsearchConverter converter = new MappingElasticsearchConverter(context);
         converter.afterPropertiesSet();
         return converter;
+    }
+
+    @Test
+    @DisplayName("가격 갱신 시 재료명과 원문 근거를 보존하고 판매명 변경 시 이전 근거를 폐기한다")
+    void priceUpdateKeepsIngredientEvidenceButRenamingInvalidatesIt() {
+        UUID id = UUID.randomUUID();
+        var input = new ProductIndexRequest(id, "강원도 찰옥수수 5개입", null, "CORN", "옥수수",
+            2000L, "ON_SALE", Instant.now(), null);
+        var renamed = new ProductIndexRequest(id, "옥수수전분 1kg", null, "STARCH", "전분",
+            2000L, "ON_SALE", Instant.now(), null);
+        var converter = documentConverter();
+        var previous = Document.create();
+        previous.put("productId", id.toString());
+        previous.put("productName", input.productName());
+        previous.put("price", 1000L);
+        previous.put("productCategoryCode", "CORN");
+        previous.put("productCategoryName", "옥수수");
+        var normalization = java.util.Map.of("version", ProductDocument.IngredientNormalization.VERSION,
+            "key", "옥수수", "evidence", "찰옥수수", "form", "INGREDIENT");
+        previous.put("ingredientNormalization", normalization);
+        when(repository.findAllById(anyList())).thenReturn(List.of(converter.read(ProductDocument.class, previous)));
+
+        var afterPriceUpdate = Document.create();
+        converter.write(service.indexProducts(List.of(input)).getFirst(), afterPriceUpdate);
+        assertThat(afterPriceUpdate.get("ingredientNormalization")).isEqualTo(normalization);
+
+        var afterRename = Document.create();
+        converter.write(service.indexProducts(List.of(renamed)).getFirst(), afterRename);
+        assertThat(afterRename.get("ingredientNormalization")).isNotEqualTo(normalization);
     }
 
     private static ProductIndexRequest request(String name) {
