@@ -137,7 +137,8 @@ public class VectorRecommendPipeline {
 
     /** 카테고리 상한을 셀 그룹 키를 반환한다. 코드가 비어 있는 상품은 모두 같은 그룹으로 센다. */
     private static String categoryKeyOf(ProductDocument product) {
-        String code = product.getProductCategoryCode();
+        String code = product.getProductShelfCode() == null ? product.getProductCategoryCode()
+            : product.getProductShelfCode();
         return code == null || code.isBlank() ? UNCATEGORIZED : code;
     }
 }

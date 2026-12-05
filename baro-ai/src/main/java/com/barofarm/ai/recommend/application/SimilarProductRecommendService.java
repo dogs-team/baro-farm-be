@@ -23,6 +23,8 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class SimilarProductRecommendService {
 
+    private static final int MAX_DETAIL_PRODUCTS = 3;
+
     /** Elasticsearch에 색인된 상품 문서 및 임베딩 벡터를 조회하는 레포지토리 */
     private final ProductSearchRepository productSearchRepository;
 
@@ -67,7 +69,7 @@ public class SimilarProductRecommendService {
 
         // 4. 기준 상품을 제외하고 가까운 후보를 유사도순으로 조회해 상품 카드로 반환한다.
         List<ProductSummaryResponse> results = vectorProductSearchService
-            .findSimilarProductsInSameCategory(product, topK)
+            .findSimilarProductsInSameCategory(product, Math.min(topK, MAX_DETAIL_PRODUCTS))
             .stream()
             .map(ProductSummaryResponse::from)
             .toList();

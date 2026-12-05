@@ -68,6 +68,20 @@ class VectorRecommendPipelineTest {
     }
 
     @Test
+    void shelfDiversitySurvivesCategorySplit() {
+        var garlic = product("GARLIC", "마늘");
+        var onion = product("ONION", "양파");
+        var ginger = product("GINGER", "생강");
+        var apple = product("APPLE", "사과");
+        for (var item : List.of(garlic, onion, ginger)) {
+            item.assignShoppingCategory(List.of("VEG", item.getProductCategoryCode()), "AROMATICS", true);
+        }
+        apple.assignShoppingCategory(List.of("FRUIT", "APPLE"), "ORCHARD", true);
+        assertThat(VectorRecommendPipeline.selectWithCategorySpread(List.of(garlic, onion, ginger, apple), 3))
+            .containsExactly(garlic, onion, apple);
+    }
+
+    @Test
     @DisplayName("고르기 — 카테고리가 하나뿐이면 상한을 풀어서라도 요청한 개수를 채운다")
     void select_fillsUpEvenWhenOneCategoryOnly() {
         List<ProductDocument> candidates = List.of(

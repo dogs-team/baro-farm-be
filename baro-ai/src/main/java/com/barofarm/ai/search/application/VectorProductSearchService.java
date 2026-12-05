@@ -88,7 +88,7 @@ public class VectorProductSearchService {
     /** 상품 상세의 후보를 기준 상품과 같은 하위 카테고리 안에서만 찾는다. */
     public List<ProductDocument> findSimilarProductsInSameCategory(ProductDocument source, int topK) {
         String categoryCode = source.getProductCategoryCode();
-        if (categoryCode == null || categoryCode.isBlank()) {
+        if (categoryCode == null || categoryCode.isBlank() || Boolean.FALSE.equals(source.getCategoryResolved())) {
             return List.of();
         }
         return searchByVector(source.getVector(), topK, List.of(source.getProductId()), categoryCode);
@@ -181,6 +181,7 @@ public class VectorProductSearchService {
     private BoolQuery.Builder buildBoolQuery(BoolQuery.Builder b, List<UUID> excludeProductIds, String categoryCode) {
         if (categoryCode != null) {
             b.filter(f -> f.term(t -> t.field("productCategoryCode").value(categoryCode)));
+            b.mustNot(f -> f.term(t -> t.field("categoryResolved").value(false)));
         }
 
         // [제외 대상 상품 필터 (mustNot)]

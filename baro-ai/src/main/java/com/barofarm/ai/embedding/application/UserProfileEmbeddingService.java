@@ -3,12 +3,9 @@ package com.barofarm.ai.embedding.application;
 import com.barofarm.ai.embedding.domain.TasteProfile;
 import com.barofarm.ai.log.domain.UserBehaviorLogDocument;
 import com.barofarm.ai.log.infrastructure.elasticsearch.UserBehaviorLogRepository;
-import com.barofarm.ai.search.infrastructure.elasticsearch.ProductSearchRepository;
 import com.barofarm.log.history.model.HistoryEventType;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.Collection;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -85,7 +82,7 @@ public class UserProfileEmbeddingService {
     private final UserBehaviorLogRepository userBehaviorLogRepository;
 
     /** 상품 검색 및 임베딩 벡터 조회 레포지토리 */
-    private final ProductSearchRepository productSearchRepository;
+    private final ProductVectors productVectors;
 
     /**
      * 사용자의 최근 행동 로그로 취향 벡터를 계산합니다. 저장하지 않고 만들어 돌려줍니다.
@@ -118,7 +115,7 @@ public class UserProfileEmbeddingService {
 
         // 4. 관심 상품들의 사전 생성된 임베딩 벡터 일괄 조회
         List<UUID> productIds = interests.stream().map(WeightedProduct::productId).toList();
-        Map<UUID, float[]> productVectors = loadProductVectors(productIds);
+        Map<UUID, float[]> productVectors = this.productVectors.byIds(productIds);
 
         // 5. 벡터 가중 평균 합산 및 L2 정규화
         float[] profileVector = blendIntoProfileVector(interests, productVectors);
@@ -233,19 +230,6 @@ public class UserProfileEmbeddingService {
             case CART_QUANTITY_UPDATED -> 1;
             case CART_ITEM_REMOVED, ORDER_CANCELLED -> 0;
         };
-    }
-
-    /**
-     * Elasticsearch에서 대상 상품들의 768차원 임베딩 벡터를 일괄 조회하여 Map으로 반환합니다.
-     */
-    private Map<UUID, float[]> loadProductVectors(Collection<UUID> productIds) {
-        Map<UUID, float[]> vectors = new HashMap<>();
-        productSearchRepository.findAllById(productIds).forEach(product -> {
-            if (product.getVector() != null) {
-                vectors.put(product.getProductId(), product.getVector());
-            }
-        });
-        return vectors;
     }
 
     /**

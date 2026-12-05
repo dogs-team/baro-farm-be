@@ -3,7 +3,6 @@ package com.barofarm.ai.embedding.application;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -12,8 +11,6 @@ import com.barofarm.ai.embedding.application.UserProfileEmbeddingService.Weighte
 import com.barofarm.ai.embedding.domain.TasteProfile;
 import com.barofarm.ai.log.domain.UserBehaviorLogDocument;
 import com.barofarm.ai.log.infrastructure.elasticsearch.UserBehaviorLogRepository;
-import com.barofarm.ai.search.domain.ProductDocument;
-import com.barofarm.ai.search.infrastructure.elasticsearch.ProductSearchRepository;
 import com.barofarm.log.history.model.HistoryEventType;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -259,17 +256,10 @@ class UserProfileEmbeddingServiceTest {
                 .id("log-" + i).userId(user).productId(log.getProductId()).eventType(log.getEventType())
                 .occurredAt(Instant.now().minus(i + 1L, ChronoUnit.HOURS)).build());
         }
-        List<ProductDocument> products = vectors.entrySet().stream()
-            .map(e -> new ProductDocument(e.getKey(), "상품", null, "C", "카테고리", 1000L, "ON_SALE",
-                Instant.now(), "", e.getValue()))
-            .toList();
-
         UserBehaviorLogRepository logRepository = mock(UserBehaviorLogRepository.class);
-        ProductSearchRepository productRepository = mock(ProductSearchRepository.class);
         when(logRepository.findAllByUserIdAndOccurredAtAfterOrderByOccurredAtDesc(eq(user), any(), any()))
             .thenReturn(timed);
-        when(productRepository.findAllById(anyCollection())).thenReturn(products);
-        return new UserProfileEmbeddingService(logRepository, productRepository).computeProfile(user);
+        return new UserProfileEmbeddingService(logRepository, ids -> vectors).computeProfile(user);
     }
 
     private UserBehaviorLogDocument log(UUID productId, HistoryEventType eventType) {

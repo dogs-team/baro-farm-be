@@ -308,6 +308,7 @@ class ProductIndexAndSearchIntegrationTest {
             new ProductIndexRequest(middle, "새우젓", category, "FISH", "젓갈", 5000L, "ON_SALE", day.plusSeconds(1), null),
             new ProductIndexRequest(newest, "새우젓", category, "FISH", "젓갈", 5000L, "ON_SALE",
                 day.plusSeconds(2), null)));
+        List.of(oldest, middle, newest).forEach(id -> storeIngredient(id, "새우젓"));
         refresh();
         assertThat(searchService.search(new ProductSearchRequest("새우젓", null, null, null), 0, 2).content())
             .extracting(ProductSummaryResponse::productId).containsExactly(newest, middle);
@@ -321,11 +322,11 @@ class ProductIndexAndSearchIntegrationTest {
     void similarProductsKeepTopThreeInSearchOrder() {
         ProductDocument source = rankedProduct("기준 사과", "APPLE", 0);
         operations.save(List.of(source, rankedProduct("배", "PEAR", 0), rankedProduct("부사", "APPLE", 2),
-            rankedProduct("감홍", "APPLE", 3), rankedProduct("홍로", "APPLE", 1)));
+            rankedProduct("감홍", "APPLE", 3), rankedProduct("홍로", "APPLE", 1), rankedProduct("후지", "APPLE", 4)));
         refresh();
         var service = similarProductService(operations);
 
-        assertThat(service.recommendSimilarProducts(source.getProductId(), 3))
+        assertThat(service.recommendSimilarProducts(source.getProductId(), 10))
             .extracting(ProductSummaryResponse::productName)
             .containsExactly("홍로", "부사", "감홍");
     }

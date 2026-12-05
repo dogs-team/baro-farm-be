@@ -145,7 +145,7 @@ public class RecommendationController {
     public ResponseDto<List<ProductSummaryResponse>> getSimilarProducts(
         @Parameter(description = "기준 상품 ID", example = "00a1a1a1-a1a1-1a1a-a1a1-a1a1a1a1a1a1")
         @PathVariable UUID productId,
-        @Parameter(description = "추천할 상품 개수 (1~50)", example = "3")
+        @Parameter(description = "요청 개수(1~50). 상세 화면에는 최대 3개를 반환합니다", example = "3")
         @RequestParam(required = false, defaultValue = "3") int topK
     ) {
         // [서비스 위임 및 응답 포장]
