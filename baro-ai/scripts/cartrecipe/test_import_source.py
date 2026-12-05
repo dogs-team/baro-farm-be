@@ -1,9 +1,18 @@
 # 공개 레시피를 가져올 때 원문 번호·재료 인용·문단 경계를 보존하는지 검증한다.
 import unittest
+from unittest.mock import patch
 
 import import_source
 
 from import_source import numbered_steps, recipe_document
+
+
+class CatalogSourceRowsTest(unittest.TestCase):
+    def test_wholesale_import_keeps_source_ids_when_ornamental_roses_are_removed(self):
+        rows = [{"품목": "감자"}, {"품목": "장미", "품종": "장미(스프레이)"}, {"품목": "식용꽃"}]
+        with patch.object(import_source, "rows_for", return_value=rows):
+            self.assertEqual(list(import_source.catalog_source_rows("wholesale", None)),
+                             [(1, rows[0]), (3, rows[2])])
 
 
 class NumberedStepsTest(unittest.TestCase):

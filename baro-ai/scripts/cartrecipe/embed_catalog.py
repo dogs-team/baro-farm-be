@@ -16,7 +16,7 @@ import urllib.error
 import urllib.request
 from uuid import NAMESPACE_URL, uuid5
 
-from import_source import CATALOG, MYSQL, local_es, rows_for, sql_text
+from import_source import CATALOG, MYSQL, local_es, catalog_source_rows, sql_text
 from prepare_catalog import mysql
 
 # application.yml의 상품 임베딩 모델과 기존 벡터 공간을 맞춘다.
@@ -95,7 +95,7 @@ def catalog_groups(csv_path, digest, env, index):
                   (line.split("\t") for line in mysql("SELECT BIN_TO_UUID(id),HEX(product_name) FROM product "
                       "WHERE product_status IN (\'ON_SALE\',\'DISCOUNTED\')", env).splitlines())}
     groups = defaultdict(list)
-    for n, row in enumerate(rows_for("wholesale", csv_path), 1):
+    for n, row in catalog_source_rows("wholesale", csv_path):
         name = row["판매상품명"]
         origin = f"{CATALOG['wholesale'][0]}#{digest}/{n}"
         pid = str(uuid5(NAMESPACE_URL, origin))

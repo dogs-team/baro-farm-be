@@ -1,7 +1,7 @@
 """Seed the isolated local shopping DB and its ES product index from the wholesale CSV.
 
 python3 prepare_catalog.py PRODUCTS_CSV --mysql-env PATH_TO_LOCAL_MYSQL_ENV
-All source rows are retained by import_source.py. Product categories and non-product exclusions come from the reviewed representative manifest.
+The source importer skips ornamental roses. Product categories and non-product exclusions come from the reviewed representative manifest.
 Only the newest saleable listing for each exact name is published. Same-day ties keep the first CSV row.
 Publishing uses no LLM or embedding calls. Existing product vectors survive a repeat import.
 """
@@ -16,7 +16,8 @@ from pathlib import Path
 import subprocess
 from uuid import NAMESPACE_URL, UUID, uuid5
 
-from import_source import CATALOG, existing_es, local_es, rows_for, sql_text
+from shopping_taxonomy import PRODUCT_PROJECTION_MAPPING, assignments, category_rows, category_sql, load_shelves
+from import_source import CATALOG, existing_es, local_es, catalog_source_rows, sql_text
 
 SOURCE = CATALOG["wholesale"][0]
 BATCH_SIZE = 500
@@ -36,6 +37,7 @@ def mapping():
     settings.update(number_of_replicas=0)
     properties = {key: {"type": "keyword"} for key in ("productId", "productCategoryId", "productCategoryCode",
         "productCategoryName", "status", "sourceHash")}
+    properties.update(PRODUCT_PROJECTION_MAPPING)
     properties.update(
         description={"type": "text", "index": False}, sourceRow={"type": "integer"}, price={"type": "long"}, updatedAt={"type": "date"},
         vector={"type": "dense_vector", "dims": 768},
@@ -46,16 +48,10 @@ def mapping():
                                               "properties": properties}}
 
 
-# 같은 분류 경로를 다시 적재할 때도 동일한 카테고리 UUID를 만든다.
-def category_id(path):
-    # The shopping path has an identity independent of its source commodity.
-    return uuid5(NAMESPACE_URL, "barofarm:shopping:category/" + "/".join(path))
-
-
 # 대표 상품을 분류표와 대조해 카테고리를 채우고, 사용한 분류 경로와 판매 제외 상품을 돌려준다.
 def classify(chosen, path):
     by_id = {listing[0]["productId"]: listing for listing in chosen.values()}
-    excluded, paths = [], set()
+    excluded = []
     with path.open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.DictReader(stream)
         if reader.fieldnames != ["상품ID", "판매상품명", "대분류", "중분류"]:
@@ -72,27 +68,14 @@ def classify(chosen, path):
                 excluded.append(listing)
                 del chosen[listing[0]["productName"]]
                 continue
-            path_key = (parent, leaf)
-            paths.add(path_key)
-            cid = category_id(path_key)
-            listing[0].update(productCategoryId=str(cid), productCategoryName=leaf,
-                              productCategoryCode="SHOP_" + cid.hex.upper())
-    if by_id or not paths:
+    if by_id or not chosen:
         raise ValueError(f"Incomplete category CSV: {len(by_id)} representatives missing")
-    return paths, excluded
+    return excluded
 
 
-# 대분류와 중분류를 로컬 쇼핑 DB에 등록해 상품이 실제 카테고리를 참조하게 한다.
-def save_categories(paths, env):
-    roots = {(parent,) for parent, _ in paths}
-    values = []
-    for path in sorted(roots) + sorted(paths):
-        cid = category_id(path)
-        parent_sql = "NULL" if len(path) == 1 else f"X'{category_id(path[:1]).hex}'"
-        values.append(f"(X'{cid.hex}',NOW(),NOW(),{sql_text(path[-1])},'SHOP_{cid.hex.upper()}',"
-                      f"{parent_sql},{len(path)-1},0)")
-    mysql("INSERT INTO categories(id,created_at,updated_at,name,code,parent_id,level,sort_order) VALUES "
-          + ",".join(values) + " ON DUPLICATE KEY UPDATE id=categories.id;", env)
+# 카테고리를 부모부터 등록해 상품과 상위 탐색이 같은 분류표를 참조하게 한다.
+def save_categories(taxonomy, env):
+    mysql("START TRANSACTION;" + category_sql(taxonomy) + "COMMIT;", env)
 
 
 # 판매 제외 상품을 색인에서 제거한다. DB에서 숨김 상태로 남은 상품 수를 반환한다.
@@ -146,11 +129,11 @@ def withdraw_nonproducts(excluded, index, env):
 
 
 # 예전 시드가 만든 분류 중 현재 상품과 하위 분류가 없는 항목을 정리한다.
-def retire_categories(old_items, active_paths, env):
+def retire_categories(old_items, taxonomy, env):
     ids = [uuid5(NAMESPACE_URL, SOURCE + "/category/" + name) for name in old_items]
     # Only remove obsolete seed-owned categories without products or children.
     allowed = ",".join(f"X'{uid.hex}'" for uid in ids)
-    active = {category_id(path) for path in active_paths} | {category_id((p,)) for p, _ in active_paths}
+    active = {row[0] for row in category_rows(taxonomy)}
     in_use = ",".join(f"X'{uid.hex}'" for uid in active)
     target = f"(c.id IN ({allowed}) OR c.code REGEXP '^SHOP_[0-9A-F]{{32}}$')"
     cleanup = ("DELETE c FROM categories c LEFT JOIN product p ON p.category_id=c.id "
@@ -223,7 +206,15 @@ def flush(batch, index, env):
         doc.update(price=int(price), status="SOLD_OUT" if int(available) <= 0 else status,
                    productCategoryCode=code, productCategoryName=bytes.fromhex(category_name).decode())
         lines.append(json.dumps({"update": {"_id": doc["productId"]}}))
-        lines.append(json.dumps({"doc": doc, "doc_as_upsert": True}, ensure_ascii=False))
+        lines.append(json.dumps({"script": {"source": """
+            if (ctx._source.productName != params.doc.productName ||
+                ctx._source.productCategoryCode != params.doc.productCategoryCode ||
+                ctx._source.productCategoryName != params.doc.productCategoryName) {
+                ctx._source.remove('ingredientNormalization');
+                ctx._source.remove('normalizedIngredientName');
+            }
+            ctx._source.putAll(params.doc);
+            """, "params": {"doc": doc}}, "upsert": doc}, ensure_ascii=False))
     result = local_es("POST", f"/{index}/_bulk", "\n".join(lines)+"\n", ndjson=True)
     if result["errors"]:
         failure = next(item["update"]["error"] for item in result["items"] if "error" in item["update"])
@@ -255,7 +246,7 @@ def main():
     chosen = {}
     old_items = set()
     # 1. 판매명별로 판매 가능한 최신 행을 고른다. 등록일이 같으면 원본에서 먼저 나온 행을 남긴다.
-    for number, row in enumerate(rows_for("wholesale", args.csv_file),1):
+    for number, row in catalog_source_rows("wholesale", args.csv_file):
         counts["raw_rows"] += 1
         old_items.add(row["품목"].strip())
         try:
@@ -272,10 +263,16 @@ def main():
         if previous is None or previous[0]["updatedAt"] < doc["updatedAt"]:
             chosen[name] = listing
     # 2. 대표 상품에 쇼핑 분류를 연결하고 판매 제외 항목을 정리한다.
-    paths, excluded = classify(chosen, args.categories)
-    save_categories(paths, env)
+    excluded = classify(chosen, args.categories)
+    taxonomy = load_shelves()
+    by_id = {listing[0]["productId"]: listing[0] for listing in chosen.values()}
+    for pid, _, shelf in assignments(taxonomy, args.categories):
+        by_id[str(pid)].update(shelf.projection())
+    save_categories(taxonomy, env)
     if not existing_es("/"+index):
         local_es("PUT","/"+index,mapping())
+    else:
+        local_es("PUT", f"/{index}/_mapping", {"properties": PRODUCT_PROJECTION_MAPPING})
     counts["excluded_nonproducts"] = len(excluded)
     counts["hidden_referenced_or_changed"] = withdraw_nonproducts(excluded, index, env)
     counts["eligible_rows"] = len(chosen)
@@ -303,9 +300,9 @@ def main():
             {"terms": {"status": ["ON_SALE", "DISCOUNTED"]}}]}}
         local_es("POST", "/_aliases", {"actions": [{"add": {
             "index": index, "alias": similar, "filter": selection, "is_write_index": False}}]})
-    retire_categories(old_items, paths, env)
+    retire_categories(old_items, taxonomy, env)
     print(json.dumps({"source_hash":digest, "index":index, "counts":dict(counts), "exclusions":dict(omitted),
-                      "shopping_categories":len(paths)+len({p for p, _ in paths}), "distinct_included_titles":len(chosen),"indexed_rows":es_count},ensure_ascii=False))
+                      "shopping_categories":len(list(category_rows(taxonomy))), "distinct_included_titles":len(chosen),"indexed_rows":es_count},ensure_ascii=False))
 
 if __name__=="__main__":
     main()

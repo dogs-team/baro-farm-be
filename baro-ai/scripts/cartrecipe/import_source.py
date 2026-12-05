@@ -52,6 +52,15 @@ def rows_for(kind, path):
         yield from reader
 
 
+def catalog_source_rows(kind, path):
+    """Preserve upstream row numbers used in product IDs when omitting ornamental flowers."""
+    for number, row in enumerate(rows_for(kind, path), 1):
+        if kind == "wholesale" and row.get("품목", "").strip() == "장미" and row.get("품종", "").strip() in {
+                "장미(스탠다드)", "장미(스프레이)"}:
+            continue
+        yield number, row
+
+
 # 한글과 인용 부호를 보존하도록 UTF-8 바이트를 MySQL 문자열 식으로 표현한다.
 def sql_text(value):
     return "CONVERT(X'" + value.encode("utf-8").hex() + "' USING utf8mb4)"
@@ -455,10 +464,11 @@ def main():
         count = 0
         try:
             mysql.stdin.write("START TRANSACTION;\n")
-            for count, row in enumerate(rows_for(args.kind, args.source), 1):
+            for number, row in catalog_source_rows(args.kind, args.source):
+                count += 1
                 raw = json.dumps(row, ensure_ascii=False, separators=(",", ":"))
                 original_title = (row.get("recipe") or {}).get("title") or "" if args.kind == "forest" else row[title_column]
-                values.append(f"('{args.kind}','{source_hash}',{count},'{source_url}',"
+                values.append(f"('{args.kind}','{source_hash}',{number},'{source_url}',"
                               f"{sql_text(original_title)},{sql_text(raw)})")
                 if len(values) == 250:
                     mysql.stdin.write(prefix + ",".join(values) + suffix)

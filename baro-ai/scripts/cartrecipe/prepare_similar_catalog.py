@@ -11,7 +11,7 @@ from collections import Counter
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from import_source import existing_es, local_es, rows_for
+from import_source import existing_es, local_es, catalog_source_rows
 
 ALIAS = "similar-product-catalog"
 FIELDS = ("원본행", "상품ID", "판매상품명", "품목", "품종", "판매단가", "포장단위", "포장규격", "판매가능수량", "상품등록일자")
@@ -39,7 +39,7 @@ def indexed_products(index, digest):
 def representatives(path, docs):
     chosen = {}
     counts = Counter()
-    for number, row in enumerate(rows_for("wholesale", path), 1):
+    for number, row in catalog_source_rows("wholesale", path):
         counts["raw"] += 1
         entry = docs.pop(number, None)
         if entry is None:
