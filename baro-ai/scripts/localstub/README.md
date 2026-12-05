@@ -28,9 +28,16 @@ Docker Desktop에서 쇼핑 DB가 13307 포트로 열려 있고 도매 상품 �
 ```bash
 ./gradlew :baro-shopping:bootJar
 export RECIPE_MYSQL_ENV=/absolute/path/to/shopping-mysql-local.env
+SHOPPING_JAR="$PWD/baro-shopping/build/libs/baro-shopping-0.0.1-SNAPSHOT.jar"
+SHOPPING_VOLUME="baro-shopping-runtime-$(shasum -a 256 "$SHOPPING_JAR" | cut -c1-16)"
+docker volume create "$SHOPPING_VOLUME"
+docker run --rm --network none \
+  --mount "type=bind,source=$SHOPPING_JAR,target=/source.jar,readonly" \
+  --mount "type=volume,source=$SHOPPING_VOLUME,target=/runtime" \
+  eclipse-temurin:21-jre sh -ec 'test -f /runtime/app.jar || cp /source.jar /runtime/app.jar; cmp /source.jar /runtime/app.jar'
 docker run -d --name baro-shopping-recipe-app \
   -p 127.0.0.1:18083:8082 \
-  --mount type=bind,source="$PWD/baro-shopping/build/libs/baro-shopping-0.0.1-SNAPSHOT.jar",target=/app.jar,readonly \
+  --mount "type=volume,source=$SHOPPING_VOLUME,target=/runtime,readonly" \
   --env-file "$RECIPE_MYSQL_ENV" \
   -e SPRING_PROFILES_ACTIVE=prod -e SPRING_CLOUD_CONFIG_ENABLED=false \
   -e SPRING_CONFIG_IMPORT=optional:classpath:/recipe-local.yml \
@@ -40,10 +47,10 @@ docker run -d --name baro-shopping-recipe-app \
   -e KAFKA_BOOTSTRAP_SERVERS=127.0.0.1:19093 -e SPRING_KAFKA_LISTENER_AUTO_STARTUP=false -e SPRING_KAFKA_ADMIN_AUTO_CREATE=false \
   -e HISTORY_LOG_ENABLED=false -e CLOUD_AWS_S3_LOG_UPLOAD_ENABLED=false \
   -e AWS_ACCESS_KEY=local -e AWS_SECRET_KEY=local -e AWS_S3_BUCKET_NAME=local \
-  eclipse-temurin:21-jre java -Xmx320m -jar /app.jar
+  eclipse-temurin:21-jre java -Xmx320m -jar /runtime/app.jar
 ```
 
-위 설정은 DB에 이미 있는 스키마를 검사한다. 구매 카드에서 상품 상세를 열 때 사용하는 읽기 경로만 확인했으며 주문·이벤트 처리는 별도 통합 환경에서 검증한다. [로컬 ES·Kafka Compose](../../docker/local/docker-compose.yml)는 9201·9093 포트를 사용하는 별도의 검색 테스트 환경이다.
+실행할 JAR는 파일 체크섬별 Docker 볼륨에 보관한다. 실행 중인 JVM이 나중에 클래스를 읽을 때도 같은 파일을 사용하므로 다른 브랜치의 `bootJar`를 빌드하면서 두 버전을 비교할 수 있다. 위 설정은 DB에 이미 있는 스키마를 검사한다. 구매 카드에서 상품 상세를 열 때 사용하는 읽기 경로만 확인했으며 주문·이벤트 처리는 별도 통합 환경에서 검증한다. [로컬 ES·Kafka Compose](../../docker/local/docker-compose.yml)는 9201·9093 포트를 사용하는 별도의 검색 테스트 환경이다.
 
 ## Docker에서 AI 조회 API 확인하기
 

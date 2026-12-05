@@ -45,6 +45,13 @@ DEFAULT_DIR = ROOT / "build/cartrecipe-evaluation"
 CASE_FILE = ROOT / "build/cartrecipe-evaluation-cases.json"
 # 검색 당시 판매 중인 상품만 실제 상세 페이지와 대조한다.
 ACTIVE = ["ON_SALE", "DISCOUNTED"]
+# 원본 행에는 없는 게시 시점 추출값. 원문 비교에서는 인분·팁 등 제공처별 필드를 모두 보존한다.
+DERIVED_RECIPE_FIELDS = {"normalizationVersion", "ingredientKeys", "stepIngredientKeys",
+                         "ingredientEvidence", "stepIngredientEvidence"}
+
+
+def original_recipe(doc):
+    return {k: v for k, v in doc.items() if k not in DERIVED_RECIPE_FIELDS}
 
 
 # 동결한 입력·판정표·실험 결과에 공통으로 쓰는 JSON 파일을 읽는다.
@@ -62,9 +69,9 @@ def terms(values, aliases):
     return {word for v in values for word in [v, *aliases.get(v, [])]}
 
 
-# 평가 별칭이 가리키는 실제 인덱스 하나를 확인한다. 대상이 여러 개면 평가를 중단한다.
+# 서비스가 읽는 이름은 단일 실제 인덱스나 별칭일 수 있다. 평가에는 물리 인덱스명을 기록한다.
 def index_for(alias):
-    targets = list(local_es("GET", "/_alias/" + alias))
+    targets = list(local_es("GET", "/" + alias + "/_mapping"))
     if len(targets) != 1:
         raise ValueError(f"Expected one target for {alias}")
     return targets[0]
@@ -93,7 +100,10 @@ def check_originals(docs):
     # 색인 문서를 원본 DB에서 재구성해 대조한다.
     groups = defaultdict(dict)
     for doc in docs.values():
-        groups[(doc["sourceKind"], doc["sourceHash"])][doc["sourceRow"]] = doc
+        group = groups[(doc["sourceKind"], doc["sourceHash"])]
+        if doc["sourceRow"] in group:
+            raise ValueError("Two indexed recipes refer to the same source row")
+        group[doc["sourceRow"]] = original_recipe(doc)
     for (kind, digest), expected in groups.items():
         for row_id, raw in recipes_from_mysql(kind, digest):
             if row_id in expected:
@@ -111,11 +121,15 @@ def catalog_reference():
 
 
 # 품목에 속한 판매 상품 한 개를 고르고, 대표 상품 CSV·검색 문서·쇼핑 상세가 일치하는지 확인한다.
-def select_product(index, item, catalog):
+def select_product(index, item, catalog, required_key=None):
     # Select by the archived source record, then verify that the same SKU is still available.
     rows = {r["상품ID"]: r for r in catalog if r["품목"] == item}
-    body = {"size": 1, "_source": ["productId", "productName", "sourceHash", "sourceRow", "status"],
-            "query": {"bool": {"filter": [{"ids": {"values": list(rows)}}, {"terms": {"status": ACTIVE}}]}},
+    filters = [{"ids": {"values": list(rows)}}, {"terms": {"status": ACTIVE}}]
+    if required_key is not None:
+        filters.append({"term": {"normalizedIngredientName": required_key}})
+    body = {"size": 1, "_source": ["productId", "productName", "sourceHash", "sourceRow", "status",
+                                  "normalizedIngredientName"],
+            "query": {"bool": {"filter": filters}},
             "sort": [{"sourceRow": "asc"}, {"productId": "asc"}]}
     hits = local_es("POST", f"/{index}/_search", body)["hits"]["hits"]
     if not hits:
@@ -434,7 +448,8 @@ def acceptable(docs, included, excluded, aliases):
 
 # 문서 키를 정렬한 뒤 본문 전체를 해시해 재실행 때 같은 원문인지 확인한다.
 def document_hash(docs):
-    content = json.dumps(docs, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    originals = {rid: original_recipe(doc) for rid, doc in docs.items()}
+    content = json.dumps(originals, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
     return hashlib.sha256(content).hexdigest()
 
 
@@ -508,7 +523,7 @@ def load_set(folder, recipe_index=None):
 
 
 # 보유 재료 일치와 제외 재료 조건을 담은 원문 검색 평가용 Elasticsearch 질의를 만든다.
-def source_query(keywords, excluded):
+def source_query(keywords, excluded, excluded_recipe_id=None):
     # 1. 실제 장바구니 재료만 남긴다. 집에 있는 재료는 이 검색어 목록에 합치지 않는다.
     banned = sorted({x.strip() for x in excluded if x and x.strip()})
     remaining = sorted({x.strip() for x in keywords if x and x.strip()} - set(banned))
@@ -516,67 +531,96 @@ def source_query(keywords, excluded):
         return None
 
     # 2. 원문 재료표에 있는 재료마다 1점을 준다. 제목과 반복 횟수는 순위에 영향을 주지 않는다.
-    ranked = [{"constant_score": {"filter": {"match_phrase": {"ingredientsText": term}}}}
-              for term in remaining]
-    # 3. 제외 재료가 단계에만 나오는 경우도 거른다. 동점은 원문 ID 순서로 고정한다.
-    excluded_source = [{"multi_match": {"query": term, "fields": ["ingredientsText", "steps"],
-                                        "type": "phrase"}} for term in banned]
+    ranked = [{"constant_score": {"filter": {"term": {"ingredientKeys": term}}}} for term in remaining]
+    excluded_source = [{"term": {field: term}} for term in banned for field in ("ingredientKeys", "stepIngredientKeys")]
+    if excluded_recipe_id:
+        excluded_source.append({"term": {"recipeId": excluded_recipe_id}})
     return {"bool": {"should": ranked, "minimum_should_match": 1, "must_not": excluded_source}}
 
 
 # 지정한 인덱스에서 평가 질의를 실행하고 검색 순서대로 원문 ID를 반환한다.
-def search(index, keywords, excluded):
-    query = source_query(keywords, excluded)
+def search(index, keywords, excluded, excluded_recipe_id=None):
+    query = source_query(keywords, excluded, excluded_recipe_id)
     if query is None:
         return []
     body = {"size": 3, "_source": False, "sort": [{"_score": "desc"}, {"recipeId": "asc"}], "query": query}
     return [h["_id"] for h in local_es("POST", "/" + index + "/_search", body)["hits"]["hits"]]
 
 
+def require_keyword_fields(index, *fields):
+    properties = local_es("GET", f"/{index}/_mapping")[index]["mappings"]["properties"]
+    if not all(properties.get(field, {}).get("type") == "keyword" and properties[field].get("index", True)
+               for field in fields):
+        raise ValueError(f"{index} needs indexed keyword fields {fields} for exact retrieval")
+
+
+def basket_ingredients(product_index, products):
+    """Read the same stored SKU names as the endpoint. Source commodity labels never enter retrieval."""
+    fields = ["productId", "productName", "normalizedIngredientName", "status", "price"]
+    hits = local_es("POST", f"/{product_index}/_mget", {
+        "docs": [{"_id": product["productId"], "_source": fields} for product in products]})["docs"]
+    names = []
+    for hit in hits:
+        if hit.get("found"):
+            doc = hit["_source"]
+            price = doc.get("price")
+            if (doc.get("productId") == hit["_id"] and doc.get("status") in ACTIVE
+                    and (doc.get("productName") or "").strip() and price is not None and price >= 0
+                    and (doc.get("normalizedIngredientName") or "").strip()):
+                names.append(doc["normalizedIngredientName"])
+    return names
+
+
 # 동결한 장바구니로 검색을 반복해 상위 후보와 기준 원문이 겹치는지 측정한다.
 def retrieval(folder, repeats, recipe_index=None):
     manifest, inputs, labels = load_set(folder, recipe_index)
     index = manifest["evaluatedIndex"]
-    steps = local_es("GET", f"/{index}/_mapping")[index]["mappings"]["properties"]["steps"]
-    if steps.get("index", True) is False or steps.get("analyzer") != "nori":
-        raise ValueError("This retrieval rule requires steps indexed with the nori analyzer")
+    product_index = manifest["productIndex"]
+    require_keyword_fields(index, "ingredientKeys", "stepIngredientKeys")
+    require_keyword_fields(product_index, "normalizedIngredientName")
     rows, counts = [], {}
-    # Compare the retrieval stage only. The current free-generation recommendation
-    # has no recipe lookup. Raw-title retrieval must not be labeled as that baseline.
     for case in inputs:
+        names = basket_ingredients(product_index, case["products"])
         for turn_no, turn in enumerate(case["turns"], 1):
             acceptable_ids = set(labels[case["caseId"]][turn_no - 1])
-            for arm, key in [("raw_title_es", "productName"), ("listed_item_es", "listedItem")]:
-                runs = []
-                for run in range(1, repeats + 1):
-                    start = perf_counter()
-                    result = search(index, [p[key] for p in case["products"]], turn["excluded"])
-                    elapsed = (perf_counter() - start) * 1000
-                    runs.append(result)
-                    rows.append({"caseId": case["caseId"], "turn": turn_no, "run": run, "arm": arm,
-                                 "elapsedMs": round(elapsed, 3), "candidateIds": result})
-                k = (case["split"], arm)
-                group = counts.setdefault(k, {"withAnswer": 0, "hitAt3": 0, "withoutAnswer": 0,
-                                              "emptyForNoAnswer": 0, "unstableTurns": 0, "suggested": 0,
-                                              "outsideReference": 0, "latencies": []})
-                group["suggested"] += len(runs[0])
-                group["outsideReference"] += len(set(runs[0]) - acceptable_ids)
-                group["unstableTurns"] += any(x != runs[0] for x in runs[1:])
+            arm = "indexed_ingredient_exact"
+            queries_es = source_query(names, turn["excluded"]) is not None
+            runs = []
+            for run in range(1, repeats + 1):
+                start = perf_counter()
+                result = search(index, names, turn["excluded"])
+                elapsed = (perf_counter() - start) * 1000
+                runs.append(result)
+                rows.append({"caseId": case["caseId"], "turn": turn_no, "run": run, "arm": arm,
+                             "elapsedMs": round(elapsed, 3) if queries_es else None,
+                             "cartIngredientNames": names, "queriedEs": queries_es, "candidateIds": result})
+            k = (case["split"], arm)
+            group = counts.setdefault(k, {"withAnswer": 0, "hitAt3": 0, "withoutAnswer": 0,
+                                          "emptyForNoAnswer": 0, "unstableTurns": 0, "suggested": 0,
+                                          "outsideReference": 0, "turnsWithoutEligibleCartKey": 0, "latencies": []})
+            group["suggested"] += len(runs[0])
+            group["outsideReference"] += len(set(runs[0]) - acceptable_ids)
+            group["unstableTurns"] += any(x != runs[0] for x in runs[1:])
+            group["turnsWithoutEligibleCartKey"] += not queries_es
+            if queries_es:
                 group["latencies"].extend(row["elapsedMs"] for row in rows[-repeats:])
-                if acceptable_ids:
-                    group["withAnswer"] += 1
-                    group["hitAt3"] += bool(acceptable_ids.intersection(runs[0]))
-                else:
-                    group["withoutAnswer"] += 1
-                    group["emptyForNoAnswer"] += not runs[0]
+            if acceptable_ids:
+                group["withAnswer"] += 1
+                group["hitAt3"] += bool(acceptable_ids.intersection(runs[0]))
+            else:
+                group["withoutAnswer"] += 1
+                group["emptyForNoAnswer"] += not runs[0]
     output = {}
     for (split, arm), g in counts.items():
-        g["medianEsMs"] = round(median(g.pop("latencies")), 3)
+        measured = g.pop("latencies")
+        g["medianEsMs"] = round(median(measured), 3) if measured else None
         output.setdefault(split, {})[arm] = g
     output["recipeIndex"] = index
     output["recipeContentHash"] = manifest["recipeContentHash"]
-    write(folder / "retrieval-runs.json", rows)
-    write(folder / "retrieval-summary.json", output)
+    output["scope"] = "Retrieval only. No previous recipe selection. Frozen reference IDs use original text."
+    output["productIndex"] = product_index
+    write(folder / "retrieval-exact-runs.json", rows)
+    write(folder / "retrieval-exact-summary.json", output)
     print(json.dumps(output, ensure_ascii=False))
 
 
@@ -587,17 +631,23 @@ def check_cart_rules(folder, recipe_index):
     docs = documents(index)
     # 1. 실제 판매 상품을 장바구니로 본다. 집에 있는 두부는 사용자 발화로만 주어진다.
     catalog = catalog_reference()
-    products = {food: select_product(manifest["productIndex"], food, catalog) for food in ["양파", "감자"]}
-    onion_only = search(index, [products["양파"]["listedItem"]], ["양파"])
-    potato = search(index, [p["listedItem"] for p in products.values()], ["양파"])
-    allowed = acceptable(docs, ["감자", "양파"], ["양파"], {})
+    products = {food: select_product(manifest["productIndex"], food, catalog, required_key=food)
+                for food in ["양파", "감자"]}
+    require_keyword_fields(index, "ingredientKeys", "stepIngredientKeys")
+    require_keyword_fields(manifest["productIndex"], "normalizedIngredientName")
+    if any(doc.get("normalizedIngredientName") != food for food, doc in products.items()):
+        raise ValueError("Cart rule fixtures need products with verified onion and potato keys")
+    onion_only = search(index, [products["양파"]["normalizedIngredientName"]], ["양파"])
+    potato = search(index, [p["normalizedIngredientName"] for p in products.values()], ["양파"])
+    allowed = {rid for rid, doc in docs.items() if "감자" in doc["ingredientKeys"]
+               and "양파" not in set(doc["ingredientKeys"] + doc["stepIngredientKeys"])}
     tofu_control = search(index, ["두부"], ["양파"])
     if onion_only or not tofu_control or not potato or not set(potato).issubset(allowed):
         raise ValueError("A household-only or forbidden ingredient could qualify a recipe")
 
     # 2. 순위와 분리해 단계 제외를 검증한다. 오이 개발 예시 중 원문 단계에만 양파가 나오는 실제 ID를 쓴다.
-    step_only = [rid for rid, doc in docs.items() if "오이" in doc["ingredientsText"]
-                 and "양파" not in doc["ingredientsText"] and any("양파" in step for step in doc["steps"])]
+    step_only = [rid for rid, doc in docs.items() if "오이" in doc["ingredientKeys"]
+                 and "양파" not in doc["ingredientKeys"] and "양파" in doc["stepIngredientKeys"]]
     checked = []
     for rid in step_only:
         path = f"/{index}/_explain/{rid}"
@@ -615,7 +665,7 @@ def check_cart_rules(folder, recipe_index):
               "potatoAndOnionWithOnionExcluded": potato, "eligibleOriginals": len(allowed),
               "cucumberSourcesRejectedOnlyAfterStepExclusion": checked,
               "scope": "Search only; household and cart inputs already separated. No model or chat was called."}
-    write(folder / "cart-anchor-regression.json", result)
+    write(folder / "cart-anchor-exact-regression.json", result)
     print(json.dumps(result, ensure_ascii=False))
 
 
@@ -892,15 +942,33 @@ def endpoint_summary(rows, repeats):
     return report
 
 
-# 실제 응답에서 후보·선택 원문·근거 단계·구매 카드를 기준 데이터와 대조하고 관측 누락을 집계한다.
+# 신원·판매 상태·재료명이 모두 맞는 상품만 이 원문 인용의 구매 후보로 인정한다.
+def verified_card_source(index, source, quote, product_id):
+    if not source or not quote or quote not in source["ingredientsText"]:
+        return False
+    keys = {entry["key"] for entry in source["ingredientEvidence"] if entry["quote"] == quote
+            and entry["key"] in source["ingredientKeys"]}
+    if len(keys) != 1:
+        return False
+    query = {"bool": {"filter": [{"term": {"productId": product_id}},
+                                 {"term": {"normalizedIngredientName": keys.pop()}},
+                                 {"terms": {"status": ACTIVE}}, {"range": {"price": {"gte": 0}}}]}}
+    hits = local_es("POST", f"/{index}/_search", {"size": 1, "_source": ["productName"], "query": query})["hits"]["hits"]
+    return bool(hits and hits[0]["_id"] == product_id and (hits[0]["_source"].get("productName") or "").strip())
+
+
+# 실제 응답의 후보·원문 근거·구매 카드를 기준 데이터와 대조하고 관측 누락을 집계한다.
 def score(folder, trace_path, repeats, recipe_index=None, split="all", case_id=None, card_labels=None):
     manifest, inputs, labels = load_set(folder, recipe_index)
     docs = documents(manifest["evaluatedIndex"])
+    require_keyword_fields(manifest["evaluatedIndex"], "ingredientKeys", "stepIngredientKeys")
+    require_keyword_fields(manifest["productIndex"], "normalizedIngredientName")
     if split != "all":
         inputs = [c for c in inputs if c["split"] == split]
     if case_id:
         inputs = [c for c in inputs if c["caseId"] == case_id]
     known_cases = {case["caseId"]: case for case in inputs}
+    basket_keys = {case["caseId"]: set(basket_ingredients(manifest["productIndex"], case["products"])) for case in inputs}
     card_reviews = {(term, pid): answer or pid in PREPARABLE_CARDS.get(term, set()) for cases in (CARD_CASES, FOLLOWUP_CASES)
                     for term, candidates in cases.items() for pid, answer in candidates}
     card_reviews.update({(term, pid): answer or pid in PREPARABLE_CARDS.get(term, set()) for term, pairs in RETRIEVED_LABELS.items()
@@ -955,6 +1023,12 @@ def score(folder, trace_path, repeats, recipe_index=None, split="all", case_id=N
             result["candidatesWithinLimit"] = len(candidates) <= 3 and len(candidates) == len(set(candidates))
             result["retrievalObserved"] = retrieval_observed
             result["unknownCandidateIds"] = [key for key in candidates if key not in docs]
+            excluded = set(case["turns"][turn - 1]["excluded"])
+            remaining = basket_keys[case_id] - excluded
+            result["outsideExactMatchIds"] = [rid for rid in candidates if rid in docs and (
+                remaining.isdisjoint(docs[rid]["ingredientKeys"])
+                or not excluded.isdisjoint(docs[rid]["ingredientKeys"] + docs[rid]["stepIngredientKeys"])
+                or asks_different and rid == prior)]
             result["outsideReferenceIds"] = [rid for rid in candidates if rid not in allowed]
             result["hitAt3"] = bool(set(candidates[:3]).intersection(allowed)) if allowed and retrieval_observed else None
             result["suitableSelection"] = (selected in allowed and selected in candidates[:3] if allowed else not selected and
@@ -969,14 +1043,10 @@ def score(folder, trace_path, repeats, recipe_index=None, split="all", case_id=N
             invalid, wrong, unreviewed = [], [], []
             for card in record["cards"]:
                 pid, item = card["productId"], card["ingredient"]
-                hits = local_es("POST", "/" + manifest["productIndex"] + "/_search", {
-                    "size": 1, "_source": False, "query": {"bool": {"filter": [
-                        {"ids": {"values": [pid]}},
-                        {"terms": {"status": ACTIVE}}]}}})["hits"]["hits"]
                 judgement = turn_reviews.get((case_id, turn, item, pid))
                 if judgement is None and not case["turns"][turn - 1]["messages"]:
                     judgement = card_reviews.get((item, pid))
-                if not item or not source or card.get("sourceText",item) not in source["ingredientsText"] or not hits:
+                if not item or not verified_card_source(manifest["productIndex"], source, card.get("sourceText", item), pid):
                     invalid.append(pid)
                 elif judgement is None:
                     unreviewed.append(pid)
@@ -987,7 +1057,7 @@ def score(folder, trace_path, repeats, recipe_index=None, split="all", case_id=N
     expected = sum(len(case["turns"]) for case in inputs) * repeats * 2
     output = {"expectedObservationCount": expected, "receivedObservations": len(seen),
               "missingObservations": expected - len(seen), "summary": endpoint_summary(scores, repeats), "runs": scores}
-    write(folder / "endpoint-scores.json", output)
+    write(folder / "endpoint-exact-scores.json", output)
     print(json.dumps({k: v for k, v in output.items() if k != "runs"}))
 
 

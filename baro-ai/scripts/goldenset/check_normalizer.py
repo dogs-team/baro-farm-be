@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """색인 시점 재료명 추출 프롬프트를 상품명 골든셋으로 검증한다.
 
-`ProductIngredientNormalizer`는 상품명에서 요리 재료명을 뽑아 `ProductDocument.ingredientName`에
-넣는다. 이 값이 틀리면 "장바구니에 무엇이 들었나"가 통째로 틀어지므로, 레시피 품질보다 앞단이다.
+과거 두 프롬프트의 재료명 추출 결과를 같은 입력으로 비교한다.
 
 2026-09-06에 김치·두부·장류를 팔기로 정하면서, 농산물만 전제로 쓰인 이 프롬프트가 새 상품에서
 어떻게 동작하는지 확인할 필요가 생겼다. 프롬프트 문장을 읽고 "위험해 보인다"고 판단하는 대신
@@ -11,7 +10,7 @@
 실행:
     export OPENAI_API_KEY="..."
     python3 baro-ai/scripts/goldenset/check_normalizer.py --arm current
-    python3 baro-ai/scripts/goldenset/check_normalizer.py --arm revised
+    python3 baro-ai/scripts/goldenset/check_normalizer.py --arm pre-catalog
 """
 import argparse
 import json
@@ -84,7 +83,7 @@ def main() -> int:
         for product, category, allowed, memo in CASES:
             prompt = build_prompt(args.arm, product, category)
             try:
-                # 운영(`ProductIngredientNormalizer`)이 0.0을 쓴다 — 추출이지 창작이 아니라서다.
+                # 과거 프롬프트 비교 당시의 호출 설정.
                 res = call_openai(api_key, args.model, prompt, SCHEMA)
                 text = res["choices"][0]["message"]["content"]
                 answer = (json.loads(text).get("normalizedIngredient") or "").strip()

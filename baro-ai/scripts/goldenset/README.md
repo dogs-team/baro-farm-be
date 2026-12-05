@@ -87,7 +87,7 @@ python3 analyse_arms.py <기준선.jsonl> <비교.jsonl>
 | [`classify_missing.py`](classify_missing.py) | 부족 재료를 **카테고리 트리 기준**으로 분류해 "판매 가능 종류가 하나도 없는 추천" 비율을 낸다. 재료 → 카테고리 매핑이 가리키는 코드는 `scripts/init-db/02-init-categories.sql`에 실재해야 하고(실행마다 검사), 2026-09-06에 팔기로 한 김치·두부·장류는 예정 카테고리로 따로 센다. 값은 **종류 수준**이다 — 개별 상품의 판매 여부가 아니다([`008`](../../docs/audits/cart-recipe/008-open-problems-handoff.md) §3) |
 | [`fruit_scenarios.py`](fruit_scenarios.py) | "과일을 재료에 넣으면 이상한 요리가 나오는가"를 옛 프롬프트와 현행 프롬프트에서 같은 조건으로 비교한다. 결과는 [`audits/cart-recipe/007`](../../docs/audits/cart-recipe/007-fruit-exclusion-and-prompt-example.md) M-2 |
 | [`experiment_variants.py`](experiment_variants.py) | "대파·쪽파·실파처럼 비슷한 재료가 여러 개 담기면 추천이 나빠지는가", "이미 가진 재료의 다른 형태(마늘 vs 다진마늘)를 사라고 하는가"를 잰다. 결과는 [`audits/cart-recipe/003`](../../docs/audits/cart-recipe/003-pantry-staples-and-variants.md) |
-| [`check_normalizer.py`](check_normalizer.py) | 레시피가 아니라 **그 앞단**을 잰다 — 상품명에서 재료명을 뽑는 프롬프트가 상품명 17종에 어떤 답을 내는지. `current` 팔은 프롬프트를 Java 파일에서 직접 읽어 운영과 어긋날 수 없다. 결과는 [`audits/cart-recipe/004`](../../docs/audits/cart-recipe/004-index-time-ingredient-name.md) |
+| [`check_normalizer.py`](check_normalizer.py) | 레시피가 아니라 **그 앞단**을 잰다 — 상품명에서 재료명을 뽑는 프롬프트가 상품명 17종에 어떤 답을 내는지. `current`는 과거 Java 정규화 프롬프트의 비교 이름이다. 쇼핑 분류 전환 평가는 실제 색인과 추천 API를 사용한다. 결과는 [`audits/cart-recipe/004`](../../docs/audits/cart-recipe/004-index-time-ingredient-name.md) |
 
 ```bash
 python3 classify_missing.py ../../docs/audits/cart-recipe/goldenset/raw-*.jsonl
