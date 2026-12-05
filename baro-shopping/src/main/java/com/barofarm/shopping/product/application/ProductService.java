@@ -11,7 +11,6 @@ import com.barofarm.shopping.product.application.dto.ProductImageUpdateMode;
 import com.barofarm.shopping.product.application.dto.ProductInventoryOptionCommand;
 import com.barofarm.shopping.product.application.dto.ProductInventoryOptionInfo;
 import com.barofarm.shopping.product.application.dto.ProductUpdateCommand;
-import com.barofarm.shopping.product.application.event.ProductTransactionEvent;
 import com.barofarm.shopping.product.domain.category.Category;
 import com.barofarm.shopping.product.domain.category.CategoryRepository;
 import com.barofarm.shopping.product.domain.product.Product;
@@ -21,6 +20,8 @@ import com.barofarm.shopping.product.domain.product.UserType;
 import com.barofarm.shopping.product.domain.reviewsummary.ReviewSummary;
 import com.barofarm.shopping.product.domain.reviewsummary.ReviewSummaryRepository;
 import com.barofarm.shopping.product.domain.reviewsummary.ReviewSummarySentiment;
+import com.barofarm.shopping.product.event.ProductEvent;
+import com.barofarm.shopping.product.event.ProductEvent.ProductEventType;
 import com.barofarm.shopping.product.exception.ProductErrorCode;
 import java.util.Collections;
 import java.util.List;
@@ -80,7 +81,7 @@ public class ProductService {
         // user의 역할이 isSeller가 아니라면 에러 호출
         validateSeller(command.role());
 
-        Category category = getCategory(command.categoryId());
+        Category category = getAssignableCategory(command.categoryId());
         Product product = Product.create(
             command.sellerId(),
             command.productName(),
@@ -119,9 +120,7 @@ public class ProductService {
         }
 
         // 트랜잭션 이벤트 발행 (트랜잭션 성공 시에만 카프카 이벤트 발행됨)
-        ProductTransactionEvent event = new ProductTransactionEvent(savedProduct,
-                ProductTransactionEvent.ProductOperation.CREATED);
-        applicationEventPublisher.publishEvent(event);
+        applicationEventPublisher.publishEvent(ProductEvent.from(ProductEventType.PRODUCT_CREATED, savedProduct));
 
         return savedProduct;
     }
@@ -142,7 +141,7 @@ public class ProductService {
 
         product.validateOwner(command.memberId());
 
-        Category category = getCategory(command.categoryId());
+        Category category = getAssignableCategory(command.categoryId());
         product.update(
             command.productName(),
             command.description(),
@@ -173,9 +172,7 @@ public class ProductService {
         );
 
         // 트랜잭션 이벤트 발행 (트랜잭션 성공 시에만 카프카 이벤트 발행됨)
-        ProductTransactionEvent event = new ProductTransactionEvent(updatedProduct,
-            ProductTransactionEvent.ProductOperation.UPDATED);
-        applicationEventPublisher.publishEvent(event);
+        applicationEventPublisher.publishEvent(ProductEvent.from(ProductEventType.PRODUCT_UPDATED, updatedProduct));
 
         return updatedProduct;
     }
@@ -194,9 +191,7 @@ public class ProductService {
         productRepository.deleteById(id);
 
         // 트랜잭션 이벤트 발행 (트랜잭션 성공 시에만 카프카 이벤트 발행됨)
-        ProductTransactionEvent event = new ProductTransactionEvent(product,
-            ProductTransactionEvent.ProductOperation.DELETED);
-        applicationEventPublisher.publishEvent(event);
+        applicationEventPublisher.publishEvent(ProductEvent.from(ProductEventType.PRODUCT_DELETED, product));
     }
 
     private static void validateSeller(UserType userType) {
@@ -205,9 +200,13 @@ public class ProductService {
         }
     }
 
-    private Category getCategory(UUID categoryId) {
-        return categoryRepository.findById(categoryId)
+    private Category getAssignableCategory(UUID categoryId) {
+        Category category = categoryRepository.findById(categoryId)
             .orElseThrow(() -> new CustomException(ProductErrorCode.CATEGORY_NOT_FOUND));
+        if (!category.isCategoryResolved()) {
+            throw new CustomException(ProductErrorCode.CATEGORY_LEAF_REQUIRED);
+        }
+        return category;
     }
 
     private List<String> fetchSummaryLines(UUID productId, ReviewSummarySentiment sentiment) {

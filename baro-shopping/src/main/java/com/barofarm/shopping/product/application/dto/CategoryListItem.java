@@ -9,7 +9,8 @@ public record CategoryListItem(
     String code,
     UUID parentId,
     Integer level,
-    Integer sortOrder) {
+    Integer sortOrder,
+    boolean categoryResolved) {
 
   public static CategoryListItem from(Category category) {
     UUID parentId = category.getParent() == null ? null : category.getParent().getId();
@@ -19,6 +20,7 @@ public record CategoryListItem(
         category.getCode(),
         parentId,
         category.getLevel(),
-        category.getSortOrder());
+        category.getSortOrder(),
+        category.isCategoryResolved());
   }
 }

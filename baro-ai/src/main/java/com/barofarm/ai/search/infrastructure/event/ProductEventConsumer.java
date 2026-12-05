@@ -134,6 +134,7 @@ public class ProductEventConsumer {
             data.price(),
             data.status(),
             data.updatedAt(),
-            null);
+            null, data.productCategoryPathCodes(), data.productShelfCode(),
+            data.categoryResolved());
     }
 }

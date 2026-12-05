@@ -1,6 +1,7 @@
 package com.barofarm.ai.search.infrastructure.client.dto;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -31,5 +32,15 @@ public record CatalogProduct(
     Long price,
     String productStatus,
     LocalDateTime updatedAt,
-    String description
-) { }
+    String description,
+    List<String> productCategoryPathCodes,
+    String productShelfCode,
+    Boolean categoryResolved) {
+    @SuppressWarnings("checkstyle:ParameterNumber")
+    public CatalogProduct(UUID id, String productName, UUID categoryId,
+        String categoryCode, String categoryName, Long price,
+        String productStatus, LocalDateTime updatedAt, String description) {
+        this(id, productName, categoryId, categoryCode, categoryName,
+            price, productStatus, updatedAt, description, null, null, null);
+    }
+}

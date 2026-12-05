@@ -52,6 +52,21 @@ class ProductEventConsumerTest {
     }
 
     @Test
+    void shoppingCategorySurvivesEventIndexing() {
+        var data = new ProductEvent.ProductEventData(UUID.randomUUID(), "농가 비법 양념", UUID.randomUUID(),
+            "KETCHUP", "양념", 1000L, "ON_SALE", null, List.of("FOOD", "SAUCE", "KETCHUP"),
+            "SAUCE", true);
+        consumer.onMessages(List.of(new ProductEvent(ProductEvent.ProductEventType.PRODUCT_UPDATED, data)));
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<ProductIndexRequest>> captor = ArgumentCaptor.forClass(List.class);
+        verify(indexService).indexProducts(captor.capture());
+        var value = captor.getValue().getFirst();
+        assertThat(value.productCategoryPathCodes()).isEqualTo(data.productCategoryPathCodes());
+        assertThat(value.productShelfCode()).isEqualTo(data.productShelfCode());
+        assertThat(value.categoryResolved()).isTrue();
+    }
+
+    @Test
     @DisplayName("같은 상품의 생성 → 삭제 순서에서 색인이 삭제보다 먼저 나간다")
     void delete_flushesPendingFirst() {
         UUID id = UUID.randomUUID();

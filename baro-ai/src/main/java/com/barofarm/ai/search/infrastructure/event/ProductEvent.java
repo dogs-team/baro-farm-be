@@ -1,6 +1,7 @@
 package com.barofarm.ai.search.infrastructure.event;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -49,5 +50,15 @@ public record ProductEvent(
         String productCategoryName,
         Long price,
         String status,
-        Instant updatedAt) { }
+        Instant updatedAt,
+        List<String> productCategoryPathCodes,
+        String productShelfCode,
+        Boolean categoryResolved) {
+        public ProductEventData(UUID productId, String productName, UUID productCategoryId,
+            String productCategoryCode, String productCategoryName, Long price,
+            String status, Instant updatedAt) {
+            this(productId, productName, productCategoryId, productCategoryCode, productCategoryName,
+                price, status, updatedAt, null, null, null);
+        }
+    }
 }

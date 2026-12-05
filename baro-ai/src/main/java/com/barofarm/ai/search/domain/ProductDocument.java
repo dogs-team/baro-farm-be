@@ -102,6 +102,22 @@ public class ProductDocument {
     @Field(type = FieldType.Keyword)
     private String productCategoryName;
 
+    @Field(type = FieldType.Keyword)
+    private List<String> productCategoryPathCodes;
+
+    @Field(type = FieldType.Keyword)
+    private String productShelfCode;
+
+    /** 쇼핑이 판매자의 매대 선택을 확인했는지 표시한다. */
+    @Field(type = FieldType.Boolean)
+    private Boolean categoryResolved;
+
+    public void assignShoppingCategory(List<String> path, String shelf, Boolean resolved) {
+        productCategoryPathCodes = path;
+        productShelfCode = shelf;
+        categoryResolved = resolved;
+    }
+
     /** 상품 판매 가격 (가격 범위 필터 및 가격순 정렬에 사용) */
     @Field(type = FieldType.Long)
     private Long price;

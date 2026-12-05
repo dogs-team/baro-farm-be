@@ -1,6 +1,6 @@
 package com.barofarm.shopping.product.application.dto;
 
-import com.barofarm.shopping.product.domain.category.Category;
+import com.barofarm.shopping.product.domain.category.ProductCategory;
 import com.barofarm.shopping.product.domain.product.Product;
 import com.barofarm.shopping.product.domain.product.ProductImage;
 import com.barofarm.shopping.product.domain.product.ProductStatus;
@@ -23,7 +23,10 @@ public record ProductDetailInfo(
     List<String> imageUrls,
     List<ProductInventoryOptionInfo> inventoryOptions,
     List<String> positiveReviewSummary,
-    List<String> negativeReviewSummary) {
+    List<String> negativeReviewSummary,
+    List<String> productCategoryPathCodes,
+    String productShelfCode,
+    boolean categoryResolved) {
 
   public static ProductDetailInfo from(
       Product product,
@@ -37,27 +40,15 @@ public record ProductDetailInfo(
       List<ProductInventoryOptionInfo> inventoryOptions,
                                        List<String> positiveReviewSummary,
                                        List<String> negativeReviewSummary) {
-      Category category = product.getCategory();
-      UUID categoryId = null;
-      String categoryCode = null;
-      String categoryName = null;
-      if (category != null) {
-          try {
-              categoryId = category.getId();
-              categoryCode = category.getCode();
-              categoryName = category.getName();
-          } catch (jakarta.persistence.EntityNotFoundException ignored) {
-              // 카테고리 누락 시 null 처리
-          }
-      }
+      ProductCategory category = ProductCategory.from(product.getCategory());
       return new ProductDetailInfo(
           product.getId(),
           product.getSellerId(),
           product.getProductName(),
           product.getDescription(),
-          categoryId,
-          categoryCode,
-          categoryName,
+          category.id(),
+          category.code(),
+          category.name(),
           product.getPrice(),
           product.getProductStatus(),
           product.getCreatedAt(),
@@ -67,7 +58,10 @@ public record ProductDetailInfo(
               .toList(),
           inventoryOptions == null ? List.of() : inventoryOptions,
           positiveReviewSummary,
-          negativeReviewSummary
+          negativeReviewSummary,
+          category.pathCodes(),
+          category.shelfCode(),
+          category.resolved()
       );
   }
 }

@@ -12,8 +12,10 @@ import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.BatchSize;
 
 @Entity
+@BatchSize(size = 100)
 @Table(name = "categories")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
@@ -52,6 +54,11 @@ public class Category extends BaseEntity {
     this.parent = parent;
     this.level = level;
     this.sortOrder = sortOrder;
+  }
+
+  public boolean isCategoryResolved() {
+    return parent != null && Integer.valueOf(1).equals(level) && parent.getParent() == null
+        && ShoppingShelves.contains(parent.getName(), name);
   }
 
   public static Category create(

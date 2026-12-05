@@ -163,18 +163,11 @@ public final class ProductQueryFactory {
             return;
         }
 
-        b.filter(f ->
-            f.terms(t ->
-                t.field("productCategoryCode")
-                    .terms(v ->
-                        v.value(
-                            categoryCodes.stream()
-                                .map(FieldValue::of)
-                                .toList()
-                        )
-                    )
-            )
-        );
+        var values = categoryCodes.stream().map(FieldValue::of).toList();
+        b.filter(f -> f.bool(path -> path
+            .should(s -> s.terms(t -> t.field("productCategoryPathCodes").terms(v -> v.value(values))))
+            .should(s -> s.terms(t -> t.field("productCategoryCode").terms(v -> v.value(values))))
+            .minimumShouldMatch("1")));
     }
 
     /**

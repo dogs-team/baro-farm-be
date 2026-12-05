@@ -1,6 +1,7 @@
 package com.barofarm.ai.search.application.dto.product;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -28,4 +29,15 @@ public record ProductIndexRequest(
     Long price,
     String status,
     Instant updatedAt,
-    String description) {}
+    String description,
+    List<String> productCategoryPathCodes,
+    String productShelfCode,
+    Boolean categoryResolved) {
+    @SuppressWarnings("checkstyle:ParameterNumber")
+    public ProductIndexRequest(UUID productId, String productName, UUID productCategoryId,
+        String productCategoryCode, String productCategoryName, Long price,
+        String status, Instant updatedAt, String description) {
+        this(productId, productName, productCategoryId, productCategoryCode, productCategoryName,
+            price, status, updatedAt, description, null, null, null);
+    }
+}

@@ -49,7 +49,8 @@ class ProductReindexServiceTest {
         UUID productId = UUID.randomUUID();
         LocalDateTime changedAt = LocalDateTime.of(2026, 9, 1, 12, 0);
         stubCatalog(new CatalogProduct(
-            productId, "제주 감귤 3kg", UUID.randomUUID(), "AGRI_FRUIT", "제철 과일", 12000L, "ON_SALE", changedAt, "제주에서 재배한 감귤입니다."));
+            productId, "제주 감귤 3kg", UUID.randomUUID(), "AGRI_FRUIT", "제철 과일", 12000L, "ON_SALE", changedAt, "제주에서 재배한 감귤입니다.",
+            List.of("FRUIT", "CITRUS", "AGRI_FRUIT"), "CITRUS", true));
 
         var result = service.reindexPage(0, 20);
 
@@ -61,6 +62,9 @@ class ProductReindexServiceTest {
         assertThat(request.productName()).isEqualTo("제주 감귤 3kg");
         assertThat(request.description()).isEqualTo("제주에서 재배한 감귤입니다.");
         assertThat(request.status()).isEqualTo("ON_SALE");
+        assertThat(request.productCategoryPathCodes()).containsExactly("FRUIT", "CITRUS", "AGRI_FRUIT");
+        assertThat(request.productShelfCode()).isEqualTo("CITRUS");
+        assertThat(request.categoryResolved()).isTrue();
         // 상류는 시간대 없는 시각을 주므로 서버 시간대를 붙여 절대 시각으로 바꾼다
         assertThat(request.updatedAt()).isEqualTo(changedAt.atZone(java.time.ZoneId.systemDefault()).toInstant());
 

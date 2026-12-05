@@ -126,6 +126,8 @@ public class ProductIndexService {
                 updatedAt,
                 request.description(),
                 vector);
+            document.assignShoppingCategory(request.productCategoryPathCodes(), request.productShelfCode(),
+                request.categoryResolved());
             document.retainSourceFrom(previous);
             docs.add(document);
         }
