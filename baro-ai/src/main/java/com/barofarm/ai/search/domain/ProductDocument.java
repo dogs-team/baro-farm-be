@@ -3,7 +3,6 @@ package com.barofarm.ai.search.domain;
 import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 import java.util.UUID;
 import lombok.Getter;
 import org.springframework.data.annotation.Id;
@@ -43,16 +42,6 @@ public class ProductDocument {
     public static final List<String> PURCHASABLE_STATUSES = List.of("ON_SALE", "DISCOUNTED");
 
     /** 상품 고유 식별자 (Elasticsearch 문서의 @Id) */
-    /** 상품별 쇼핑 분류표의 식품 중분류. 카테고리를 확인하지 못한 상품은 레시피 판단에서 보류한다. */
-    public static final Set<String> RECIPE_FOOD_CATEGORIES = Set.of(
-        "감자·고구마", "건어물·과메기", "건채소·건나물", "고구마 간식", "고추·피망·파프리카", "고춧가루", "곶감·건과일", "과일청",
-        "구운란·가공란", "국·탕", "귤·만감류", "김·미역·다시마", "깨·견과", "나물", "냉동과일", "단감·홍시", "달걀·기타 알", "닭고기",
-        "당근·무·뿌리채소", "대추·매실·기타 과일", "돼지고기", "딸기·베리류", "배추·양배추·브로콜리", "버섯", "복숭아·자두·살구", "사과·배",
-        "상추·깻잎·샐러드채소", "새우·게", "생선", "소고기", "소금", "수박·참외·멜론", "시금치·부추·잎채소", "쌀·현미·찹쌀", "액젓",
-        "양념육·가공육", "양파·마늘·파·생강", "오렌지·레몬·자몽", "오리고기", "오이·가지·호박", "오징어·주꾸미", "옥수수·아스파라거스",
-        "인삼·수삼", "잡곡", "절임배추", "젓갈", "조개·전복·기타 해산물", "조림·밑반찬", "콩·팥", "키위·열대과일", "토마토·방울토마토",
-        "포도", "혼합과일");
-
     @Id
     @Field(type = FieldType.Keyword)
     private UUID productId;
@@ -175,11 +164,10 @@ public class ProductDocument {
         }
     }
 
-    /** 실제 판매 식품으로 확인한 문서만 장바구니 해석 및 구매 후보 확인에 보낸다. */
-    public boolean isPurchasableFood() {
+    /** 장바구니 상품을 사용할 수 있는지 판매 ID·이름·가격·상태로 확인한다. */
+    public boolean isPurchasable() {
         return productId != null && productName != null && !productName.isBlank()
-            && price != null && price >= 0 && status != null && PURCHASABLE_STATUSES.contains(status)
-            && productCategoryName != null && RECIPE_FOOD_CATEGORIES.contains(productCategoryName);
+            && price != null && price >= 0 && status != null && PURCHASABLE_STATUSES.contains(status);
     }
 
     /** Elasticsearch가 저장된 필드로 상품을 복원할 때 쓰는 기본 생성자. */

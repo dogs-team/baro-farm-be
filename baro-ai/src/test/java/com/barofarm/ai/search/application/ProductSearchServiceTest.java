@@ -117,8 +117,8 @@ class ProductSearchServiceTest {
     }
 
     @Test
-    @DisplayName("구매 후보는 판매 중 식품 카테고리 내에서 원상품명을 검색한다")
-    void searchPurchaseCandidates_matchesOriginalProductNames() {
+    @DisplayName("구매 후보는 정규화 재료명과 판매 상태를 필수 조건으로 쓴다")
+    void searchPurchaseCandidates_requiresNormalizedIngredientName() {
         List<SearchHits<ProductDocument>> perKeyword = List.of(hits());
         when(operations.multiSearch(anyList(), eq(ProductDocument.class))).thenReturn(perKeyword);
 
@@ -129,11 +129,9 @@ class ProductSearchServiceTest {
         verify(operations).multiSearch(captor.capture(), eq(ProductDocument.class));
 
         NativeQuery built = (NativeQuery) captor.getValue().get(0);
-        assertThat(built.getQuery().bool().should()).anyMatch(clause -> clause.isMatch()
-            && clause.match().field().equals("productName")
-            && clause.match().query().stringValue().equals("소고기"));
-        assertThat(built.getQuery().bool().filter()).filteredOn(f -> f.isTerms())
-            .extracting(f -> f.terms().field()).contains("productCategoryName", "status");
+        assertThat(built.getQuery().bool().filter()).anyMatch(f -> f.isTerm()
+            && f.term().field().equals("normalizedIngredientName") && f.term().value().stringValue().equals("소고기"));
+        assertThat(built.getQuery().bool().filter()).anyMatch(f -> f.isTerms() && f.terms().field().equals("status"));
     }
 
     @Test
@@ -163,8 +161,10 @@ class ProductSearchServiceTest {
     }
 
     private static ProductDocument document(String name) {
-        return new ProductDocument(UUID.randomUUID(), name, null, "CAT", "젓갈", 1000L, "ON_SALE",
+        var doc = new ProductDocument(UUID.randomUUID(), name, null, "CAT", "젓갈", 1000L, "ON_SALE",
             null, "", null);
+        org.springframework.test.util.ReflectionTestUtils.setField(doc, "normalizedIngredientName", name.split(" ")[0]);
+        return doc;
     }
 
     @SuppressWarnings("unchecked")

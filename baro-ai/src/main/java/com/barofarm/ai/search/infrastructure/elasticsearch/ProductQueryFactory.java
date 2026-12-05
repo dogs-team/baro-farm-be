@@ -5,6 +5,7 @@ import co.elastic.clients.elasticsearch._types.SortOrder;
 import co.elastic.clients.elasticsearch._types.query_dsl.BoolQuery;
 import co.elastic.clients.elasticsearch._types.query_dsl.Operator;
 import co.elastic.clients.json.JsonData;
+import com.barofarm.ai.common.ingredient.IngredientNames;
 import com.barofarm.ai.search.application.dto.product.ProductSearchRequest;
 import com.barofarm.ai.search.domain.ProductDocument;
 import java.util.List;
@@ -36,18 +37,18 @@ public final class ProductQueryFactory {
     private ProductQueryFactory() {
     }
 
-    /** 일반 쇼핑 검색과 같은 순위에서 구매할 수 있는 식품만 후보로 가져온다. */
+    /** 판매 가능하고 검색용 재료명이 정확히 같은 상품을 고른 뒤 판매명 문구와 수정 시각으로 정렬한다. */
     public static NativeQuery purchaseCandidates(String term, Pageable pageable) {
         var query = new BoolQuery.Builder();
         if (term == null || term.isBlank()) {
             query.must(m -> m.matchNone(n -> n));
+        } else {
+            query.filter(f -> f.term(t -> t.field("normalizedIngredientName").value(IngredientNames.name(term))));
+            query.should(f -> f.matchPhrase(m -> m.field("productName").query(term)));
         }
-        query.filter(f -> f.terms(t -> t.field("productCategoryName")
-            .terms(v -> v.value(ProductDocument.RECIPE_FOOD_CATEGORIES.stream()
-                .map(FieldValue::of).toList()))));
         query.filter(f -> f.exists(e -> e.field("productId")));
         applyPriceFilter(query, 0L, null);
-        return rankedProducts(query, term, pageable);
+        return rankedProducts(query, null, pageable);
     }
 
     /**

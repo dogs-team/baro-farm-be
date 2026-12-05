@@ -1,6 +1,7 @@
 package com.barofarm.ai.recommend.domain;
 
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.elasticsearch.annotations.Document;
 
@@ -31,6 +32,41 @@ public record RecipeSource(
     String sourceHash,
     int sourceRow,
     Integer servingCount,
-    String sourceTip
+    String sourceTip,
+    String normalizationVersion,
+    List<String> ingredientKeys,
+    List<String> stepIngredientKeys,
+    List<Evidence> ingredientEvidence,
+    List<StepEvidence> stepIngredientEvidence
 ) {
+    public record Evidence(String key, String quote, String form) { }
+
+    public record StepEvidence(int stepNumber, String key, String quote) { }
+
+    public boolean hasIngredient(String key) {
+        return ingredientKeys != null && ingredientKeys.contains(key);
+    }
+
+    /** 단계에서만 발견된 재료도 제외 요청에 반영한다. */
+    public boolean usesIngredient(String key) {
+        return hasIngredient(key) || stepIngredientKeys != null && stepIngredientKeys.contains(key);
+    }
+
+    /** 동일한 원문 인용에서 정규화된 이름 하나를 확정할 수 있어야 보유·구매 판정에 쓴다. */
+    public Optional<String> ingredientKey(String quote) {
+        if (quote == null || quote.isBlank() || ingredientEvidence == null || !ingredientsText.contains(quote)) {
+            return Optional.empty();
+        }
+        var keys = ingredientEvidence.stream().filter(e -> quote.equals(e.quote()) && hasIngredient(e.key()))
+            .map(Evidence::key).distinct().toList();
+        return keys.size() == 1 ? Optional.of(keys.getFirst()) : Optional.empty();
+    }
+
+    public boolean hasIndexedQuote(String quote) {
+        return ingredientKey(quote).isPresent();
+    }
+
+    public boolean supportsQuote(String quote, String key) {
+        return ingredientKey(quote).filter(key::equals).isPresent();
+    }
 }

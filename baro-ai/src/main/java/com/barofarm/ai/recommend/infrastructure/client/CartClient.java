@@ -1,7 +1,9 @@
 package com.barofarm.ai.recommend.infrastructure.client;
 
+import com.barofarm.ai.recommend.application.port.RecipeCart;
 import com.barofarm.ai.recommend.infrastructure.client.dto.CartInfo;
 import com.barofarm.dto.ResponseDto;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,7 +24,17 @@ import org.springframework.web.bind.annotation.RequestHeader;
     name = "shopping-service",
     path = "/api/v1/carts"
 )
-public interface CartClient {
+public interface CartClient extends RecipeCart {
+
+    @Override
+    default List<UUID> productIds(UUID userId) {
+        var cart = getCart(userId);
+        if (cart == null || cart.data() == null || cart.data().items() == null) {
+            return List.of();
+        }
+        return cart.data().items().stream().map(item -> item == null ? null : item.productId()).toList();
+    }
+
 
     /**
      * 특정 사용자의 현재 장바구니 정보 및 담긴 상품 항목들을 조회합니다.

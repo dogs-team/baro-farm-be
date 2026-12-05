@@ -253,6 +253,48 @@ class ProductIndexAndSearchIntegrationTest {
         assertThat(candidates.get(0).getVector()).isNull();
     }
 
+    @Test
+    @DisplayName("늦게 도착한 추출 결과는 판매명이 바뀐 상품을 덮어쓰지 않는다")
+    void delayedIngredientResponseCannotOverwriteChangedListing() {
+        var doc = rankedProduct("손질 꽁치", "FISH", 0);
+        operations.save(doc);
+        var gateway = mock(LlmGateway.class);
+        var indexer = new ProductIngredientIndexer(operations, gateway, new ObjectMapper());
+        when(gateway.call(eq(LlmCallKind.BATCH), any(), eq(ProductIngredientIndexer.Batch.class), any()))
+            .thenAnswer(invocation -> {
+                operations.update(org.springframework.data.elasticsearch.core.query.UpdateQuery.builder(
+                    doc.getProductId().toString()).withDocument(Document.from(Map.of("productName", "고등어",
+                        "normalizedIngredientName", "고등어"))).build(), operations.getIndexCoordinatesFor(ProductDocument.class));
+                return java.util.Optional.of(new ProductIngredientIndexer.Batch(
+                    List.of(new ProductIngredientIndexer.Extracted("0", "꽁치", "꽁치"))));
+            });
+        indexer.enrich(List.of(doc));
+        assertThat(operations.get(doc.getProductId().toString(), ProductDocument.class).getNormalizedIngredientName())
+            .isEqualTo("고등어");
+    }
+
+    private void storeIngredient(UUID id, String key) {
+        operations.update(org.springframework.data.elasticsearch.core.query.UpdateQuery.builder(id.toString())
+            .withDocument(Document.from(Map.of("normalizedIngredientName", key))).build(),
+            operations.getIndexCoordinatesFor(ProductDocument.class));
+    }
+
+    @Test
+    @DisplayName("새 쇼핑 분류는 보유와 구매에 같은 재료명을 사용하고 상위 매대에서도 검색된다")
+    void shoppingCategoryDrivesRecipeAndParentSearch() throws Exception {
+        var id = UUID.randomUUID();
+        var request = new ProductIndexRequest(id, "농가 토마토케첩", UUID.randomUUID(), "SAUCE", "소스·드레싱",
+            1000L, "ON_SALE", null, null, List.of("GROCERY", "SAUCE"), "GROCERY", true);
+        indexService.indexProducts(List.of(request));
+        storeIngredient(id, "토마토케첩");
+        refresh();
+        var candidates = searchService.searchPurchaseCandidates(List.of("토마토케첩", "토마토"), 3);
+        assertThat(candidates.getFirst()).extracting(ProductDocument::getProductId).containsExactly(id);
+        assertThat(candidates.getLast()).isEmpty();
+        assertThat(searchService.search(new ProductSearchRequest(null, List.of("SAUCE"), null, null), 0, 5).content())
+            .extracting(ProductSummaryResponse::productId).containsExactly(id);
+    }
+
     /** 구매 후보 점수가 같을 때 일반 쇼핑 검색과 같은 순서인지 확인한다. */
     @Test
     void purchaseCandidatesRespectShoppingTieOrder() {
@@ -272,26 +314,6 @@ class ProductIndexAndSearchIntegrationTest {
         assertThat(searchService.searchPurchaseCandidates(List.of("새우젓"), 2)).singleElement()
             .satisfies(cards -> assertThat(cards).extracting(ProductDocument::getProductId)
                 .containsExactly(newest, middle));
-    }
-
-    @Test
-    @DisplayName("늦게 도착한 추출 결과는 판매명이 바뀐 상품을 덮어쓰지 않는다")
-    void delayedIngredientResponseCannotOverwriteChangedListing() {
-        var doc = rankedProduct("손질 꽁치", "FISH", 0);
-        operations.save(doc);
-        var gateway = mock(LlmGateway.class);
-        var indexer = new ProductIngredientIndexer(operations, gateway, new ObjectMapper());
-        when(gateway.call(eq(LlmCallKind.BATCH), any(), eq(ProductIngredientIndexer.Batch.class), any()))
-            .thenAnswer(invocation -> {
-                operations.update(org.springframework.data.elasticsearch.core.query.UpdateQuery.builder(
-                    doc.getProductId().toString()).withDocument(Document.from(Map.of("productName", "고등어",
-                        "normalizedIngredientName", "고등어"))).build(), operations.getIndexCoordinatesFor(ProductDocument.class));
-                return java.util.Optional.of(new ProductIngredientIndexer.Batch(
-                    List.of(new ProductIngredientIndexer.Extracted("0", "꽁치", "꽁치"))));
-            });
-        indexer.enrich(List.of(doc));
-        assertThat(operations.get(doc.getProductId().toString(), ProductDocument.class).getNormalizedIngredientName())
-            .isEqualTo("고등어");
     }
 
     @Test
@@ -370,13 +392,15 @@ class ProductIndexAndSearchIntegrationTest {
     @Test
     @DisplayName("구매 후보는 판매 식품 중 원상품명이 맞는 상품을 찾고 비식품은 후보 개수에서 제외한다")
     void purchaseCandidatesSearchFoodProductTitles() {
-        indexService.indexProducts(List.of(
+        var saved = indexService.indexProducts(List.of(
             new ProductIndexRequest(UUID.randomUUID(), "새우젓", UUID.randomUUID(), "FLOWER", "생화",
                 3000L, "ON_SALE", Instant.now(), null),
             new ProductIndexRequest(UUID.randomUUID(), "새우젓", UUID.randomUUID(), "FISH", "젓갈",
                 3000L, "SOLD_OUT", Instant.now(), null),
             new ProductIndexRequest(UUID.randomUUID(), "[강경] 저염 새우젓 500g", UUID.randomUUID(), "FISH", "젓갈",
                 5000L, "ON_SALE", Instant.now(), null)));
+        storeIngredient(saved.get(1).getProductId(), "새우젓");
+        storeIngredient(saved.get(2).getProductId(), "새우젓");
         refresh();
 
         assertThat(searchService.searchPurchaseCandidates(List.of("새우젓"), 1))
@@ -388,34 +412,39 @@ class ProductIndexAndSearchIntegrationTest {
 
     @Test
     @DisplayName("레시피는 재료 종류 수로 정렬하고, 제외 재료를 적용한 뒤 전체에서 세 편까지 고른다")
-    void recipeSourcesRankDistinctTermsAndExcludeBeforeLimiting() {
-        var indexOps = operations.indexOps(RecipeSource.class);
-        indexOps.create();
+    void recipeSourcesRankDistinctTermsAndExcludeBeforeLimiting() throws IOException {
+        var indexOps = freshRecipeIndex();
         indexOps.putMapping(Document.parse("""
-            {"properties":{"recipeId":{"type":"keyword"},
+            {"properties":{"recipeId":{"type":"keyword"}, "ingredientKeys":{"type":"keyword"},
+                           "stepIngredientKeys":{"type":"keyword"}, "normalizationVersion":{"type":"keyword"},
                            "title":{"type":"text","analyzer":"nori"},
                            "ingredientsText":{"type":"text","analyzer":"nori"},
                            "steps":{"type":"text","analyzer":"nori"}}}
             """));
-        var a = recipe("A", "감자 요리", "소금 1g");
+        var a = recipe("A", "감자 요리", "소금 1g", "소금");
         var noServings = new RecipeSource("0", "고구마 요리", "고구마 200g", List.of("끓인다."),
-            "https://example.org/recipes/0", "테스트 출처", "mfds", "02", 1, null, null);
+            "https://example.org/recipes/0", "테스트 출처", "mfds", "02", 1, null, null, "ko-v2",
+            List.of("고구마"), List.of(),
+            List.of(new RecipeSource.Evidence("고구마", "고구마 200g", "INGREDIENT")), List.of());
         var onionInStep = new RecipeSource("1", "감자 요리", "감자 100g", List.of("양파를 다진다."),
-            "https://example.org/recipes/1", "테스트 출처", "mfds", "02", 2, null, null);
-        operations.save(List.of(noServings, onionInStep, a, recipe("B", "감자 요리", "감자 100g"),
-            recipe("C", "구이", "감자 50g"), recipe("D", "찜", "감자 150g"),
-            recipe("02", "배추 두부 요리", "배추 200g"), recipe("W", "곁들임", "배추 10g, 두부 30g"),
-            recipe("X", "양파 요리", "감자 100g, 양파 1개"),
-            recipe("Y", "양파 요리", "감자 100g, 양파 1개"),
-            recipe("Z", "양파 요리", "감자 100g, 양파 1개")));
+            "https://example.org/recipes/1", "테스트 출처", "mfds", "02", 2, null, null, "ko-v2",
+            List.of("감자"), List.of("양파"),
+            List.of(new RecipeSource.Evidence("감자", "감자 100g", "INGREDIENT")),
+            List.of(new RecipeSource.StepEvidence(1, "양파", "양파")));
+        operations.save(List.of(noServings, onionInStep, a, recipe("B", "감자 요리", "감자 100g", "감자"),
+            recipe("C", "구이", "감자 50g", "감자"), recipe("D", "찜", "감자 150g", "감자"),
+            recipe("02", "배추 두부 요리", "배추 200g", "배추"), recipe("W", "곁들임", "배추 10g, 두부 30g", "배추", "두부"),
+            recipe("X", "양파 요리", "감자 100g, 양파 1개", "감자", "양파"),
+            recipe("Y", "양파 요리", "감자 100g, 양파 1개", "감자", "양파"),
+            recipe("Z", "양파 요리", "감자 100g, 양파 1개", "감자", "양파")));
         indexOps.refresh();
-        operations.save(List.of(recipe("corn-1", "케이크", "옥수수전분 1작은술"),
-            recipe("corn-2", "국", "옥수수전분 10g"), recipe("corn-3", "탕", "옥수수전분 30g"),
-            recipe("corn-4", "해삼탕", "옥수수알 30g"), recipe("corn-5", "샐러드", "옥수수 100g")));
+        operations.save(List.of(recipe("corn-1", "케이크", "옥수수전분 1작은술", "옥수수전분"),
+            recipe("corn-2", "국", "옥수수전분 10g", "옥수수전분"), recipe("corn-3", "탕", "옥수수전분 30g", "옥수수전분"),
+            recipe("corn-4", "해삼탕", "옥수수알 30g", "옥수수"), recipe("corn-5", "샐러드", "옥수수 100g", "옥수수")));
         indexOps.refresh();
         // 적합 원문이 첫 검색 페이지보다 뒤에 있어도 원문 ID 순서대로 찾는다.
         operations.save(java.util.stream.IntStream.range(0, 25)
-            .mapToObj(i -> recipe("corn-0-" + i, "소스", "옥수수전분 5g")).toList());
+            .mapToObj(i -> recipe("corn-0-" + i, "소스", "옥수수전분 5g", "옥수수전분")).toList());
         indexOps.refresh();
         var sources = new RecipeSourceSearch(operations);
 
@@ -442,6 +471,147 @@ class ProductIndexAndSearchIntegrationTest {
         assertThat(sources.findById("A")).contains(a);
         assertThat(sources.findById("0")).contains(noServings);
         assertThat(sources.findById("없는-ID")).isEmpty();
+
+        // 같은 원물 제외 조건에서 전분만 쓰는 정상 후보는 남고, 원물을 쓰는 후보는 빠져야 한다.
+        indexOps.putMapping(Document.parse("""
+            {"properties":{"ingredientKeys":{"type":"keyword"},"stepIngredientKeys":{"type":"keyword"},
+                           "normalizationVersion":{"type":"keyword"}}}
+            """));
+        writeNormalizedRecipe("starch", "감자 1개, 옥수수전분 1큰술", "옥수수전분을 푼다.",
+            List.of("감자", "옥수수전분"), "옥수수전분");
+        writeNormalizedRecipe("kernel", "감자 1개, 강원도찰옥수수 알 80g", "옥수수 알을 넣는다.",
+            List.of("감자", "옥수수"), "옥수수");
+        writeNormalizedRecipe("step-only", "감자 1개, 옥수수전분 1큰술", "옥수수 알을 넣는다.",
+            List.of("감자", "옥수수전분"), "옥수수");
+        indexOps.refresh();
+        assertThat(sources.search(List.of("감자"), List.of("옥수수"), List.of("옥수수전분")))
+            .extracting(RecipeSource::recipeId).containsExactly("starch");
+        assertThat(sources.search(List.of("감자"), List.of("옥수수", "옥수수전분"), List.of("옥수수전분")))
+            .isEmpty();
+    }
+
+    @Test
+    @DisplayName("토마토와 케첩은 보유·필수·제외 검색에서 각각의 검색명으로 판정한다")
+    void tomatoAndKetchupHaveDistinctKeysForOwnershipRequirementsAndExclusions() throws IOException {
+        var indexOps = freshRecipeIndex();
+        indexOps.putMapping(Document.parse("""
+            {"properties":{"recipeId":{"type":"keyword"},"ingredientKeys":{"type":"keyword"},
+                           "stepIngredientKeys":{"type":"keyword"},
+                           "normalizationVersion":{"type":"keyword"}}}
+            """));
+        var ingredients = Map.of("ketchup", "토마토케첩", "fresh", "토마토");
+        for (var ingredient : ingredients.entrySet()) {
+            String id = ingredient.getKey();
+            String key = ingredient.getValue();
+            String ingredientQuote = key + " 10g";
+            var request = new org.elasticsearch.client.Request("PUT", "/recipe/_doc/" + id);
+            request.setJsonEntity(new ObjectMapper().writeValueAsString(Map.of(
+                "sourceRow", 1, "recipeId", id, "title", key + " 또띠아", "ingredientsText", "또띠아 1장, " + ingredientQuote,
+                "steps", List.of("팬에서 익힌다."), "normalizationVersion", "ko-v2",
+                "ingredientKeys", List.of("또띠아", key), "ingredientEvidence", List.of(
+                    Map.of("key", "또띠아", "quote", "또띠아 1장"), Map.of("key", key, "quote", ingredientQuote)))));
+            restClient.performRequest(request);
+        }
+        var stepOnly = new org.elasticsearch.client.Request("PUT", "/recipe/_doc/garlic");
+        stepOnly.setJsonEntity("""
+            {"sourceRow":1,"recipeId":"garlic","title":"또띠아 구이","ingredientsText":"또띠아 1장",
+             "steps":["다진 마늘을 넣고 익힌다."],"normalizationVersion":"ko-v2",
+             "ingredientKeys":["또띠아"],"ingredientEvidence":[{"key":"또띠아","quote":"또띠아 1장"}],
+             "stepIngredientKeys":["마늘"],"stepIngredientEvidence":[{"stepNumber":1,"key":"마늘","quote":"다진 마늘"}]}
+            """);
+        restClient.performRequest(stepOnly);
+        indexOps.refresh();
+        var sources = new RecipeSourceSearch(operations);
+        assertThat(sources.search(List.of("토마토"), List.of()))
+            .extracting(RecipeSource::recipeId).containsExactly("fresh");
+        assertThat(sources.search(List.of("또띠아"), List.of(), List.of("토마토")))
+            .extracting(RecipeSource::recipeId).containsExactly("fresh");
+        assertThat(sources.search(List.of("또띠아"), List.of("토마토")))
+            .extracting(RecipeSource::recipeId).containsExactlyInAnyOrder("garlic", "ketchup");
+        assertThat(sources.search(List.of("또띠아"), List.of("토마토케첩")))
+            .extracting(RecipeSource::recipeId).containsExactlyInAnyOrder("garlic", "fresh");
+        assertThat(sources.search(List.of("또띠아"), List.of("마늘")))
+            .extracting(RecipeSource::recipeId).containsExactlyInAnyOrder("fresh", "ketchup");
+    }
+
+    @Test
+    @DisplayName("서로 다른 정규화 이름은 정확 일치 검색에서 연결하지 않는다")
+    void exactNamesKeepSynonymsSeparateUntilEvaluated() throws IOException {
+        var index = freshRecipeIndex();
+        index.putMapping(Document.parse("""
+            {"properties":{"recipeId":{"type":"keyword"},"ingredientKeys":{"type":"keyword"},
+                           "stepIngredientKeys":{"type":"keyword"}}}
+            """));
+        writeNormalizedRecipe("fish", "넙치 1마리, 물 10ml", "넙치를 익힌다.", List.of("넙치", "물"), "넙치");
+        index.refresh();
+
+        var sources = new RecipeSourceSearch(operations);
+        assertThat(sources.search(List.of("넙치"), List.of())).extracting(RecipeSource::recipeId).containsExactly("fish");
+        assertThat(sources.search(List.of("광어"), List.of())).isEmpty();
+    }
+
+    @Test
+    @DisplayName("같은 생선 매대에서도 꽁치와 연어는 각각의 레시피와 구매 상품으로만 연결된다")
+    void sameShelfProductsFindDistinctRecipeAndPurchaseIds() {
+        var saury = rankedProduct("손질 꽁치 3마리", "FISH", 0);
+        var salmon = rankedProduct("연어 필렛", "FISH", 0);
+        operations.save(List.of(saury, salmon));
+        storeIngredient(saury.getProductId(), "꽁치");
+        storeIngredient(salmon.getProductId(), "연어");
+        refresh();
+        var recipes = freshRecipeIndex();
+        recipes.putMapping(Document.parse("""
+            {"properties":{"recipeId":{"type":"keyword"},"ingredientKeys":{"type":"keyword"}}}
+            """));
+        operations.save(List.of(recipe("saury", "꽁치구이", "꽁치 2마리", "꽁치"),
+            recipe("salmon", "연어구이", "연어 200g", "연어")));
+        recipes.refresh();
+
+        var terms = List.of("꽁치", "연어");
+        var sources = new RecipeSourceSearch(operations);
+        var cards = searchService.searchPurchaseCandidates(terms, 3);
+        assertThat(sources.search(List.of("꽁치"), List.of())).extracting(RecipeSource::recipeId).containsExactly("saury");
+        assertThat(sources.search(List.of("연어"), List.of())).extracting(RecipeSource::recipeId).containsExactly("salmon");
+        assertThat(cards.get(0)).extracting(ProductDocument::getProductId).containsExactly(saury.getProductId());
+        assertThat(cards.get(1)).extracting(ProductDocument::getProductId).containsExactly(salmon.getProductId());
+    }
+
+    @Test
+    @DisplayName("감자 검색은 감자깡과 옛 분류 값만 있는 상품을 구매 후보로 보내지 않는다")
+    void potatoSearchRejectsPotatoSnackAndLegacyCategoryValue() {
+        var potato = rankedProduct("수미감자 1kg", "VEGETABLE", 0);
+        var snack = rankedProduct("감자깡", "SNACK", 0);
+        var legacy = rankedProduct("감자 혼합세트", "VEGETABLE", 0);
+        operations.save(List.of(potato, snack, legacy));
+        storeIngredient(potato.getProductId(), "감자");
+        storeIngredient(snack.getProductId(), "감자과자");
+        operations.update(org.springframework.data.elasticsearch.core.query.UpdateQuery.builder(legacy.getProductId().toString())
+            .withDocument(Document.from(Map.of("recipeIngredientName", "감자"))).build(),
+            operations.getIndexCoordinatesFor(ProductDocument.class));
+        refresh();
+
+        assertThat(searchService.searchPurchaseCandidates(List.of("감자"), 3)).singleElement().satisfies(cards ->
+            assertThat(cards).extracting(ProductDocument::getProductId).containsExactly(potato.getProductId()));
+    }
+
+    private org.springframework.data.elasticsearch.core.IndexOperations freshRecipeIndex() {
+        var indexOps = operations.indexOps(RecipeSource.class);
+        if (indexOps.exists()) {
+            indexOps.delete();
+        }
+        indexOps.create();
+        return indexOps;
+    }
+
+    private void writeNormalizedRecipe(String id, String text, String step, List<String> keys, String stepKey)
+        throws IOException {
+        var request = new org.elasticsearch.client.Request("PUT", "/recipe/_doc/" + id);
+        request.setJsonEntity(new ObjectMapper().writeValueAsString(Map.of(
+            "recipeId", id, "title", id, "ingredientsText", text, "steps", List.of(step),
+            "ingredientKeys", keys, "stepIngredientKeys", List.of(stepKey), "normalizationVersion", "ko-v1",
+            "ingredientEvidence", List.of(Map.of("key", keys.get(0), "quote", text.split(", ")[0]),
+                                          Map.of("key", keys.get(1), "quote", text.split(", ")[1])), "sourceRow", 1)));
+        restClient.performRequest(request);
     }
 
     @Test
@@ -637,9 +807,10 @@ class ProductIndexAndSearchIntegrationTest {
     }
 
     /** 상품 문서와 별개인 테스트 컨테이너 레시피 색인에 원문을 넣는다. */
-    private static RecipeSource recipe(String id, String title, String ingredientsText) {
+    private static RecipeSource recipe(String id, String title, String ingredientsText, String... keys) {
         return new RecipeSource(id, title, ingredientsText, List.of("재료를 씻는다.", "끓인다."),
-            "https://example.org/recipes/" + id, "테스트 출처", "forest", "01", 1, 2, "조리 팁");
+            "https://example.org/recipes/" + id, "테스트 출처", "forest", "01", 1, 2, "조리 팁",
+            "ko-v2", List.of(keys), List.of(), List.of(), List.of());
     }
 
     private void refresh() {
