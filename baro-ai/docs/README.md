@@ -15,7 +15,7 @@
 
 ## 현재 데이터 흐름
 
-상품 이벤트는 원상품명과 판매 정보로 검색 문서를 갱신한다. 상품명 벡터는 같은 이름이면 재사용하고 누락되거나 이름이 바뀌면 생성한다. 장바구니 재료는 사용자가 추천을 요청하는 시점에 해석한다. 부족 재료가 있으면 판매 상품을 검색한 뒤 모델이 판매명에서 근거를 확인한 후보만 구매 카드로 연결한다. [상품 색인](../src/main/java/com/barofarm/ai/search/application/ProductIndexService.java)
+상품 등록·수정 이벤트로 검색 문서를 갱신하고 OpenAI가 판매명과 매대에서 검색용 재료명을 추출한다. 레시피도 게시할 때 재료표와 조리 단계에서 같은 기준으로 이름을 추출한다. 장바구니 추천은 양쪽의 저장된 이름을 정확히 대조하고, 모델이 검색 후보 중 근거가 있는 원문을 고른다. [상품 색인](../src/main/java/com/barofarm/ai/search/application/ProductIndexService.java) · [레시피 색인과 추천](specs/cart-recipe/product-ingredient-search.md)
 
 장바구니와 주문 이벤트는 행동 로그에 저장한다. 개인화 추천 요청이 들어오면 로그에 나타난 상품의 벡터를 담기·주문 등의 비중에 따라 합친다. 레시피 요청은 쇼핑 서비스에서 사용자의 현재 장바구니를 별도로 읽는다. [취향 계산](../src/main/java/com/barofarm/ai/embedding/application/UserProfileEmbeddingService.java) · [레시피 서비스](../src/main/java/com/barofarm/ai/recommend/application/RecipeRecommendService.java)
 

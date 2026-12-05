@@ -1,0 +1,2657 @@
+{
+  "baseCommit": "8ea0e03c",
+  "baselineJarSha256": "70cb2bb3c314ee0d42b3e8f3c043e7df9867ee479461fb037289a3101af393d9",
+  "testedJarSha256": "d3b23f767183a76a410335cd980dde1b4b1c77e69c5ee3dd1405427f7de7a50e",
+  "catalogProducts": 21261,
+  "recipeCount": 8,
+  "recipeIndexBaseline": "recipe-snapshot-cc1f9250faaae8568e7cd7d5",
+  "labelsFromIngredientsAndSteps": {
+    "EXPERT:96e251de46ab4f16af2083ad54e3ae291ce3a3f8bdef76750910193eaaf35f4c": {
+      "title": "우리옥수수와 우리쌀로 만든 옥수수 미니피자",
+      "keys": [
+        "옥수수"
+      ]
+    },
+    "EXPERT:99d620a93ed77c082dfd330e886d58fad4b3fbdb9e849b806b47cd657fcc2d84": {
+      "title": "옥수수콕-감자떡",
+      "keys": [
+        "감자",
+        "옥수수콘"
+      ]
+    },
+    "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70": {
+      "title": "김감자국",
+      "keys": [
+        "감자"
+      ]
+    },
+    "EXPERT:711103ef35d523be4247ce793722de4c9086a66e265f0e20181b80d2fc2275fc": {
+      "title": "감귤케이크",
+      "keys": [
+        "옥수수전분"
+      ]
+    },
+    "EXPERT:9ffdde0aff98926d3a57cc2e4cfe5a67465f072c6b964cc58c8f0f02e55e9e04": {
+      "title": "감자샐러드",
+      "keys": [
+        "감자"
+      ]
+    },
+    "EXPERT:a0bf42dc2e9277ac4b666415d639647b6e28b9aa4060d6b8544fa2b217f228c5": {
+      "title": "감자채볶음",
+      "keys": [
+        "감자"
+      ]
+    },
+    "EXPERT:d1ff07ae7c157c645c31f483e3bec483e9536bb41b76ebbb0c3ad91089cf7b6a": {
+      "title": "해삼탕",
+      "keys": [
+        "옥수수콘",
+        "표고버섯"
+      ]
+    },
+    "FOREST:81": {
+      "title": "표고버섯 햄버거",
+      "keys": [
+        "옥수수전분",
+        "표고버섯"
+      ]
+    }
+  },
+  "originalCornOnlyLabel": {
+    "EXPERT:d1ff07ae7c157c645c31f483e3bec483e9536bb41b76ebbb0c3ad91089cf7b6a": {
+      "title": "해삼탕",
+      "keys": [
+        "옥수수"
+      ]
+    }
+  },
+  "labelCorrection": "해삼탕 조리 단계는 옥수수 통조림을 지정한다. 양쪽 모두 원물 부적합으로 동일하게 채점.",
+  "sourceEvidence": {
+    "EXPERT:96e251de46ab4f16af2083ad54e3ae291ce3a3f8bdef76750910193eaaf35f4c": {
+      "title": "우리옥수수와 우리쌀로 만든 옥수수 미니피자",
+      "ingredientsText": "재료:반죽: 국내산쌀가루 250g, 유기농연잎가루 1큰술, 인스턴트이스트 1작은술\n버터 20g, 소금 1/2작은술, 설탕 1큰술, 물80ml, 우유 100ml\n토핑:강원도찰옥수수 알맹이 80g, 쇠고기볶음 50g, 피망(붉은색, 푸른색)반개씩\n피자소스 100g, 피자치즈 100g, 블랙올리브 10알,올리브오일 2큰술\n분량: 지름 15cm미니피자 4판\n굽는 시간: 190도 오븐에서 15~18분",
+      "steps": [
+        "졸깃하고 맛있는 강원도 홍천 찰옥수수입니다.\n삶아서 알맹이만 80g준비합니다.\n열을 내리고 갈증을 멎게하는 유기농연잎가루를 반죽에 넣었습니다.\n블친님인 순채원님의 연잎가루입니다.\n그리고 우리쌀가루...\n쌀가루로 빵을 만들때는 오래 치대지 않아도 됩니다.\n제빵기로 반죽할때는 이스트 맨위에 올리고  반죽코스에서 15분만  하고\n손반죽은 끈기가 있게 치대기만 하면 됩니다.\n반죽이 매끈해지면 랩을 넉넉하게 씌우고 30~40분간\n두배가 되도록 1차발효합니다.\n발효가 되는 동안 쇠고기 갈은 것 소금, 후추, 다진마늘 넣고 볶고\n피망은 5x5mm크기로 자르고 블랙올리브도 잘라둡니다.\n두배로 크지면 스크래퍼로 4등분...\n둥글려서 납작하게 밀대로 민 다음 부풀지 않게 포크로 구멍 송송...\n반죽위에 올리브오일 살짝 바른 다음...\n피자소스 바르고 토핑재료 골고루 얹어 주고 살짝 눌러서\n예열된 오븐에서 윗면이 노릇하게 구워 냅니다."
+      ],
+      "ingredientEvidence": [
+        {
+          "key": "쌀가루",
+          "quote": "국내산쌀가루 250g"
+        },
+        {
+          "key": "연잎가루",
+          "quote": "유기농연잎가루 1큰술"
+        },
+        {
+          "key": "이스트",
+          "quote": "인스턴트이스트 1작은술"
+        },
+        {
+          "key": "버터",
+          "quote": "버터 20g"
+        },
+        {
+          "key": "소금",
+          "quote": "소금 1/2작은술"
+        },
+        {
+          "key": "설탕",
+          "quote": "설탕 1큰술"
+        },
+        {
+          "key": "물",
+          "quote": "물80ml"
+        },
+        {
+          "key": "우유",
+          "quote": "우유 100ml"
+        },
+        {
+          "key": "옥수수",
+          "quote": "강원도찰옥수수 알맹이 80g"
+        },
+        {
+          "key": "쇠고기",
+          "quote": "쇠고기볶음 50g"
+        },
+        {
+          "key": "피망",
+          "quote": "피망(붉은색, 푸른색)반개씩"
+        },
+        {
+          "key": "피자소스",
+          "quote": "피자소스 100g"
+        },
+        {
+          "key": "피자치즈",
+          "quote": "피자치즈 100g"
+        },
+        {
+          "key": "블랙올리브",
+          "quote": "블랙올리브 10알"
+        },
+        {
+          "key": "올리브오일",
+          "quote": "올리브오일 2큰술"
+        }
+      ],
+      "stepIngredientKeys": [
+        "블랙올리브",
+        "소금",
+        "쇠고기",
+        "쌀가루",
+        "연잎가루",
+        "옥수수",
+        "올리브오일",
+        "이스트",
+        "피망",
+        "피자소스"
+      ]
+    },
+    "EXPERT:99d620a93ed77c082dfd330e886d58fad4b3fbdb9e849b806b47cd657fcc2d84": {
+      "title": "옥수수콕-감자떡",
+      "ingredientsText": "**재료**\n감자 300그람(주먹만한 것 세개), 스위트콘 옥수수 한컵(작은 캔 하나면 된답니다)\n사과청3T(또는 물엿이나 설탕 약간)",
+      "steps": [
+        "푸드 프로세서 강판 기능으로 감자를 갈아줍니다.\n그리고 체에 받쳐서 국물을 분리하고\n그 국물 아래 모인 전분은 모아요~\n옥수수는 뜨거운 물 샤워 한번 한 다음~\n사과청 넣고~ 냄비에서 수분을 날리며 볶아줍니다.\n물기는 제거하고 단맛은 잘 배이도록 해주는 거죠.\n면보에 물기를 짜낸 감자와\n감자 국물 아래 모여있던 전분과\n달달한~ 옥수수를 모두 섞어줍니다.\n그리고 동글동글 모양을 잡아줘요.\n전 메추리알보다 약간 크게, 탁구공보다는 작게 했어요.\n김이 오른 찜통에 넣고~ 감자의 색이 투명하게 될때까지~ 찝니다.\n10분 정도 걸리더라고요\n자~~ 다 뒤면 그냥 바로 드셔도 맛있고요.\n참기름 슬쩍 발라서 먹어도 좋아요."
+      ],
+      "ingredientEvidence": [
+        {
+          "key": "감자",
+          "quote": "감자 300그람(주먹만한 것 세개)"
+        },
+        {
+          "key": "옥수수콘",
+          "quote": "스위트콘 옥수수 한컵(작은 캔 하나면 된답니다)"
+        },
+        {
+          "key": "사과청",
+          "quote": "사과청3T(또는 물엿이나 설탕 약간)"
+        },
+        {
+          "key": "물엿",
+          "quote": "물엿이나"
+        },
+        {
+          "key": "설탕",
+          "quote": "설탕 약간"
+        }
+      ],
+      "stepIngredientKeys": [
+        "감자",
+        "감자전분",
+        "사과청",
+        "옥수수콘",
+        "참기름"
+      ]
+    },
+    "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70": {
+      "title": "김감자국",
+      "ingredientsText": "감자1개, 김1장, 청고추½개, 양 념 : 물4컵, 들기름1큰술, 국간장·소금약간씩",
+      "steps": [
+        "감자는깨끗이씻어나박하게썬다.",
+        "들기름을두른냄비에감자를넣고달달볶다가물을자작하게붓고끓인다.",
+        "김은앞뒤로살짝구운다음봉지에넣고잘게부순다.",
+        "청고추는어슷하게썬다.",
+        "감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다."
+      ],
+      "ingredientEvidence": [
+        {
+          "key": "감자",
+          "quote": "감자1개"
+        },
+        {
+          "key": "김",
+          "quote": "김1장"
+        },
+        {
+          "key": "청고추",
+          "quote": "청고추½개"
+        },
+        {
+          "key": "물",
+          "quote": "물4컵"
+        },
+        {
+          "key": "들기름",
+          "quote": "들기름1큰술"
+        },
+        {
+          "key": "국간장",
+          "quote": "국간장"
+        },
+        {
+          "key": "소금",
+          "quote": "소금약간씩"
+        }
+      ],
+      "stepIngredientKeys": [
+        "감자",
+        "국간장",
+        "김",
+        "들기름",
+        "물",
+        "소금",
+        "청고추"
+      ]
+    },
+    "EXPERT:711103ef35d523be4247ce793722de4c9086a66e265f0e20181b80d2fc2275fc": {
+      "title": "감귤케이크",
+      "ingredientsText": "감귤즙 40g, 감귤 껍질 ½개분, 박력분 110g, 베이킹파우더 1작은술, 반죽(달걀 4개, 설탕 30g, 카놀라유 50g, 설탕 70g), 소스(감귤주스 80g, 올리고당 1큰술, 옥수수전분 1작은술), 장식용 감귤 슬라이스",
+      "steps": [
+        "볼에 달걀노른자와 설탕을 넣고 뽀얗게 되도록 손 거품기나 핸드믹서로 고루 섞다가  카놀라유, 감귤즙, 감귤 껍질 간 것을 차례로 넣고 뽀얗게 섞는다.",
+        "①에 체친 박력분을 넣고 거품기로 돌려 섞다가 달걀흰자 거품과 설탕 섞은 것을  두 번에 나눠 넣고 고무주걱으로 크게 떠올리듯 재빨리 섞는다.",
+        "반죽을 틀에 붓고 170℃로 예열된 오븐에서 40~45분간 굽는다.",
+        "냄비에 소스재료를 넣고 주걱으로 저어 걸쭉하게 조린다.",
+        "③위에 감귤 슬라이스를 나란히 겹쳐 올려 놓고 소스를 바른다."
+      ],
+      "ingredientEvidence": [
+        {
+          "key": "감귤즙",
+          "quote": "감귤즙 40g"
+        },
+        {
+          "key": "감귤 껍질",
+          "quote": "감귤 껍질 ½개분"
+        },
+        {
+          "key": "박력분",
+          "quote": "박력분 110g"
+        },
+        {
+          "key": "베이킹파우더",
+          "quote": "베이킹파우더 1작은술"
+        },
+        {
+          "key": "달걀",
+          "quote": "달걀 4개"
+        },
+        {
+          "key": "설탕",
+          "quote": "설탕 30g"
+        },
+        {
+          "key": "카놀라유",
+          "quote": "카놀라유 50g"
+        },
+        {
+          "key": "설탕",
+          "quote": "설탕 70g"
+        },
+        {
+          "key": "감귤주스",
+          "quote": "감귤주스 80g"
+        },
+        {
+          "key": "올리고당",
+          "quote": "올리고당 1큰술"
+        },
+        {
+          "key": "옥수수전분",
+          "quote": "옥수수전분 1작은술"
+        },
+        {
+          "key": "감귤",
+          "quote": "감귤 슬라이스"
+        }
+      ],
+      "stepIngredientKeys": [
+        "감귤",
+        "감귤 껍질",
+        "감귤즙",
+        "달걀",
+        "박력분",
+        "설탕",
+        "소스",
+        "카놀라유"
+      ]
+    },
+    "EXPERT:9ffdde0aff98926d3a57cc2e4cfe5a67465f072c6b964cc58c8f0f02e55e9e04": {
+      "title": "감자샐러드",
+      "ingredientsText": "감자 4.5㎏, (양념)백설탕 23g, 오이 1.5㎏",
+      "steps": [
+        "감자는 씻은 후 껍질을 벗긴 다음 깍둑썰기한다.",
+        "감자에 소금을 조금 넣고 삶는다.",
+        "오이와 사과는 2㎝로 은행썰기 한다.",
+        "감자를 식힌 후 ③을 넣고 마요네즈, 소금, 설탕으로 버무린다."
+      ],
+      "ingredientEvidence": [
+        {
+          "key": "감자",
+          "quote": "감자 4.5㎏"
+        },
+        {
+          "key": "설탕",
+          "quote": "백설탕 23g"
+        },
+        {
+          "key": "오이",
+          "quote": "오이 1.5㎏"
+        }
+      ],
+      "stepIngredientKeys": [
+        "감자",
+        "마요네즈",
+        "사과",
+        "설탕",
+        "소금",
+        "오이"
+      ]
+    },
+    "EXPERT:a0bf42dc2e9277ac4b666415d639647b6e28b9aa4060d6b8544fa2b217f228c5": {
+      "title": "감자채볶음",
+      "ingredientsText": "깐감자 8.5kg, 참깨 20g, 참기름 50㎖, 식용유 200㎖, 소금 100g",
+      "steps": [
+        "감자는 채썬 후 소금물에 살짝 담근다.",
+        "①을 건져내서 물기를 뺀 후 소금으로 간을 하며 식용유에 볶아 준다."
+      ],
+      "ingredientEvidence": [
+        {
+          "key": "감자",
+          "quote": "깐감자 8.5kg"
+        },
+        {
+          "key": "참깨",
+          "quote": "참깨 20g"
+        },
+        {
+          "key": "참기름",
+          "quote": "참기름 50㎖"
+        },
+        {
+          "key": "식용유",
+          "quote": "식용유 200㎖"
+        },
+        {
+          "key": "소금",
+          "quote": "소금 100g"
+        }
+      ],
+      "stepIngredientKeys": [
+        "감자",
+        "소금",
+        "식용유"
+      ]
+    },
+    "EXPERT:d1ff07ae7c157c645c31f483e3bec483e9536bb41b76ebbb0c3ad91089cf7b6a": {
+      "title": "해삼탕",
+      "ingredientsText": "해삼 200g, 옥수수알 30g, 팽이버섯 1봉지, 표고버섯 3개, 양파 ½개, 실파 5대, 굴소스 2큰술, 다진 마늘·식용유·녹말물 1큰술씩, 생강즙 1작은술, 소금·참기름 약간씩, 치킨스톡 육수 3컵",
+      "steps": [
+        "해삼은 육질이 단단하고 신선한 것으로 준비해 배 쪽을 갈라 내장을 꺼낸 후 흐르는 물에 씻어 굵게 썬다. 옥수수알은 통조림으로 준비해 물기를 빼서 끓는 물에 살짝 데친 다음 찬물에 헹궈 건지고 팽이버섯은 밑동을 자르고 표고버섯은 기둥을 떼어내 흐르는 물에 씻어 물기를 턴다. 양파는 사방 2cm 크기로 썰고 다듬어 씻어서 2cm 길이로 썬다. 달군 팬에 식용유를 두르고 다진 마늘, 옥수수알, 양파, 표고버섯을 넣어 볶다가 해삼을 넣어 볶는다. 치킨스톡을 우려낸 육수를 부어 팔팔 끓으면 실파와 팽이버섯, 생강즙과 굴소스를 넣어 끓인다. 마지막으로 녹말물을 넣어서 걸쭉하게 만들어 소금으로 간을 하고 불에서 내려 그릇에 담아 참기름을 한 방울 떨어뜨려 낸다."
+      ],
+      "ingredientEvidence": [
+        {
+          "key": "해삼",
+          "quote": "해삼 200g"
+        },
+        {
+          "key": "옥수수알",
+          "quote": "옥수수알 30g"
+        },
+        {
+          "key": "팽이버섯",
+          "quote": "팽이버섯 1봉지"
+        },
+        {
+          "key": "표고버섯",
+          "quote": "표고버섯 3개"
+        },
+        {
+          "key": "양파",
+          "quote": "양파 ½개"
+        },
+        {
+          "key": "실파",
+          "quote": "실파 5대"
+        },
+        {
+          "key": "굴소스",
+          "quote": "굴소스 2큰술"
+        },
+        {
+          "key": "다진 마늘",
+          "quote": "다진 마늘"
+        },
+        {
+          "key": "식용유",
+          "quote": "식용유"
+        },
+        {
+          "key": "녹말물",
+          "quote": "녹말물 1큰술씩"
+        },
+        {
+          "key": "생강즙",
+          "quote": "생강즙 1작은술"
+        },
+        {
+          "key": "소금",
+          "quote": "소금"
+        },
+        {
+          "key": "참기름",
+          "quote": "참기름 약간씩"
+        },
+        {
+          "key": "치킨스톡 육수",
+          "quote": "치킨스톡 육수 3컵"
+        }
+      ],
+      "stepIngredientKeys": [
+        "굴소스",
+        "녹말물",
+        "다진 마늘",
+        "생강즙",
+        "소금",
+        "식용유",
+        "실파",
+        "양파",
+        "옥수수알",
+        "참기름",
+        "치킨스톡 육수",
+        "팽이버섯",
+        "표고버섯",
+        "해삼"
+      ]
+    },
+    "FOREST:81": {
+      "title": "표고버섯 햄버거",
+      "ingredientsText": "주재료: 표고버섯 300g\n주재료: 돼지고기 300g\n주재료: 양상추 60g\n주재료: 슬라이스치즈 40g\n주재료: 옥수수전분 10g\n주재료: 후추 2.5g\n주재료: 양파 80g\n주재료: 베이컨 60g\n주재료: 소금 5g\n주재료: 방울토마토 80g\n주재료: 스테이크 소스 330ml\n주재료: 다진 마늘 5g",
+      "steps": [
+        "표고(300g)는 흐르는 물에 깨끗하게 씻어 물기를 제거해 준다.",
+        "표고 기둥 부분을 가위로 깔끔하게 잘라준다",
+        "돼지고기 다짐 육(300g)에 소금(5g), 다진 마늘(5g), 후추(2.5g)를 넣어 조물조물 밑간한다.",
+        "표고버섯 앞뒤로 옥수수전분(10g)을 묻히고 표고버섯 안쪽 주름진 부분에 양념한 돼지고기를 \r\n표고버섯 1개당 75g 씩 꼭꼭 채워 넣는다",
+        "기름을 두른 팬에 돼지고기가 채워진 표고버섯을 앞뒤로 노릇하게 굽는다",
+        "햄버거 소 재료들들 준비한다.\r\n6-1 방울토마토(80g)는 슬라이스한다.\r\n6-2 베이컨(60g)은 3등분 해서 살짝 굽는다.\r\n6-3 양파(80g)는 채 썰거나 둥글게 슬라이스한 후 팬에 살짝 볶는다.",
+        "양상추(60g)는 씻어서 물기 없이 적당한 크기로 찢는다",
+        "표고버섯의 돼지고기 위에 스테이크 소스를 바르고 양상추, 베이컨, 슬라이스 치즈, 토마토 슬라이\r\n스, 볶은 양파, 소스를 차례로 올린다.",
+        "08번 위에 표고버섯을 다시 하나 더 올려서 꼬치를 꽂아 완성시킨다"
+      ],
+      "ingredientEvidence": [
+        {
+          "key": "표고버섯",
+          "quote": "표고버섯 300g"
+        },
+        {
+          "key": "돼지고기",
+          "quote": "돼지고기 300g"
+        },
+        {
+          "key": "양상추",
+          "quote": "양상추 60g"
+        },
+        {
+          "key": "슬라이스치즈",
+          "quote": "슬라이스치즈 40g"
+        },
+        {
+          "key": "옥수수전분",
+          "quote": "옥수수전분 10g"
+        },
+        {
+          "key": "후추",
+          "quote": "후추 2.5g"
+        },
+        {
+          "key": "양파",
+          "quote": "양파 80g"
+        },
+        {
+          "key": "베이컨",
+          "quote": "베이컨 60g"
+        },
+        {
+          "key": "소금",
+          "quote": "소금 5g"
+        },
+        {
+          "key": "방울토마토",
+          "quote": "방울토마토 80g"
+        },
+        {
+          "key": "스테이크 소스",
+          "quote": "스테이크 소스 330ml"
+        },
+        {
+          "key": "다진 마늘",
+          "quote": "다진 마늘 5g"
+        }
+      ],
+      "stepIngredientKeys": [
+        "다진 마늘",
+        "돼지고기",
+        "방울토마토",
+        "베이컨",
+        "소금",
+        "스테이크 소스",
+        "슬라이스치즈",
+        "양상추",
+        "양파",
+        "옥수수전분",
+        "표고버섯",
+        "후추"
+      ]
+    }
+  },
+  "summary": {
+    "before": {
+      "expected": 32,
+      "returned": 20,
+      "wrong": 4,
+      "missing": 16,
+      "ok": 8,
+      "owned": 8,
+      "wrongOwned": 0,
+      "modelResponses": 21,
+      "wrongSelected": 0
+    },
+    "after": {
+      "expected": 32,
+      "returned": 26,
+      "wrong": 0,
+      "missing": 6,
+      "ok": 8,
+      "owned": 8,
+      "wrongOwned": 0,
+      "modelResponses": 20,
+      "wrongSelected": 0
+    }
+  },
+  "requests": [
+    {
+      "owner": "9fc2dcaa-ecbb-4626-b11b-d04abfe077e1",
+      "products": [
+        {
+          "productId": "0a535a43-e912-5849-8414-5aec9d1ce38e",
+          "productName": "옥수수/단옥수수"
+        }
+      ],
+      "case": "fresh-corn",
+      "messages": [],
+      "repeat": 1,
+      "expectedRecipeIds": [
+        "EXPERT:96e251de46ab4f16af2083ad54e3ae291ce3a3f8bdef76750910193eaaf35f4c"
+      ],
+      "before": {
+        "candidates": [
+          "EXPERT:96e251de46ab4f16af2083ad54e3ae291ce3a3f8bdef76750910193eaaf35f4c",
+          "EXPERT:99d620a93ed77c082dfd330e886d58fad4b3fbdb9e849b806b47cd657fcc2d84",
+          "EXPERT:d1ff07ae7c157c645c31f483e3bec483e9536bb41b76ebbb0c3ad91089cf7b6a"
+        ],
+        "response": {
+          "status": 200,
+          "data": {
+            "reason": "OK",
+            "recipeName": "우리옥수수와 우리쌀로 만든 옥수수 미니피자",
+            "ownedIngredients": [
+              "옥수수"
+            ],
+            "missingCoreIngredients": [],
+            "missingRecommendations": [],
+            "instructions": "1. 졸깃하고 맛있는 강원도 홍천 찰옥수수입니다.\n삶아서 알맹이만 80g준비합니다.\n열을 내리고 갈증을 멎게하는 유기농연잎가루를 반죽에 넣었습니다.\n블친님인 순채원님의 연잎가루입니다.\n그리고 우리쌀가루...\n쌀가루로 빵을 만들때는 오래 치대지 않아도 됩니다.\n제빵기로 반죽할때는 이스트 맨위에 올리고  반죽코스에서 15분만  하고\n손반죽은 끈기가 있게 치대기만 하면 됩니다.\n반죽이 매끈해지면 랩을 넉넉하게 씌우고 30~40분간\n두배가 되도록 1차발효합니다.\n발효가 되는 동안 쇠고기 갈은 것 소금, 후추, 다진마늘 넣고 볶고\n피망은 5x5mm크기로 자르고 블랙올리브도 잘라둡니다.\n두배로 크지면 스크래퍼로 4등분...\n둥글려서 납작하게 밀대로 민 다음 부풀지 않게 포크로 구멍 송송...\n반죽위에 올리브오일 살짝 바른 다음...\n피자소스 바르고 토핑재료 골고루 얹어 주고 살짝 눌러서\n예열된 오븐에서 윗면이 노릇하게 구워 냅니다.",
+            "source": {
+              "recipeId": "EXPERT:96e251de46ab4f16af2083ad54e3ae291ce3a3f8bdef76750910193eaaf35f4c",
+              "sourceKind": "expert",
+              "url": "https://www.data.go.kr/data/15050910/fileData.do",
+              "credit": "농림수산식품교육문화정보원 · 고수요리법",
+              "servingCount": null
+            },
+            "ingredients": "재료:반죽: 국내산쌀가루 250g, 유기농연잎가루 1큰술, 인스턴트이스트 1작은술\n버터 20g, 소금 1/2작은술, 설탕 1큰술, 물80ml, 우유 100ml\n토핑:강원도찰옥수수 알맹이 80g, 쇠고기볶음 50g, 피망(붉은색, 푸른색)반개씩\n피자소스 100g, 피자치즈 100g, 블랙올리브 10알,올리브오일 2큰술\n분량: 지름 15cm미니피자 4판\n굽는 시간: 190도 오븐에서 15~18분",
+            "ingredientMatches": [
+              {
+                "sourceText": "강원도찰옥수수 알맹이 80g",
+                "cartId": "0a535a43-e912-5849-8414-5aec9d1ce38e",
+                "state": "IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "유기농연잎가루 1큰술",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "인스턴트이스트 1작은술",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "버터 20g",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "소금 1/2작은술",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "설탕 1큰술",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "물80ml",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "우유 100ml",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "쇠고기볶음 50g",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "피자소스 100g",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "피자치즈 100g",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "블랙올리브 10알",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "올리브오일 2큰술",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              }
+            ],
+            "evidenceSteps": [
+              {
+                "number": 1,
+                "text": "졸깃하고 맛있는 강원도 홍천 찰옥수수입니다.\n삶아서 알맹이만 80g준비합니다.\n열을 내리고 갈증을 멎게하는 유기농연잎가루를 반죽에 넣었습니다.\n블친님인 순채원님의 연잎가루입니다.\n그리고 우리쌀가루...\n쌀가루로 빵을 만들때는 오래 치대지 않아도 됩니다.\n제빵기로 반죽할때는 이스트 맨위에 올리고  반죽코스에서 15분만  하고\n손반죽은 끈기가 있게 치대기만 하면 됩니다.\n반죽이 매끈해지면 랩을 넉넉하게 씌우고 30~40분간\n두배가 되도록 1차발효합니다.\n발효가 되는 동안 쇠고기 갈은 것 소금, 후추, 다진마늘 넣고 볶고\n피망은 5x5mm크기로 자르고 블랙올리브도 잘라둡니다.\n두배로 크지면 스크래퍼로 4등분...\n둥글려서 납작하게 밀대로 민 다음 부풀지 않게 포크로 구멍 송송...\n반죽위에 올리브오일 살짝 바른 다음...\n피자소스 바르고 토핑재료 골고루 얹어 주고 살짝 눌러서\n예열된 오븐에서 윗면이 노릇하게 구워 냅니다."
+              }
+            ],
+            "answer": "옥수수 미니피자예요. 옥수수 알맹이를 토핑으로 올려 오븐에 굽습니다."
+          },
+          "message": null
+        },
+        "modelTrace": [
+          "recipe.model type=Interpretation model=gpt-6-luna promptTokens=626 completionTokens=83 totalTokens=709 elapsedMs=1758",
+          "recipe.model type=Choice model=gpt-6-luna promptTokens=2617 completionTokens=156 totalTokens=2773 elapsedMs=1866"
+        ],
+        "purchaseTrace": [],
+        "elapsedMs": 4007,
+        "wrongCandidates": [
+          "EXPERT:99d620a93ed77c082dfd330e886d58fad4b3fbdb9e849b806b47cd657fcc2d84",
+          "EXPERT:d1ff07ae7c157c645c31f483e3bec483e9536bb41b76ebbb0c3ad91089cf7b6a"
+        ],
+        "missingCandidates": [],
+        "wrongOwned": []
+      },
+      "after": {
+        "candidates": [
+          "EXPERT:96e251de46ab4f16af2083ad54e3ae291ce3a3f8bdef76750910193eaaf35f4c"
+        ],
+        "response": {
+          "status": 200,
+          "data": {
+            "reason": "OK",
+            "recipeName": "우리옥수수와 우리쌀로 만든 옥수수 미니피자",
+            "ownedIngredients": [
+              "옥수수"
+            ],
+            "missingCoreIngredients": [],
+            "missingRecommendations": [],
+            "instructions": "1. 졸깃하고 맛있는 강원도 홍천 찰옥수수입니다.\n삶아서 알맹이만 80g준비합니다.\n열을 내리고 갈증을 멎게하는 유기농연잎가루를 반죽에 넣었습니다.\n블친님인 순채원님의 연잎가루입니다.\n그리고 우리쌀가루...\n쌀가루로 빵을 만들때는 오래 치대지 않아도 됩니다.\n제빵기로 반죽할때는 이스트 맨위에 올리고  반죽코스에서 15분만  하고\n손반죽은 끈기가 있게 치대기만 하면 됩니다.\n반죽이 매끈해지면 랩을 넉넉하게 씌우고 30~40분간\n두배가 되도록 1차발효합니다.\n발효가 되는 동안 쇠고기 갈은 것 소금, 후추, 다진마늘 넣고 볶고\n피망은 5x5mm크기로 자르고 블랙올리브도 잘라둡니다.\n두배로 크지면 스크래퍼로 4등분...\n둥글려서 납작하게 밀대로 민 다음 부풀지 않게 포크로 구멍 송송...\n반죽위에 올리브오일 살짝 바른 다음...\n피자소스 바르고 토핑재료 골고루 얹어 주고 살짝 눌러서\n예열된 오븐에서 윗면이 노릇하게 구워 냅니다.",
+            "source": {
+              "recipeId": "EXPERT:96e251de46ab4f16af2083ad54e3ae291ce3a3f8bdef76750910193eaaf35f4c",
+              "sourceKind": "expert",
+              "url": "https://www.data.go.kr/data/15050910/fileData.do",
+              "credit": "농림수산식품교육문화정보원 · 고수요리법",
+              "servingCount": null
+            },
+            "ingredients": "재료:반죽: 국내산쌀가루 250g, 유기농연잎가루 1큰술, 인스턴트이스트 1작은술\n버터 20g, 소금 1/2작은술, 설탕 1큰술, 물80ml, 우유 100ml\n토핑:강원도찰옥수수 알맹이 80g, 쇠고기볶음 50g, 피망(붉은색, 푸른색)반개씩\n피자소스 100g, 피자치즈 100g, 블랙올리브 10알,올리브오일 2큰술\n분량: 지름 15cm미니피자 4판\n굽는 시간: 190도 오븐에서 15~18분",
+            "ingredientMatches": [
+              {
+                "sourceText": "강원도찰옥수수 알맹이 80g",
+                "cartId": "0a535a43-e912-5849-8414-5aec9d1ce38e",
+                "state": "IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "국내산쌀가루 250g",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "유기농연잎가루 1큰술",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "인스턴트이스트 1작은술",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "버터 20g",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "소금 1/2작은술",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "설탕 1큰술",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "물80ml",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "우유 100ml",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "쇠고기볶음 50g",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "피자소스 100g",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "피자치즈 100g",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "블랙올리브 10알",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "올리브오일 2큰술",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              }
+            ],
+            "evidenceSteps": [
+              {
+                "number": 1,
+                "text": "졸깃하고 맛있는 강원도 홍천 찰옥수수입니다.\n삶아서 알맹이만 80g준비합니다.\n열을 내리고 갈증을 멎게하는 유기농연잎가루를 반죽에 넣었습니다.\n블친님인 순채원님의 연잎가루입니다.\n그리고 우리쌀가루...\n쌀가루로 빵을 만들때는 오래 치대지 않아도 됩니다.\n제빵기로 반죽할때는 이스트 맨위에 올리고  반죽코스에서 15분만  하고\n손반죽은 끈기가 있게 치대기만 하면 됩니다.\n반죽이 매끈해지면 랩을 넉넉하게 씌우고 30~40분간\n두배가 되도록 1차발효합니다.\n발효가 되는 동안 쇠고기 갈은 것 소금, 후추, 다진마늘 넣고 볶고\n피망은 5x5mm크기로 자르고 블랙올리브도 잘라둡니다.\n두배로 크지면 스크래퍼로 4등분...\n둥글려서 납작하게 밀대로 민 다음 부풀지 않게 포크로 구멍 송송...\n반죽위에 올리브오일 살짝 바른 다음...\n피자소스 바르고 토핑재료 골고루 얹어 주고 살짝 눌러서\n예열된 오븐에서 윗면이 노릇하게 구워 냅니다."
+              }
+            ],
+            "answer": "옥수수와 여러 토핑을 올려 구운 미니피자예요."
+          },
+          "message": null
+        },
+        "modelTrace": [
+          "recipe.model type=Choice model=gpt-6-luna promptTokens=2150 completionTokens=144 totalTokens=2294 elapsedMs=1916"
+        ],
+        "purchaseTrace": [],
+        "elapsedMs": 2865,
+        "wrongCandidates": [],
+        "missingCandidates": [],
+        "wrongOwned": []
+      }
+    },
+    {
+      "owner": "c423c6c5-3698-472e-8386-11f9e6bd4dc5",
+      "products": [
+        {
+          "productId": "73712403-cf25-52e9-affb-6725e02c0e6d",
+          "productName": "감자/수미"
+        }
+      ],
+      "case": "potato",
+      "messages": [],
+      "repeat": 1,
+      "expectedRecipeIds": [
+        "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+        "EXPERT:99d620a93ed77c082dfd330e886d58fad4b3fbdb9e849b806b47cd657fcc2d84",
+        "EXPERT:9ffdde0aff98926d3a57cc2e4cfe5a67465f072c6b964cc58c8f0f02e55e9e04",
+        "EXPERT:a0bf42dc2e9277ac4b666415d639647b6e28b9aa4060d6b8544fa2b217f228c5"
+      ],
+      "before": {
+        "candidates": [
+          "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+          "EXPERT:99d620a93ed77c082dfd330e886d58fad4b3fbdb9e849b806b47cd657fcc2d84",
+          "EXPERT:9ffdde0aff98926d3a57cc2e4cfe5a67465f072c6b964cc58c8f0f02e55e9e04"
+        ],
+        "response": {
+          "status": 200,
+          "data": {
+            "reason": "OK",
+            "recipeName": "김감자국",
+            "ownedIngredients": [
+              "감자"
+            ],
+            "missingCoreIngredients": [],
+            "missingRecommendations": [
+              {
+                "ingredientName": "김1장",
+                "products": [
+                  {
+                    "productId": "371f21cf-84d2-5281-b0fe-64ef7389977b",
+                    "productName": "김/일반김",
+                    "productCategoryName": "김·미역·다시마",
+                    "price": 319200
+                  },
+                  {
+                    "productId": "37d00ba6-8836-5d54-9682-11d5a9f5de80",
+                    "productName": "김/돌김",
+                    "productCategoryName": "김·미역·다시마",
+                    "price": 17800
+                  }
+                ]
+              }
+            ],
+            "instructions": "1. 감자는깨끗이씻어나박하게썬다.\n2. 들기름을두른냄비에감자를넣고달달볶다가물을자작하게붓고끓인다.\n3. 김은앞뒤로살짝구운다음봉지에넣고잘게부순다.\n4. 청고추는어슷하게썬다.\n5. 감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다.",
+            "source": {
+              "recipeId": "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+              "sourceKind": "expert",
+              "url": "https://www.data.go.kr/data/15050910/fileData.do",
+              "credit": "푸드조아",
+              "servingCount": null
+            },
+            "ingredients": "감자1개, 김1장, 청고추½개, 양 념 : 물4컵, 들기름1큰술, 국간장·소금약간씩",
+            "ingredientMatches": [
+              {
+                "sourceText": "감자1개",
+                "cartId": "73712403-cf25-52e9-affb-6725e02c0e6d",
+                "state": "IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "김1장",
+                "cartId": "",
+                "state": "NOT_FOUND_IN_CART",
+                "searchTerm": "김"
+              },
+              {
+                "sourceText": "들기름1큰술",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              }
+            ],
+            "evidenceSteps": [
+              {
+                "number": 1,
+                "text": "감자는깨끗이씻어나박하게썬다."
+              },
+              {
+                "number": 2,
+                "text": "들기름을두른냄비에감자를넣고달달볶다가물을자작하게붓고끓인다."
+              },
+              {
+                "number": 3,
+                "text": "김은앞뒤로살짝구운다음봉지에넣고잘게부순다."
+              },
+              {
+                "number": 5,
+                "text": "감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다."
+              }
+            ],
+            "answer": "감자와 김을 넣어 끓이는 김감자국이에요."
+          },
+          "message": null
+        },
+        "modelTrace": [
+          "recipe.model type=Interpretation model=gpt-6-luna promptTokens=619 completionTokens=81 totalTokens=700 elapsedMs=1473",
+          "recipe.model type=Choice model=gpt-6-luna promptTokens=2007 completionTokens=169 totalTokens=2176 elapsedMs=1375",
+          "recipe.model type=PurchaseSelection model=gpt-6-luna promptTokens=591 completionTokens=110 totalTokens=701 elapsedMs=1258"
+        ],
+        "purchaseTrace": [
+          "recipe.purchase group=m1 candidates=[371f21cf-84d2-5281-b0fe-64ef7389977b, 37d00ba6-8836-5d54-9682-11d5a9f5de80] shown=[371f21cf-84d2-5281-b0fe-64ef7389977b, 37d00ba6-8836-5d54-9682-11d5a9f5de80]"
+        ],
+        "elapsedMs": 4645,
+        "wrongCandidates": [],
+        "missingCandidates": [
+          "EXPERT:a0bf42dc2e9277ac4b666415d639647b6e28b9aa4060d6b8544fa2b217f228c5"
+        ],
+        "wrongOwned": []
+      },
+      "after": {
+        "candidates": [
+          "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+          "EXPERT:99d620a93ed77c082dfd330e886d58fad4b3fbdb9e849b806b47cd657fcc2d84",
+          "EXPERT:9ffdde0aff98926d3a57cc2e4cfe5a67465f072c6b964cc58c8f0f02e55e9e04"
+        ],
+        "response": {
+          "status": 200,
+          "data": {
+            "reason": "OK",
+            "recipeName": "김감자국",
+            "ownedIngredients": [
+              "감자"
+            ],
+            "missingCoreIngredients": [],
+            "missingRecommendations": [],
+            "instructions": "1. 감자는깨끗이씻어나박하게썬다.\n2. 들기름을두른냄비에감자를넣고달달볶다가물을자작하게붓고끓인다.\n3. 김은앞뒤로살짝구운다음봉지에넣고잘게부순다.\n4. 청고추는어슷하게썬다.\n5. 감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다.",
+            "source": {
+              "recipeId": "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+              "sourceKind": "expert",
+              "url": "https://www.data.go.kr/data/15050910/fileData.do",
+              "credit": "푸드조아",
+              "servingCount": null
+            },
+            "ingredients": "감자1개, 김1장, 청고추½개, 양 념 : 물4컵, 들기름1큰술, 국간장·소금약간씩",
+            "ingredientMatches": [
+              {
+                "sourceText": "감자1개",
+                "cartId": "73712403-cf25-52e9-affb-6725e02c0e6d",
+                "state": "IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "김1장",
+                "cartId": "",
+                "state": "NOT_FOUND_IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "청고추½개",
+                "cartId": "",
+                "state": "NOT_FOUND_IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "물4컵",
+                "cartId": "",
+                "state": "NOT_FOUND_IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "들기름1큰술",
+                "cartId": "",
+                "state": "NOT_FOUND_IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "국간장",
+                "cartId": "",
+                "state": "NOT_FOUND_IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "소금약간씩",
+                "cartId": "",
+                "state": "NOT_FOUND_IN_CART",
+                "searchTerm": ""
+              }
+            ],
+            "evidenceSteps": [
+              {
+                "number": 1,
+                "text": "감자는깨끗이씻어나박하게썬다."
+              },
+              {
+                "number": 2,
+                "text": "들기름을두른냄비에감자를넣고달달볶다가물을자작하게붓고끓인다."
+              },
+              {
+                "number": 3,
+                "text": "김은앞뒤로살짝구운다음봉지에넣고잘게부순다."
+              },
+              {
+                "number": 4,
+                "text": "청고추는어슷하게썬다."
+              },
+              {
+                "number": 5,
+                "text": "감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다."
+              }
+            ],
+            "answer": "김과 청고추를 넣고 끓이는 김감자국이에요."
+          },
+          "message": null
+        },
+        "modelTrace": [
+          "recipe.model type=Choice model=gpt-6-luna promptTokens=2314 completionTokens=312 totalTokens=2626 elapsedMs=2173"
+        ],
+        "purchaseTrace": [],
+        "elapsedMs": 2367,
+        "wrongCandidates": [],
+        "missingCandidates": [
+          "EXPERT:a0bf42dc2e9277ac4b666415d639647b6e28b9aa4060d6b8544fa2b217f228c5"
+        ],
+        "wrongOwned": []
+      }
+    },
+    {
+      "owner": "de772a89-da80-42ac-b7b5-f76ca72078f4",
+      "products": [
+        {
+          "productId": "0a535a43-e912-5849-8414-5aec9d1ce38e",
+          "productName": "옥수수/단옥수수"
+        },
+        {
+          "productId": "73712403-cf25-52e9-affb-6725e02c0e6d",
+          "productName": "감자/수미"
+        }
+      ],
+      "case": "omit-corn",
+      "messages": [
+        "옥수수는 빼줘"
+      ],
+      "repeat": 1,
+      "expectedRecipeIds": [
+        "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+        "EXPERT:99d620a93ed77c082dfd330e886d58fad4b3fbdb9e849b806b47cd657fcc2d84",
+        "EXPERT:9ffdde0aff98926d3a57cc2e4cfe5a67465f072c6b964cc58c8f0f02e55e9e04",
+        "EXPERT:a0bf42dc2e9277ac4b666415d639647b6e28b9aa4060d6b8544fa2b217f228c5"
+      ],
+      "before": {
+        "candidates": [
+          "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+          "EXPERT:9ffdde0aff98926d3a57cc2e4cfe5a67465f072c6b964cc58c8f0f02e55e9e04"
+        ],
+        "response": {
+          "status": 200,
+          "data": {
+            "reason": "OK",
+            "recipeName": "김감자국",
+            "ownedIngredients": [
+              "감자"
+            ],
+            "missingCoreIngredients": [],
+            "missingRecommendations": [],
+            "instructions": "1. 감자는깨끗이씻어나박하게썬다.\n2. 들기름을두른냄비에감자를넣고달달볶다가물을자작하게붓고끓인다.\n3. 김은앞뒤로살짝구운다음봉지에넣고잘게부순다.\n4. 청고추는어슷하게썬다.\n5. 감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다.",
+            "source": {
+              "recipeId": "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+              "sourceKind": "expert",
+              "url": "https://www.data.go.kr/data/15050910/fileData.do",
+              "credit": "푸드조아",
+              "servingCount": null
+            },
+            "ingredients": "감자1개, 김1장, 청고추½개, 양 념 : 물4컵, 들기름1큰술, 국간장·소금약간씩",
+            "ingredientMatches": [
+              {
+                "sourceText": "감자1개",
+                "cartId": "73712403-cf25-52e9-affb-6725e02c0e6d",
+                "state": "IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "김1장",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "들기름1큰술",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              }
+            ],
+            "evidenceSteps": [
+              {
+                "number": 1,
+                "text": "감자는깨끗이씻어나박하게썬다."
+              },
+              {
+                "number": 2,
+                "text": "들기름을두른냄비에감자를넣고달달볶다가물을자작하게붓고끓인다."
+              },
+              {
+                "number": 5,
+                "text": "감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다."
+              }
+            ],
+            "answer": "감자와 김으로 끓이는 김감자국이에요."
+          },
+          "message": null
+        },
+        "modelTrace": [
+          "recipe.model type=Interpretation model=gpt-6-luna promptTokens=678 completionTokens=135 totalTokens=813 elapsedMs=1790",
+          "recipe.model type=Choice model=gpt-6-luna promptTokens=1751 completionTokens=136 totalTokens=1887 elapsedMs=1309"
+        ],
+        "purchaseTrace": [],
+        "elapsedMs": 3294,
+        "wrongCandidates": [],
+        "missingCandidates": [
+          "EXPERT:99d620a93ed77c082dfd330e886d58fad4b3fbdb9e849b806b47cd657fcc2d84",
+          "EXPERT:a0bf42dc2e9277ac4b666415d639647b6e28b9aa4060d6b8544fa2b217f228c5"
+        ],
+        "wrongOwned": []
+      },
+      "after": {
+        "candidates": [
+          "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+          "EXPERT:99d620a93ed77c082dfd330e886d58fad4b3fbdb9e849b806b47cd657fcc2d84",
+          "EXPERT:9ffdde0aff98926d3a57cc2e4cfe5a67465f072c6b964cc58c8f0f02e55e9e04"
+        ],
+        "response": {
+          "status": 200,
+          "data": {
+            "reason": "OK",
+            "recipeName": "김감자국",
+            "ownedIngredients": [
+              "감자"
+            ],
+            "missingCoreIngredients": [],
+            "missingRecommendations": [],
+            "instructions": "1. 감자는깨끗이씻어나박하게썬다.\n2. 들기름을두른냄비에감자를넣고달달볶다가물을자작하게붓고끓인다.\n3. 김은앞뒤로살짝구운다음봉지에넣고잘게부순다.\n4. 청고추는어슷하게썬다.\n5. 감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다.",
+            "source": {
+              "recipeId": "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+              "sourceKind": "expert",
+              "url": "https://www.data.go.kr/data/15050910/fileData.do",
+              "credit": "푸드조아",
+              "servingCount": null
+            },
+            "ingredients": "감자1개, 김1장, 청고추½개, 양 념 : 물4컵, 들기름1큰술, 국간장·소금약간씩",
+            "ingredientMatches": [
+              {
+                "sourceText": "감자1개",
+                "cartId": "73712403-cf25-52e9-affb-6725e02c0e6d",
+                "state": "IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "김1장",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "물4컵",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "들기름1큰술",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              }
+            ],
+            "evidenceSteps": [
+              {
+                "number": 1,
+                "text": "감자는깨끗이씻어나박하게썬다."
+              },
+              {
+                "number": 2,
+                "text": "들기름을두른냄비에감자를넣고달달볶다가물을자작하게붓고끓인다."
+              },
+              {
+                "number": 5,
+                "text": "감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다."
+              }
+            ],
+            "answer": "감자와 김으로 끓이는 김감자국이에요."
+          },
+          "message": null
+        },
+        "modelTrace": [
+          "recipe.model type=Interpretation model=gpt-6-luna promptTokens=833 completionTokens=54 totalTokens=887 elapsedMs=936",
+          "recipe.model type=Choice model=gpt-6-luna promptTokens=2426 completionTokens=136 totalTokens=2562 elapsedMs=1190"
+        ],
+        "purchaseTrace": [],
+        "elapsedMs": 2398,
+        "wrongCandidates": [],
+        "missingCandidates": [
+          "EXPERT:a0bf42dc2e9277ac4b666415d639647b6e28b9aa4060d6b8544fa2b217f228c5"
+        ],
+        "wrongOwned": []
+      }
+    },
+    {
+      "owner": "de772a89-da80-42ac-b7b5-f76ca72078f4",
+      "products": [
+        {
+          "productId": "0a535a43-e912-5849-8414-5aec9d1ce38e",
+          "productName": "옥수수/단옥수수"
+        },
+        {
+          "productId": "73712403-cf25-52e9-affb-6725e02c0e6d",
+          "productName": "감자/수미"
+        }
+      ],
+      "case": "omit-starch-too",
+      "messages": [
+        "옥수수는 빼줘",
+        "옥수수전분도 빼줘"
+      ],
+      "repeat": 1,
+      "expectedRecipeIds": [
+        "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+        "EXPERT:99d620a93ed77c082dfd330e886d58fad4b3fbdb9e849b806b47cd657fcc2d84",
+        "EXPERT:9ffdde0aff98926d3a57cc2e4cfe5a67465f072c6b964cc58c8f0f02e55e9e04",
+        "EXPERT:a0bf42dc2e9277ac4b666415d639647b6e28b9aa4060d6b8544fa2b217f228c5"
+      ],
+      "before": {
+        "candidates": [
+          "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+          "EXPERT:9ffdde0aff98926d3a57cc2e4cfe5a67465f072c6b964cc58c8f0f02e55e9e04"
+        ],
+        "response": {
+          "status": 200,
+          "data": {
+            "reason": "OK",
+            "recipeName": "김감자국",
+            "ownedIngredients": [
+              "감자"
+            ],
+            "missingCoreIngredients": [],
+            "missingRecommendations": [],
+            "instructions": "1. 감자는깨끗이씻어나박하게썬다.\n2. 들기름을두른냄비에감자를넣고달달볶다가물을자작하게붓고끓인다.\n3. 김은앞뒤로살짝구운다음봉지에넣고잘게부순다.\n4. 청고추는어슷하게썬다.\n5. 감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다.",
+            "source": {
+              "recipeId": "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+              "sourceKind": "expert",
+              "url": "https://www.data.go.kr/data/15050910/fileData.do",
+              "credit": "푸드조아",
+              "servingCount": null
+            },
+            "ingredients": "감자1개, 김1장, 청고추½개, 양 념 : 물4컵, 들기름1큰술, 국간장·소금약간씩",
+            "ingredientMatches": [
+              {
+                "sourceText": "감자1개",
+                "cartId": "73712403-cf25-52e9-affb-6725e02c0e6d",
+                "state": "IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "김1장",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "들기름1큰술",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              }
+            ],
+            "evidenceSteps": [
+              {
+                "number": 1,
+                "text": "감자는깨끗이씻어나박하게썬다."
+              },
+              {
+                "number": 2,
+                "text": "들기름을두른냄비에감자를넣고달달볶다가물을자작하게붓고끓인다."
+              },
+              {
+                "number": 3,
+                "text": "김은앞뒤로살짝구운다음봉지에넣고잘게부순다."
+              },
+              {
+                "number": 4,
+                "text": "청고추는어슷하게썬다."
+              },
+              {
+                "number": 5,
+                "text": "감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다."
+              }
+            ],
+            "answer": "김감자국은 감자를 볶고 끓인 뒤 김을 뿌려 먹는 국이에요."
+          },
+          "message": null
+        },
+        "modelTrace": [
+          "recipe.model type=Interpretation model=gpt-6-luna promptTokens=688 completionTokens=148 totalTokens=836 elapsedMs=1517",
+          "recipe.model type=Choice model=gpt-6-luna promptTokens=1774 completionTokens=151 totalTokens=1925 elapsedMs=1448"
+        ],
+        "purchaseTrace": [],
+        "elapsedMs": 3121,
+        "wrongCandidates": [],
+        "missingCandidates": [
+          "EXPERT:99d620a93ed77c082dfd330e886d58fad4b3fbdb9e849b806b47cd657fcc2d84",
+          "EXPERT:a0bf42dc2e9277ac4b666415d639647b6e28b9aa4060d6b8544fa2b217f228c5"
+        ],
+        "wrongOwned": []
+      },
+      "after": {
+        "candidates": [
+          "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+          "EXPERT:99d620a93ed77c082dfd330e886d58fad4b3fbdb9e849b806b47cd657fcc2d84",
+          "EXPERT:9ffdde0aff98926d3a57cc2e4cfe5a67465f072c6b964cc58c8f0f02e55e9e04"
+        ],
+        "response": {
+          "status": 200,
+          "data": {
+            "reason": "OK",
+            "recipeName": "김감자국",
+            "ownedIngredients": [
+              "감자"
+            ],
+            "missingCoreIngredients": [],
+            "missingRecommendations": [],
+            "instructions": "1. 감자는깨끗이씻어나박하게썬다.\n2. 들기름을두른냄비에감자를넣고달달볶다가물을자작하게붓고끓인다.\n3. 김은앞뒤로살짝구운다음봉지에넣고잘게부순다.\n4. 청고추는어슷하게썬다.\n5. 감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다.",
+            "source": {
+              "recipeId": "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+              "sourceKind": "expert",
+              "url": "https://www.data.go.kr/data/15050910/fileData.do",
+              "credit": "푸드조아",
+              "servingCount": null
+            },
+            "ingredients": "감자1개, 김1장, 청고추½개, 양 념 : 물4컵, 들기름1큰술, 국간장·소금약간씩",
+            "ingredientMatches": [
+              {
+                "sourceText": "감자1개",
+                "cartId": "73712403-cf25-52e9-affb-6725e02c0e6d",
+                "state": "IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "김1장",
+                "cartId": "",
+                "state": "NOT_FOUND_IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "청고추½개",
+                "cartId": "",
+                "state": "NOT_FOUND_IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "물4컵",
+                "cartId": "",
+                "state": "NOT_FOUND_IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "들기름1큰술",
+                "cartId": "",
+                "state": "NOT_FOUND_IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "국간장·소금약간씩",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              }
+            ],
+            "evidenceSteps": [
+              {
+                "number": 1,
+                "text": "감자는깨끗이씻어나박하게썬다."
+              },
+              {
+                "number": 2,
+                "text": "들기름을두른냄비에감자를넣고달달볶다가물을자작하게붓고끓인다."
+              },
+              {
+                "number": 3,
+                "text": "김은앞뒤로살짝구운다음봉지에넣고잘게부순다."
+              },
+              {
+                "number": 4,
+                "text": "청고추는어슷하게썬다."
+              },
+              {
+                "number": 5,
+                "text": "감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다."
+              }
+            ],
+            "answer": "감자와 김으로 끓이는 김감자국이에요."
+          },
+          "message": null
+        },
+        "modelTrace": [
+          "recipe.model type=Interpretation model=gpt-6-luna promptTokens=843 completionTokens=76 totalTokens=919 elapsedMs=1194",
+          "recipe.model type=Choice model=gpt-6-luna promptTokens=2442 completionTokens=285 totalTokens=2727 elapsedMs=2055"
+        ],
+        "purchaseTrace": [],
+        "elapsedMs": 3596,
+        "wrongCandidates": [],
+        "missingCandidates": [
+          "EXPERT:a0bf42dc2e9277ac4b666415d639647b6e28b9aa4060d6b8544fa2b217f228c5"
+        ],
+        "wrongOwned": []
+      }
+    },
+    {
+      "owner": "349af90b-9feb-4468-ac35-51f4a401950c",
+      "products": [
+        {
+          "productId": "638546b3-3668-52e0-a7bd-8e86ebebfbaf",
+          "productName": "표고버섯/기타표고버섯"
+        },
+        {
+          "productId": "0a535a43-e912-5849-8414-5aec9d1ce38e",
+          "productName": "옥수수/단옥수수"
+        }
+      ],
+      "case": "mushroom-omit-corn",
+      "messages": [
+        "옥수수는 빼줘"
+      ],
+      "repeat": 1,
+      "expectedRecipeIds": [
+        "EXPERT:d1ff07ae7c157c645c31f483e3bec483e9536bb41b76ebbb0c3ad91089cf7b6a",
+        "FOREST:81"
+      ],
+      "before": {
+        "candidates": [],
+        "response": {
+          "status": 200,
+          "data": {
+            "reason": "NO_RECIPE_MATCH",
+            "recipeName": "",
+            "ownedIngredients": [],
+            "missingCoreIngredients": [],
+            "missingRecommendations": [],
+            "instructions": "",
+            "source": null,
+            "ingredients": "",
+            "ingredientMatches": [],
+            "evidenceSteps": [],
+            "answer": "장바구니 재료와 겹치는 레시피를 찾지 못했어요."
+          },
+          "message": null
+        },
+        "modelTrace": [
+          "recipe.model type=Interpretation model=gpt-6-luna promptTokens=683 completionTokens=141 totalTokens=824 elapsedMs=1699"
+        ],
+        "purchaseTrace": [],
+        "elapsedMs": 1849,
+        "wrongCandidates": [],
+        "missingCandidates": [
+          "EXPERT:d1ff07ae7c157c645c31f483e3bec483e9536bb41b76ebbb0c3ad91089cf7b6a",
+          "FOREST:81"
+        ],
+        "wrongOwned": []
+      },
+      "after": {
+        "candidates": [
+          "EXPERT:d1ff07ae7c157c645c31f483e3bec483e9536bb41b76ebbb0c3ad91089cf7b6a",
+          "FOREST:81"
+        ],
+        "response": {
+          "status": 200,
+          "data": {
+            "reason": "NO_CONDITION_MATCH",
+            "recipeName": "",
+            "ownedIngredients": [],
+            "missingCoreIngredients": [],
+            "missingRecommendations": [],
+            "instructions": "",
+            "source": null,
+            "ingredients": "",
+            "ingredientMatches": [],
+            "evidenceSteps": [],
+            "answer": "이번 장바구니에서 쓸 재료와 요청 조건을 함께 만족하는 요리를 확인하지 못했어요."
+          },
+          "message": null
+        },
+        "modelTrace": [
+          "recipe.model type=Interpretation model=gpt-6-luna promptTokens=839 completionTokens=54 totalTokens=893 elapsedMs=1293",
+          "recipe.model type=Choice model=gpt-6-luna promptTokens=2831 completionTokens=25 totalTokens=2856 elapsedMs=1121"
+        ],
+        "purchaseTrace": [],
+        "elapsedMs": 3522,
+        "wrongCandidates": [],
+        "missingCandidates": [],
+        "wrongOwned": []
+      }
+    },
+    {
+      "owner": "349af90b-9feb-4468-ac35-51f4a401950c",
+      "products": [
+        {
+          "productId": "638546b3-3668-52e0-a7bd-8e86ebebfbaf",
+          "productName": "표고버섯/기타표고버섯"
+        },
+        {
+          "productId": "0a535a43-e912-5849-8414-5aec9d1ce38e",
+          "productName": "옥수수/단옥수수"
+        }
+      ],
+      "case": "mushroom-omit-starch-too",
+      "messages": [
+        "옥수수는 빼줘",
+        "옥수수전분도 빼줘"
+      ],
+      "repeat": 1,
+      "expectedRecipeIds": [
+        "EXPERT:d1ff07ae7c157c645c31f483e3bec483e9536bb41b76ebbb0c3ad91089cf7b6a"
+      ],
+      "before": {
+        "candidates": [],
+        "response": {
+          "status": 200,
+          "data": {
+            "reason": "NO_RECIPE_MATCH",
+            "recipeName": "",
+            "ownedIngredients": [],
+            "missingCoreIngredients": [],
+            "missingRecommendations": [],
+            "instructions": "",
+            "source": null,
+            "ingredients": "",
+            "ingredientMatches": [],
+            "evidenceSteps": [],
+            "answer": "장바구니 재료와 겹치는 레시피를 찾지 못했어요."
+          },
+          "message": null
+        },
+        "modelTrace": [
+          "recipe.model type=Interpretation model=gpt-6-luna promptTokens=693 completionTokens=147 totalTokens=840 elapsedMs=1767"
+        ],
+        "purchaseTrace": [],
+        "elapsedMs": 1893,
+        "wrongCandidates": [],
+        "missingCandidates": [
+          "EXPERT:d1ff07ae7c157c645c31f483e3bec483e9536bb41b76ebbb0c3ad91089cf7b6a"
+        ],
+        "wrongOwned": []
+      },
+      "after": {
+        "candidates": [
+          "EXPERT:d1ff07ae7c157c645c31f483e3bec483e9536bb41b76ebbb0c3ad91089cf7b6a"
+        ],
+        "response": {
+          "status": 200,
+          "data": {
+            "reason": "NO_CONDITION_MATCH",
+            "recipeName": "",
+            "ownedIngredients": [],
+            "missingCoreIngredients": [],
+            "missingRecommendations": [],
+            "instructions": "",
+            "source": null,
+            "ingredients": "",
+            "ingredientMatches": [],
+            "evidenceSteps": [],
+            "answer": "이번 장바구니에서 쓸 재료와 요청 조건을 함께 만족하는 요리를 확인하지 못했어요."
+          },
+          "message": null
+        },
+        "modelTrace": [
+          "recipe.model type=Interpretation model=gpt-6-luna promptTokens=849 completionTokens=76 totalTokens=925 elapsedMs=1565",
+          "recipe.model type=Choice model=gpt-6-luna promptTokens=2052 completionTokens=25 totalTokens=2077 elapsedMs=915"
+        ],
+        "purchaseTrace": [],
+        "elapsedMs": 3618,
+        "wrongCandidates": [],
+        "missingCandidates": [],
+        "wrongOwned": []
+      }
+    },
+    {
+      "owner": "9fc2dcaa-ecbb-4626-b11b-d04abfe077e1",
+      "products": [
+        {
+          "productId": "0a535a43-e912-5849-8414-5aec9d1ce38e",
+          "productName": "옥수수/단옥수수"
+        }
+      ],
+      "case": "fresh-corn",
+      "messages": [],
+      "repeat": 2,
+      "expectedRecipeIds": [
+        "EXPERT:96e251de46ab4f16af2083ad54e3ae291ce3a3f8bdef76750910193eaaf35f4c"
+      ],
+      "before": {
+        "candidates": [
+          "EXPERT:96e251de46ab4f16af2083ad54e3ae291ce3a3f8bdef76750910193eaaf35f4c",
+          "EXPERT:99d620a93ed77c082dfd330e886d58fad4b3fbdb9e849b806b47cd657fcc2d84",
+          "EXPERT:d1ff07ae7c157c645c31f483e3bec483e9536bb41b76ebbb0c3ad91089cf7b6a"
+        ],
+        "response": {
+          "status": 200,
+          "data": {
+            "reason": "OK",
+            "recipeName": "우리옥수수와 우리쌀로 만든 옥수수 미니피자",
+            "ownedIngredients": [
+              "옥수수"
+            ],
+            "missingCoreIngredients": [],
+            "missingRecommendations": [],
+            "instructions": "1. 졸깃하고 맛있는 강원도 홍천 찰옥수수입니다.\n삶아서 알맹이만 80g준비합니다.\n열을 내리고 갈증을 멎게하는 유기농연잎가루를 반죽에 넣었습니다.\n블친님인 순채원님의 연잎가루입니다.\n그리고 우리쌀가루...\n쌀가루로 빵을 만들때는 오래 치대지 않아도 됩니다.\n제빵기로 반죽할때는 이스트 맨위에 올리고  반죽코스에서 15분만  하고\n손반죽은 끈기가 있게 치대기만 하면 됩니다.\n반죽이 매끈해지면 랩을 넉넉하게 씌우고 30~40분간\n두배가 되도록 1차발효합니다.\n발효가 되는 동안 쇠고기 갈은 것 소금, 후추, 다진마늘 넣고 볶고\n피망은 5x5mm크기로 자르고 블랙올리브도 잘라둡니다.\n두배로 크지면 스크래퍼로 4등분...\n둥글려서 납작하게 밀대로 민 다음 부풀지 않게 포크로 구멍 송송...\n반죽위에 올리브오일 살짝 바른 다음...\n피자소스 바르고 토핑재료 골고루 얹어 주고 살짝 눌러서\n예열된 오븐에서 윗면이 노릇하게 구워 냅니다.",
+            "source": {
+              "recipeId": "EXPERT:96e251de46ab4f16af2083ad54e3ae291ce3a3f8bdef76750910193eaaf35f4c",
+              "sourceKind": "expert",
+              "url": "https://www.data.go.kr/data/15050910/fileData.do",
+              "credit": "농림수산식품교육문화정보원 · 고수요리법",
+              "servingCount": null
+            },
+            "ingredients": "재료:반죽: 국내산쌀가루 250g, 유기농연잎가루 1큰술, 인스턴트이스트 1작은술\n버터 20g, 소금 1/2작은술, 설탕 1큰술, 물80ml, 우유 100ml\n토핑:강원도찰옥수수 알맹이 80g, 쇠고기볶음 50g, 피망(붉은색, 푸른색)반개씩\n피자소스 100g, 피자치즈 100g, 블랙올리브 10알,올리브오일 2큰술\n분량: 지름 15cm미니피자 4판\n굽는 시간: 190도 오븐에서 15~18분",
+            "ingredientMatches": [
+              {
+                "sourceText": "강원도찰옥수수 알맹이 80g",
+                "cartId": "0a535a43-e912-5849-8414-5aec9d1ce38e",
+                "state": "IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "유기농연잎가루 1큰술",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "인스턴트이스트 1작은술",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "버터 20g",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "소금 1/2작은술",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "설탕 1큰술",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "물80ml",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "우유 100ml",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "쇠고기볶음 50g",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "피자소스 100g",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "피자치즈 100g",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "블랙올리브 10알",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "올리브오일 2큰술",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              }
+            ],
+            "evidenceSteps": [
+              {
+                "number": 1,
+                "text": "졸깃하고 맛있는 강원도 홍천 찰옥수수입니다.\n삶아서 알맹이만 80g준비합니다.\n열을 내리고 갈증을 멎게하는 유기농연잎가루를 반죽에 넣었습니다.\n블친님인 순채원님의 연잎가루입니다.\n그리고 우리쌀가루...\n쌀가루로 빵을 만들때는 오래 치대지 않아도 됩니다.\n제빵기로 반죽할때는 이스트 맨위에 올리고  반죽코스에서 15분만  하고\n손반죽은 끈기가 있게 치대기만 하면 됩니다.\n반죽이 매끈해지면 랩을 넉넉하게 씌우고 30~40분간\n두배가 되도록 1차발효합니다.\n발효가 되는 동안 쇠고기 갈은 것 소금, 후추, 다진마늘 넣고 볶고\n피망은 5x5mm크기로 자르고 블랙올리브도 잘라둡니다.\n두배로 크지면 스크래퍼로 4등분...\n둥글려서 납작하게 밀대로 민 다음 부풀지 않게 포크로 구멍 송송...\n반죽위에 올리브오일 살짝 바른 다음...\n피자소스 바르고 토핑재료 골고루 얹어 주고 살짝 눌러서\n예열된 오븐에서 윗면이 노릇하게 구워 냅니다."
+              }
+            ],
+            "answer": "옥수수와 여러 재료를 얹어 오븐에 굽는 미니피자예요."
+          },
+          "message": null
+        },
+        "modelTrace": [
+          "recipe.model type=Interpretation model=gpt-6-luna promptTokens=626 completionTokens=84 totalTokens=710 elapsedMs=1467",
+          "recipe.model type=Choice model=gpt-6-luna promptTokens=2618 completionTokens=150 totalTokens=2768 elapsedMs=1674"
+        ],
+        "purchaseTrace": [],
+        "elapsedMs": 3273,
+        "wrongCandidates": [
+          "EXPERT:99d620a93ed77c082dfd330e886d58fad4b3fbdb9e849b806b47cd657fcc2d84",
+          "EXPERT:d1ff07ae7c157c645c31f483e3bec483e9536bb41b76ebbb0c3ad91089cf7b6a"
+        ],
+        "missingCandidates": [],
+        "wrongOwned": []
+      },
+      "after": {
+        "candidates": [
+          "EXPERT:96e251de46ab4f16af2083ad54e3ae291ce3a3f8bdef76750910193eaaf35f4c"
+        ],
+        "response": {
+          "status": 200,
+          "data": {
+            "reason": "OK",
+            "recipeName": "우리옥수수와 우리쌀로 만든 옥수수 미니피자",
+            "ownedIngredients": [
+              "옥수수"
+            ],
+            "missingCoreIngredients": [],
+            "missingRecommendations": [],
+            "instructions": "1. 졸깃하고 맛있는 강원도 홍천 찰옥수수입니다.\n삶아서 알맹이만 80g준비합니다.\n열을 내리고 갈증을 멎게하는 유기농연잎가루를 반죽에 넣었습니다.\n블친님인 순채원님의 연잎가루입니다.\n그리고 우리쌀가루...\n쌀가루로 빵을 만들때는 오래 치대지 않아도 됩니다.\n제빵기로 반죽할때는 이스트 맨위에 올리고  반죽코스에서 15분만  하고\n손반죽은 끈기가 있게 치대기만 하면 됩니다.\n반죽이 매끈해지면 랩을 넉넉하게 씌우고 30~40분간\n두배가 되도록 1차발효합니다.\n발효가 되는 동안 쇠고기 갈은 것 소금, 후추, 다진마늘 넣고 볶고\n피망은 5x5mm크기로 자르고 블랙올리브도 잘라둡니다.\n두배로 크지면 스크래퍼로 4등분...\n둥글려서 납작하게 밀대로 민 다음 부풀지 않게 포크로 구멍 송송...\n반죽위에 올리브오일 살짝 바른 다음...\n피자소스 바르고 토핑재료 골고루 얹어 주고 살짝 눌러서\n예열된 오븐에서 윗면이 노릇하게 구워 냅니다.",
+            "source": {
+              "recipeId": "EXPERT:96e251de46ab4f16af2083ad54e3ae291ce3a3f8bdef76750910193eaaf35f4c",
+              "sourceKind": "expert",
+              "url": "https://www.data.go.kr/data/15050910/fileData.do",
+              "credit": "농림수산식품교육문화정보원 · 고수요리법",
+              "servingCount": null
+            },
+            "ingredients": "재료:반죽: 국내산쌀가루 250g, 유기농연잎가루 1큰술, 인스턴트이스트 1작은술\n버터 20g, 소금 1/2작은술, 설탕 1큰술, 물80ml, 우유 100ml\n토핑:강원도찰옥수수 알맹이 80g, 쇠고기볶음 50g, 피망(붉은색, 푸른색)반개씩\n피자소스 100g, 피자치즈 100g, 블랙올리브 10알,올리브오일 2큰술\n분량: 지름 15cm미니피자 4판\n굽는 시간: 190도 오븐에서 15~18분",
+            "ingredientMatches": [
+              {
+                "sourceText": "강원도찰옥수수 알맹이 80g",
+                "cartId": "0a535a43-e912-5849-8414-5aec9d1ce38e",
+                "state": "IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "국내산쌀가루 250g",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "유기농연잎가루 1큰술",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "인스턴트이스트 1작은술",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "버터 20g",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "소금 1/2작은술",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "설탕 1큰술",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "물80ml",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "우유 100ml",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "쇠고기볶음 50g",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "피자소스 100g",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "피자치즈 100g",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "블랙올리브 10알",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "올리브오일 2큰술",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              }
+            ],
+            "evidenceSteps": [
+              {
+                "number": 1,
+                "text": "졸깃하고 맛있는 강원도 홍천 찰옥수수입니다.\n삶아서 알맹이만 80g준비합니다.\n열을 내리고 갈증을 멎게하는 유기농연잎가루를 반죽에 넣었습니다.\n블친님인 순채원님의 연잎가루입니다.\n그리고 우리쌀가루...\n쌀가루로 빵을 만들때는 오래 치대지 않아도 됩니다.\n제빵기로 반죽할때는 이스트 맨위에 올리고  반죽코스에서 15분만  하고\n손반죽은 끈기가 있게 치대기만 하면 됩니다.\n반죽이 매끈해지면 랩을 넉넉하게 씌우고 30~40분간\n두배가 되도록 1차발효합니다.\n발효가 되는 동안 쇠고기 갈은 것 소금, 후추, 다진마늘 넣고 볶고\n피망은 5x5mm크기로 자르고 블랙올리브도 잘라둡니다.\n두배로 크지면 스크래퍼로 4등분...\n둥글려서 납작하게 밀대로 민 다음 부풀지 않게 포크로 구멍 송송...\n반죽위에 올리브오일 살짝 바른 다음...\n피자소스 바르고 토핑재료 골고루 얹어 주고 살짝 눌러서\n예열된 오븐에서 윗면이 노릇하게 구워 냅니다."
+              }
+            ],
+            "answer": "우리옥수수와 우리쌀로 만든 옥수수 미니피자예요. 옥수수 알맹이를 준비해 반죽에 토핑으로 얹어 오븐에 굽습니다."
+          },
+          "message": null
+        },
+        "modelTrace": [
+          "recipe.model type=Choice model=gpt-6-luna promptTokens=2150 completionTokens=173 totalTokens=2323 elapsedMs=1427"
+        ],
+        "purchaseTrace": [],
+        "elapsedMs": 1623,
+        "wrongCandidates": [],
+        "missingCandidates": [],
+        "wrongOwned": []
+      }
+    },
+    {
+      "owner": "c423c6c5-3698-472e-8386-11f9e6bd4dc5",
+      "products": [
+        {
+          "productId": "73712403-cf25-52e9-affb-6725e02c0e6d",
+          "productName": "감자/수미"
+        }
+      ],
+      "case": "potato",
+      "messages": [],
+      "repeat": 2,
+      "expectedRecipeIds": [
+        "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+        "EXPERT:99d620a93ed77c082dfd330e886d58fad4b3fbdb9e849b806b47cd657fcc2d84",
+        "EXPERT:9ffdde0aff98926d3a57cc2e4cfe5a67465f072c6b964cc58c8f0f02e55e9e04",
+        "EXPERT:a0bf42dc2e9277ac4b666415d639647b6e28b9aa4060d6b8544fa2b217f228c5"
+      ],
+      "before": {
+        "candidates": [
+          "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+          "EXPERT:99d620a93ed77c082dfd330e886d58fad4b3fbdb9e849b806b47cd657fcc2d84",
+          "EXPERT:9ffdde0aff98926d3a57cc2e4cfe5a67465f072c6b964cc58c8f0f02e55e9e04"
+        ],
+        "response": {
+          "status": 200,
+          "data": {
+            "reason": "OK",
+            "recipeName": "김감자국",
+            "ownedIngredients": [
+              "감자"
+            ],
+            "missingCoreIngredients": [],
+            "missingRecommendations": [],
+            "instructions": "1. 감자는깨끗이씻어나박하게썬다.\n2. 들기름을두른냄비에감자를넣고달달볶다가물을자작하게붓고끓인다.\n3. 김은앞뒤로살짝구운다음봉지에넣고잘게부순다.\n4. 청고추는어슷하게썬다.\n5. 감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다.",
+            "source": {
+              "recipeId": "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+              "sourceKind": "expert",
+              "url": "https://www.data.go.kr/data/15050910/fileData.do",
+              "credit": "푸드조아",
+              "servingCount": null
+            },
+            "ingredients": "감자1개, 김1장, 청고추½개, 양 념 : 물4컵, 들기름1큰술, 국간장·소금약간씩",
+            "ingredientMatches": [
+              {
+                "sourceText": "감자1개",
+                "cartId": "73712403-cf25-52e9-affb-6725e02c0e6d",
+                "state": "IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "김1장",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "들기름1큰술",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              }
+            ],
+            "evidenceSteps": [
+              {
+                "number": 1,
+                "text": "감자는깨끗이씻어나박하게썬다."
+              },
+              {
+                "number": 2,
+                "text": "들기름을두른냄비에감자를넣고달달볶다가물을자작하게붓고끓인다."
+              },
+              {
+                "number": 5,
+                "text": "감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다."
+              }
+            ],
+            "answer": "감자를 넣어 끓이는 김감자국이에요."
+          },
+          "message": null
+        },
+        "modelTrace": [
+          "recipe.model type=Interpretation model=gpt-6-luna promptTokens=619 completionTokens=84 totalTokens=703 elapsedMs=1356",
+          "recipe.model type=Choice model=gpt-6-luna promptTokens=2010 completionTokens=135 totalTokens=2145 elapsedMs=1573"
+        ],
+        "purchaseTrace": [],
+        "elapsedMs": 3144,
+        "wrongCandidates": [],
+        "missingCandidates": [
+          "EXPERT:a0bf42dc2e9277ac4b666415d639647b6e28b9aa4060d6b8544fa2b217f228c5"
+        ],
+        "wrongOwned": []
+      },
+      "after": {
+        "candidates": [
+          "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+          "EXPERT:99d620a93ed77c082dfd330e886d58fad4b3fbdb9e849b806b47cd657fcc2d84",
+          "EXPERT:9ffdde0aff98926d3a57cc2e4cfe5a67465f072c6b964cc58c8f0f02e55e9e04"
+        ],
+        "response": {
+          "status": 200,
+          "data": {
+            "reason": "OK",
+            "recipeName": "김감자국",
+            "ownedIngredients": [
+              "감자"
+            ],
+            "missingCoreIngredients": [],
+            "missingRecommendations": [],
+            "instructions": "1. 감자는깨끗이씻어나박하게썬다.\n2. 들기름을두른냄비에감자를넣고달달볶다가물을자작하게붓고끓인다.\n3. 김은앞뒤로살짝구운다음봉지에넣고잘게부순다.\n4. 청고추는어슷하게썬다.\n5. 감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다.",
+            "source": {
+              "recipeId": "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+              "sourceKind": "expert",
+              "url": "https://www.data.go.kr/data/15050910/fileData.do",
+              "credit": "푸드조아",
+              "servingCount": null
+            },
+            "ingredients": "감자1개, 김1장, 청고추½개, 양 념 : 물4컵, 들기름1큰술, 국간장·소금약간씩",
+            "ingredientMatches": [
+              {
+                "sourceText": "감자1개",
+                "cartId": "73712403-cf25-52e9-affb-6725e02c0e6d",
+                "state": "IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "김1장",
+                "cartId": "",
+                "state": "NOT_FOUND_IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "청고추½개",
+                "cartId": "",
+                "state": "NOT_FOUND_IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "물4컵",
+                "cartId": "",
+                "state": "NOT_FOUND_IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "들기름1큰술",
+                "cartId": "",
+                "state": "NOT_FOUND_IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "국간장",
+                "cartId": "",
+                "state": "NOT_FOUND_IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "소금약간씩",
+                "cartId": "",
+                "state": "NOT_FOUND_IN_CART",
+                "searchTerm": ""
+              }
+            ],
+            "evidenceSteps": [
+              {
+                "number": 2,
+                "text": "들기름을두른냄비에감자를넣고달달볶다가물을자작하게붓고끓인다."
+              },
+              {
+                "number": 3,
+                "text": "김은앞뒤로살짝구운다음봉지에넣고잘게부순다."
+              },
+              {
+                "number": 4,
+                "text": "청고추는어슷하게썬다."
+              },
+              {
+                "number": 5,
+                "text": "감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다."
+              }
+            ],
+            "answer": "감자와 김, 청고추를 넣어 끓이고 국간장과 소금으로 간하는 김감자국이에요."
+          },
+          "message": null
+        },
+        "modelTrace": [
+          "recipe.model type=Choice model=gpt-6-luna promptTokens=2314 completionTokens=322 totalTokens=2636 elapsedMs=2108"
+        ],
+        "purchaseTrace": [],
+        "elapsedMs": 2318,
+        "wrongCandidates": [],
+        "missingCandidates": [
+          "EXPERT:a0bf42dc2e9277ac4b666415d639647b6e28b9aa4060d6b8544fa2b217f228c5"
+        ],
+        "wrongOwned": []
+      }
+    },
+    {
+      "owner": "de772a89-da80-42ac-b7b5-f76ca72078f4",
+      "products": [
+        {
+          "productId": "0a535a43-e912-5849-8414-5aec9d1ce38e",
+          "productName": "옥수수/단옥수수"
+        },
+        {
+          "productId": "73712403-cf25-52e9-affb-6725e02c0e6d",
+          "productName": "감자/수미"
+        }
+      ],
+      "case": "omit-corn",
+      "messages": [
+        "옥수수는 빼줘"
+      ],
+      "repeat": 2,
+      "expectedRecipeIds": [
+        "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+        "EXPERT:99d620a93ed77c082dfd330e886d58fad4b3fbdb9e849b806b47cd657fcc2d84",
+        "EXPERT:9ffdde0aff98926d3a57cc2e4cfe5a67465f072c6b964cc58c8f0f02e55e9e04",
+        "EXPERT:a0bf42dc2e9277ac4b666415d639647b6e28b9aa4060d6b8544fa2b217f228c5"
+      ],
+      "before": {
+        "candidates": [
+          "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+          "EXPERT:9ffdde0aff98926d3a57cc2e4cfe5a67465f072c6b964cc58c8f0f02e55e9e04"
+        ],
+        "response": {
+          "status": 200,
+          "data": {
+            "reason": "OK",
+            "recipeName": "김감자국",
+            "ownedIngredients": [
+              "감자"
+            ],
+            "missingCoreIngredients": [],
+            "missingRecommendations": [],
+            "instructions": "1. 감자는깨끗이씻어나박하게썬다.\n2. 들기름을두른냄비에감자를넣고달달볶다가물을자작하게붓고끓인다.\n3. 김은앞뒤로살짝구운다음봉지에넣고잘게부순다.\n4. 청고추는어슷하게썬다.\n5. 감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다.",
+            "source": {
+              "recipeId": "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+              "sourceKind": "expert",
+              "url": "https://www.data.go.kr/data/15050910/fileData.do",
+              "credit": "푸드조아",
+              "servingCount": null
+            },
+            "ingredients": "감자1개, 김1장, 청고추½개, 양 념 : 물4컵, 들기름1큰술, 국간장·소금약간씩",
+            "ingredientMatches": [
+              {
+                "sourceText": "감자1개",
+                "cartId": "73712403-cf25-52e9-affb-6725e02c0e6d",
+                "state": "IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "김1장",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "들기름1큰술",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              }
+            ],
+            "evidenceSteps": [
+              {
+                "number": 1,
+                "text": "감자는깨끗이씻어나박하게썬다."
+              },
+              {
+                "number": 2,
+                "text": "들기름을두른냄비에감자를넣고달달볶다가물을자작하게붓고끓인다."
+              },
+              {
+                "number": 5,
+                "text": "감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다."
+              }
+            ],
+            "answer": "감자를 썰어 끓이고 김과 청고추를 넣는 김감자국이에요."
+          },
+          "message": null
+        },
+        "modelTrace": [
+          "recipe.model type=Interpretation model=gpt-6-luna promptTokens=678 completionTokens=135 totalTokens=813 elapsedMs=1334",
+          "recipe.model type=Choice model=gpt-6-luna promptTokens=1751 completionTokens=144 totalTokens=1895 elapsedMs=1676"
+        ],
+        "purchaseTrace": [],
+        "elapsedMs": 3221,
+        "wrongCandidates": [],
+        "missingCandidates": [
+          "EXPERT:99d620a93ed77c082dfd330e886d58fad4b3fbdb9e849b806b47cd657fcc2d84",
+          "EXPERT:a0bf42dc2e9277ac4b666415d639647b6e28b9aa4060d6b8544fa2b217f228c5"
+        ],
+        "wrongOwned": []
+      },
+      "after": {
+        "candidates": [
+          "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+          "EXPERT:99d620a93ed77c082dfd330e886d58fad4b3fbdb9e849b806b47cd657fcc2d84",
+          "EXPERT:9ffdde0aff98926d3a57cc2e4cfe5a67465f072c6b964cc58c8f0f02e55e9e04"
+        ],
+        "response": {
+          "status": 200,
+          "data": {
+            "reason": "OK",
+            "recipeName": "김감자국",
+            "ownedIngredients": [
+              "감자"
+            ],
+            "missingCoreIngredients": [],
+            "missingRecommendations": [],
+            "instructions": "1. 감자는깨끗이씻어나박하게썬다.\n2. 들기름을두른냄비에감자를넣고달달볶다가물을자작하게붓고끓인다.\n3. 김은앞뒤로살짝구운다음봉지에넣고잘게부순다.\n4. 청고추는어슷하게썬다.\n5. 감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다.",
+            "source": {
+              "recipeId": "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+              "sourceKind": "expert",
+              "url": "https://www.data.go.kr/data/15050910/fileData.do",
+              "credit": "푸드조아",
+              "servingCount": null
+            },
+            "ingredients": "감자1개, 김1장, 청고추½개, 양 념 : 물4컵, 들기름1큰술, 국간장·소금약간씩",
+            "ingredientMatches": [
+              {
+                "sourceText": "감자1개",
+                "cartId": "73712403-cf25-52e9-affb-6725e02c0e6d",
+                "state": "IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "김1장",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "물4컵",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "들기름1큰술",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              }
+            ],
+            "evidenceSteps": [
+              {
+                "number": 1,
+                "text": "감자는깨끗이씻어나박하게썬다."
+              },
+              {
+                "number": 2,
+                "text": "들기름을두른냄비에감자를넣고달달볶다가물을자작하게붓고끓인다."
+              },
+              {
+                "number": 5,
+                "text": "감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다."
+              }
+            ],
+            "answer": "감자와 김으로 끓이는 김감자국이에요."
+          },
+          "message": null
+        },
+        "modelTrace": [
+          "recipe.model type=Interpretation model=gpt-6-luna promptTokens=833 completionTokens=54 totalTokens=887 elapsedMs=1486",
+          "recipe.model type=Choice model=gpt-6-luna promptTokens=2426 completionTokens=136 totalTokens=2562 elapsedMs=1648"
+        ],
+        "purchaseTrace": [],
+        "elapsedMs": 3443,
+        "wrongCandidates": [],
+        "missingCandidates": [
+          "EXPERT:a0bf42dc2e9277ac4b666415d639647b6e28b9aa4060d6b8544fa2b217f228c5"
+        ],
+        "wrongOwned": []
+      }
+    },
+    {
+      "owner": "de772a89-da80-42ac-b7b5-f76ca72078f4",
+      "products": [
+        {
+          "productId": "0a535a43-e912-5849-8414-5aec9d1ce38e",
+          "productName": "옥수수/단옥수수"
+        },
+        {
+          "productId": "73712403-cf25-52e9-affb-6725e02c0e6d",
+          "productName": "감자/수미"
+        }
+      ],
+      "case": "omit-starch-too",
+      "messages": [
+        "옥수수는 빼줘",
+        "옥수수전분도 빼줘"
+      ],
+      "repeat": 2,
+      "expectedRecipeIds": [
+        "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+        "EXPERT:99d620a93ed77c082dfd330e886d58fad4b3fbdb9e849b806b47cd657fcc2d84",
+        "EXPERT:9ffdde0aff98926d3a57cc2e4cfe5a67465f072c6b964cc58c8f0f02e55e9e04",
+        "EXPERT:a0bf42dc2e9277ac4b666415d639647b6e28b9aa4060d6b8544fa2b217f228c5"
+      ],
+      "before": {
+        "candidates": [
+          "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+          "EXPERT:9ffdde0aff98926d3a57cc2e4cfe5a67465f072c6b964cc58c8f0f02e55e9e04"
+        ],
+        "response": {
+          "status": 200,
+          "data": {
+            "reason": "OK",
+            "recipeName": "김감자국",
+            "ownedIngredients": [
+              "감자"
+            ],
+            "missingCoreIngredients": [],
+            "missingRecommendations": [],
+            "instructions": "1. 감자는깨끗이씻어나박하게썬다.\n2. 들기름을두른냄비에감자를넣고달달볶다가물을자작하게붓고끓인다.\n3. 김은앞뒤로살짝구운다음봉지에넣고잘게부순다.\n4. 청고추는어슷하게썬다.\n5. 감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다.",
+            "source": {
+              "recipeId": "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+              "sourceKind": "expert",
+              "url": "https://www.data.go.kr/data/15050910/fileData.do",
+              "credit": "푸드조아",
+              "servingCount": null
+            },
+            "ingredients": "감자1개, 김1장, 청고추½개, 양 념 : 물4컵, 들기름1큰술, 국간장·소금약간씩",
+            "ingredientMatches": [
+              {
+                "sourceText": "감자1개",
+                "cartId": "73712403-cf25-52e9-affb-6725e02c0e6d",
+                "state": "IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "김1장",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "들기름1큰술",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              }
+            ],
+            "evidenceSteps": [
+              {
+                "number": 1,
+                "text": "감자는깨끗이씻어나박하게썬다."
+              },
+              {
+                "number": 2,
+                "text": "들기름을두른냄비에감자를넣고달달볶다가물을자작하게붓고끓인다."
+              },
+              {
+                "number": 5,
+                "text": "감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다."
+              }
+            ],
+            "answer": "감자로 만드는 김감자국이에요."
+          },
+          "message": null
+        },
+        "modelTrace": [
+          "recipe.model type=Interpretation model=gpt-6-luna promptTokens=688 completionTokens=141 totalTokens=829 elapsedMs=1519",
+          "recipe.model type=Choice model=gpt-6-luna promptTokens=1767 completionTokens=131 totalTokens=1898 elapsedMs=1609"
+        ],
+        "purchaseTrace": [],
+        "elapsedMs": 3319,
+        "wrongCandidates": [],
+        "missingCandidates": [
+          "EXPERT:99d620a93ed77c082dfd330e886d58fad4b3fbdb9e849b806b47cd657fcc2d84",
+          "EXPERT:a0bf42dc2e9277ac4b666415d639647b6e28b9aa4060d6b8544fa2b217f228c5"
+        ],
+        "wrongOwned": []
+      },
+      "after": {
+        "candidates": [
+          "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+          "EXPERT:99d620a93ed77c082dfd330e886d58fad4b3fbdb9e849b806b47cd657fcc2d84",
+          "EXPERT:9ffdde0aff98926d3a57cc2e4cfe5a67465f072c6b964cc58c8f0f02e55e9e04"
+        ],
+        "response": {
+          "status": 200,
+          "data": {
+            "reason": "OK",
+            "recipeName": "김감자국",
+            "ownedIngredients": [
+              "감자"
+            ],
+            "missingCoreIngredients": [],
+            "missingRecommendations": [],
+            "instructions": "1. 감자는깨끗이씻어나박하게썬다.\n2. 들기름을두른냄비에감자를넣고달달볶다가물을자작하게붓고끓인다.\n3. 김은앞뒤로살짝구운다음봉지에넣고잘게부순다.\n4. 청고추는어슷하게썬다.\n5. 감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다.",
+            "source": {
+              "recipeId": "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+              "sourceKind": "expert",
+              "url": "https://www.data.go.kr/data/15050910/fileData.do",
+              "credit": "푸드조아",
+              "servingCount": null
+            },
+            "ingredients": "감자1개, 김1장, 청고추½개, 양 념 : 물4컵, 들기름1큰술, 국간장·소금약간씩",
+            "ingredientMatches": [
+              {
+                "sourceText": "감자1개",
+                "cartId": "73712403-cf25-52e9-affb-6725e02c0e6d",
+                "state": "IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "김1장",
+                "cartId": "",
+                "state": "NOT_FOUND_IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "청고추½개",
+                "cartId": "",
+                "state": "NOT_FOUND_IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "물4컵",
+                "cartId": "",
+                "state": "NOT_FOUND_IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "들기름1큰술",
+                "cartId": "",
+                "state": "NOT_FOUND_IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "국간장·소금약간씩",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              }
+            ],
+            "evidenceSteps": [
+              {
+                "number": 1,
+                "text": "감자는깨끗이씻어나박하게썬다."
+              },
+              {
+                "number": 2,
+                "text": "들기름을두른냄비에감자를넣고달달볶다가물을자작하게붓고끓인다."
+              },
+              {
+                "number": 3,
+                "text": "김은앞뒤로살짝구운다음봉지에넣고잘게부순다."
+              },
+              {
+                "number": 4,
+                "text": "청고추는어슷하게썬다."
+              },
+              {
+                "number": 5,
+                "text": "감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다."
+              }
+            ],
+            "answer": "감자와 김으로 끓이고 청고추, 국간장, 소금으로 간하는 김감자국이에요."
+          },
+          "message": null
+        },
+        "modelTrace": [
+          "recipe.model type=Interpretation model=gpt-6-luna promptTokens=843 completionTokens=78 totalTokens=921 elapsedMs=1352",
+          "recipe.model type=Choice model=gpt-6-luna promptTokens=2442 completionTokens=298 totalTokens=2740 elapsedMs=2067"
+        ],
+        "purchaseTrace": [],
+        "elapsedMs": 3935,
+        "wrongCandidates": [],
+        "missingCandidates": [
+          "EXPERT:a0bf42dc2e9277ac4b666415d639647b6e28b9aa4060d6b8544fa2b217f228c5"
+        ],
+        "wrongOwned": []
+      }
+    },
+    {
+      "owner": "349af90b-9feb-4468-ac35-51f4a401950c",
+      "products": [
+        {
+          "productId": "638546b3-3668-52e0-a7bd-8e86ebebfbaf",
+          "productName": "표고버섯/기타표고버섯"
+        },
+        {
+          "productId": "0a535a43-e912-5849-8414-5aec9d1ce38e",
+          "productName": "옥수수/단옥수수"
+        }
+      ],
+      "case": "mushroom-omit-corn",
+      "messages": [
+        "옥수수는 빼줘"
+      ],
+      "repeat": 2,
+      "expectedRecipeIds": [
+        "EXPERT:d1ff07ae7c157c645c31f483e3bec483e9536bb41b76ebbb0c3ad91089cf7b6a",
+        "FOREST:81"
+      ],
+      "before": {
+        "candidates": [],
+        "response": {
+          "status": 200,
+          "data": {
+            "reason": "NO_RECIPE_MATCH",
+            "recipeName": "",
+            "ownedIngredients": [],
+            "missingCoreIngredients": [],
+            "missingRecommendations": [],
+            "instructions": "",
+            "source": null,
+            "ingredients": "",
+            "ingredientMatches": [],
+            "evidenceSteps": [],
+            "answer": "장바구니 재료와 겹치는 레시피를 찾지 못했어요."
+          },
+          "message": null
+        },
+        "modelTrace": [
+          "recipe.model type=Interpretation model=gpt-6-luna promptTokens=683 completionTokens=141 totalTokens=824 elapsedMs=1623"
+        ],
+        "purchaseTrace": [],
+        "elapsedMs": 1828,
+        "wrongCandidates": [],
+        "missingCandidates": [
+          "EXPERT:d1ff07ae7c157c645c31f483e3bec483e9536bb41b76ebbb0c3ad91089cf7b6a",
+          "FOREST:81"
+        ],
+        "wrongOwned": []
+      },
+      "after": {
+        "candidates": [
+          "EXPERT:d1ff07ae7c157c645c31f483e3bec483e9536bb41b76ebbb0c3ad91089cf7b6a",
+          "FOREST:81"
+        ],
+        "response": {
+          "status": 200,
+          "data": {
+            "reason": "NO_CONDITION_MATCH",
+            "recipeName": "",
+            "ownedIngredients": [],
+            "missingCoreIngredients": [],
+            "missingRecommendations": [],
+            "instructions": "",
+            "source": null,
+            "ingredients": "",
+            "ingredientMatches": [],
+            "evidenceSteps": [],
+            "answer": "이번 장바구니에서 쓸 재료와 요청 조건을 함께 만족하는 요리를 확인하지 못했어요."
+          },
+          "message": null
+        },
+        "modelTrace": [
+          "recipe.model type=Interpretation model=gpt-6-luna promptTokens=839 completionTokens=54 totalTokens=893 elapsedMs=2122",
+          "recipe.model type=Choice model=gpt-6-luna promptTokens=2831 completionTokens=25 totalTokens=2856 elapsedMs=1030"
+        ],
+        "purchaseTrace": [],
+        "elapsedMs": 3667,
+        "wrongCandidates": [],
+        "missingCandidates": [],
+        "wrongOwned": []
+      }
+    },
+    {
+      "owner": "349af90b-9feb-4468-ac35-51f4a401950c",
+      "products": [
+        {
+          "productId": "638546b3-3668-52e0-a7bd-8e86ebebfbaf",
+          "productName": "표고버섯/기타표고버섯"
+        },
+        {
+          "productId": "0a535a43-e912-5849-8414-5aec9d1ce38e",
+          "productName": "옥수수/단옥수수"
+        }
+      ],
+      "case": "mushroom-omit-starch-too",
+      "messages": [
+        "옥수수는 빼줘",
+        "옥수수전분도 빼줘"
+      ],
+      "repeat": 2,
+      "expectedRecipeIds": [
+        "EXPERT:d1ff07ae7c157c645c31f483e3bec483e9536bb41b76ebbb0c3ad91089cf7b6a"
+      ],
+      "before": {
+        "candidates": [],
+        "response": {
+          "status": 200,
+          "data": {
+            "reason": "NO_RECIPE_MATCH",
+            "recipeName": "",
+            "ownedIngredients": [],
+            "missingCoreIngredients": [],
+            "missingRecommendations": [],
+            "instructions": "",
+            "source": null,
+            "ingredients": "",
+            "ingredientMatches": [],
+            "evidenceSteps": [],
+            "answer": "장바구니 재료와 겹치는 레시피를 찾지 못했어요."
+          },
+          "message": null
+        },
+        "modelTrace": [
+          "recipe.model type=Interpretation model=gpt-6-luna promptTokens=693 completionTokens=147 totalTokens=840 elapsedMs=1438"
+        ],
+        "purchaseTrace": [],
+        "elapsedMs": 1707,
+        "wrongCandidates": [],
+        "missingCandidates": [
+          "EXPERT:d1ff07ae7c157c645c31f483e3bec483e9536bb41b76ebbb0c3ad91089cf7b6a"
+        ],
+        "wrongOwned": []
+      },
+      "after": {
+        "candidates": [
+          "EXPERT:d1ff07ae7c157c645c31f483e3bec483e9536bb41b76ebbb0c3ad91089cf7b6a"
+        ],
+        "response": {
+          "status": 200,
+          "data": {
+            "reason": "NO_CONDITION_MATCH",
+            "recipeName": "",
+            "ownedIngredients": [],
+            "missingCoreIngredients": [],
+            "missingRecommendations": [],
+            "instructions": "",
+            "source": null,
+            "ingredients": "",
+            "ingredientMatches": [],
+            "evidenceSteps": [],
+            "answer": "이번 장바구니에서 쓸 재료와 요청 조건을 함께 만족하는 요리를 확인하지 못했어요."
+          },
+          "message": null
+        },
+        "modelTrace": [
+          "recipe.model type=Interpretation model=gpt-6-luna promptTokens=849 completionTokens=76 totalTokens=925 elapsedMs=1701",
+          "recipe.model type=Choice model=gpt-6-luna promptTokens=2052 completionTokens=25 totalTokens=2077 elapsedMs=796"
+        ],
+        "purchaseTrace": [],
+        "elapsedMs": 2721,
+        "wrongCandidates": [],
+        "missingCandidates": [],
+        "wrongOwned": []
+      }
+    }
+  ],
+  "separateSyntheticProductCheck": {
+    "productName": "감자깡 75g",
+    "productCategoryName": "감자·고구마",
+    "ingredientNormalization": {
+      "evidence": "",
+      "version": "ko-v1",
+      "key": ""
+    }
+  },
+  "pilotProductNormalization": {
+    "638546b3-3668-52e0-a7bd-8e86ebebfbaf": {
+      "evidence": "표고버섯",
+      "version": "ko-v1",
+      "key": "표고버섯"
+    },
+    "73712403-cf25-52e9-affb-6725e02c0e6d": {
+      "evidence": "감자",
+      "version": "ko-v1",
+      "key": "감자"
+    },
+    "0a535a43-e912-5849-8414-5aec9d1ce38e": {
+      "evidence": "단옥수수",
+      "version": "ko-v1",
+      "key": "옥수수"
+    }
+  },
+  "cleanedTemporaryCartCount": 4
+}

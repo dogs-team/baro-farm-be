@@ -20,6 +20,8 @@
 
 `user_profile_embeddings` 인덱스는 더 이상 없다 — 취향 벡터는 2026-09-08부터 저장하지 않고 개인화 추천 요청 안에서 계산해 쓰고 버린다([`audits/taste-vector/refactor-log.md`](audits/taste-vector/refactor-log.md) 2026-09-08). 클러스터에 남은 옛 인덱스는 삭제 대상이다([`audits/open-items.md`](audits/open-items.md) A절).
 
+상품의 `normalizedIngredientName`은 정확 일치 검색용 이름이다. 레시피의 `ingredientKeys`와 `stepIngredientKeys`는 각각 재료표와 조리 단계에서 추출한 검색명을 담는 `keyword` 배열이다. `ingredientEvidence`는 재료표 인용별 검색명과 형태를, `stepIngredientEvidence`는 단계 번호와 인용·검색명을 담는다. [정규화 계약](specs/cart-recipe/product-ingredient-search.md)
+
 ## `product`
 
 | 필드 | 타입 | 비고 |
@@ -29,6 +31,9 @@
 | `productName.word` | `text`, `standard` | 오탈자 보정(`fuzzy`) — 띄어쓰기 단위 토큰 |
 | `productName.ac` | 색인 `autocomplete_analyzer`(edge_ngram 1~20자) / 조회 `standard` | 자동완성 접두어 |
 | `productCategoryId` · `productCategoryCode` · `productCategoryName` | `keyword` | 쇼핑 DB에서 상품이 연결된 하위 카테고리의 ID·코드·이름을 쓴다. 원본 자료의 품목은 수집 파일·원본 DB에서 추적한다. [적재기](../scripts/cartrecipe/prepare_catalog.py) |
+| `productCategoryPathCodes` · `productShelfCode` | `keyword` 배열 · `keyword` | 상위 매대 탐색 경로와 개인화 추천의 다양성 기준을 저장한다. |
+| `normalizedIngredientName` · `ingredientNormalization` | `keyword` · 객체 | 상품 색인 시 판매명·매대로 추출한 조리용 재료명과 그 근거(버전·이름·판매명 인용·가공 형태)다. 검색명을 확인할 수 없으면 `keyword`는 비워 둔다. |
+| `categoryResolved` | `boolean` | 쇼핑 상품의 매대 배정 여부다. |
 | `price` | `long` | |
 | `status` | `keyword` | 구매 가능 상태는 `ProductDocument.PURCHASABLE_STATUSES`(`ON_SALE`·`DISCOUNTED`) |
 | `updatedAt` | `date` | 이벤트가 실어 보낸 값(발행 시각). 정렬 2순위 |
@@ -45,6 +50,8 @@ analyzer 설정은 `src/main/resources/settings/autocomplete-analyzer.json`(`Pro
 ## `recipe`
 
 공개 원문 ID와 출처는 `keyword`, 제목·재료표·조리 단계는 Nori `text`로 색인한다. 실제 장바구니 재료 하나 이상이 재료표와 맞아야 후보가 되고, 필수 재료는 별도 필터로 적용한다. 제외할 재료가 재료표나 조리 단계에 있으면 후보에서 뺀다. 같은 원본 스냅샷을 다시 적재하면 동일한 문서 ID가 유지된다. 형식 검사에서 제외한 원문도 MySQL에서 다시 찾아볼 수 있다. [색인 매핑과 게시](../scripts/cartrecipe/import_source.py) · [검색 조건](../src/main/java/com/barofarm/ai/recommend/infrastructure/elasticsearch/RecipeSourceSearch.java)
+
+ES의 정확 일치는 저장된 두 키의 글자가 같다는 뜻이다. 한쪽 추출값이 빠지거나 다른 이름이 붙으면 검색할 수 있다 해도 후보를 놓친다. 원문 인용과 상품 판매명을 재검토해 추출 누락과 검색 오매칭을 구분한다.
 
 ## `user_behavior_logs`
 
@@ -69,7 +76,7 @@ analyzer 설정은 `src/main/resources/settings/autocomplete-analyzer.json`(`Pro
 | 키워드 검색 쿼리(should 3종·필터·정렬), 자동완성 조회, 상품 이벤트 색인 순서, 재색인 | [`specs/keyword-search/product-search-and-autocomplete.md`](specs/keyword-search/product-search-and-autocomplete.md) |
 | 벡터 검색(`script_score`), 상세의 유사도순 `topK` 조회, 개인화의 카테고리 상한 | [`specs/vector-similarity/vector-similarity-search.md`](specs/vector-similarity/vector-similarity-search.md) |
 | 행동 로그 → 취향 벡터 계산 규칙 | [`specs/taste-vector/taste-vector-pipeline.md`](specs/taste-vector/taste-vector-pipeline.md) · 예시 [`EMBEDDING_EXAMPLE.md`](EMBEDDING_EXAMPLE.md) |
-| 레시피 검색은 현재 판매 중인 장바구니 식품의 원상품명·분류·제공된 설명으로 `recipe`의 재료표를 찾아 최대 3편을 읽는다. 레시피에서 뽑은 부족 재료로 판매 상품명을 검색하고, 모델이 고른 후보의 ID와 인용을 서버가 대조해 카드를 붙인다. | [장바구니 추천 계약](specs/cart-recipe/recipe-retrieval-evaluation.md) |
+| 장바구니와 원문의 재료명으로 최대 3편을 찾고 원문 한 편을 선택한다. 부족 재료의 구매 후보도 상품에 저장된 이름으로 검색한다. | [장바구니 추천 계약](specs/cart-recipe/product-ingredient-search.md) |
 
 ## 관련 코드
 

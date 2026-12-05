@@ -2,6 +2,10 @@
 
 이 폴더에는 측정 당시의 코드와 데이터로 재현한 결과를 보관한다. 9월의 자유 생성 평가와 11월 원문 기반 추천은 서로 다른 구현이다. [현재 추천 흐름](../features/cart-recipe.md) · [1차 구현의 구매 카드 평가](../reports/purchase-card-evidence.md)
 
+2026-12-07 [모듈 구조 감사](full-module/005-category-and-architecture.md)에서는 카테고리 판정 불일치를 재현하고 패키지·enum·DDD·포트·SOLID를 검토했다. [쇼핑 분류 전환과 로컬 API 비교](full-module/006-shopping-category-local.md)에 이후 구현·이관·응답 측정을 기록했다.
+
+고정 매대와 상품별 재료명을 반영한 최신 로컬 결과에는 전체 색인 수, 같은 장바구니의 전후 응답, 놓친 제외 조건을 기록했다. [상품별 재료명과 실제 구매 카드](cart-recipe/015-product-ingredient-search.md)
+
 | 파일 | 쓰는 스킬 |
 |------|-----------|
 | `{unit}/{NNN}-{kebab-topic}.md` | `safe-refactor` — 감사 결과. **단위 안에서 001부터 증가하는 번호 + 감사 범위**(예: `keyword-search/001-query-path.md`). `decisions/`의 번호 규칙과 같은 방식 |

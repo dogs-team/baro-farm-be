@@ -12,18 +12,16 @@ baro-ai의 기능 스펙을 **작업 단위 4개**(취향 벡터·장바구니 �
 - 어떤 클래스가 어느 작업 단위에 속하는지, 감사·스펙을 어느 폴더에 둘지 정할 때
 - 옛 패키지 단위 문서(`search/`·`recommend/` 등)가 어디로 갔는지 찾을 때
 
-장바구니 첫 추천과 후속 채팅은 [원문 검색과 근거 검증](cart-recipe/recipe-retrieval-evaluation.md)에 따라 동작한다. [직접 확인하는 화면](../reports/recipe-response-viewer.html)에서 원문이 있는 첫 추천과 후속 대화의 응답을 확인할 수 있다.
-
-[요청 시 재료 해석과 구매 후보 확인](cart-recipe/cart-product-evidence.md)에는 장바구니·레시피·상품 후보를 어떤 순서로 모델에 주는지와 단계별 응답 예시가 있다.
+레시피의 [추천 흐름](../features/cart-recipe.md), [공개 API와 평가](cart-recipe/recipe-retrieval-evaluation.md), [상품·레시피 색인 계약](cart-recipe/product-ingredient-search.md)을 함께 확인한다. 쇼핑 분류는 [고정 매대 목록](../product/catalog-categories.md)에 정의한다. [정확 일치 누락 재검색](cart-recipe/ingredient-name-miss.md)은 후속 실험 초안이다.
 
 ## 작업 단위 ↔ 코드 ↔ 외부 의존
 
 | 작업 단위 (폴더) | 스펙 | baro-ai 코드 | 발행·호출하는 다른 모듈 | Kafka 토픽 · HTTP |
 |------------------|------|--------------|--------------------------|-------------------|
 | 취향 벡터 (`taste-vector/`) | [`taste-vector-pipeline.md`](taste-vector/taste-vector-pipeline.md) | `event.consumer.CartEventConsumer`·`OrderEventConsumer`, `event.model.*`, `log.*`(`UserBehaviorLogDocument`), `embedding.application.UserProfileEmbeddingService`, `embedding.domain.TasteProfile`, `recommend.application.PersonalizedRecommendService` | `baro-shopping` `CartService`(`@TrackHistory` 3곳), `baro-order` `InventoryConfirmedConsumer`(`@TrackHistory(ORDER_CONFIRMED)`), `baro-common` `HistoryAspect`·`HistoryLogWriter` | `cart-events`·`order-events` 소비 / `GET /api/v1/recommendations/personalized/{userId}` |
-| 장바구니 레시피 (`cart-recipe/`) | [원문 검색과 근거 검증](cart-recipe/recipe-retrieval-evaluation.md) · [V2 상품 입력과 검색](cart-recipe/cart-recipe-v2.md) · [재료별 보유와 구매 카드](cart-recipe/unknown-cart-purchase-cards.md) | `RecipeRecommendService`, `RecipeGrounding`, `RecipeSourceSearch` | 쇼핑 장바구니와 상품 검색, 원문 검색 | 기존 GET과 후속 POST `/recipes/{userId}/chat` |
+| 장바구니 레시피 (`cart-recipe/`) | [원문 검색과 근거 검증](cart-recipe/recipe-retrieval-evaluation.md) · [상품별 재료명과 구매 카드](cart-recipe/product-ingredient-search.md) | `RecipeRecommendService`, `RecipeGrounding`, `RecipeSourceSearch` | 쇼핑 장바구니와 상품 검색, 원문 검색 | 기존 GET과 후속 POST `/recipes/{userId}/chat` |
 | 임베딩 유사도 검색 (`vector-similarity/`) | [유사 상품 검색과 상세 추천 1차](vector-similarity/vector-similarity-search.md) · [상품 상세 추천 품질 평가 초안](vector-similarity/recommendation-evaluation.md) | `embedding.application.ProductEmbeddingService`, `search.application.VectorProductSearchService`, `recommend.application.VectorRecommendPipeline`, `recommend.application.SimilarProductRecommendService`, `search.domain.ProductDocument.vector` | (색인 경로는 키워드 검색과 공유) | `GET /api/v1/recommendations/similar/{productId}` |
-| 키워드 검색 (`keyword-search/`) | [`product-search-and-autocomplete.md`](keyword-search/product-search-and-autocomplete.md) | `search.infrastructure.event.*`, `search.application.ProductIndexService`·`ProductSearchService`·`ProductAutocompleteService`·`ProductReindexService`·`search.exception.SearchErrorCode`, `search.infrastructure.elasticsearch.*`, `search.domain.*`, `search.presentation.SearchController`, `config.CacheConfig`·`KafkaConsumerConfig`(product 팩토리) | `baro-shopping` `ProductEventPublisher`(`AFTER_COMMIT`) | `product-events` 소비 / `GET /api/v1/search`, `/search/autocomplete` |
+| 키워드 검색 (`keyword-search/`) | [`product-search-and-autocomplete.md`](keyword-search/product-search-and-autocomplete.md) | `search.infrastructure.event.*`, `search.application.ProductIndexService`·`ProductSearchService`·`ProductAutocompleteService`·`ProductReindexService`·`search.exception.SearchErrorCode`, `search.infrastructure.elasticsearch.*`, `search.domain.*`, `search.presentation.SearchController`, `config.CacheConfig`·`KafkaConsumerConfig`(product 팩토리) | `baro-shopping` `ProductTransactionEventListener`(`AFTER_COMMIT`) | `product-events` 소비 / `GET /api/v1/search`, `/search/autocomplete` |
 | 공유 인프라 (`cross-cutting/`) | [OpenAI 연동과 상품 색인 전환](cross-cutting/openai-dev-integration.md) | `config.LlmClientConfig`·`KafkaProducerConfig` 등, `build.gradle`, `application.yml` | — | — |
 | review | (팀원 소유, 스펙 없음) | `review.*` | `baro-order` `ReviewEventProducer`, `baro-shopping` `ReviewSummaryConsumer` | `review-events` 소비 / `review-summary-events` 발행 |
 

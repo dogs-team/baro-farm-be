@@ -1,0 +1,1884 @@
+{
+  "details": [
+    {
+      "productId": "2fd27379-a359-5659-a678-50457786f473",
+      "title": "망고/애플망고",
+      "before": [
+        {
+          "id": "11dd969c-736a-5308-a224-9681102d024a",
+          "name": "망고/애플망고2kg",
+          "grade": "정상"
+        },
+        {
+          "id": "7fcba0b5-eef1-56fb-8bf2-9234da6aecb9",
+          "name": "망고/애플망고 애플망고 3kg (5-6입)",
+          "grade": "정상"
+        },
+        {
+          "id": "9c593f7d-c3b7-5731-8a1f-be8bc8de1fea",
+          "name": "망고/애플망고3kg",
+          "grade": "정상"
+        }
+      ],
+      "after": [
+        {
+          "id": "11dd969c-736a-5308-a224-9681102d024a",
+          "name": "망고/애플망고2kg",
+          "grade": "정상"
+        },
+        {
+          "id": "7fcba0b5-eef1-56fb-8bf2-9234da6aecb9",
+          "name": "망고/애플망고 애플망고 3kg (5-6입)",
+          "grade": "정상"
+        },
+        {
+          "id": "9c593f7d-c3b7-5731-8a1f-be8bc8de1fea",
+          "name": "망고/애플망고3kg",
+          "grade": "정상"
+        }
+      ]
+    },
+    {
+      "productId": "0af19679-20e2-5739-bbf2-d9ad6eb55242",
+      "title": "토마토/완숙토마토",
+      "before": [
+        {
+          "id": "0dd35c58-ce37-52b7-9680-b3e0eb6abb1c",
+          "name": "토마토/완숙토마토 M",
+          "grade": "정상"
+        },
+        {
+          "id": "f25a13ba-d7e9-5f43-ab6d-ad5d51a0fb27",
+          "name": "토마토/완숙토마토 S",
+          "grade": "정상"
+        },
+        {
+          "id": "1f6a605c-9bbe-566d-9de2-4d53ee260113",
+          "name": "토마토/완숙토마토 홍M",
+          "grade": "정상"
+        }
+      ],
+      "after": [
+        {
+          "id": "0dd35c58-ce37-52b7-9680-b3e0eb6abb1c",
+          "name": "토마토/완숙토마토 M",
+          "grade": "정상"
+        },
+        {
+          "id": "f25a13ba-d7e9-5f43-ab6d-ad5d51a0fb27",
+          "name": "토마토/완숙토마토 S",
+          "grade": "정상"
+        },
+        {
+          "id": "1f6a605c-9bbe-566d-9de2-4d53ee260113",
+          "name": "토마토/완숙토마토 홍M",
+          "grade": "정상"
+        }
+      ]
+    },
+    {
+      "productId": "73712403-cf25-52e9-affb-6725e02c0e6d",
+      "title": "감자/수미",
+      "before": [
+        {
+          "id": "cdb9f2a4-86fa-548c-9bdf-670542de194f",
+          "name": "감자/수미[중]",
+          "grade": "정상"
+        },
+        {
+          "id": "e14c1668-8c9c-537a-9bab-6ed46b80c0b3",
+          "name": "감자",
+          "grade": "정상"
+        },
+        {
+          "id": "bd449277-a12a-530e-bd20-19b16d171a59",
+          "name": "감자/두백",
+          "grade": "정상"
+        }
+      ],
+      "after": [
+        {
+          "id": "cdb9f2a4-86fa-548c-9bdf-670542de194f",
+          "name": "감자/수미[중]",
+          "grade": "정상"
+        },
+        {
+          "id": "e14c1668-8c9c-537a-9bab-6ed46b80c0b3",
+          "name": "감자",
+          "grade": "정상"
+        },
+        {
+          "id": "bd449277-a12a-530e-bd20-19b16d171a59",
+          "name": "감자/두백",
+          "grade": "정상"
+        }
+      ]
+    },
+    {
+      "productId": "cc67c3c0-f764-5ddc-bd4e-baf110fd951b",
+      "title": "양파/깐양파",
+      "before": [
+        {
+          "id": "12b0d71a-943c-5580-b4d0-c6ede45fff95",
+          "name": "양파/깐양파 ",
+          "grade": "정상"
+        },
+        {
+          "id": "975cf6b3-8f2d-5d2c-acfb-66c91b52d60a",
+          "name": "양파/깐양파(일반)",
+          "grade": "정상"
+        },
+        {
+          "id": "0c50bef3-2b56-52fd-8d9d-d546671921f8",
+          "name": "양파",
+          "grade": "정상"
+        }
+      ],
+      "after": [
+        {
+          "id": "12b0d71a-943c-5580-b4d0-c6ede45fff95",
+          "name": "양파/깐양파 ",
+          "grade": "정상"
+        },
+        {
+          "id": "975cf6b3-8f2d-5d2c-acfb-66c91b52d60a",
+          "name": "양파/깐양파(일반)",
+          "grade": "정상"
+        },
+        {
+          "id": "0c50bef3-2b56-52fd-8d9d-d546671921f8",
+          "name": "양파",
+          "grade": "정상"
+        }
+      ]
+    },
+    {
+      "productId": "f495f250-e20f-5df0-9e70-b303a2fb4fd3",
+      "title": "마늘/깐마늘 대서",
+      "before": [
+        {
+          "id": "f5625573-64ca-55f4-a96e-088329f26e2d",
+          "name": "마늘/깐마늘 소 대서",
+          "grade": "정상"
+        },
+        {
+          "id": "ac6d2fe8-aa2d-515c-b259-25fc17e2d786",
+          "name": "마늘/깐마늘 대서_대",
+          "grade": "정상"
+        },
+        {
+          "id": "82534920-44d1-51c1-9292-bf384e1035b5",
+          "name": "마늘/깐마늘 대서_중",
+          "grade": "정상"
+        }
+      ],
+      "after": [
+        {
+          "id": "f5625573-64ca-55f4-a96e-088329f26e2d",
+          "name": "마늘/깐마늘 소 대서",
+          "grade": "정상"
+        },
+        {
+          "id": "ac6d2fe8-aa2d-515c-b259-25fc17e2d786",
+          "name": "마늘/깐마늘 대서_대",
+          "grade": "정상"
+        },
+        {
+          "id": "82534920-44d1-51c1-9292-bf384e1035b5",
+          "name": "마늘/깐마늘 대서_중",
+          "grade": "정상"
+        }
+      ]
+    },
+    {
+      "productId": "8ca1adc2-36fe-5179-aba8-648fc99b5b46",
+      "title": "고구마/밤고구마",
+      "before": [
+        {
+          "id": "1adb3bf8-dae7-547d-817b-3ce8efc19387",
+          "name": "고구마/밤고구마(상)",
+          "grade": "정상"
+        },
+        {
+          "id": "8d19e919-6c95-541d-825c-8a615daa78ba",
+          "name": "고구마/밤고구마(하)",
+          "grade": "정상"
+        },
+        {
+          "id": "b4930bfb-8782-54f6-9b14-3e00d139bdd6",
+          "name": "고구마/밤고구마(중)",
+          "grade": "정상"
+        }
+      ],
+      "after": [
+        {
+          "id": "1adb3bf8-dae7-547d-817b-3ce8efc19387",
+          "name": "고구마/밤고구마(상)",
+          "grade": "정상"
+        },
+        {
+          "id": "8d19e919-6c95-541d-825c-8a615daa78ba",
+          "name": "고구마/밤고구마(하)",
+          "grade": "정상"
+        },
+        {
+          "id": "b4930bfb-8782-54f6-9b14-3e00d139bdd6",
+          "name": "고구마/밤고구마(중)",
+          "grade": "정상"
+        }
+      ]
+    },
+    {
+      "productId": "0a535a43-e912-5849-8414-5aec9d1ce38e",
+      "title": "옥수수/단옥수수",
+      "before": [
+        {
+          "id": "45fa7171-1c19-5821-8fed-33e484c1b701",
+          "name": "옥수수/풋옥수수",
+          "grade": "정상"
+        },
+        {
+          "id": "84322f0a-7cac-5324-9202-96a72b471e89",
+          "name": "옥수수/기타옥수수",
+          "grade": "정상"
+        },
+        {
+          "id": "2e55a5bd-138e-5515-9bc1-b4f9504f08a0",
+          "name": "옥수수/초당옥수수",
+          "grade": "정상"
+        }
+      ],
+      "after": [
+        {
+          "id": "45fa7171-1c19-5821-8fed-33e484c1b701",
+          "name": "옥수수/풋옥수수",
+          "grade": "정상"
+        },
+        {
+          "id": "84322f0a-7cac-5324-9202-96a72b471e89",
+          "name": "옥수수/기타옥수수",
+          "grade": "정상"
+        },
+        {
+          "id": "2e55a5bd-138e-5515-9bc1-b4f9504f08a0",
+          "name": "옥수수/초당옥수수",
+          "grade": "정상"
+        }
+      ]
+    },
+    {
+      "productId": "d530673e-a00a-56bf-ba98-9a2beff3f2f4",
+      "title": "아스파라가스/녹색",
+      "before": [
+        {
+          "id": "623f0c8a-3175-5a36-badf-db8910528dd8",
+          "name": "아스파라거스/녹색",
+          "grade": "정상"
+        },
+        {
+          "id": "f8d39277-9a24-5ba8-b75d-252499dabf2f",
+          "name": "국산 아스파라거스",
+          "grade": "정상"
+        },
+        {
+          "id": "1936f6e9-8620-511c-b01d-cd0395a05d39",
+          "name": "최고존엄 찰옥수수 흑찰 옥수수 20개",
+          "grade": "다른품목"
+        }
+      ],
+      "after": [
+        {
+          "id": "623f0c8a-3175-5a36-badf-db8910528dd8",
+          "name": "아스파라거스/녹색",
+          "grade": "정상"
+        },
+        {
+          "id": "f8d39277-9a24-5ba8-b75d-252499dabf2f",
+          "name": "국산 아스파라거스",
+          "grade": "정상"
+        }
+      ]
+    },
+    {
+      "productId": "a5c3ed06-522c-5ca1-a01d-5e3ce7b8bc31",
+      "title": "조미제품/고춧가루",
+      "before": [
+        {
+          "id": "4cc5246e-ace1-57b9-83aa-b7d4412d18d4",
+          "name": "조미제품/고춧가루 ",
+          "grade": "정상"
+        },
+        {
+          "id": "7ebba6e4-ce1c-5eef-86af-05d35c824fba",
+          "name": "조미제품/고춧가루 (매운맛)",
+          "grade": "정상"
+        },
+        {
+          "id": "13b93281-e1ac-5eeb-9f62-3f6edde6efd5",
+          "name": "조미제품/고추가루/국산(김치)",
+          "grade": "정상"
+        }
+      ],
+      "after": [
+        {
+          "id": "4cc5246e-ace1-57b9-83aa-b7d4412d18d4",
+          "name": "조미제품/고춧가루 ",
+          "grade": "정상"
+        },
+        {
+          "id": "7ebba6e4-ce1c-5eef-86af-05d35c824fba",
+          "name": "조미제품/고춧가루 (매운맛)",
+          "grade": "정상"
+        },
+        {
+          "id": "13b93281-e1ac-5eeb-9f62-3f6edde6efd5",
+          "name": "조미제품/고추가루/국산(김치)",
+          "grade": "정상"
+        }
+      ]
+    },
+    {
+      "productId": "2063380a-fc03-5c5b-b1c8-6b5c446ac8fa",
+      "title": "고사리/건고사리",
+      "before": [
+        {
+          "id": "a17f4ca6-26bc-5ed0-b021-326211b49be5",
+          "name": "가지/건가지",
+          "grade": "다른품목"
+        },
+        {
+          "id": "f424fc24-b60c-58ec-bbfe-e7b178d8100b",
+          "name": "곤드레나물/건곤드레나물",
+          "grade": "다른품목"
+        },
+        {
+          "id": "da81ddf8-1717-5dea-b32f-39eef1557793",
+          "name": "취나물/건취나물",
+          "grade": "다른품목"
+        }
+      ],
+      "after": []
+    },
+    {
+      "productId": "9af159cc-c5d2-5221-851f-6f38a3931d40",
+      "title": "혼합과실/혼합과실(일반)",
+      "before": [
+        {
+          "id": "41f15eb6-38a1-5764-ac15-718adf3a826a",
+          "name": "혼합과실",
+          "grade": "정상"
+        },
+        {
+          "id": "caff93a5-22c1-507c-a32c-87d570061c92",
+          "name": "혼합과실/선물세트",
+          "grade": "정상"
+        },
+        {
+          "id": "11527d75-a7b8-5972-a73a-6484b9f6517b",
+          "name": "혼합과실/혼합과실(일반)샤론세트5kg",
+          "grade": "정상"
+        }
+      ],
+      "after": [
+        {
+          "id": "41f15eb6-38a1-5764-ac15-718adf3a826a",
+          "name": "혼합과실",
+          "grade": "정상"
+        },
+        {
+          "id": "caff93a5-22c1-507c-a32c-87d570061c92",
+          "name": "혼합과실/선물세트",
+          "grade": "정상"
+        },
+        {
+          "id": "11527d75-a7b8-5972-a73a-6484b9f6517b",
+          "name": "혼합과실/혼합과실(일반)샤론세트5kg",
+          "grade": "정상"
+        }
+      ]
+    },
+    {
+      "productId": "4229cab8-d928-5397-8fe3-95e38ee29b2f",
+      "title": "젓갈/멸치액젓",
+      "before": [],
+      "after": []
+    },
+    {
+      "productId": "7e0425ca-7718-5497-a2af-db639cb4010b",
+      "title": "쭈꾸미/쭈꾸미",
+      "before": [
+        {
+          "id": "09a1d2c1-55c3-59a4-a172-dfd3ea10ad50",
+          "name": "오징어/기타",
+          "grade": "다른품목"
+        },
+        {
+          "id": "570cfcad-a658-536d-99be-10893841935b",
+          "name": "오징어/흰오징어",
+          "grade": "다른품목"
+        },
+        {
+          "id": "a6544bd0-9fef-5fa2-a93d-afdb6e0b64d7",
+          "name": "오징어/원양산",
+          "grade": "다른품목"
+        }
+      ],
+      "after": []
+    },
+    {
+      "productId": "7d059577-6aa9-5a7d-a09b-02db1154c99c",
+      "title": "구운란 30구",
+      "before": [
+        {
+          "id": "01b56752-2898-5bce-b07e-f21364329cfc",
+          "name": "구운란 대란 30구",
+          "grade": "정상"
+        },
+        {
+          "id": "47d1e9f8-59f5-5236-bf3b-9e325e418a59",
+          "name": "구운란 중란 30구",
+          "grade": "정상"
+        },
+        {
+          "id": "c7f8cb10-790d-579f-8395-a81a6046e8c6",
+          "name": "구운란대란30구",
+          "grade": "정상"
+        }
+      ],
+      "after": [
+        {
+          "id": "01b56752-2898-5bce-b07e-f21364329cfc",
+          "name": "구운란 대란 30구",
+          "grade": "정상"
+        },
+        {
+          "id": "47d1e9f8-59f5-5236-bf3b-9e325e418a59",
+          "name": "구운란 중란 30구",
+          "grade": "정상"
+        },
+        {
+          "id": "c7f8cb10-790d-579f-8395-a81a6046e8c6",
+          "name": "구운란대란30구",
+          "grade": "정상"
+        }
+      ]
+    },
+    {
+      "productId": "2097b979-513f-52a1-93e9-2006f3a1b7bc",
+      "title": "장미/장미(스탠다드)",
+      "before": [
+        {
+          "id": "0e96369d-0930-503b-8ca1-cdad95f1c1be",
+          "name": "장미/장미(스프레이)",
+          "grade": "정상"
+        },
+        {
+          "id": "468d5de9-b2df-5986-b000-10e4b29fe7ce",
+          "name": "자나(스프레이)",
+          "grade": "정상"
+        },
+        {
+          "id": "7afa0338-7ee6-5f8d-a5fb-455d46de91be",
+          "name": "스윗핑크(스프레이)",
+          "grade": "정상"
+        }
+      ],
+      "after": [
+        {
+          "id": "0e96369d-0930-503b-8ca1-cdad95f1c1be",
+          "name": "장미/장미(스프레이)",
+          "grade": "정상"
+        },
+        {
+          "id": "468d5de9-b2df-5986-b000-10e4b29fe7ce",
+          "name": "자나(스프레이)",
+          "grade": "정상"
+        },
+        {
+          "id": "7afa0338-7ee6-5f8d-a5fb-455d46de91be",
+          "name": "스윗핑크(스프레이)",
+          "grade": "정상"
+        }
+      ]
+    },
+    {
+      "productId": "7a9a8f2b-4274-5ab5-979e-83bf6606739e",
+      "title": "젓갈/새우젓",
+      "before": [
+        {
+          "id": "bbcdd12b-585c-5248-b52d-350c3078f461",
+          "name": "젓갈/새우봄젓",
+          "grade": "정상"
+        }
+      ],
+      "after": [
+        {
+          "id": "bbcdd12b-585c-5248-b52d-350c3078f461",
+          "name": "젓갈/새우봄젓",
+          "grade": "정상"
+        }
+      ]
+    },
+    {
+      "productId": "a878c541-e93a-5536-80a7-48a2d0598391",
+      "title": "새우/흰다리새우",
+      "before": [
+        {
+          "id": "b230ec7d-fd20-579c-a36b-74d7d09a1302",
+          "name": "새우/분홍새우",
+          "grade": "정상"
+        },
+        {
+          "id": "8d33339b-54a9-5228-80a6-8e83ee6f12eb",
+          "name": "아침애딴 활 암꽃게 1kg 활 암꽃게 1kg(kg당 4-6미)",
+          "grade": "다른품목"
+        }
+      ],
+      "after": [
+        {
+          "id": "b230ec7d-fd20-579c-a36b-74d7d09a1302",
+          "name": "새우/분홍새우",
+          "grade": "정상"
+        }
+      ]
+    },
+    {
+      "productId": "400d2712-dd3b-592e-99b1-28d525a5fb8d",
+      "title": "양념무뼈닭발(250g)",
+      "before": [
+        {
+          "id": "36a48938-8a2f-5074-bab0-35fcf84df3a1",
+          "name": "훈제 슬라이스",
+          "grade": "다른품목"
+        }
+      ],
+      "after": []
+    },
+    {
+      "productId": "36a48938-8a2f-5074-bab0-35fcf84df3a1",
+      "title": "훈제 슬라이스",
+      "before": [
+        {
+          "id": "400d2712-dd3b-592e-99b1-28d525a5fb8d",
+          "name": "양념무뼈닭발(250g)",
+          "grade": "확인불가"
+        }
+      ],
+      "after": []
+    }
+  ],
+  "shelves": {
+    "감자·고구마": {
+      "products": 753,
+      "resolved": 700,
+      "held": 53,
+      "beforeEligiblePairs": 566256,
+      "afterEligiblePairs": 261228,
+      "beforeUnder3": 0,
+      "afterUnder3": 53
+    },
+    "건어물·과메기": {
+      "products": 57,
+      "resolved": 57,
+      "beforeEligiblePairs": 3192,
+      "afterEligiblePairs": 2864,
+      "beforeUnder3": 0,
+      "afterUnder3": 3
+    },
+    "건채소·건나물": {
+      "products": 10,
+      "resolved": 9,
+      "held": 1,
+      "beforeEligiblePairs": 90,
+      "afterEligiblePairs": 14,
+      "beforeUnder3": 0,
+      "afterUnder3": 6
+    },
+    "고구마 간식": {
+      "products": 20,
+      "resolved": 17,
+      "held": 3,
+      "beforeEligiblePairs": 380,
+      "afterEligiblePairs": 152,
+      "beforeUnder3": 0,
+      "afterUnder3": 3
+    },
+    "고추·피망·파프리카": {
+      "products": 244,
+      "resolved": 231,
+      "held": 13,
+      "beforeEligiblePairs": 59292,
+      "afterEligiblePairs": 28636,
+      "beforeUnder3": 0,
+      "afterUnder3": 20
+    },
+    "고춧가루": {
+      "products": 42,
+      "resolved": 42,
+      "beforeEligiblePairs": 1722,
+      "afterEligiblePairs": 1722,
+      "beforeUnder3": 0,
+      "afterUnder3": 0
+    },
+    "곶감·건과일": {
+      "products": 426,
+      "resolved": 420,
+      "held": 6,
+      "beforeEligiblePairs": 181050,
+      "afterEligiblePairs": 88394,
+      "beforeUnder3": 0,
+      "afterUnder3": 9
+    },
+    "과일청": {
+      "products": 2,
+      "resolved": 2,
+      "beforeEligiblePairs": 2,
+      "afterEligiblePairs": 2,
+      "beforeUnder3": 2,
+      "afterUnder3": 2
+    },
+    "구운란·가공란": {
+      "products": 24,
+      "resolved": 22,
+      "held": 2,
+      "beforeEligiblePairs": 552,
+      "afterEligiblePairs": 442,
+      "beforeUnder3": 0,
+      "afterUnder3": 4
+    },
+    "국·탕": {
+      "products": 1,
+      "resolved": 1,
+      "beforeEligiblePairs": 0,
+      "afterEligiblePairs": 0,
+      "beforeUnder3": 1,
+      "afterUnder3": 1
+    },
+    "귤·만감류": {
+      "products": 2774,
+      "resolved": 2613,
+      "held": 161,
+      "beforeEligiblePairs": 7692302,
+      "afterEligiblePairs": 2162066,
+      "beforeUnder3": 0,
+      "afterUnder3": 161
+    },
+    "김·미역·다시마": {
+      "products": 98,
+      "resolved": 95,
+      "held": 3,
+      "beforeEligiblePairs": 9506,
+      "afterEligiblePairs": 3666,
+      "beforeUnder3": 0,
+      "afterUnder3": 8
+    },
+    "깨·견과": {
+      "products": 137,
+      "resolved": 93,
+      "held": 44,
+      "beforeEligiblePairs": 18632,
+      "afterEligiblePairs": 4138,
+      "beforeUnder3": 0,
+      "afterUnder3": 48
+    },
+    "나물": {
+      "products": 178,
+      "resolved": 167,
+      "held": 11,
+      "beforeEligiblePairs": 31506,
+      "afterEligiblePairs": 9282,
+      "beforeUnder3": 0,
+      "afterUnder3": 20
+    },
+    "냉동과일": {
+      "products": 56,
+      "resolved": 56,
+      "beforeEligiblePairs": 3080,
+      "afterEligiblePairs": 2862,
+      "beforeUnder3": 0,
+      "afterUnder3": 2
+    },
+    "단감·홍시": {
+      "products": 322,
+      "resolved": 250,
+      "held": 72,
+      "beforeEligiblePairs": 103362,
+      "afterEligiblePairs": 32736,
+      "beforeUnder3": 0,
+      "afterUnder3": 73
+    },
+    "달걀·기타 알": {
+      "products": 2810,
+      "resolved": 2767,
+      "held": 43,
+      "beforeEligiblePairs": 7893290,
+      "afterEligiblePairs": 7625950,
+      "beforeUnder3": 0,
+      "afterUnder3": 45
+    },
+    "닭고기": {
+      "products": 11,
+      "resolved": 9,
+      "held": 2,
+      "beforeEligiblePairs": 110,
+      "afterEligiblePairs": 44,
+      "beforeUnder3": 0,
+      "afterUnder3": 4
+    },
+    "당근·무·뿌리채소": {
+      "products": 518,
+      "resolved": 507,
+      "held": 11,
+      "beforeEligiblePairs": 267806,
+      "afterEligiblePairs": 92068,
+      "beforeUnder3": 0,
+      "afterUnder3": 15
+    },
+    "대추·매실·기타 과일": {
+      "products": 150,
+      "resolved": 150,
+      "beforeEligiblePairs": 22350,
+      "afterEligiblePairs": 12096,
+      "beforeUnder3": 0,
+      "afterUnder3": 1
+    },
+    "돼지고기": {
+      "products": 115,
+      "resolved": 114,
+      "held": 1,
+      "beforeEligiblePairs": 13110,
+      "afterEligiblePairs": 5312,
+      "beforeUnder3": 0,
+      "afterUnder3": 1
+    },
+    "딸기·베리류": {
+      "products": 324,
+      "resolved": 315,
+      "held": 9,
+      "beforeEligiblePairs": 104652,
+      "afterEligiblePairs": 49338,
+      "beforeUnder3": 0,
+      "afterUnder3": 9
+    },
+    "배추·양배추·브로콜리": {
+      "products": 185,
+      "resolved": 172,
+      "held": 13,
+      "beforeEligiblePairs": 34040,
+      "afterEligiblePairs": 11068,
+      "beforeUnder3": 0,
+      "afterUnder3": 20
+    },
+    "버섯": {
+      "products": 80,
+      "resolved": 70,
+      "held": 10,
+      "beforeEligiblePairs": 6320,
+      "afterEligiblePairs": 1590,
+      "beforeUnder3": 0,
+      "afterUnder3": 15
+    },
+    "복숭아·자두·살구": {
+      "products": 3211,
+      "resolved": 2858,
+      "held": 353,
+      "beforeEligiblePairs": 10307310,
+      "afterEligiblePairs": 4968396,
+      "beforeUnder3": 0,
+      "afterUnder3": 353
+    },
+    "사과·배": {
+      "products": 3037,
+      "resolved": 2725,
+      "held": 312,
+      "beforeEligiblePairs": 9220332,
+      "afterEligiblePairs": 6207700,
+      "beforeUnder3": 0,
+      "afterUnder3": 312
+    },
+    "상추·깻잎·샐러드채소": {
+      "products": 193,
+      "resolved": 94,
+      "held": 99,
+      "beforeEligiblePairs": 37056,
+      "afterEligiblePairs": 2742,
+      "beforeUnder3": 0,
+      "afterUnder3": 103
+    },
+    "새우·게": {
+      "products": 3,
+      "resolved": 3,
+      "beforeEligiblePairs": 6,
+      "afterEligiblePairs": 2,
+      "beforeUnder3": 3,
+      "afterUnder3": 3
+    },
+    "생선": {
+      "products": 33,
+      "held": 10,
+      "resolved": 23,
+      "beforeEligiblePairs": 1056,
+      "afterEligiblePairs": 86,
+      "beforeUnder3": 0,
+      "afterUnder3": 16
+    },
+    "생화": {
+      "products": 4,
+      "resolved": 4,
+      "beforeEligiblePairs": 12,
+      "afterEligiblePairs": 12,
+      "beforeUnder3": 0,
+      "afterUnder3": 0
+    },
+    "소고기": {
+      "products": 236,
+      "resolved": 211,
+      "held": 25,
+      "beforeEligiblePairs": 55460,
+      "afterEligiblePairs": 22352,
+      "beforeUnder3": 0,
+      "afterUnder3": 26
+    },
+    "소금": {
+      "products": 2,
+      "resolved": 2,
+      "beforeEligiblePairs": 2,
+      "afterEligiblePairs": 2,
+      "beforeUnder3": 2,
+      "afterUnder3": 2
+    },
+    "수박·참외·멜론": {
+      "products": 1860,
+      "resolved": 1835,
+      "held": 25,
+      "beforeEligiblePairs": 3457740,
+      "afterEligiblePairs": 1192654,
+      "beforeUnder3": 0,
+      "afterUnder3": 25
+    },
+    "시금치·부추·잎채소": {
+      "products": 101,
+      "resolved": 95,
+      "held": 6,
+      "beforeEligiblePairs": 10100,
+      "afterEligiblePairs": 3878,
+      "beforeUnder3": 0,
+      "afterUnder3": 11
+    },
+    "쌀·현미·찹쌀": {
+      "products": 401,
+      "resolved": 133,
+      "held": 268,
+      "beforeEligiblePairs": 160400,
+      "afterEligiblePairs": 10234,
+      "beforeUnder3": 0,
+      "afterUnder3": 270
+    },
+    "액젓": {
+      "products": 1,
+      "resolved": 1,
+      "beforeEligiblePairs": 0,
+      "afterEligiblePairs": 0,
+      "beforeUnder3": 1,
+      "afterUnder3": 1
+    },
+    "약용작물 원물": {
+      "products": 2,
+      "resolved": 2,
+      "beforeEligiblePairs": 2,
+      "afterEligiblePairs": 0,
+      "beforeUnder3": 2,
+      "afterUnder3": 2
+    },
+    "양념육·가공육": {
+      "products": 2,
+      "resolved": 1,
+      "held": 1,
+      "beforeEligiblePairs": 2,
+      "afterEligiblePairs": 0,
+      "beforeUnder3": 2,
+      "afterUnder3": 2
+    },
+    "양파·마늘·파·생강": {
+      "products": 761,
+      "resolved": 757,
+      "held": 4,
+      "beforeEligiblePairs": 578360,
+      "afterEligiblePairs": 245834,
+      "beforeUnder3": 0,
+      "afterUnder3": 4
+    },
+    "오렌지·레몬·자몽": {
+      "products": 26,
+      "resolved": 26,
+      "beforeEligiblePairs": 650,
+      "afterEligiblePairs": 328,
+      "beforeUnder3": 0,
+      "afterUnder3": 1
+    },
+    "오리고기": {
+      "products": 1,
+      "resolved": 1,
+      "beforeEligiblePairs": 0,
+      "afterEligiblePairs": 0,
+      "beforeUnder3": 1,
+      "afterUnder3": 1
+    },
+    "오이·가지·호박": {
+      "products": 479,
+      "resolved": 468,
+      "held": 11,
+      "beforeEligiblePairs": 228962,
+      "afterEligiblePairs": 79242,
+      "beforeUnder3": 0,
+      "afterUnder3": 14
+    },
+    "오징어·주꾸미": {
+      "products": 7,
+      "resolved": 7,
+      "beforeEligiblePairs": 42,
+      "afterEligiblePairs": 12,
+      "beforeUnder3": 0,
+      "afterUnder3": 3
+    },
+    "옥수수·아스파라거스": {
+      "products": 168,
+      "resolved": 167,
+      "held": 1,
+      "beforeEligiblePairs": 28056,
+      "afterEligiblePairs": 26738,
+      "beforeUnder3": 0,
+      "afterUnder3": 4
+    },
+    "인삼·수삼": {
+      "products": 28,
+      "resolved": 24,
+      "held": 4,
+      "beforeEligiblePairs": 756,
+      "afterEligiblePairs": 506,
+      "beforeUnder3": 0,
+      "afterUnder3": 5
+    },
+    "잡곡": {
+      "products": 16,
+      "resolved": 15,
+      "held": 1,
+      "beforeEligiblePairs": 240,
+      "afterEligiblePairs": 96,
+      "beforeUnder3": 0,
+      "afterUnder3": 6
+    },
+    "절임배추": {
+      "products": 35,
+      "resolved": 35,
+      "beforeEligiblePairs": 1190,
+      "afterEligiblePairs": 1190,
+      "beforeUnder3": 0,
+      "afterUnder3": 0
+    },
+    "젓갈": {
+      "products": 2,
+      "resolved": 2,
+      "beforeEligiblePairs": 2,
+      "afterEligiblePairs": 2,
+      "beforeUnder3": 2,
+      "afterUnder3": 2
+    },
+    "조개·전복·기타 해산물": {
+      "products": 59,
+      "resolved": 50,
+      "held": 9,
+      "beforeEligiblePairs": 3422,
+      "afterEligiblePairs": 962,
+      "beforeUnder3": 0,
+      "afterUnder3": 24
+    },
+    "조림·밑반찬": {
+      "products": 7,
+      "held": 3,
+      "resolved": 4,
+      "beforeEligiblePairs": 42,
+      "afterEligiblePairs": 6,
+      "beforeUnder3": 0,
+      "afterUnder3": 7
+    },
+    "콩·팥": {
+      "products": 25,
+      "resolved": 24,
+      "held": 1,
+      "beforeEligiblePairs": 600,
+      "afterEligiblePairs": 256,
+      "beforeUnder3": 0,
+      "afterUnder3": 5
+    },
+    "키위·열대과일": {
+      "products": 121,
+      "resolved": 119,
+      "held": 2,
+      "beforeEligiblePairs": 14520,
+      "afterEligiblePairs": 6496,
+      "beforeUnder3": 0,
+      "afterUnder3": 5
+    },
+    "토마토·방울토마토": {
+      "products": 653,
+      "resolved": 637,
+      "held": 16,
+      "beforeEligiblePairs": 425756,
+      "afterEligiblePairs": 214260,
+      "beforeUnder3": 0,
+      "afterUnder3": 16
+    },
+    "포도": {
+      "products": 380,
+      "resolved": 267,
+      "held": 113,
+      "beforeEligiblePairs": 144020,
+      "afterEligiblePairs": 71022,
+      "beforeUnder3": 0,
+      "afterUnder3": 113
+    },
+    "혼합과일": {
+      "products": 70,
+      "resolved": 57,
+      "held": 13,
+      "beforeEligiblePairs": 4830,
+      "afterEligiblePairs": 2328,
+      "beforeUnder3": 0,
+      "afterUnder3": 13
+    }
+  },
+  "recipes": [
+    {
+      "products": [
+        {
+          "productId": "73712403-cf25-52e9-affb-6725e02c0e6d",
+          "productName": "감자/수미"
+        }
+      ],
+      "messages": [],
+      "beforeHttp": 200,
+      "before": {
+        "reason": "OK",
+        "recipeName": "감자튀김",
+        "ownedIngredients": [
+          "감자"
+        ],
+        "missingCoreIngredients": [],
+        "missingRecommendations": [],
+        "instructions": "1. 우선 감자를 좀 반을 잘라서 1/4씩 잘라줬어요.\n넘 크게 자르면 잘 안 익으니 적당히 해주세요\n감자를 끓은 물에 저는 삶았어요.오래는 아니고 한 5분정도 하니까 젓가락이 어느정도 들어가는 것같아요.\n그래서 물을 버리고 이젠 후라이팬에 식용유를 두르고 구웠답니다.튀김보단 기름을 좀 넉넉히 넣어서 굽는다는\n느낌으로 구웠어요.\n밑에 치커리를 깔고 아까 감자구울때 같이 구운 마늘이랑 올리고\n수연이는 케찹을 달라고 하네요 케찹이 있어야 맛있다고 하네요",
+        "source": {
+          "recipeId": "EXPERT:176a358c67f3035a21b8c590eb715c9e804a325bcf7e7dd385e8339b8976668b",
+          "sourceKind": "expert",
+          "url": "https://www.data.go.kr/data/15050910/fileData.do",
+          "credit": "농림수산식품교육문화정보원 · 고수요리법",
+          "servingCount": null
+        },
+        "ingredients": "감자랑 치커리 랑 마늘 조금이에요 그리고 간을 할  소금이구요 .",
+        "ingredientMatches": [
+          {
+            "sourceText": "감자랑 치커리 랑 마늘 조금이에요 그리고 간을 할  소금이구요 .",
+            "cartId": "73712403-cf25-52e9-affb-6725e02c0e6d",
+            "state": "IN_CART",
+            "searchTerm": ""
+          }
+        ],
+        "evidenceSteps": [
+          {
+            "number": 1,
+            "text": "우선 감자를 좀 반을 잘라서 1/4씩 잘라줬어요.\n넘 크게 자르면 잘 안 익으니 적당히 해주세요\n감자를 끓은 물에 저는 삶았어요.오래는 아니고 한 5분정도 하니까 젓가락이 어느정도 들어가는 것같아요.\n그래서 물을 버리고 이젠 후라이팬에 식용유를 두르고 구웠답니다.튀김보단 기름을 좀 넉넉히 넣어서 굽는다는\n느낌으로 구웠어요.\n밑에 치커리를 깔고 아까 감자구울때 같이 구운 마늘이랑 올리고\n수연이는 케찹을 달라고 하네요 케찹이 있어야 맛있다고 하네요"
+          }
+        ],
+        "answer": "감자를 삶은 뒤 기름을 넉넉히 두른 팬에 구워 치커리와 구운 마늘을 곁들이는 감자튀김이에요."
+      },
+      "firstImplementationReason": "GENERATION_FAILED",
+      "finalRuns": [
+        {
+          "http": 200,
+          "ms": 2715,
+          "response": {
+            "reason": "NO_CONDITION_MATCH",
+            "recipeName": "",
+            "ownedIngredients": [],
+            "missingCoreIngredients": [],
+            "missingRecommendations": [],
+            "instructions": "",
+            "source": null,
+            "ingredients": "",
+            "ingredientMatches": [],
+            "evidenceSteps": [],
+            "answer": "이번 장바구니에서 쓸 재료와 요청 조건을 함께 만족하는 요리를 확인하지 못했어요."
+          }
+        },
+        {
+          "http": 200,
+          "ms": 2134,
+          "response": {
+            "reason": "OK",
+            "recipeName": "김감자국",
+            "ownedIngredients": [
+              "감자"
+            ],
+            "missingCoreIngredients": [],
+            "missingRecommendations": [
+              {
+                "ingredientName": "김1장",
+                "products": [
+                  {
+                    "productId": "371f21cf-84d2-5281-b0fe-64ef7389977b",
+                    "productName": "김/일반김",
+                    "productCategoryName": "김",
+                    "price": 319200
+                  },
+                  {
+                    "productId": "37d00ba6-8836-5d54-9682-11d5a9f5de80",
+                    "productName": "김/돌김",
+                    "productCategoryName": "김",
+                    "price": 17800
+                  }
+                ]
+              }
+            ],
+            "instructions": "1. 감자는깨끗이씻어나박하게썬다.\n2. 들기름을두른냄비에감자를넣고달달볶다가물을자작하게붓고끓인다.\n3. 김은앞뒤로살짝구운다음봉지에넣고잘게부순다.\n4. 청고추는어슷하게썬다.\n5. 감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다.",
+            "source": {
+              "recipeId": "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+              "sourceKind": "expert",
+              "url": "https://www.data.go.kr/data/15050910/fileData.do",
+              "credit": "푸드조아",
+              "servingCount": null
+            },
+            "ingredients": "감자1개, 김1장, 청고추½개, 양 념 : 물4컵, 들기름1큰술, 국간장·소금약간씩",
+            "ingredientMatches": [
+              {
+                "sourceText": "감자1개",
+                "cartId": "73712403-cf25-52e9-affb-6725e02c0e6d",
+                "state": "IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "김1장",
+                "cartId": "",
+                "state": "NOT_FOUND_IN_CART",
+                "searchTerm": "김"
+              },
+              {
+                "sourceText": "물4컵",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "들기름1큰술",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              }
+            ],
+            "evidenceSteps": [
+              {
+                "number": 1,
+                "text": "감자는깨끗이씻어나박하게썬다."
+              },
+              {
+                "number": 2,
+                "text": "들기름을두른냄비에감자를넣고달달볶다가물을자작하게붓고끓인다."
+              },
+              {
+                "number": 5,
+                "text": "감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다."
+              }
+            ],
+            "answer": "감자를 넣어 끓이는 김감자국이에요. 감자를 볶은 뒤 물을 넣어 끓이고, 마지막에 김을 뿌립니다."
+          }
+        },
+        {
+          "http": 200,
+          "ms": 1665,
+          "response": {
+            "reason": "OK",
+            "recipeName": "김감자국",
+            "ownedIngredients": [
+              "감자"
+            ],
+            "missingCoreIngredients": [],
+            "missingRecommendations": [
+              {
+                "ingredientName": "김1장",
+                "products": [
+                  {
+                    "productId": "371f21cf-84d2-5281-b0fe-64ef7389977b",
+                    "productName": "김/일반김",
+                    "productCategoryName": "김",
+                    "price": 319200
+                  },
+                  {
+                    "productId": "37d00ba6-8836-5d54-9682-11d5a9f5de80",
+                    "productName": "김/돌김",
+                    "productCategoryName": "김",
+                    "price": 17800
+                  }
+                ]
+              }
+            ],
+            "instructions": "1. 감자는깨끗이씻어나박하게썬다.\n2. 들기름을두른냄비에감자를넣고달달볶다가물을자작하게붓고끓인다.\n3. 김은앞뒤로살짝구운다음봉지에넣고잘게부순다.\n4. 청고추는어슷하게썬다.\n5. 감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다.",
+            "source": {
+              "recipeId": "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+              "sourceKind": "expert",
+              "url": "https://www.data.go.kr/data/15050910/fileData.do",
+              "credit": "푸드조아",
+              "servingCount": null
+            },
+            "ingredients": "감자1개, 김1장, 청고추½개, 양 념 : 물4컵, 들기름1큰술, 국간장·소금약간씩",
+            "ingredientMatches": [
+              {
+                "sourceText": "감자1개",
+                "cartId": "73712403-cf25-52e9-affb-6725e02c0e6d",
+                "state": "IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "김1장",
+                "cartId": "",
+                "state": "NOT_FOUND_IN_CART",
+                "searchTerm": "김"
+              },
+              {
+                "sourceText": "물4컵",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "들기름1큰술",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              }
+            ],
+            "evidenceSteps": [
+              {
+                "number": 1,
+                "text": "감자는깨끗이씻어나박하게썬다."
+              },
+              {
+                "number": 2,
+                "text": "들기름을두른냄비에감자를넣고달달볶다가물을자작하게붓고끓인다."
+              },
+              {
+                "number": 3,
+                "text": "김은앞뒤로살짝구운다음봉지에넣고잘게부순다."
+              },
+              {
+                "number": 5,
+                "text": "감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다."
+              }
+            ],
+            "answer": "감자를 씻어 썰어 들기름에 볶고, 물을 부어 끓인 뒤 김을 뿌려 먹는 김감자국이에요."
+          }
+        }
+      ]
+    },
+    {
+      "products": [
+        {
+          "productId": "0a535a43-e912-5849-8414-5aec9d1ce38e",
+          "productName": "옥수수/단옥수수"
+        },
+        {
+          "productId": "73712403-cf25-52e9-affb-6725e02c0e6d",
+          "productName": "감자/수미"
+        }
+      ],
+      "messages": [
+        "옥수수는 빼줘"
+      ],
+      "beforeHttp": 200,
+      "before": {
+        "reason": "GENERATION_FAILED",
+        "recipeName": "",
+        "ownedIngredients": [],
+        "missingCoreIngredients": [],
+        "missingRecommendations": [],
+        "instructions": "",
+        "source": null,
+        "ingredients": "",
+        "ingredientMatches": [],
+        "evidenceSteps": [],
+        "answer": "이번에는 원문에 근거한 답변을 만들지 못했어요."
+      },
+      "firstImplementationReason": "GENERATION_FAILED",
+      "finalRuns": [
+        {
+          "http": 200,
+          "ms": 5966,
+          "response": {
+            "reason": "OK",
+            "recipeName": "김감자국",
+            "ownedIngredients": [
+              "감자"
+            ],
+            "missingCoreIngredients": [],
+            "missingRecommendations": [
+              {
+                "ingredientName": "김1장",
+                "products": [
+                  {
+                    "productId": "371f21cf-84d2-5281-b0fe-64ef7389977b",
+                    "productName": "김/일반김",
+                    "productCategoryName": "김",
+                    "price": 319200
+                  },
+                  {
+                    "productId": "37d00ba6-8836-5d54-9682-11d5a9f5de80",
+                    "productName": "김/돌김",
+                    "productCategoryName": "김",
+                    "price": 17800
+                  }
+                ]
+              },
+              {
+                "ingredientName": "소금약간씩",
+                "products": [
+                  {
+                    "productId": "9535ad89-7f02-514d-ba99-7bb30751e678",
+                    "productName": "천연조미료/한주소금",
+                    "productCategoryName": "소금",
+                    "price": 17000
+                  },
+                  {
+                    "productId": "e1b8c098-c44b-5e55-9e05-583068dff5f1",
+                    "productName": "천연조미료/천일염",
+                    "productCategoryName": "소금",
+                    "price": 10500
+                  }
+                ]
+              }
+            ],
+            "instructions": "1. 감자는깨끗이씻어나박하게썬다.\n2. 들기름을두른냄비에감자를넣고달달볶다가물을자작하게붓고끓인다.\n3. 김은앞뒤로살짝구운다음봉지에넣고잘게부순다.\n4. 청고추는어슷하게썬다.\n5. 감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다.",
+            "source": {
+              "recipeId": "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+              "sourceKind": "expert",
+              "url": "https://www.data.go.kr/data/15050910/fileData.do",
+              "credit": "푸드조아",
+              "servingCount": null
+            },
+            "ingredients": "감자1개, 김1장, 청고추½개, 양 념 : 물4컵, 들기름1큰술, 국간장·소금약간씩",
+            "ingredientMatches": [
+              {
+                "sourceText": "감자1개",
+                "cartId": "73712403-cf25-52e9-affb-6725e02c0e6d",
+                "state": "IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "김1장",
+                "cartId": "",
+                "state": "NOT_FOUND_IN_CART",
+                "searchTerm": "김"
+              },
+              {
+                "sourceText": "청고추½개",
+                "cartId": "",
+                "state": "NOT_FOUND_IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "물4컵",
+                "cartId": "",
+                "state": "NOT_FOUND_IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "들기름1큰술",
+                "cartId": "",
+                "state": "NOT_FOUND_IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "국간장",
+                "cartId": "",
+                "state": "NOT_FOUND_IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "소금약간씩",
+                "cartId": "",
+                "state": "NOT_FOUND_IN_CART",
+                "searchTerm": "소금"
+              }
+            ],
+            "evidenceSteps": [
+              {
+                "number": 1,
+                "text": "감자는깨끗이씻어나박하게썬다."
+              },
+              {
+                "number": 2,
+                "text": "들기름을두른냄비에감자를넣고달달볶다가물을자작하게붓고끓인다."
+              },
+              {
+                "number": 3,
+                "text": "김은앞뒤로살짝구운다음봉지에넣고잘게부순다."
+              },
+              {
+                "number": 4,
+                "text": "청고추는어슷하게썬다."
+              },
+              {
+                "number": 5,
+                "text": "감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다."
+              }
+            ],
+            "answer": "감자를 김과 청고추를 넣어 끓이는 김감자국이에요."
+          }
+        },
+        {
+          "http": 200,
+          "ms": 4694,
+          "response": {
+            "reason": "OK",
+            "recipeName": "김감자국",
+            "ownedIngredients": [
+              "감자"
+            ],
+            "missingCoreIngredients": [],
+            "missingRecommendations": [
+              {
+                "ingredientName": "김1장",
+                "products": [
+                  {
+                    "productId": "371f21cf-84d2-5281-b0fe-64ef7389977b",
+                    "productName": "김/일반김",
+                    "productCategoryName": "김",
+                    "price": 319200
+                  },
+                  {
+                    "productId": "37d00ba6-8836-5d54-9682-11d5a9f5de80",
+                    "productName": "김/돌김",
+                    "productCategoryName": "김",
+                    "price": 17800
+                  }
+                ]
+              }
+            ],
+            "instructions": "1. 감자는깨끗이씻어나박하게썬다.\n2. 들기름을두른냄비에감자를넣고달달볶다가물을자작하게붓고끓인다.\n3. 김은앞뒤로살짝구운다음봉지에넣고잘게부순다.\n4. 청고추는어슷하게썬다.\n5. 감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다.",
+            "source": {
+              "recipeId": "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+              "sourceKind": "expert",
+              "url": "https://www.data.go.kr/data/15050910/fileData.do",
+              "credit": "푸드조아",
+              "servingCount": null
+            },
+            "ingredients": "감자1개, 김1장, 청고추½개, 양 념 : 물4컵, 들기름1큰술, 국간장·소금약간씩",
+            "ingredientMatches": [
+              {
+                "sourceText": "감자1개",
+                "cartId": "73712403-cf25-52e9-affb-6725e02c0e6d",
+                "state": "IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "김1장",
+                "cartId": "",
+                "state": "NOT_FOUND_IN_CART",
+                "searchTerm": "김"
+              },
+              {
+                "sourceText": "물4컵",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "들기름1큰술",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              }
+            ],
+            "evidenceSteps": [
+              {
+                "number": 1,
+                "text": "감자는깨끗이씻어나박하게썬다."
+              },
+              {
+                "number": 2,
+                "text": "들기름을두른냄비에감자를넣고달달볶다가물을자작하게붓고끓인다."
+              },
+              {
+                "number": 3,
+                "text": "김은앞뒤로살짝구운다음봉지에넣고잘게부순다."
+              },
+              {
+                "number": 4,
+                "text": "청고추는어슷하게썬다."
+              },
+              {
+                "number": 5,
+                "text": "감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다."
+              }
+            ],
+            "answer": "감자를 들기름에 볶아 끓이고, 김과 청고추를 넣어 국간장과 소금으로 간하는 김감자국이에요."
+          }
+        },
+        {
+          "http": 200,
+          "ms": 4764,
+          "response": {
+            "reason": "OK",
+            "recipeName": "김감자국",
+            "ownedIngredients": [
+              "감자"
+            ],
+            "missingCoreIngredients": [],
+            "missingRecommendations": [
+              {
+                "ingredientName": "김1장",
+                "products": [
+                  {
+                    "productId": "371f21cf-84d2-5281-b0fe-64ef7389977b",
+                    "productName": "김/일반김",
+                    "productCategoryName": "김",
+                    "price": 319200
+                  },
+                  {
+                    "productId": "37d00ba6-8836-5d54-9682-11d5a9f5de80",
+                    "productName": "김/돌김",
+                    "productCategoryName": "김",
+                    "price": 17800
+                  }
+                ]
+              }
+            ],
+            "instructions": "1. 감자는깨끗이씻어나박하게썬다.\n2. 들기름을두른냄비에감자를넣고달달볶다가물을자작하게붓고끓인다.\n3. 김은앞뒤로살짝구운다음봉지에넣고잘게부순다.\n4. 청고추는어슷하게썬다.\n5. 감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다.",
+            "source": {
+              "recipeId": "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+              "sourceKind": "expert",
+              "url": "https://www.data.go.kr/data/15050910/fileData.do",
+              "credit": "푸드조아",
+              "servingCount": null
+            },
+            "ingredients": "감자1개, 김1장, 청고추½개, 양 념 : 물4컵, 들기름1큰술, 국간장·소금약간씩",
+            "ingredientMatches": [
+              {
+                "sourceText": "감자1개",
+                "cartId": "73712403-cf25-52e9-affb-6725e02c0e6d",
+                "state": "IN_CART",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "김1장",
+                "cartId": "",
+                "state": "NOT_FOUND_IN_CART",
+                "searchTerm": "김"
+              },
+              {
+                "sourceText": "물4컵",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              },
+              {
+                "sourceText": "들기름1큰술",
+                "cartId": "",
+                "state": "UNCERTAIN",
+                "searchTerm": ""
+              }
+            ],
+            "evidenceSteps": [
+              {
+                "number": 1,
+                "text": "감자는깨끗이씻어나박하게썬다."
+              },
+              {
+                "number": 2,
+                "text": "들기름을두른냄비에감자를넣고달달볶다가물을자작하게붓고끓인다."
+              },
+              {
+                "number": 3,
+                "text": "김은앞뒤로살짝구운다음봉지에넣고잘게부순다."
+              },
+              {
+                "number": 4,
+                "text": "청고추는어슷하게썬다."
+              },
+              {
+                "number": 5,
+                "text": "감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다."
+              }
+            ],
+            "answer": "감자를 볶아 끓이고 김을 올리는 김감자국이에요."
+          }
+        }
+      ]
+    },
+    {
+      "products": [
+        {
+          "productId": "2097b979-513f-52a1-93e9-2006f3a1b7bc",
+          "productName": "장미/장미(스탠다드)"
+        }
+      ],
+      "messages": [],
+      "beforeHttp": 200,
+      "before": {
+        "reason": "NO_ELIGIBLE_ITEMS",
+        "recipeName": "",
+        "ownedIngredients": [],
+        "missingCoreIngredients": [],
+        "missingRecommendations": [],
+        "instructions": "",
+        "source": null,
+        "ingredients": "",
+        "ingredientMatches": [],
+        "evidenceSteps": [],
+        "answer": "사용할 수 있는 장바구니 상품을 확인하지 못했어요."
+      },
+      "firstImplementationReason": "NO_ELIGIBLE_ITEMS",
+      "finalRuns": [
+        {
+          "http": 200,
+          "ms": 106,
+          "response": {
+            "reason": "NO_ELIGIBLE_ITEMS",
+            "recipeName": "",
+            "ownedIngredients": [],
+            "missingCoreIngredients": [],
+            "missingRecommendations": [],
+            "instructions": "",
+            "source": null,
+            "ingredients": "",
+            "ingredientMatches": [],
+            "evidenceSteps": [],
+            "answer": "사용할 수 있는 장바구니 상품을 확인하지 못했어요."
+          }
+        }
+      ]
+    }
+  ],
+  "heldListings": [
+    {
+      "id": "568e4693-9bde-5c9c-9c16-3034efd98820",
+      "title": "골든에그 5kg",
+      "sourceCommodity": "감자",
+      "before": [
+        {
+          "id": "724cf169-8317-5b28-8231-6264acc8f26d",
+          "title": "골든에그 대특 5kg",
+          "sourceCommodity": "감자"
+        },
+        {
+          "id": "c1e08fee-cad8-5d50-a6b8-21420ea11044",
+          "title": "골든에그 10kg",
+          "sourceCommodity": "감자"
+        },
+        {
+          "id": "7645cf12-50ec-5fa3-bbb9-475c8bf4828e",
+          "title": "골든에그감자 5kg",
+          "sourceCommodity": "감자"
+        }
+      ],
+      "after": []
+    },
+    {
+      "id": "78bea647-742f-5530-b9b5-1b5e52649656",
+      "title": "20kg원망",
+      "sourceCommodity": "양파",
+      "before": [
+        {
+          "id": "c089b906-2a55-5c0c-b319-57dc01fe4992",
+          "title": "양파/양파(일반) 15kg 그물망",
+          "sourceCommodity": "양파"
+        },
+        {
+          "id": "276527a5-2971-564f-849a-ab86c89dad16",
+          "title": "양파/양파(일반) 중 15kg 그물망",
+          "sourceCommodity": "양파"
+        },
+        {
+          "id": "51135d69-7494-5a20-b8ad-f50a70f2f7b0",
+          "title": "양파/양파(일반) 중 20kg 그물망",
+          "sourceCommodity": "양파"
+        }
+      ],
+      "after": []
+    }
+  ],
+  "checks": {
+    "vectorDigests": {
+      "product-before-leaves": {
+        "count": 21261,
+        "sha256": "401836583a6e8fd4dbeb65b8f49796cbd2981f740b1b209322ec7535ffce6692"
+      },
+      "product": {
+        "count": 21261,
+        "sha256": "401836583a6e8fd4dbeb65b8f49796cbd2981f740b1b209322ec7535ffce6692"
+      }
+    },
+    "recovery": {
+      "after": {
+        "serving": "product-leaves-0db9db99e271fcef",
+        "assigned": 19526
+      },
+      "rolledBack": {
+        "serving": "product-before-leaves",
+        "assigned": 0
+      },
+      "interruptedAfterDbBeforeAlias": {
+        "serving": "product-before-leaves",
+        "assigned": 19526
+      },
+      "resumed": {
+        "serving": "product-leaves-0db9db99e271fcef",
+        "assigned": 19526
+      },
+      "repeated": {
+        "serving": "product-leaves-0db9db99e271fcef",
+        "assigned": 19526
+      }
+    },
+    "reindex": {
+      "status": 200,
+      "data": {
+        "page": 0,
+        "indexed": 3,
+        "totalProducts": 21261,
+        "hasNext": true
+      },
+      "message": null
+    },
+    "recipeSnapshot": {
+      "index": "recipe-shopping-leaves-b41ae0736013",
+      "rawPreserved": 726,
+      "projected": 13,
+      "legacy": 713,
+      "cases": {
+        "감자": {
+          "ingredient": [
+            "김감자국",
+            "송이버섯죽",
+            "감자튀김",
+            "옥수수콕-감자떡",
+            "감자샐러드",
+            "감자채볶음"
+          ],
+          "step": [
+            "김감자국",
+            "송이버섯죽",
+            "감자튀김",
+            "옥수수콕-감자떡",
+            "감자샐러드",
+            "감자채볶음"
+          ]
+        },
+        "옥수수": {
+          "ingredient": [
+            "우리옥수수와 우리쌀로 만든 옥수수 미니피자"
+          ],
+          "step": [
+            "우리옥수수와 우리쌀로 만든 옥수수 미니피자"
+          ]
+        },
+        "옥수수전분": {
+          "ingredient": [
+            "감귤케이크",
+            "표고버섯 햄버거"
+          ],
+          "step": [
+            "표고버섯 햄버거"
+          ]
+        },
+        "옥수수콘": {
+          "ingredient": [
+            "옥수수콕-감자떡",
+            "해삼탕"
+          ],
+          "step": [
+            "옥수수콕-감자떡",
+            "해삼탕"
+          ]
+        },
+        "마늘": {
+          "ingredient": [
+            "감자튀김",
+            "매운 떡볶이",
+            "해삼탕",
+            "표고버섯 햄버거"
+          ],
+          "step": [
+            "감자튀김",
+            "매운 떡볶이",
+            "우리옥수수와 우리쌀로 만든 옥수수 미니피자",
+            "해삼탕",
+            "표고버섯 햄버거"
+          ]
+        },
+        "토마토": {
+          "ingredient": [
+            "토마토 밀크파스타"
+          ],
+          "step": [
+            "토마토 밀크파스타"
+          ]
+        },
+        "토마토케첩": {
+          "ingredient": [
+            "매운 떡볶이"
+          ],
+          "step": [
+            "매운 떡볶이"
+          ]
+        }
+      }
+    },
+    "sellerChange": {
+      "savedDuringStaging": "1a833d43-8988-5a36-b3d5-1ea16649a77e",
+      "observedAndRestored": "788e7963-77ac-5610-a022-66025f42240d",
+      "productId": "73712403-cf25-52e9-affb-6725e02c0e6d"
+    },
+    "intermediateModelRuns": [
+      {
+        "messages": [],
+        "reason": "OK",
+        "recipe": "김감자국",
+        "cardGroups": 0
+      },
+      {
+        "messages": [
+          "옥수수는 빼줘"
+        ],
+        "reason": "OK",
+        "recipe": "김감자국",
+        "cardGroups": 1
+      },
+      {
+        "messages": [],
+        "reason": "OK",
+        "recipe": "김감자국",
+        "cardGroups": 0
+      },
+      {
+        "messages": [
+          "옥수수는 빼줘"
+        ],
+        "reason": "OK",
+        "recipe": "감자튀김",
+        "cardGroups": 3
+      },
+      {
+        "messages": [],
+        "reason": "GENERATION_FAILED",
+        "recipe": "",
+        "cardGroups": 0
+      },
+      {
+        "messages": [
+          "옥수수는 빼줘"
+        ],
+        "reason": "OK",
+        "recipe": "김감자국",
+        "cardGroups": 0
+      }
+    ]
+  }
+}

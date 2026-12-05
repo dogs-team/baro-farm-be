@@ -29,7 +29,7 @@
 | 상품 벡터 | 상품명을 임베딩 모델로 변환한 벡터(모델·차원은 데이터 모델 표) | `ProductDocument.vector` |
 | 후보 규모 | 다양화 전에 ES에서 가져오는 상품 수(값은 아래 비즈니스 규칙) | `candidateSize` |
 | 상태 필터 | `ON_SALE`·`DISCOUNTED`이면서 벡터가 있는 문서만 후보로 삼는 고정 조건 | `buildBoolQuery` |
-| 카테고리 상한 | 개인화에서 유사도 순서를 지키면서 같은 `productCategoryCode`를 최대 2개까지만 담는다. 상한 때문에 개수가 모자라면 남은 후보로 채운다 | `VectorRecommendPipeline.selectWithCategorySpread` |
+| 카테고리 상한 | 개인화에서 유사도 순서를 지키며 같은 쇼핑 매대의 후보를 우선 최대 2개까지 담는다. 자리가 모자라면 나머지 후보로 채운다. | `VectorRecommendPipeline.selectWithCategorySpread` |
 | 개인화 후보 선택 | 취향 벡터로 후보를 조회해 카테고리 상한을 적용하고 응답으로 변환한다 | `VectorRecommendPipeline` |
 
 ## 흐름

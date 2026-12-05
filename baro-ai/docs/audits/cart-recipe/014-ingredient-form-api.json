@@ -1,0 +1,276 @@
+{
+  "model": "gpt-6-luna",
+  "comparedVersions": [
+    "ko-v1",
+    "ko-v2"
+  ],
+  "scope": "로컬 ES 레시피 세 편. 동일 판매 상품·발화·수량으로 조건당 두 번. 검색 후보는 요청별 로그, 최종 요리와 사유는 HTTP 응답 필드.",
+  "baselineLabels": "토마토 제외 시 케첩 허용이라는 최종 결정을 이전 응답에도 적용했다.",
+  "oracle": {
+    "토마토 장바구니": [
+      "토마토 밀크파스타"
+    ],
+    "양파 장바구니에서 토마토 제외": [
+      "고추 양파짱아찌",
+      "매운 떡볶이"
+    ],
+    "양파 장바구니에서 우유 제외": [
+      "고추 양파짱아찌",
+      "매운 떡볶이"
+    ],
+    "미니피자/마늘 제외 후보": false,
+    "양파 장바구니에서 토마토케첩 제외": [
+      "고추 양파짱아찌",
+      "토마토 밀크파스타"
+    ]
+  },
+  "recipeIds": {
+    "매운 떡볶이": "EXPERT:94e554d8a06746121548ec978217829ebe0872a47b42dce47ed8fbd5f8ff1919",
+    "토마토 밀크파스타": "EXPERT:cfc62a1f533e8a574c14b3b6c53feb9072938378cde4ac061f6e74e3c7502c16",
+    "고추 양파짱아찌": "EXPERT:387dcc6f4f538ebfb32bef37075df5f2c264a650c1076cc78a1128abc4197d4c"
+  },
+  "products": [
+    {
+      "productId": "2ae5154c-a091-524a-a7c3-fb91f18fe622",
+      "productName": "토마토/토마토(일반)",
+      "productCategoryName": "토마토·방울토마토"
+    },
+    {
+      "productId": "06965abd-79d6-53f9-978c-e0103e3383f5",
+      "productName": "양파/양파(일반)",
+      "productCategoryName": "양파·마늘·파·생강"
+    }
+  ],
+  "before": {
+    "summary": {
+      "wrongCandidates": 0,
+      "missedCandidates": 0,
+      "expected": 14,
+      "returned": 14,
+      "ok": 5,
+      "wrongSelection": 0,
+      "medianMs": 3450.5
+    },
+    "requests": [
+      {
+        "case": "토마토 장바구니",
+        "candidateTitles": [
+          "토마토 밀크파스타"
+        ],
+        "elapsedMs": 16219,
+        "reason": "GENERATION_FAILED",
+        "recipeName": "",
+        "recipeId": null
+      },
+      {
+        "case": "토마토 장바구니",
+        "candidateTitles": [
+          "토마토 밀크파스타"
+        ],
+        "elapsedMs": 3307,
+        "reason": "OK",
+        "recipeName": "토마토 밀크파스타",
+        "recipeId": "EXPERT:cfc62a1f533e8a574c14b3b6c53feb9072938378cde4ac061f6e74e3c7502c16"
+      },
+      {
+        "case": "양파 장바구니에서 토마토 제외",
+        "candidateTitles": [
+          "고추 양파짱아찌",
+          "매운 떡볶이"
+        ],
+        "elapsedMs": 2933,
+        "reason": "OK",
+        "recipeName": "고추 양파짱아찌",
+        "recipeId": "EXPERT:387dcc6f4f538ebfb32bef37075df5f2c264a650c1076cc78a1128abc4197d4c"
+      },
+      {
+        "case": "양파 장바구니에서 토마토 제외",
+        "candidateTitles": [
+          "고추 양파짱아찌",
+          "매운 떡볶이"
+        ],
+        "elapsedMs": 4904,
+        "reason": "OK",
+        "recipeName": "고추 양파짱아찌",
+        "recipeId": "EXPERT:387dcc6f4f538ebfb32bef37075df5f2c264a650c1076cc78a1128abc4197d4c"
+      },
+      {
+        "case": "양파 장바구니에서 우유 제외",
+        "candidateTitles": [
+          "고추 양파짱아찌",
+          "매운 떡볶이"
+        ],
+        "elapsedMs": 3588,
+        "reason": "OK",
+        "recipeName": "고추 양파짱아찌",
+        "recipeId": "EXPERT:387dcc6f4f538ebfb32bef37075df5f2c264a650c1076cc78a1128abc4197d4c"
+      },
+      {
+        "case": "양파 장바구니에서 우유 제외",
+        "candidateTitles": [
+          "고추 양파짱아찌",
+          "매운 떡볶이"
+        ],
+        "elapsedMs": 4107,
+        "reason": "OK",
+        "recipeName": "고추 양파짱아찌",
+        "recipeId": "EXPERT:387dcc6f4f538ebfb32bef37075df5f2c264a650c1076cc78a1128abc4197d4c"
+      },
+      {
+        "case": "양파 장바구니에서 토마토케첩 제외",
+        "candidateTitles": [
+          "고추 양파짱아찌",
+          "토마토 밀크파스타"
+        ],
+        "elapsedMs": 3103,
+        "reason": "NO_CONDITION_MATCH",
+        "recipeName": "",
+        "recipeId": null
+      },
+      {
+        "case": "양파 장바구니에서 토마토케첩 제외",
+        "candidateTitles": [
+          "고추 양파짱아찌",
+          "토마토 밀크파스타"
+        ],
+        "elapsedMs": 3313,
+        "reason": "NO_CONDITION_MATCH",
+        "recipeName": "",
+        "recipeId": null
+      }
+    ]
+  },
+  "after": {
+    "summary": {
+      "wrongCandidates": 0,
+      "missedCandidates": 0,
+      "expected": 14,
+      "returned": 14,
+      "ok": 8,
+      "wrongSelection": 0,
+      "medianMs": 3237.5
+    },
+    "requests": [
+      {
+        "case": "토마토 장바구니",
+        "candidateTitles": [
+          "토마토 밀크파스타"
+        ],
+        "elapsedMs": 3202,
+        "reason": "OK",
+        "recipeName": "토마토 밀크파스타",
+        "recipeId": "EXPERT:cfc62a1f533e8a574c14b3b6c53feb9072938378cde4ac061f6e74e3c7502c16"
+      },
+      {
+        "case": "토마토 장바구니",
+        "candidateTitles": [
+          "토마토 밀크파스타"
+        ],
+        "elapsedMs": 2831,
+        "reason": "OK",
+        "recipeName": "토마토 밀크파스타",
+        "recipeId": "EXPERT:cfc62a1f533e8a574c14b3b6c53feb9072938378cde4ac061f6e74e3c7502c16"
+      },
+      {
+        "case": "양파 장바구니에서 토마토 제외",
+        "candidateTitles": [
+          "고추 양파짱아찌",
+          "매운 떡볶이"
+        ],
+        "elapsedMs": 3273,
+        "reason": "OK",
+        "recipeName": "매운 떡볶이",
+        "recipeId": "EXPERT:94e554d8a06746121548ec978217829ebe0872a47b42dce47ed8fbd5f8ff1919"
+      },
+      {
+        "case": "양파 장바구니에서 토마토 제외",
+        "candidateTitles": [
+          "고추 양파짱아찌",
+          "매운 떡볶이"
+        ],
+        "elapsedMs": 3052,
+        "reason": "OK",
+        "recipeName": "매운 떡볶이",
+        "recipeId": "EXPERT:94e554d8a06746121548ec978217829ebe0872a47b42dce47ed8fbd5f8ff1919"
+      },
+      {
+        "case": "양파 장바구니에서 우유 제외",
+        "candidateTitles": [
+          "고추 양파짱아찌",
+          "매운 떡볶이"
+        ],
+        "elapsedMs": 3289,
+        "reason": "OK",
+        "recipeName": "고추 양파짱아찌",
+        "recipeId": "EXPERT:387dcc6f4f538ebfb32bef37075df5f2c264a650c1076cc78a1128abc4197d4c"
+      },
+      {
+        "case": "양파 장바구니에서 우유 제외",
+        "candidateTitles": [
+          "고추 양파짱아찌",
+          "매운 떡볶이"
+        ],
+        "elapsedMs": 3334,
+        "reason": "OK",
+        "recipeName": "고추 양파짱아찌",
+        "recipeId": "EXPERT:387dcc6f4f538ebfb32bef37075df5f2c264a650c1076cc78a1128abc4197d4c"
+      },
+      {
+        "case": "양파 장바구니에서 토마토케첩 제외",
+        "candidateTitles": [
+          "고추 양파짱아찌",
+          "토마토 밀크파스타"
+        ],
+        "elapsedMs": 3198,
+        "reason": "OK",
+        "recipeName": "토마토 밀크파스타",
+        "recipeId": "EXPERT:cfc62a1f533e8a574c14b3b6c53feb9072938378cde4ac061f6e74e3c7502c16"
+      },
+      {
+        "case": "양파 장바구니에서 토마토케첩 제외",
+        "candidateTitles": [
+          "고추 양파짱아찌",
+          "토마토 밀크파스타"
+        ],
+        "elapsedMs": 3718,
+        "reason": "OK",
+        "recipeName": "토마토 밀크파스타",
+        "recipeId": "EXPERT:cfc62a1f533e8a574c14b3b6c53feb9072938378cde4ac061f6e74e3c7502c16"
+      }
+    ]
+  },
+  "miniPizza": {
+    "recipeId": "EXPERT:96e251de46ab4f16af2083ad54e3ae291ce3a3f8bdef76750910193eaaf35f4c",
+    "ingredientsText": "재료:반죽: 국내산쌀가루 250g, 유기농연잎가루 1큰술, 인스턴트이스트 1작은술\n버터 20g, 소금 1/2작은술, 설탕 1큰술, 물80ml, 우유 100ml\n토핑:강원도찰옥수수 알맹이 80g, 쇠고기볶음 50g, 피망(붉은색, 푸른색)반개씩\n피자소스 100g, 피자치즈 100g, 블랙올리브 10알,올리브오일 2큰술\n분량: 지름 15cm미니피자 4판\n굽는 시간: 190도 오븐에서 15~18분",
+    "stepEvidence": [
+      {
+        "stepNumber": 1,
+        "key": "후추",
+        "quote": "후추"
+      },
+      {
+        "stepNumber": 1,
+        "key": "마늘",
+        "quote": "다진마늘"
+      }
+    ],
+    "requests": [
+      {
+        "messages": [],
+        "candidateIds": [
+          "EXPERT:96e251de46ab4f16af2083ad54e3ae291ce3a3f8bdef76750910193eaaf35f4c"
+        ],
+        "reason": "OK",
+        "recipeName": "우리옥수수와 우리쌀로 만든 옥수수 미니피자"
+      },
+      {
+        "messages": [
+          "마늘은 빼줘"
+        ],
+        "candidateIds": [],
+        "reason": "NO_RECIPE_MATCH",
+        "recipeName": ""
+      }
+    ]
+  }
+}

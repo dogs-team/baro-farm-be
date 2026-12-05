@@ -1,6 +1,6 @@
 # 키워드 검색·자동완성
 
-상품 이벤트로 생성한 `product` 문서를 상품 검색·자동완성·추천이 함께 읽는다. 벡터 입력은 원상품명이고, 장바구니 재료 해석은 추천 요청 때 수행한다. [상품 벡터](../vector-similarity/vector-similarity-search.md) · [장바구니 추천](../cart-recipe/recipe-retrieval-evaluation.md)
+상품 이벤트로 생성한 `product` 문서를 상품 검색·자동완성·추천이 함께 읽는다. 벡터는 원상품명에서 만든다. 장바구니 레시피에는 상품 색인 시 판매명과 매대를 참고해 추출한 재료명을 사용한다. [상품 벡터](../vector-similarity/vector-similarity-search.md) · [재료명 색인 계약](../cart-recipe/product-ingredient-search.md)
 
 > 상태: Implemented (2026-09-04 코드 기준 역작성, 발행 모듈 포함)
 > MVP: In scope
@@ -34,7 +34,7 @@
 
 | 단계 | 어디서 | 무엇을 | 근거 |
 |------|--------|--------|------|
-| 1. 상품 이벤트 발행 | `baro-shopping` `ProductService.createProduct`·`updateProduct`·`deleteProduct` | 트랜잭션 **커밋 후**(`AFTER_COMMIT`) `product-events`에 발행. 키 없음, 값은 `ProductEvent{type, data}` JSON(타입 헤더 없음). `updatedAt`은 발행 시각 | `ProductTransactionEventListener.java:17-46`, `ProductEventPublisher.java:42-57`, `ProductEventProducer.java:26` |
+| 1. 상품 이벤트 발행 | `baro-shopping` `ProductService.createProduct`·`updateProduct`·`deleteProduct` | 트랜잭션 **커밋 후**(`AFTER_COMMIT`) `product-events`에 발행. 키 없음, 값은 `ProductEvent{type, data}` JSON(타입 헤더 없음). `updatedAt`은 트랜잭션 안에서 이벤트 스냅샷을 만든 시각 | `ProductEvent.from`, `ProductTransactionEventListener`, `ProductEventProducer.send` |
 | 2. 소비 | `ProductEventConsumer` | 그룹 `ai-service`(팩토리가 정한다 — 리스너 어노테이션에는 적지 않는다), **묶음 리스너 — poll당 최대 5건, 묶음 처리 허용 15분**(2026-09-06), 실패 시 실패 레코드 위치를 담아 던져(`BatchListenerFailedException`) 앞 레코드는 커밋, 실패 레코드부터 1초 간격 2회 재시도 후 그 레코드만 `product-events.DLT` 토픽으로 옮기고 다음으로 넘어감(2026-09-08 [`KafkaDeadLetterConfig.java`](../../../src/main/java/com/barofarm/ai/config/KafkaDeadLetterConfig.java)). 생성·수정은 모아서 한 번에 색인하고, 삭제를 만나면 모인 색인을 먼저 내보낸 뒤 삭제한다(같은 상품의 생성→삭제 순서 보존). 역직렬화 실패 레코드는 리스너에 닿기 전에 `DefaultErrorHandler`가 재시도 없이 건너뜀 | [`KafkaConsumerConfig.java`](../../../src/main/java/com/barofarm/ai/config/KafkaConsumerConfig.java), [`ProductEventConsumer.java`](../../../src/main/java/com/barofarm/ai/search/infrastructure/event/ProductEventConsumer.java) |
 | 3. 색인 | `ProductIndexService.indexProducts` | 기존 문서를 일괄 조회한다. 상품명이 같고 벡터가 있으면 이를 재사용하고, 나머지는 상품명만 묶음 임베딩한다. 상품명과 분류 코드·이름이 그대로인 도매 상품은 출처 식별 정보를 보존한다. 기존 문서 조회에 실패하면 저장 전에 중단한다. | [상품 색인](../../../src/main/java/com/barofarm/ai/search/application/ProductIndexService.java) |
 | 4. 삭제 | `ProductIndexService.deleteProduct` | `product` 인덱스에서 삭제(2026-09-08 자동완성 인덱스 통합 후 한 곳이다) | 동일 |
@@ -94,9 +94,9 @@ SSOT: `search/exception/SearchErrorCode.java`
 | 규칙 | 값 | 구현 위치 |
 |------|-----|-----------|
 | poll당 건수 · 처리 허용 · 재시도 | 최대 5건(묶음) · 15분 · 실패 레코드부터 1초 간격 2회 | `KafkaConsumerConfig` product 팩토리. 5는 "상품 1건 최악 지연 × N ≤ `max.poll.interval`"에서 역산했다 — 1건일 때 지키던 "최악에도 리밸런싱 없음"을 유지하는 최대값이다([`audits/keyword-search/002`](../../audits/keyword-search/002-index-throughput-and-search-log.md) A-1). 당시 쓴 1건 최악값 180초(임베딩·재료명 각 30초×3회)는 **2026-09-09에 약 72초로 정정됐다** — SDK 타임아웃이 재시도까지 포함한 호출 전체를 감싸 1회 최악이 약 36초다([`audits/cart-recipe/010`](../../audits/cart-recipe/010-unit-wide-audit.md) A-1). 값 5는 그대로 두었다(필요보다 보수적) |
-| 색인 시 원격 호출 | 원상품명이 바뀌었거나 벡터가 없는 상품을 골라 묶음 임베딩한다. 상품 등록 때 식재료 추출 모델을 호출하지 않는다. | `ProductIndexService`, `ProductEmbeddingService` |
+| 색인 시 원격 호출 | 판매명이 바뀌었거나 벡터가 없는 상품을 묶어 임베딩한다. 상품별 재료명은 판매명·분류·추출 버전이 같은 결과를 재사용하고 입력 변경이나 미처리 시 모델로 추출한다. | `ProductIndexService`, `ProductEmbeddingService`, `ProductIngredientIndexer` |
 | 임베딩 실패 | 묶음이 실패하면 상품별로 다시 시도, 그래도 실패한 상품만 벡터 `null`로 색인 계속 | `ProductEmbeddingService.embedProducts` |
-| 구매 카드 조회 | 레시피에서 확인한 부족 재료로 원상품명 키워드 검색을 수행해 판매 가능한 식품 후보를 가져온다. 후보 확인은 장바구니 추천에서 수행한다. | `ProductQueryFactory.purchaseCandidates` |
+| 구매 카드 조회 | 원문에서 확인한 부족 재료의 검색명과 상품의 `normalizedIngredientName`이 일치하고 판매 상태·가격 조건을 만족하는 후보를 찾는다. | `ProductQueryFactory.purchaseCandidates` |
 | 정확 매칭 | `match_phrase`, `slop=1`, boost 2.0 | `applyExactMatch` |
 | 일반 매칭 | `match`, `OR`, boost 1.0 | `applyNormalMatch` |
 | 오탈자 매칭 | 검색어 2글자 이상일 때만, `productName.word`(standard text) 대상, `fuzziness=1`(단어마다 한 글자), `prefixLength=1`, boost 0.3 | `applyFuzzyMatch` |
@@ -168,7 +168,7 @@ SSOT: `search/exception/SearchErrorCode.java`
 | 로컬 Nori | 확인 | 도매 상품 검색 서버에서 Nori 매핑으로 상품과 원문 레시피를 조회했다. |
 | ES 서버 9.1.2 vs 클라이언트 8.13.3 | 확정 | 헬스 인디케이터가 꺼져 있는 이유. 인프라 소유자 확인 `[미정]` |
 | `spring.kafka.consumer.*` yml 값이 커스텀 팩토리에 안 읽힘 | 확정 | [`audits/search/001`](../../audits/search/001-index-path.md) C-1 |
-| `updatedAt`이 "상품이 바뀐 시각"이 아님 | 확정 | 발행 측이 `Instant.now()`를 찍어 보낸다(`ProductEventPublisher.java:53`). 색인 시각을 쓰던 흔들림은 2026-09-05에 없앴지만, 재발행으로 전체를 다시 색인하면 최신순이 무의미해진다. 발행 모듈 담당자 확인 `[미정]` — [`open-items.md`](../../audits/open-items.md) B-11 |
+| `updatedAt`이 "상품이 바뀐 시각"이 아님 | 확정 | 발행 측이 `Instant.now()`를 찍어 보낸다(`ProductEvent.from`). 색인 시각을 쓰던 흔들림은 2026-09-05에 없앴지만, 재발행으로 전체를 다시 색인하면 최신순이 무의미해진다. 발행 모듈 담당자 확인 `[미정]` — [`open-items.md`](../../audits/open-items.md) B-11 |
 | 수동 재색인 | 구현 | 관리자 API가 쇼핑 목록을 한 번에 한 페이지씩 읽어 색인한다. |
 | ~~검색 로그 유실 가능~~ | **해소(2026-09-07)** | 실측에서 유실률이 37~65%로 확인됐고([`audits/taste-vector/004`](../../audits/taste-vector/004-executor-fix-measurement.md)), 그 뒤 검색 로그 자체를 없애 리스크가 사라졌다 |
 | Gemini 무료 티어 한도 | 확정 | 2026-09-06 실측: 임베딩을 1건씩 보내면 13번째부터 429, 10건 묶음은 연속 성공. 재색인 규모가 크면 유료 티어 또는 묶음 크기 조정이 필요 `[미정]` |
@@ -177,7 +177,7 @@ SSOT: `search/exception/SearchErrorCode.java`
 ## 관련 문서
 
 - [`vector-similarity-search.md`](../vector-similarity/vector-similarity-search.md) — 색인 시 만드는 상품 벡터
-- [장바구니 추천](../cart-recipe/recipe-retrieval-evaluation.md) — 추천할 때 상품을 해석하고 원문을 찾아 부족 재료의 구매 상품을 연결한다.
+- [장바구니 추천](../cart-recipe/product-ingredient-search.md)에서는 색인된 이름으로 원문과 부족 재료의 구매 상품을 연결한다.
 - [`taste-vector-pipeline.md`](../taste-vector/taste-vector-pipeline.md) — 개인화 추천. 2026-09-07부터 검색과 코드 의존이 없다
 - [`audits/search/001-index-path.md`](../../audits/search/001-index-path.md) · [`002-llm-prompt-tuning.md`](../../audits/search/002-llm-prompt-tuning.md) — 이전 라운드 감사
 - [자동완성 캐시 결정](../../decisions/001-autocomplete-caching.md)
