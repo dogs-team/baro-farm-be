@@ -59,7 +59,9 @@
 
 ## 재현
 
-로컬 평가 쇼핑은 포트 18113, 추천은 18114, 복제 ES는 19222다. 예를 들어 `GET /api/v1/recommendations/similar/73712403-cf25-52e9-affb-6725e02c0e6d?topK=10`으로 감자/수미의 상세 추천을 확인할 수 있다. 이관은 전용 로컬 복제본의 상품·재고 데이터를 사용한다. 스크립트는 `baro-shopping-taxonomy-mysql` 컨테이너의 `baro_shopping_taxonomy_eval` 스키마를 사용한다. 복제본을 준비한 뒤 아래 순서로 실행한다. 기존 가격·재고·상품명을 가진 쇼핑 DB와 동일 상품들의 벡터를 가진 ES가 필요하다.
+현재 로컬 쇼핑 API는 `18083`, 추천 API는 `18098`, ES는 `19200`을 사용한다. 감자/수미의 상세 추천은 `GET http://127.0.0.1:18098/api/v1/recommendations/similar/73712403-cf25-52e9-affb-6725e02c0e6d?topK=10`으로 확인한다.
+
+아래 이관 실험은 별도 쇼핑 API(18113), 추천 API(18114), 복제 ES(19222)에서 수행했다. 측정을 마치고 이 세 서비스와 복제 MySQL 컨테이너를 정리했다. 당시 MySQL 데이터 볼륨은 보존했고, 복제 ES 데이터 디렉터리는 `baro-taxonomy-eval-es-archive-20261207` 볼륨의 `es-data.tar`에 보관해 SHA-256으로 대조했다. 이관을 다시 실험할 때는 상품·재고를 담은 `baro-shopping-taxonomy-mysql`의 `baro_shopping_taxonomy_eval` 스키마와 같은 상품의 벡터를 담은 복제 ES를 먼저 준비한다. 아래 명령은 이 평가 복제본을 대상으로 실행한다.
 
 ```sh
 python3 baro-ai/scripts/cartrecipe/migrate_shopping_categories.py plan --report /tmp/shopping-leaves-plan.csv
