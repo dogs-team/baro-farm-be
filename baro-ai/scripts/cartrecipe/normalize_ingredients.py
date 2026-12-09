@@ -9,9 +9,11 @@ from urllib.request import Request, urlopen
 
 VERSION = "recipe-ko-v3"
 MODEL = "gpt-6-luna"
-RESOURCES = Path(__file__).resolve().parents[2] / "src/main/resources/ingredients"
-RULES = (RESOURCES / "ko-v2.txt").read_text()
-FORMS = json.loads((RESOURCES / "forms.json").read_text())
+RESOURCES = Path(__file__).resolve().parents[2] / "src/main/resources"
+INGREDIENTS = RESOURCES / "ingredients"
+RECIPE_PROMPTS = RESOURCES / "recipe/prompts"
+RULES = (INGREDIENTS / "prompts/ko-v2.txt").read_text(encoding="utf-8")
+FORMS = json.loads((INGREDIENTS / "forms.json").read_text(encoding="utf-8"))
 PAIR = {"type": "object", "properties": {k: {"type": "string"} for k in ("key", "quote")},
         "required": ["key", "quote"], "additionalProperties": False}
 STEP = {**PAIR, "properties": {**PAIR["properties"], "stepNumber": {"type": "integer", "minimum": 1}},
@@ -19,7 +21,7 @@ STEP = {**PAIR, "properties": {**PAIR["properties"], "stepNumber": {"type": "int
 SCHEMA = {"type": "object", "properties": {
     "ingredients": {"type": "array", "items": PAIR}, "steps": {"type": "array", "items": STEP}},
     "required": ["ingredients", "steps"], "additionalProperties": False}
-INSTRUCTIONS = RULES + "\n" + (RESOURCES / (VERSION + ".txt")).read_text().rstrip("\n")
+INSTRUCTIONS = RULES + "\n" + (RECIPE_PROMPTS / (VERSION + ".txt")).read_text(encoding="utf-8").rstrip("\n")
 
 
 def form_of(text):

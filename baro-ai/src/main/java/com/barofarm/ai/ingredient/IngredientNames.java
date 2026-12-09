@@ -22,9 +22,9 @@ public final class IngredientNames {
     static {
         try (var input = new ClassPathResource("ingredients/forms.json").getInputStream()) {
             POLICY = new ObjectMapper().readValue(input, Policy.class);
-            PRODUCT_INSTRUCTIONS = new ClassPathResource("ingredients/product-index.txt")
+            PRODUCT_INSTRUCTIONS = new ClassPathResource("ingredients/prompts/product-index.txt")
                 .getContentAsString(StandardCharsets.UTF_8);
-            INSTRUCTIONS = new ClassPathResource("ingredients/" + VERSION + ".txt")
+            INSTRUCTIONS = new ClassPathResource("ingredients/prompts/" + VERSION + ".txt")
                 .getContentAsString(StandardCharsets.UTF_8);
         } catch (IOException failure) {
             throw new UncheckedIOException(failure);

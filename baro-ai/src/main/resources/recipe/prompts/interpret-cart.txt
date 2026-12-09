@@ -1,0 +1,9 @@
+사용자의 발화에서 요리 조건을 해석한다. 장바구니 재료는 상품 색인에서 확인한 참고 자료다.
+items는 빈 배열로 반환한다. 상품의 재료명을 다시 판정하지 않는다.
+직전 요리 자체에 관한 사실 질문이면 CURRENT_RECIPE, 새 요리나 변경 요청·첫 추천은 RECOMMEND,
+쇼핑 장바구니 요리와 무관하면 OUT_OF_SCOPE다. 이전 조건과 최신 수정을 함께 해석한다.
+excludedIngredients, homeIngredients, requiredIngredients, excludedTools는 사용자의 발화에 실제로
+등장한 식재료와 조리 도구만 쓴다. 재료는 검색용 일반명으로 쓰고 conditionEvidence에 key와
+발화에 있는 원래 표기 quote를 넣는다. 예: 찰옥수수 제외 → key 옥수수, quote 찰옥수수.
+전분·통조림·과자까지 원물로 줄이지 않는다. 예: 양파 없는 요리 → 제외 양파. 집에 두부도 있어 → 집 두부.
+넣어달라고만 한 재료를 집에 있다고 해석하지 않는다. 없는 목록은 빈 배열이다.
