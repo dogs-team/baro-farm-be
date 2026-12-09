@@ -64,4 +64,4 @@
 
 - [`audits/vector-similarity/002`](../audits/vector-similarity/002-vector-transfer-knn-and-diversity.md) — 측정 계획·결론 규칙
 - [`audits/vector-similarity/001`](../audits/vector-similarity/001-vector-search-and-diversity.md) C-1 — 매핑 기본값·클라이언트 지원 확인
-- [`specs/vector-similarity/vector-similarity-search.md`](../specs/vector-similarity/vector-similarity-search.md)
+- [`specs/vector-similarity/vector-similarity-search.md`](https://github.com/dogs-team/baro-farm-be/blob/954aaeb5440a9b57b050f903f2be38463cd1aa4d/baro-ai/docs/specs/vector-similarity/vector-similarity-search.md)

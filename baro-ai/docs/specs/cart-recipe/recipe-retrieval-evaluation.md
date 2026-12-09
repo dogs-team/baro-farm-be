@@ -19,9 +19,9 @@
 | `GET /api/v1/recommendations/recipes/{userId}` | 발화 없이 현재 장바구니로 원문을 검색한다. |
 | `POST /api/v1/recommendations/recipes/{userId}/chat` | 현재 대화의 사용자 발화 목록 `messages`와 선택적 `currentRecipeId`를 받는다. 빈 목록이나 공백 발화는 400이다. 직전 요리에 대한 질문이면 그 원문을 다시 읽고, 다른 요리를 요청하면 직전 ID를 빼고 검색한다. |
 
-두 요청 모두 `X-User-Id`가 없으면 400, 경로 사용자와 다르면 403이다. 재료를 집에 보유했다는 발화는 대화 조건에 포함하며 실제 장바구니 상품 ID를 부여하지 않는다. [컨트롤러](../../../src/main/java/com/barofarm/ai/recommend/presentation/RecommendationController.java)
+두 요청 모두 `X-User-Id`가 없으면 400, 경로 사용자와 다르면 403이다. 재료를 집에 보유했다는 발화는 대화 조건에 포함하며 실제 장바구니 상품 ID를 부여하지 않는다. [컨트롤러](../../../src/main/java/com/barofarm/ai/recipe/RecipeController.java)
 
-서버는 선택된 후보의 ID·원문 재료 인용·조리 단계 번호를 대조한다. `source`, `instructions`, `evidenceSteps`는 원문에서, `answer`는 모델의 선택 응답에서 구성한다. `ingredientMatches`는 원문 재료별 상태를 나타낸다. 구매할 상품이 있는 재료만 `missingRecommendations[].products`에 실제 상품 ID가 들어간다. 원문의 재료 중 ‘핵심’ 여부를 확인할 수 없으면 기존 핵심 목록은 비운다. [응답 타입](../../../src/main/java/com/barofarm/ai/recommend/application/dto/RecipeRecommendResponse.java) · [응답 확인 화면](../../reports/recipe-response-viewer.html)
+서버는 선택된 후보의 ID·원문 재료 인용·조리 단계 번호를 대조한다. `source`, `instructions`, `evidenceSteps`는 원문에서, `answer`는 모델의 선택 응답에서 구성한다. `ingredientMatches`는 원문 재료별 상태를 나타낸다. 구매할 상품이 있는 재료만 `missingRecommendations[].products`에 실제 상품 ID가 들어간다. 원문의 재료 중 ‘핵심’ 여부를 확인할 수 없으면 기존 핵심 목록은 비운다. [응답 타입](../../../src/main/java/com/barofarm/ai/recipe/RecipeRecommendResponse.java) · [응답 확인 화면](../../reports/recipe-response-viewer.html)
 
 ## 실패와 부분 성공
 

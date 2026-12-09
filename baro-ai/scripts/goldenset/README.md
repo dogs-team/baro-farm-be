@@ -43,7 +43,7 @@ cd baro-ai/scripts/goldenset && python3 run_goldenset.py --arm after
 
 `no-sales-rule`은 2026-09-09에 더한 팔이다 — 규칙 3("부족한 핵심 재료가 최소 1개는 반드시 있어야 한다")을 뺀 프롬프트로, 그 판매 유도 규칙이 요리 품질을 대가로 치르는지 보려고 만들었다.
 
-**`after`는 항상 운영 프롬프트(`RecipeCandidateGenerator`)의 사본이다.** 자바 쪽 문구를 고치면 `AFTER_TEMPLATE`도 같은 턴에 맞춘다 — 어긋나면 "현행 품질"을 잰다는 이 도구의 전제가 깨진다. 나머지 팔은 전부 `AFTER_TEMPLATE`에서 한 곳만 치환해 만들므로, 두 팔의 차이가 그 한 곳뿐임이 코드로 보장된다.
+`after`는 당시 레시피 생성 프롬프트를 재현하는 실험군이다. 현행 레시피 추천의 지시문은 [프롬프트 폴더](../../src/main/resources/recipe/prompts/)에 있다.
 
 > **2026-09-07 측정 파일의 이름 주의.** 그날 예시를 교체하면서 `raw-after-20260907-*.jsonl`은 **교체 전**, `raw-nofruit-20260907-*.jsonl`은 **교체 후**를 담았다. 교체를 반영한 뒤로 `after`는 교체 후를 가리키고, 교체 전을 다시 돌리려면 `fruit-example`을 쓴다. 비교 결과는 [`audits/cart-recipe/007`](../../docs/audits/cart-recipe/007-fruit-exclusion-and-prompt-example.md) M-1.
 
@@ -97,7 +97,7 @@ python3 check_normalizer.py --arm current
 
 ## 운영 코드와 맞춰 둔 것
 
-측정 조건이 실제 서비스와 달라지면 결과를 못 쓴다. 아래는 [`RecipeCandidateGenerator`](../../src/main/java/com/barofarm/ai/recommend/infrastructure/llm/RecipeCandidateGenerator.java)·[`LlmClientConfig`](../../src/main/java/com/barofarm/ai/config/LlmClientConfig.java)에서 그대로 옮겼다. **Java 쪽이 바뀌면 같은 턴에 여기도 고친다.**
+측정 조건이 실제 서비스와 달라지면 결과를 못 쓴다. 아래는 [`RecipeCandidateGenerator`](https://github.com/dogs-team/baro-farm-be/blob/6144bea5c1e462b099023ee971a88eccccb43005/baro-ai/src/main/java/com/barofarm/ai/recommend/infrastructure/llm/RecipeCandidateGenerator.java)·[`LlmClientConfig`](../../src/main/java/com/barofarm/ai/config/LlmClientConfig.java)에서 그대로 옮겼다. **Java 쪽이 바뀌면 같은 턴에 여기도 고친다.**
 
 - `before` 프롬프트 전문과 응답 스키마 8필드 (`prompts.py`)
 - 추론 강도 `none` · OpenAI JSON Schema 구조화 출력

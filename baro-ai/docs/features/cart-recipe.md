@@ -23,7 +23,7 @@ flowchart TD
 | “마늘은 다져진 상품만” | 부족한 원문 재료의 이름 ‘마늘’로 구매 후보를 찾는다. 그중 판매명이 다진 상태를 뒷받침하는 상품을 확인한다. |
 | “다른 요리를 보여줘” | 직전 원문 ID를 제외한 뒤 같은 장바구니와 현재 조건으로 검색한다. |
 
-원문 후보가 있어도 모델이 조건을 만족하는 한 편을 고르지 못하면 요리는 나오지 않는다. 후보가 없을 때는 검색 단계에서 끝난다. 구매 카드만 찾지 못했다면 요리, 재료표와 부족 재료는 그대로 보여 준다. 일반 추천에서는 같은 재료명으로 확인된 판매 가능 상품을 최대 두 개까지 카드로 보여 준다. 후속 대화가 있으면 모델이 후보 판매명과 사용자 조건을 추가로 대조한다. [추천 구현](../../src/main/java/com/barofarm/ai/recommend/application/RecipeRecommendService.java) · [검색명 계약](../specs/cart-recipe/product-ingredient-search.md)
+원문 후보가 있어도 모델이 조건을 만족하는 한 편을 고르지 못하면 요리는 나오지 않는다. 후보가 없을 때는 검색 단계에서 끝난다. 구매 카드만 찾지 못했다면 요리, 재료표와 부족 재료는 그대로 보여 준다. 일반 추천에서는 같은 재료명으로 확인된 판매 가능 상품을 최대 두 개까지 카드로 보여 준다. 후속 대화가 있으면 모델이 후보 판매명과 사용자 조건을 추가로 대조한다. [추천 구현](../../src/main/java/com/barofarm/ai/recipe/RecipeRecommendService.java) · [검색명 계약](../specs/cart-recipe/product-ingredient-search.md)
 
 ## 로컬 API
 

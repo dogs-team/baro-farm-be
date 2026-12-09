@@ -53,7 +53,7 @@
   - `UserProfileEmbeddingService.java:208-215` — `switch (eventType) { case "CART_ITEM_ADDED" -> 2; case "CART_QUANTITY_UPDATED" -> 1; case "CART_ITEM_REMOVED" -> 0; default -> 1; }`
   - `UserProfileEmbeddingService.java:256` — `calculatePreferredCategoryCode`도 `calculateCartEventWeight`를 호출
   - `OrderEventConsumer.java:67,94` vs `UserProfileEmbeddingService.java:218-224` — 주문은 `"ORDER_CONFIRMED"`·`"ORDER_CANCELLED"`로 일치
-  - 의도한 값의 SSOT: [`taste-vector-pipeline.md`](../../specs/taste-vector/taste-vector-pipeline.md) 비즈니스 규칙 "행동 가중치 (의도)" 행, [`glossary.md`](../../product/glossary.md) "행동 가중치", [`EMBEDDING_EXAMPLE.md`](../../EMBEDDING_EXAMPLE.md) 2단계 표
+  - 의도한 값의 SSOT: [`taste-vector-pipeline.md`](https://github.com/dogs-team/baro-farm-be/blob/954aaeb5440a9b57b050f903f2be38463cd1aa4d/baro-ai/docs/specs/taste-vector/taste-vector-pipeline.md) 비즈니스 규칙 "행동 가중치 (의도)" 행, [`glossary.md`](../../product/glossary.md) "행동 가중치", [`EMBEDDING_EXAMPLE.md`](https://github.com/dogs-team/baro-farm-be/blob/954aaeb5440a9b57b050f903f2be38463cd1aa4d/baro-ai/docs/EMBEDDING_EXAMPLE.md) 2단계 표
   - 발행 측 enum `HistoryEventType`(`baro-common/.../HistoryEventType.java:3-9`)은 이미 `CartLogEvent.event()`로 baro-ai에 들어와 있다(`CartLogEvent.java:9`) — 컨슈머가 그 이름을 버리고 별도 문자열로 바꿔 저장하는 것이 불일치의 출발점이다
   - `OrderLogDocument.java:36` 주석은 `ORDER_CREATED`라고 적혀 있으나 실제 저장값은 `ORDER_CONFIRMED` — 같은 뿌리(값을 문자열로 손으로 옮김)의 stale 주석
 - **왜 문제인가**: 삭제한 상품이 담은 상품과 같은 비중으로 취향 벡터와 선호 카테고리에 들어간다. 스펙·용어집·예시 문서 세 곳이 전부 "담기 2·삭제 0"을 현행으로 적고 있어 STOP §1(문서·구현 정합) 위반이기도 하다
@@ -129,7 +129,7 @@
 - **문제**: 반복 횟수 식이 `Math.max(1L, round(행동 × 수량 × 시간))`이라 행동 가중치가 0이어도 최소 1회 반복된다. 삭제한 상품명·취소한 주문 상품명이 취향 벡터에 들어간다. A-1 이전에는 장바구니 삭제가 애초에 가중치 1이라 이 문제가 가려져 있었고, A-1을 반영하면 이 항목이 남는 차이가 된다(H3 검증 — 반복 부분은 사실)
 - **근거**:
   - `UserProfileEmbeddingService.java:189,201` — `Math.max(1L, Math.round((double) eventWeight * quantityWeight * timeWeight))`; `eventWeight`가 0이면 곱이 0 → 1
-  - 의도의 SSOT: [`EMBEDDING_EXAMPLE.md:110`](../../EMBEDDING_EXAMPLE.md) — `CART_ITEM_REMOVED` 행 "0 × 1 × 1.2 = 0 | 0번 (제외)"; [`glossary.md`](../../product/glossary.md) "행동 가중치: … 취소·삭제는 0"
+  - 의도의 SSOT: [`EMBEDDING_EXAMPLE.md:110`](https://github.com/dogs-team/baro-farm-be/blob/954aaeb5440a9b57b050f903f2be38463cd1aa4d/baro-ai/docs/EMBEDDING_EXAMPLE.md) — `CART_ITEM_REMOVED` 행 "0 × 1 × 1.2 = 0 | 0번 (제외)"; [`glossary.md`](../../product/glossary.md) "행동 가중치: … 취소·삭제는 0"
   - 반면 선호 카테고리 합산(`:260,275`)에는 `max(1, …)`가 없어 0이 0으로 들어간다 — 같은 가중치가 두 계산에서 다르게 작용한다
   - 검색 로그와 양의 가중치에는 `max(1, …)`가 필요하다: 16일 넘은 로그는 시간 가중치 0.3이라 `round(1×1×0.3)=0`이 되어 로그가 통째로 사라지기 때문(`:232-237` — 0.3 하한은 `hoursAgo ≥ 168·ln10 ≈ 387시간`부터). 따라서 `max`를 없애는 게 아니라 **행동 가중치 0을 먼저 걸러야** 한다
 - **왜 문제인가**: 사용자가 장바구니에서 뺀 상품이 벡터에 남아 비슷한 상품이 계속 추천된다. 문서 세 곳이 "제외"를 현행으로 적고 있다(STOP §1)
@@ -290,7 +290,7 @@ A-3의 (가)는 이미 있는 문서 필드 하나를 읽는 것이고, (나)는
 
 ## 승인 결과 (2026-09-05)
 
-사용자가 A·B 전 항목을 승인했고, 판단 항목에 아래와 같이 답했다. 구현은 다음 세션에서 이 절과 [`taste-vector-pipeline.md`](../../specs/taste-vector/taste-vector-pipeline.md) "승인된 재설계" 절을 기준으로 진행한다.
+사용자가 A·B 전 항목을 승인했고, 판단 항목에 아래와 같이 답했다. 구현은 다음 세션에서 이 절과 [`taste-vector-pipeline.md`](https://github.com/dogs-team/baro-farm-be/blob/954aaeb5440a9b57b050f903f2be38463cd1aa4d/baro-ai/docs/specs/taste-vector/taste-vector-pipeline.md) "승인된 재설계" 절을 기준으로 진행한다.
 
 ### 판단 항목 답
 

@@ -118,8 +118,8 @@ A-1은 2026-09-08에 넣은 "요청 경로 3초 상한·재시도 없음"이 SDK
   | 같은 문서 `:78` 데이터 모델 "Feign 수신 DTO" | `CartItemInfo(productId·productName·productCategoryCode)` — 카테고리 코드 필드는 삭제됐다(`CartItemInfo.java:19-22`) |
   | 같은 문서 `:149` 리스크 표 | "게이트웨이 5초 vs LLM 최악 약 93초 — 확정" — 요청 경로는 2026-09-08부터 3초 상한이고, A-1 반영 뒤에는 정말 3초가 된다 |
   | 같은 문서 `:154` 리스크 표 | "`RecommendErrorCode` … `INVALID_TOP_K` 1건" — `USER_MISMATCH`가 2026-09-08에 추가돼 2건이고, 레시피 컨트롤러가 던진다(`RecommendationController.java:140`) |
-  | [`RecipeRecommendReason.java:22`](../../../src/main/java/com/barofarm/ai/recommend/application/dto/RecipeRecommendReason.java) | "제외 카테고리 목록이 비어 있는 지금은" — 목록이 없다 |
-  | [`ProductDocument.java:84`](../../../src/main/java/com/barofarm/ai/search/domain/ProductDocument.java) | "레시피 추천의 제외 카테고리 판정에도 쓸 수 있다(그 목록은 현재 비어 있다)" — 판정 코드가 없다 |
+  | [`RecipeRecommendReason.java:22`](https://github.com/dogs-team/baro-farm-be/blob/954aaeb5440a9b57b050f903f2be38463cd1aa4d/baro-ai/src/main/java/com/barofarm/ai/recommend/application/dto/RecipeRecommendReason.java) | "제외 카테고리 목록이 비어 있는 지금은" — 목록이 없다 |
+  | [`ProductDocument.java:84`](https://github.com/dogs-team/baro-farm-be/blob/954aaeb5440a9b57b050f903f2be38463cd1aa4d/baro-ai/src/main/java/com/barofarm/ai/search/domain/ProductDocument.java) | "레시피 추천의 제외 카테고리 판정에도 쓸 수 있다(그 목록은 현재 비어 있다)" — 판정 코드가 없다 |
   | [`RecipeCandidateDrafts.java:9`](../../../src/main/java/com/barofarm/ai/recommend/infrastructure/llm/RecipeCandidateDrafts.java) | "복수의 레시피 후보를 감싸는" — 프롬프트는 1개를 요구하고 168회 측정 전부 1개였다(D-1). 배열을 유지하는 이유(빈 이름 방어)를 적는 편이 맞다 |
   | [`scripts/goldenset/README.md:104`](../../../scripts/goldenset/README.md) | "호출 타임아웃 30초 · 재시도 총 3회"가 운영과 같다고 적혀 있으나 운영 요청 경로는 3초·0회다. 실행기 `CALL_TIMEOUT_SEC = 30`(`run_goldenset.py:44`)이라 **골든셋은 운영이 겪을 타임아웃을 한 번도 관측하지 못한다**(판단 항목 1·3) |
 - **근거**: 위 표의 각 줄을 코드와 대조했다. 스펙 파일은 감사 시점 working tree에서 편집 중이었다(`git diff --stat` 13+/10-, 흐름 표 2단계의 `isRecipeEligible` 행은 이미 고쳐져 있었다) — 반영할 때 편집 중인 내용과 합친다
@@ -152,11 +152,11 @@ A-1은 2026-09-08에 넣은 "요청 경로 3초 상한·재시도 없음"이 SDK
 
 ### C-1. `buildIngredientQuery`가 빈 키워드를 받으면 상태 필터만 남아 "아무 상품 2건"을 돌려준다
 
-[`ProductQueryFactory.java:58-66`](../../../src/main/java/com/barofarm/ai/search/infrastructure/elasticsearch/ProductQueryFactory.java)은 키워드가 공백이면 `should` 절 없이 `applyStatusFilter`만 건다 — 일반 검색(`buildSearchQuery`)의 "키워드 없으면 전체 보기"를 그대로 물려받은 모양이다. 부족 재료 조회에서는 엉뚱한 카드가 붙는 결과가 된다. **왜 지금 안 하나**: 지금 도달 경로가 없다. `missingCore`는 `normalizeList`가 공백을 걸러낸 목록이고(`IngredientProcessingUtil.java:33-38`), `toSearchKeyword`는 `trim()` 뒤 마지막 어절을 자르므로 빈 문자열이 나올 수 없다(`:55-62`, `IngredientProcessingUtilTest` 2건이 고정). `searchByKeywords`에 두 번째 호출자가 생기면 그때 `ProductSearchService.searchByKeywords`에서 빈 키워드를 빈 결과로 매핑하는 한 줄을 넣는다.
+[`ProductQueryFactory.java:58-66`](https://github.com/dogs-team/baro-farm-be/blob/954aaeb5440a9b57b050f903f2be38463cd1aa4d/baro-ai/src/main/java/com/barofarm/ai/search/infrastructure/elasticsearch/ProductQueryFactory.java)은 키워드가 공백이면 `should` 절 없이 `applyStatusFilter`만 건다 — 일반 검색(`buildSearchQuery`)의 "키워드 없으면 전체 보기"를 그대로 물려받은 모양이다. 부족 재료 조회에서는 엉뚱한 카드가 붙는 결과가 된다. **왜 지금 안 하나**: 지금 도달 경로가 없다. `missingCore`는 `normalizeList`가 공백을 걸러낸 목록이고(`IngredientProcessingUtil.java:33-38`), `toSearchKeyword`는 `trim()` 뒤 마지막 어절을 자르므로 빈 문자열이 나올 수 없다(`:55-62`, `IngredientProcessingUtilTest` 2건이 고정). `searchByKeywords`에 두 번째 호출자가 생기면 그때 `ProductSearchService.searchByKeywords`에서 빈 키워드를 빈 결과로 매핑하는 한 줄을 넣는다.
 
 ### C-2. 보유 재료가 비교용 정규화 형태(소문자·공백 제거)로 프롬프트와 `GENERATION_FAILED` 응답에 나간다
 
-001 C-3의 이월이다. `loadOwnedIngredientNames`가 `normalizeForCompare`를 거친 문자열을 모으고([`RecipeRecommendService.java:210-214`](../../../src/main/java/com/barofarm/ai/recommend/application/RecipeRecommendService.java)), 그것이 프롬프트 입력(`:124`)과 실패 응답의 `ownedIngredients`(`:129`)가 된다. 2026-09-06 이후 정상 응답의 `ownedIngredients`는 LLM 원문(`usedOwnedIngredients`)이라 그쪽은 해소됐다. **왜 지금 안 하나**: 색인 재료명이 한 단어 한글이라 눈에 보이는 차이가 없고(골든셋 168회 중 영문·공백 재료명 0건), 표시용과 비교용을 분리하면 `CandidateRecipePlan.from`의 이중 정규화(C-6)까지 함께 손대야 한다. 사용자에게 보이는 사례가 나오면 연다.
+001 C-3의 이월이다. `loadOwnedIngredientNames`가 `normalizeForCompare`를 거친 문자열을 모으고([`RecipeRecommendService.java:210-214`](https://github.com/dogs-team/baro-farm-be/blob/954aaeb5440a9b57b050f903f2be38463cd1aa4d/baro-ai/src/main/java/com/barofarm/ai/recommend/application/RecipeRecommendService.java)), 그것이 프롬프트 입력(`:124`)과 실패 응답의 `ownedIngredients`(`:129`)가 된다. 2026-09-06 이후 정상 응답의 `ownedIngredients`는 LLM 원문(`usedOwnedIngredients`)이라 그쪽은 해소됐다. **왜 지금 안 하나**: 색인 재료명이 한 단어 한글이라 눈에 보이는 차이가 없고(골든셋 168회 중 영문·공백 재료명 0건), 표시용과 비교용을 분리하면 `CandidateRecipePlan.from`의 이중 정규화(C-6)까지 함께 손대야 한다. 사용자에게 보이는 사례가 나오면 연다.
 
 ### C-3. 인프라 클래스의 스테레오타입이 갈린다 — `@Service`(생성기) vs `@Component`(정규화기)
 

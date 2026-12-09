@@ -30,7 +30,7 @@
 - **name**: `productName`
 - **name+category**: `productName + " " + productCategoryName`
 
-도구: [`scripts/vectorbench/embedding_text_ab.py`](../../../scripts/vectorbench/embedding_text_ab.py) · 원본: [`vectorbench/embedding-text-ab-20260909-042228.json`](../vector-similarity/vectorbench/embedding-text-ab-20260909-042228.json)
+도구: [`scripts/vectorbench/embedding_text_ab.py`](https://github.com/dogs-team/baro-farm-be/blob/954aaeb5440a9b57b050f903f2be38463cd1aa4d/baro-ai/scripts/vectorbench/embedding_text_ab.py) · 원본: [`vectorbench/embedding-text-ab-20260909-042228.json`](../vector-similarity/vectorbench/embedding-text-ab-20260909-042228.json)
 
 ### 판정 규칙 (재기 전에 정함)
 

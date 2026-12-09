@@ -1,20 +1,21 @@
 # 바로팜 AI 기능 안내
 
-사용자가 장바구니에 감자와 양파를 담았다고 가정하자. 검색창에 ‘감자’를 치는 순간, 감자 상품 상세를 보는 순간, 레시피를 요청하는 순간에 서버가 쓰는 데이터가 다르다.
+감자를 검색하면 판매 상품 목록이 나온다. 감자를 장바구니에 담고 요리를 요청하면 서버는 쇼핑에서 현재 장바구니를 읽고, 저장된 재료명으로 레시피 원문을 찾아 부족 재료의 구매 후보를 붙인다. [상품 검색](keyword-search.md) · [장바구니 레시피](cart-recipe.md)
 
-| 사용자가 하는 일 | 서버가 읽는 데이터 | 사용자에게 돌아가는 결과 |
-|---|---|---|
-| ‘감자’를 검색한다 | 상품명, 판매 상태, 가격과 카테고리. 상품 이벤트가 올 때 검색 문서를 갱신한다. | 판매 가능한 상품 목록. 입력 중에는 접두어로 자동완성 후보도 찾는다. [상품 검색](keyword-search.md) |
-| 감자 상품의 유사 상품을 본다 | 기준 상품의 임베딩. 임베딩은 상품을 의미가 비슷한 순서로 비교할 수 있게 표현한 숫자 배열이다. | 기준 상품을 제외하고 상품명 벡터가 가까운 순서대로 보여주는 판매 상품 목록. [유사 상품](vector-similarity.md) |
-| 개인화 상품 추천을 본다 | 장바구니·주문 이벤트와 해당 상품의 벡터. 서버가 행동별 비중을 적용해 사용자의 취향 벡터를 계산한다. | 사용자가 경험한 상품을 제외한 추천 목록. 비중이 남은 상품이 3종 미만이면 빈 목록이다. [취향 벡터](taste-vector.md) |
-| 감자와 양파로 만들 요리를 요청한다 | 장바구니 상품에 저장한 재료명, 원문에 저장한 재료명과 조리 단계 | 최대 세 후보 중 선택한 원문 한 편과 근거를 보여 준다. 부족 재료는 같은 검색명을 가진 판매 상품에 연결한다. [장바구니 레시피](cart-recipe.md) |
+## 무엇을 바꾸려면 어디를 열까?
 
-상품명 벡터는 상세 페이지의 유사 상품과 행동 기반 개인화 추천에 쓴다. 레시피에서는 두 색인의 재료명을 비교한다. 사용자가 제외 재료나 조리 조건을 말하면 후속 요청에 반영한다. [원문 추천 계약](../specs/cart-recipe/recipe-retrieval-evaluation.md) · [상품 색인](../../src/main/java/com/barofarm/ai/search/application/ProductIndexService.java)
+| 바꾸려는 동작 | 시작 파일 |
+|---|---|
+| 첫 추천이나 후속 채팅의 요청·응답 | [RecipeController](../../src/main/java/com/barofarm/ai/recipe/RecipeController.java) |
+| 추천 순서, 빈 결과의 사유, 구매 카드 | [RecipeRecommendService](../../src/main/java/com/barofarm/ai/recipe/RecipeRecommendService.java) |
+| 쇼핑 장바구니에서 상품 ID 읽기 | [recipe/cart](../../src/main/java/com/barofarm/ai/recipe/cart/) |
+| 레시피 원문을 검색하거나 모델의 선택 근거 확인 | [recipe/source](../../src/main/java/com/barofarm/ai/recipe/source/) · [recipe/selection](../../src/main/java/com/barofarm/ai/recipe/selection/) |
+| 장바구니 해석·원문 선택·구매 판정과 레시피 원문 게시 지시문 | [recipe/prompts](../../src/main/resources/recipe/prompts/) |
+| 공통 재료명, 상품 색인, 동의어 제안·판정 지시문 | [ingredients/prompts](../../src/main/resources/ingredients/prompts/) · [형태 데이터](../../src/main/resources/ingredients/forms.json) |
+| 상품 검색과 자동완성 | [search](../../src/main/java/com/barofarm/ai/search/) |
+| 상품 이벤트·재색인과 재료명 추출 | [search/indexing](../../src/main/java/com/barofarm/ai/search/indexing/) |
+| 요청에서 사용할 동의어 사전 읽기 | [PublishedIngredientAliases](../../src/main/java/com/barofarm/ai/ingredient/PublishedIngredientAliases.java) |
+| 상품 변경·레시피 게시 후 사전 갱신과 재시도 | [ingredient/delta](../../src/main/java/com/barofarm/ai/ingredient/delta/) · [동의어 사전 계약](../specs/cart-recipe/ingredient-alias-dictionary.md) |
+| 원문 게시와 로컬 추천 평가 | [cartrecipe 스크립트](../../scripts/cartrecipe/) |
 
-## 로컬에서 OpenAI 사용
-
-레시피와 재료 해석에는 OpenAI 채팅 모델을 사용한다. 모든 실행 환경에서 상품명은 OpenAI 768차원 벡터로 변환하며 검색과 추천은 `product`를 읽는다. 리뷰 요약은 OpenAI 배치 클라이언트를 사용한다.
-
-`OPENAI_API_KEY`를 실행 환경에 주입한다. 로컬 Docker는 도매 카탈로그가 있는 Elasticsearch의 `product`를 읽는다. [OpenAI 연동과 색인 전환](../specs/cross-cutting/openai-dev-integration.md)
-
-중복 통합 후 대표 상품과 카테고리는 [실제 카탈로그](../product/catalog-categories.md)에서 확인한다. [실제 응답 확인 화면](../reports/recipe-response-viewer.html)에서는 최신 로컬 모델에 첫 추천과 후속 질문을 보내거나 저장된 응답을 읽을 수 있다.
+새 코드는 같은 사용자 동작을 처리하는 폴더에 놓고 테스트에서도 그 경로를 따른다. 모델 지시문은 기능별 UTF-8 텍스트 파일에서 읽고, 요청 데이터의 JSON 직렬화와 응답 검증은 호출 코드에서 처리한다. 리뷰는 팀원 담당 패키지에서 관리한다. [모듈 실행 안내](../README.md)

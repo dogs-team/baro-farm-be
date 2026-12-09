@@ -13,6 +13,12 @@
 | `full-module/{NNN}-{kebab-topic}.md` | 작업 단위 하나가 아니라 **모듈 전체**를 한 번에 훑은 감사. 파일 번호 규칙(`001`부터)만 같고, 폴더 이름이 작업 단위가 아니며 분류도 A/B/C/D가 아니라 P0~P3이다 — 아래 절에 이유를 적었다 |
 | `{topic}-comparison.md` | 도메인 축이 아닌 **외부 저장소 비교 조사** — 감사에 쓸 근거를 모으는 배경 문서. A/B/C/D 분류를 강제하지 않는다(예: `ssoss-llm-comparison.md`) |
 
+## 종료한 상품 추천 실험
+
+유사 상품과 개인화 추천은 종료했다. 쌀 상품에 배가 섞이던 사례의 [전후 응답](vector-similarity/004-category-filter.md)과 [취향 비중 검증](taste-vector/006-behavior-weight-semantics.md)은 측정 당시 조건으로 읽는다. 해당 API와 재현 도구를 함께 실행할 때는 [종료 전 코드와 스크립트](https://github.com/dogs-team/baro-farm-be/tree/954aaeb5440a9b57b050f903f2be38463cd1aa4d/baro-ai)를 사용한다.
+
+레시피 검색 설계 초안에 있던 11월 30일의 실제 상품 검색·공개 API 비교는 [당시 보고서](https://github.com/dogs-team/baro-farm-be/blob/954aaeb5440a9b57b050f903f2be38463cd1aa4d/baro-ai/docs/reports/%EB%B0%94%EB%A1%9C%ED%8C%9C%20%EB%A0%88%EC%8B%9C%ED%94%BC%20%EA%B2%80%EC%83%89%20%EC%84%A4%EA%B3%84.md)에 남아 있다. 현재 동작은 [원문 추천 계약](../specs/cart-recipe/product-ingredient-search.md)을 따른다.
+
 ## 옛 폴더 ↔ 작업 단위
 
 | 옛 문서 | 속하는 작업 단위 | 비고 |

@@ -9,4 +9,4 @@
 
 2026년 9월 자유 생성 당시의 [상품 재료명 사전 추출 결정](002-ingredient-name-at-index-time.md), 11월 [원문 추천 API](../specs/cart-recipe/recipe-retrieval-evaluation.md), 현재 [상품·원문 색인 시 추출과 이름 대조](../specs/cart-recipe/product-ingredient-search.md)를 차례로 확인할 수 있다.
 
-[Gemini 전환 기록](003-gemini-migration.md)은 당시의 모델 선택 근거를 보관한다. 현재 로컬 Docker의 상품 임베딩과 레시피 호출은 [OpenAI 연동 명세](../specs/cross-cutting/openai-dev-integration.md)를 따른다.
+[Gemini 전환 기록](003-gemini-migration.md)은 당시의 모델 선택 근거를 보관한다. 현재 로컬 Docker의 상품 재료명 추출과 레시피 호출은 [OpenAI 연동 명세](../specs/cross-cutting/openai-dev-integration.md)를 따른다.

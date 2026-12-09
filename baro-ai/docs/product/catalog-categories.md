@@ -22,4 +22,4 @@
 
 상품별 분류 CSV에 판매 대상 21,257건과 수집 자료의 판매 제외 사유 413건이 있다. ‘판매 제외’는 상품으로 등록할 수 있는 대분류가 아니다. ‘스테비아 토마토 포장비’처럼 청구 비용만 나타내는 행은 카탈로그에 올리지 않는다. 생식용 상품에 포장 안내가 포함된 경우에는 실제 판매 식품으로 분류한다. [도매 수집 원본](../../data/recommendations/wholesale-products.csv) · [로컬 적재기](../../scripts/cartrecipe/prepare_catalog.py)
 
-상품 시드를 ES에 직접 적재하면 쇼핑 이벤트를 거치지 않는다. 이때 로컬 AI의 `POST /api/v1/search/admin/reindex?page=0&size=100`을 관리자 토큰으로 호출하고 `hasNext`가 참인 동안 다음 페이지를 처리한다. 재색인은 상품명·매대·버전이 같은 추출 결과를 재사용한다. [상품 재색인 API](../../src/main/java/com/barofarm/ai/search/presentation/ProductReindexController.java)
+상품 시드를 ES에 직접 적재하면 쇼핑 이벤트를 거치지 않는다. 이때 로컬 AI의 `POST /api/v1/search/admin/reindex?page=0&size=100`을 관리자 토큰으로 호출하고 `hasNext`가 참인 동안 다음 페이지를 처리한다. 재색인은 상품명·매대·버전이 같은 추출 결과를 재사용한다. [상품 재색인 API](../../src/main/java/com/barofarm/ai/search/indexing/ProductReindexController.java)

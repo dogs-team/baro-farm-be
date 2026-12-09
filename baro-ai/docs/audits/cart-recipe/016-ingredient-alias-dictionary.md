@@ -45,7 +45,7 @@
 | 감자+넙치 | 39편 | 40편. 광어카르파쵸는 8위라 선택 모델에 보내는 상위 3편에는 미포함 |
 | 기존 14턴 | 정답 있는 11턴 중 상위 3편 정답 포함 11건. 정답 없는 3턴 모두 빈 결과 | 같은 기준으로 11/11, 3/3 |
 
-이 수치는 후보 검색 성능이다. 광어카르파쵸의 최종 노출에는 실제 장바구니 SKU의 용도와 선택 조건도 관여한다. 횟감용 넙치로 바꿨을 때의 보유 인정과 구매 후보 앞의 두 상품이 부적합할 때 세 번째 적격 SKU를 찾는 경우는 통제한 모델과 실제 ES를 쓰는 Java 통합 테스트에서 확인했다. [추천 통합 사례](../../../src/test/java/com/barofarm/ai/search/application/IngredientAliasRecommendationCases.java)
+이 수치는 후보 검색 성능이다. 광어카르파쵸의 최종 노출에는 실제 장바구니 SKU의 용도와 선택 조건도 관여한다. 횟감용 넙치로 바꿨을 때의 보유 인정과 구매 후보 앞의 두 상품이 부적합할 때 세 번째 적격 SKU를 찾는 경우는 통제한 모델과 실제 ES를 쓰는 Java 통합 테스트에서 확인했다. [추천 통합 사례](../../../src/test/java/com/barofarm/ai/search/IngredientAliasRecommendationCases.java)
 
 ## 로컬 반복과 철회
 
@@ -73,7 +73,7 @@
 | 기존 판정을 수동 철회한 뒤 같은 이름을 다시 등록 | 철회 쌍을 다음 게시본에도 보존했다. |
 | 한 쌍의 여러 문맥을 검증하다 두 번째 호출이 실패 | 첫 묶음의 검증 결과는 ES에 남았다. 새 Java 인스턴스가 첫 묶음을 재사용하고 남은 판정을 완료했다. |
 
-테스트 먼저 작성한 초기화 재실행과 레시피 게시 해시 사례는 기존 구현에서 모두 실패했다. 각각 불필요한 전체 검색과 게시 해시 누락이 원인이었다. Java 통합 테스트에서는 중복 작업이 내부 처리 위치만 전진시키면서도 사용자 사전 버전을 올리는 회귀를 재현했다. ES 조건부 쓰기로 처리 위치를 보존하고, 게시 내용이나 철회 목록이 달라질 때만 버전을 올리도록 수정했다. [Python 경계 테스트](../../../scripts/cartrecipe/test_alias_incremental.py) · [Java 변경 처리 테스트](../../../src/test/java/com/barofarm/ai/common/ingredient/delta/IngredientAliasUpdaterTest.java)
+테스트 먼저 작성한 초기화 재실행과 레시피 게시 해시 사례는 기존 구현에서 모두 실패했다. 각각 불필요한 전체 검색과 게시 해시 누락이 원인이었다. Java 통합 테스트에서는 중복 작업이 내부 처리 위치만 전진시키면서도 사용자 사전 버전을 올리는 회귀를 재현했다. ES 조건부 쓰기로 처리 위치를 보존하고, 게시 내용이나 철회 목록이 달라질 때만 버전을 올리도록 수정했다. [Python 경계 테스트](../../../scripts/cartrecipe/test_alias_incremental.py) · [Java 변경 처리 테스트](../../../src/test/java/com/barofarm/ai/ingredient/delta/IngredientAliasUpdaterTest.java)
 
 변경분 구현 후 전체 빌드와 Checkstyle이 통과했다. Java 160개와 Python 54개를 실행했고 실패·건너뜀은 모두 0개였다. Compose의 최초 생성 프로필도 설정 검사를 통과했다. 이번 검증에서는 실제 전체 카탈로그나 외부 모델을 사용하지 않았다.
 
@@ -89,7 +89,7 @@
 | 유휴와 재시도 | Java 리스너를 11초 동안 대기시키고 무관한 파일을 생성했다. 초기 복구 후 변경 처리기와 게시본 적재기의 추가 호출은 0회였다. 변경 알림을 받은 뒤 일시 실패하자 저장된 작업을 재시도했다. |
 | 호스트에서 컨테이너로 전달 | 호스트 Python 게시 도구가 임시 공유 폴더에 쓴 알림을 네트워크를 끈 Docker JRE의 Java 파일 감시기가 수신했다. |
 
-Java 161개와 Python 56개가 모두 통과했다. 실패와 건너뜀은 0개였다. Gradle 빌드·Checkstyle과 Compose 설정 검사를 통과했다. 실제 로컬 19200번 ES의 데이터 마운트는 기존 이름의 볼륨이었으며, 사전 인덱스 조회는 404였다. 전체 카탈로그 사전 생성과 실행 중 앱 교체는 이번 검증에 포함하지 않았다. [Java 통합 테스트](../../../src/test/java/com/barofarm/ai/common/ingredient/delta/IngredientAliasUpdaterTest.java) · [유휴·재시도 테스트](../../../src/test/java/com/barofarm/ai/common/ingredient/delta/AliasChangeListenerTest.java)
+Java 161개와 Python 56개가 모두 통과했다. 실패와 건너뜀은 0개였다. Gradle 빌드·Checkstyle과 Compose 설정 검사를 통과했다. 실제 로컬 19200번 ES의 데이터 마운트는 기존 이름의 볼륨이었으며, 사전 인덱스 조회는 404였다. 전체 카탈로그 사전 생성과 실행 중 앱 교체는 이번 검증에 포함하지 않았다. [Java 통합 테스트](../../../src/test/java/com/barofarm/ai/ingredient/delta/IngredientAliasUpdaterTest.java) · [유휴·재시도 테스트](../../../src/test/java/com/barofarm/ai/ingredient/delta/AliasChangeListenerTest.java)
 
 ## 전체 카탈로그 최초 게시
 
@@ -109,7 +109,7 @@ Java 161개와 Python 56개가 모두 통과했다. 실패와 건너뜀은 0개�
 
 2026년 12월 10일, 기존 전체 카탈로그와 분리한 로컬 ES에서 상품 하나와 원문 한 편으로 검증했다. 새 Java 관리 API로 ‘달걀 1개’가 쓰인 달걀찜 원문을 게시했다. 최초 생성 요청 후 실제 OpenAI를 거쳐 ES에 형식 2의 `[계란, 달걀]` 그룹이 생겼다. 쇼핑 API 대역이 ‘계란 10구’ 한 개를 반환하도록 고정하고 Java 추천 GET API를 호출했다. 최초 시험 상품의 판매 상태 필드명을 바로잡은 뒤 HTTP 200, `OK`, 달걀찜을 확인했다. ‘달걀 1개’의 상태는 `IN_CART`, 상품 ID는 장바구니의 계란 ID와 같았고 구매 카드는 0개였다.
 
-모델 응답을 고정한 별도 회귀 테스트에서는 ‘신선란’ 상품만 보류였을 때 두 이름이 게시되고 확정 상품과 원문만 근거에 남았다. 보류·새 상품·판매명이 바뀐 상품은 보유로 확정하거나 부족 재료의 구매 카드에 싣지 않았다. 레시피 게시 도중 ES가 문서 하나를 거부해도 기존 활성 원문이 유지됐다. Java 165개와 Python 43개 테스트가 모두 통과했고 Java 빌드·Checkstyle·Spotless 및 Compose 구성을 확인했다. [Java 판정·복구 테스트](../../../src/test/java/com/barofarm/ai/common/ingredient/delta/IngredientAliasUpdaterTest.java) · [보유·구매 회귀 테스트](../../../src/test/java/com/barofarm/ai/search/application/IngredientAliasRecommendationCases.java)
+모델 응답을 고정한 별도 회귀 테스트에서는 ‘신선란’ 상품만 보류였을 때 두 이름이 게시되고 확정 상품과 원문만 근거에 남았다. 보류·새 상품·판매명이 바뀐 상품은 보유로 확정하거나 부족 재료의 구매 카드에 싣지 않았다. 레시피 게시 도중 ES가 문서 하나를 거부해도 기존 활성 원문이 유지됐다. Java 165개와 Python 43개 테스트가 모두 통과했고 Java 빌드·Checkstyle·Spotless 및 Compose 구성을 확인했다. [Java 판정·복구 테스트](../../../src/test/java/com/barofarm/ai/ingredient/delta/IngredientAliasUpdaterTest.java) · [보유·구매 회귀 테스트](../../../src/test/java/com/barofarm/ai/search/IngredientAliasRecommendationCases.java)
 
 19200번 전체 ES는 형식 1, 버전 1, 그룹 60개이고 계란·달걀 그룹은 없었다. 이번 실모델 결과는 격리한 시험 앱과 시험 자료에 해당한다. 전체 카탈로그 재게시와 실행 중인 기본 추천 앱 교체는 수행하지 않았다.
 
@@ -126,7 +126,7 @@ Java 161개와 Python 56개가 모두 통과했다. 실패와 건너뜀은 0개�
 | 게시된 이름 쌍을 보유·구매에 적용 | 상품별 보류·변경·신규 사례 6건이 보유 또는 구매에서 누락됐다. | 6건 모두 통과했다. 횟감 용도 등 독립 조건은 계속 확인한다. |
 | 관리자 결정 | 이름 쌍의 검토·승인·반려 경로가 없었다. | 실제 ES 대기 작업으로 승인과 반려를 처리했다. 이전 근거로 제출하면 HTTP 409, 유효하지 않은 결정은 HTTP 400이었다. |
 
-Java 172개와 Python 43개 테스트가 모두 통과했다. 실패·오류·건너뜀은 0개였고 Java 빌드·Checkstyle·Spotless도 통과했다. [판정과 재처리 테스트](../../../src/test/java/com/barofarm/ai/common/ingredient/delta/IngredientAliasUpdaterTest.java) · [추천 테스트](../../../src/test/java/com/barofarm/ai/search/application/IngredientAliasRecommendationCases.java)
+Java 172개와 Python 43개 테스트가 모두 통과했다. 실패·오류·건너뜀은 0개였고 Java 빌드·Checkstyle·Spotless도 통과했다. [판정과 재처리 테스트](../../../src/test/java/com/barofarm/ai/ingredient/delta/IngredientAliasUpdaterTest.java) · [추천 테스트](../../../src/test/java/com/barofarm/ai/search/IngredientAliasRecommendationCases.java)
 
 ## 기본 추천 앱과 전체 카탈로그에서 확인한 결과
 

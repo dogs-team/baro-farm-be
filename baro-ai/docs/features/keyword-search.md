@@ -1,6 +1,6 @@
 # 상품이 검색 결과에 나오기까지
 
-‘제주 햇감자 1kg’을 등록하면 쇼핑 서비스의 상품 이벤트를 받아 Elasticsearch에 검색 문서를 만든다. 상품명으로 한국어 검색·자동완성을 제공하고 원상품명으로 추천용 벡터를 만든다. 상품의 쇼핑 분류와 판매 상태도 색인한다. [상품 이벤트 처리](../../src/main/java/com/barofarm/ai/search/infrastructure/event/ProductEventConsumer.java)
+‘제주 햇감자 1kg’을 등록하면 쇼핑 서비스의 상품 이벤트를 받아 Elasticsearch에 검색 문서를 만든다. 상품명으로 한국어 검색과 자동완성을 제공한다. 상품의 쇼핑 분류와 판매 상태도 색인한다. [상품 이벤트 처리](../../src/main/java/com/barofarm/ai/search/indexing/ProductEventConsumer.java)
 
 | 요청 | 동작 |
 |---|---|

@@ -1,12 +1,10 @@
 # 바로팜 AI 모듈
 
-상품 검색, 유사 상품·개인화 추천, 장바구니 레시피를 제공한다. 처음 보는 사람은 감자를 장바구니에 담는 예시로 네 기능을 설명한 [기능 안내](features/README.md)에서 시작할 수 있다.
+상품 검색과 장바구니 레시피를 제공한다. 코드를 처음 읽을 때는 질문별 시작 파일을 정리한 [기능 안내](features/README.md)에서 시작할 수 있다.
 
 | 알아볼 내용 | 문서 |
 |---|---|
 | 키워드 검색, 자동완성, 상품 재색인 | [검색 계약](specs/keyword-search/product-search-and-autocomplete.md) |
-| 비슷한 상품을 찾는 기준 | [유사 상품](features/vector-similarity.md) |
-| 장바구니·주문 행동으로 만드는 개인별 추천 | [취향 벡터](features/taste-vector.md) · [계산 예시](EMBEDDING_EXAMPLE.md) |
 | 장바구니로 요리와 부족 재료를 추천하는 과정 | [현재 레시피 추천](features/cart-recipe.md) |
 | 실제 장바구니로 첫 추천과 후속 채팅 확인 | [응답 확인 화면](reports/recipe-response-viewer.html) · [구현된 RAG 계약과 검증](specs/cart-recipe/recipe-retrieval-evaluation.md) |
 | 대표 상품의 카테고리와 재료명 | [상품별 실제 분류와 장바구니 재료 해석](product/catalog-categories.md) |
@@ -15,9 +13,7 @@
 
 ## 현재 데이터 흐름
 
-상품 등록·수정 이벤트로 검색 문서를 갱신하고 OpenAI가 판매명과 매대에서 검색용 재료명을 추출한다. 레시피도 게시할 때 재료표와 조리 단계에서 같은 기준으로 이름을 추출한다. 장바구니 추천은 양쪽의 저장된 이름을 정확히 대조하고, 모델이 검색 후보 중 근거가 있는 원문을 고른다. [상품 색인](../src/main/java/com/barofarm/ai/search/application/ProductIndexService.java) · [레시피 색인과 추천](specs/cart-recipe/product-ingredient-search.md)
-
-장바구니와 주문 이벤트는 행동 로그에 저장한다. 개인화 추천 요청이 들어오면 로그에 나타난 상품의 벡터를 담기·주문 등의 비중에 따라 합친다. 레시피 요청은 쇼핑 서비스에서 사용자의 현재 장바구니를 별도로 읽는다. [취향 계산](../src/main/java/com/barofarm/ai/embedding/application/UserProfileEmbeddingService.java) · [레시피 서비스](../src/main/java/com/barofarm/ai/recommend/application/RecipeRecommendService.java)
+상품 등록·수정 이벤트로 검색 문서를 갱신하고 OpenAI가 판매명과 매대에서 검색용 재료명을 추출한다. 레시피도 게시할 때 재료표와 조리 단계에서 같은 기준으로 이름을 추출한다. 장바구니 추천은 양쪽의 저장된 이름을 정확히 대조하고, 모델이 검색 후보 중 근거가 있는 원문을 고른다. [상품 색인](../src/main/java/com/barofarm/ai/search/indexing/ProductIndexService.java) · [레시피 색인과 추천](specs/cart-recipe/product-ingredient-search.md)
 
 ## 로컬에서 확인하기
 

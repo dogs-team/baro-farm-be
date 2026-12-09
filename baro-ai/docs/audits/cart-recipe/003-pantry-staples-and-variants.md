@@ -112,7 +112,7 @@
 | 무엇 | 왜 남기나 |
 |------|-----------|
 | **[`002`](002-goldenset-before-after.md)의 "살 게 없는 추천 48%"는 과대평가였다** | 손 분류가 "다진마늘"(7건)을 양념으로 넣었는데, 마늘은 실제로 파는 품목이다. 원물로 인정하면 같은 데이터가 **36%**가 된다. 어느 값도 개별 상품의 판매 근거는 아니다 — 종류 수준(위 정정) |
-| 부족 재료 상품 검색은 완전일치가 아니다 | [`RecipeRecommendService.searchProductsByIngredientName`](../../../src/main/java/com/barofarm/ai/recommend/application/RecipeRecommendService.java)는 nori 형태소 분석 + 오탈자 교정 검색을 쓴다. "다진마늘"로 검색해도 마늘 상품이 걸릴 수 있어, **실제 카드 누락률은 위 표보다 낮을 가능성이 있다.** 로컬 ES가 있어야 확인된다 |
+| 부족 재료 상품 검색은 완전일치가 아니다 | [`RecipeRecommendService.searchProductsByIngredientName`](https://github.com/dogs-team/baro-farm-be/blob/954aaeb5440a9b57b050f903f2be38463cd1aa4d/baro-ai/src/main/java/com/barofarm/ai/recommend/application/RecipeRecommendService.java)는 nori 형태소 분석 + 오탈자 교정 검색을 쓴다. "다진마늘"로 검색해도 마늘 상품이 걸릴 수 있어, **실제 카드 누락률은 위 표보다 낮을 가능성이 있다.** 로컬 ES가 있어야 확인된다 |
 | 모델이 상품이 아닌 것을 부족 재료로 낸다 | "밥"(E2#2) — 쌀을 지어야 나오는 것이라 살 수 없다. 드물어 별도 조치는 안 한다 |
 
 ## 재현 방법

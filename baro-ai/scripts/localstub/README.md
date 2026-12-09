@@ -65,29 +65,11 @@ curl -fsSG http://127.0.0.1:18092/api/v1/search/autocomplete --data-urlencode 'q
 
 브라우저에서 `http://127.0.0.1:18092`로 보내는 GET은 로컬 Nginx가 AI 앱에 전달한다. AI 앱은 검색 서버와 쇼핑 앱을 내부 네트워크에서 직접 조회한다. 실제 모델 키나 Kafka가 필요 없는 조회 경로를 점검하는 구성이다. 기존 레시피 GET에 빈 장바구니를 주면 쇼핑 앱을 거쳐 `EMPTY_CART`가 돌아온다. URL과 `X-User-Id`의 사용자가 다르면 403을 반환한다. 장바구니에 상품을 넣고 모델 응답까지 확인하려면 모델 호출이 가능한 별도 구성이 필요하다.
 
-도매 데이터 적재 직후에는 위 일반 검색이 500이었다. 쇼핑 이벤트는 `2026-07-30T15:00:00.123Z`처럼 밀리초를 쓰고, 도매 적재기는 `2026-07-31T00:00:00+09:00`처럼 초까지만 기록한다. 상품 시간 필드가 두 표기를 모두 읽게 변경하고 AI 앱을 다시 띄우자 같은 검색에서 `감자/홍감자` 2건을 200으로 받았다. [상품 시간 필드](../../src/main/java/com/barofarm/ai/search/domain/ProductDocument.java) · [날짜 호환성 회귀 테스트](../../src/test/java/com/barofarm/ai/search/application/ProductIndexServiceTest.java)
+도매 데이터 적재 직후에는 위 일반 검색이 500이었다. 쇼핑 이벤트는 `2026-07-30T15:00:00.123Z`처럼 밀리초를 쓰고, 도매 적재기는 `2026-07-31T00:00:00+09:00`처럼 초까지만 기록한다. 상품 시간 필드가 두 표기를 모두 읽게 변경하고 AI 앱을 다시 띄우자 같은 검색에서 `감자/홍감자` 2건을 200으로 받았다. [상품 시간 필드](../../src/main/java/com/barofarm/ai/search/ProductDocument.java) · [날짜 호환성 회귀 테스트](../../src/test/java/com/barofarm/ai/search/indexing/ProductIndexServiceTest.java)
 
 ### AI 조회 환경을 처음 만들 때
 
 쇼핑 컨테이너와 ES가 실행 중인 Docker Desktop에서 아래를 한 번 실행한다. 내부 네트워크로 AI 앱의 외부 발신을 막고 호스트에서는 18092 포트의 GET만 받는다. `SPRING_DATA_ELASTICSEARCH_SKIP_REPOSITORY_INIT`은 기동 시 Spring Data가 수집 데이터의 색인과 매핑을 자동 생성하지 않도록 한다. 원문 MySQL은 이 네트워크에 연결할 필요가 없다.
-
-개인화 GET은 사용자 행동이 없어도 빈 행동 인덱스를 조회한다. 새 ES에서 아래 첫 요청이 404이면 PUT을 한 번 실행한다. 200이면 이미 인덱스가 있으므로 이미지 빌드로 넘어간다. 이 매핑은 현재 `UserBehaviorLogDocument`에서 Spring Data가 생성한 값이다. [행동 문서](../../src/main/java/com/barofarm/ai/log/domain/UserBehaviorLogDocument.java)
-
-```bash
-curl -sS -I -w '%{http_code}\n' -o /dev/null http://127.0.0.1:19200/user_behavior_logs
-curl -fsS -X PUT http://127.0.0.1:19200/user_behavior_logs \
-  -H 'Content-Type: application/json' --data-binary @- <<'JSON'
-{
-  "settings": {"number_of_shards": 1, "number_of_replicas": 0},
-  "mappings": {"properties": {
-    "_class": {"type": "keyword", "index": false, "doc_values": false},
-    "userId": {"type": "keyword"}, "productId": {"type": "keyword"},
-    "productName": {"type": "text", "analyzer": "nori"}, "eventType": {"type": "keyword"},
-    "occurredAt": {"type": "date", "format": "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"}
-  }}
-}
-JSON
-```
 
 AI JAR를 이미지에 복사해 실행한다. Gradle 빌드 출력을 실행 중 컨테이너에 직접 연결하면 다음 빌드 때 파일 내용이 바뀌어 이미 떠 있는 앱의 클래스 로딩이 실패할 수 있다.
 
@@ -117,23 +99,7 @@ docker network connect baro-recipe-private baro-ai-recipe-http
 docker start baro-ai-recipe-http
 ```
 
-### 도매 상품 추천을 다시 확인하기
-
-다음 상품 ID는 위 도매 스냅샷의 감자 상품이며, 이 사용자 ID는 실제 활동이 없는 로컬 검증 값이다.
-
-```bash
-curl -fsS 'http://127.0.0.1:18092/api/v1/recommendations/similar/73712403-cf25-52e9-affb-6725e02c0e6d?topK=3'
-curl -fsS -H 'X-User-Id: 9123e478-d8c7-4102-bbab-6c365540d8b4' \
-  'http://127.0.0.1:18092/api/v1/recommendations/personalized/9123e478-d8c7-4102-bbab-6c365540d8b4?topK=3'
-```
-
-2026-11-30 중복 통합 전 기존 GET을 가진 개발 빌드에서 도매 상품 237,241건 중 192,536건에 벡터가 있었다. 감자·양파·사과 상품 각각으로 1건과 3건을 요청해 기준 상품 자신이 빠졌는지, 각 추천이 실제 판매 가능한 쇼핑 상세로 열리는지 확인했다. 0건과 51건 요청은 모두 HTTP 400이었다. 이 측정 당시에는 같은 이름의 다른 판매 등록도 추천 결과에 포함됐다. 이후 대표 상품으로 통합했다. [현재 상품 수와 카테고리](../../docs/product/catalog-categories.md)
-
-공유 개발 환경의 개인화는 행동 0건에서 HTTP 200과 빈 목록을 반환했다. 상품과 이력이 있는 경로는 같은 앱 이미지·별도 Elasticsearch에 원본 상품 47건을 복사해 확인했다. 유효한 벡터가 없는 상품 3개의 행동은 빈 목록이었다. 상품 3개에 주문 확정·담기·수량 변경을 각각 적용했을 때, 감자 이력의 1위는 ‘감자/홍감자’, 사과 이력의 1위는 ‘사과/시나노골드’였다. 두 결과는 후보 벡터의 코사인 유사도를 별도로 계산한 1위와 같았고, 본인이 이미 경험한 상품은 제외됐다. 각 추천에서 1위 상품의 격리 사본을 품절로 바꾸면 추천에서 빠졌다. 이 결과는 순위 계산과 구매 가능 여부의 회귀 확인이며 사용자 선호도 측정은 별도 평가가 필요하다.
-
-확인한 ID·추천 상세·점수는 로컬 결과 `baro-ai/build/cartrecipe-evaluation/legacy-recommend-regression.json`에 기록했다. 공유 로컬 행동 인덱스는 검증 전후 모두 0건이었다.
-
-## OpenAI 상품 추천 앱
+## OpenAI 레시피 추천 앱
 
 저장소 루트에서 아래 명령을 실행하면 로컬 상품·레시피 Elasticsearch(19200)와 쇼핑 서비스(18083)에 연결된다. 로그인 키체인의 서비스 이름은 `baro-farm-dev.openai`다. 추천 API는 `http://127.0.0.1:18098`에서 확인한다. 읽기 전용 로컬 실행이므로 상품 이벤트와 리뷰 배치를 중지한다.
 

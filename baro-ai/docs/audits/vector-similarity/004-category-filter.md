@@ -4,8 +4,8 @@
 
 ## 비교 조건
 
-- 로컬 Elasticsearch의 판매 중 또는 할인 중이고 벡터가 있는 실제 상품 21,261개가 후보다. 인덱스 UUID는 `wzPrqdISSWKsosU4sXbsJw`다. 하나의 point-in-time 읽기에서 기존 768차원 상품명 벡터, 자기 자신 제외, 코사인 유사도 + 1.0, 상위 3개 조건을 고정했다. 비교군에만 기준 상품과 정확히 같은 `productCategoryCode` 조건을 더했다. 빈자리는 허용했다. 기존 방식의 상위 3개 ID와 순서는 **123개 모두** 실제 로컬 앱의 상품 상세 추천 API와 일치했다. [서비스 쿼리](../../../src/main/java/com/barofarm/ai/search/application/VectorProductSearchService.java)
-- 결과를 보기 전에 세 표본을 정했다. 전체 상품 ID를 고정 시드로 해시해 60개, 하위 카테고리 55개에서 각각 상품 ID 1개, 감자·깐양파·단옥수수·밤고구마·고구마말랭이·절임배추·홍시·곶감 8개다. 이번 추출에서 표본 간 중복은 없었다. 균등 표본의 단위는 상품 ID이므로 날짜·규격만 다른 판매명도 포함한다. 사용자 조회 빈도는 반영하지 않았다. [표본과 검색 재실행 코드](../../../scripts/vectorbench/compare_category_filter.py)
+- 로컬 Elasticsearch의 판매 중 또는 할인 중이고 벡터가 있는 실제 상품 21,261개가 후보다. 인덱스 UUID는 `wzPrqdISSWKsosU4sXbsJw`다. 하나의 point-in-time 읽기에서 기존 768차원 상품명 벡터, 자기 자신 제외, 코사인 유사도 + 1.0, 상위 3개 조건을 고정했다. 비교군에만 기준 상품과 정확히 같은 `productCategoryCode` 조건을 더했다. 빈자리는 허용했다. 기존 방식의 상위 3개 ID와 순서는 **123개 모두** 실제 로컬 앱의 상품 상세 추천 API와 일치했다. [서비스 쿼리](https://github.com/dogs-team/baro-farm-be/blob/954aaeb5440a9b57b050f903f2be38463cd1aa4d/baro-ai/src/main/java/com/barofarm/ai/search/application/VectorProductSearchService.java)
+- 결과를 보기 전에 세 표본을 정했다. 전체 상품 ID를 고정 시드로 해시해 60개, 하위 카테고리 55개에서 각각 상품 ID 1개, 감자·깐양파·단옥수수·밤고구마·고구마말랭이·절임배추·홍시·곶감 8개다. 이번 추출에서 표본 간 중복은 없었다. 균등 표본의 단위는 상품 ID이므로 날짜·규격만 다른 판매명도 포함한다. 사용자 조회 빈도는 반영하지 않았다. [표본과 검색 재실행 코드](https://github.com/dogs-team/baro-farm-be/blob/954aaeb5440a9b57b050f903f2be38463cd1aa4d/baro-ai/scripts/vectorbench/compare_category_filter.py)
 - 두 방식의 상위 후보 합집합을 기준 상품별로 중복 제거해 **390쌍**을 만들었다. Codex가 방법·순위·카테고리를 숨기고 순서를 섞은 판매명 쌍을 한 번씩 판정했다. N은 같은 상품을 같은 용도로 살 수 있음, C는 다른 품목이거나 일부 용도에서만 대체 가능, X는 용도가 뚜렷이 다름, U는 판정 근거 부족이다. 정상 여부는 규격·중량·단순 손질 때문에 감점하지 않았다. 사람이 독립 검수한 정답이나 실제 구매 데이터는 없다.
 
 ## 같은 상품이 필터 전후 어디에 남았나
@@ -48,4 +48,4 @@
 | 1개 | 0 | 5 | 새우젓 → 새우봄젓 |
 | 0개 | 0 | 3 | 멸치액젓 → 빈 배열 |
 
-기준 상품의 카테고리 코드가 누락되거나 공백이면 빈 배열을 반환한다. 실제 Elasticsearch 통합 테스트에 다른 카테고리의 더 가까운 벡터와 코드가 없는 상품을 포함했다. 변경 전에는 더 가까운 배가 사과 추천에 들어와 회귀 테스트가 실패했고, 변경 후 모듈 테스트 140개와 빌드가 통과했다. [변경 전후 다이어그램](../../features/vector-similarity.md#같은-상품을-열면-무엇이-달라지나)
+기준 상품의 카테고리 코드가 누락되거나 공백이면 빈 배열을 반환한다. 실제 Elasticsearch 통합 테스트에 다른 카테고리의 더 가까운 벡터와 코드가 없는 상품을 포함했다. 변경 전에는 더 가까운 배가 사과 추천에 들어와 회귀 테스트가 실패했고, 변경 후 모듈 테스트 140개와 빌드가 통과했다. [변경 전후 다이어그램](https://github.com/dogs-team/baro-farm-be/blob/954aaeb5440a9b57b050f903f2be38463cd1aa4d/baro-ai/docs/features/vector-similarity.md#같은-상품을-열면-무엇이-달라지나)
