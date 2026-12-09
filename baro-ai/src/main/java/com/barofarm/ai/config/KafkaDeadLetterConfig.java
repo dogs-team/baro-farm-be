@@ -1,5 +1,6 @@
 package com.barofarm.ai.config;
 
+import com.barofarm.ai.search.indexing.ProductEvent;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.util.HashMap;
@@ -60,7 +61,11 @@ public class KafkaDeadLetterConfig {
     /** 객체로 바꾸는 데 성공한 메시지를 DLT로 보낼 때 쓴다. */
     @Bean
     public KafkaTemplate<String, Object> deadLetterJsonTemplate() {
-        return new KafkaTemplate<>(new DefaultKafkaProducerFactory<>(producerConfig(JsonSerializer.class)));
+        var config = producerConfig(JsonSerializer.class);
+        // DLT 재처리 소비자가 읽는 타입 헤더는 Java 패키지 이동 전의 값으로 유지한다.
+        config.put(JsonSerializer.TYPE_MAPPINGS,
+            "com.barofarm.ai.search.infrastructure.event.ProductEvent:" + ProductEvent.class.getName());
+        return new KafkaTemplate<>(new DefaultKafkaProducerFactory<>(config));
     }
 
     /** 형식이 깨져 객체로 못 바꾼 메시지의 바이트 원문을 그대로 DLT로 보낼 때 쓴다. */

@@ -1,7 +1,7 @@
 package com.barofarm.ai.config;
 
 import com.barofarm.ai.event.model.ReviewEvent;
-import com.barofarm.ai.search.infrastructure.event.ProductEvent;
+import com.barofarm.ai.search.indexing.ProductEvent;
 import java.util.HashMap;
 import java.util.Map;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
