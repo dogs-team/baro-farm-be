@@ -10,9 +10,7 @@ baro:
   ai:
     admin-token: ${BARO_AI_ADMIN_TOKEN:}
 
-# baro-common의 행동 이력 발행기(@TrackHistory → cart-events·order-events)를 끈다. baro-ai는 이 이벤트를
-# 받는 쪽이라 발행하는 곳이 없다. 켜 두면 발행기가 KafkaTemplate을 하나만 기대하는데 baro-ai에는
-# DLT용 2개와 리뷰 요약용 1개가 있어 어느 것을 쓸지 못 정하고 앱이 기동하지 못한다(2026-09-22 로컬 재현).
+# AI는 행동 이력을 발행하지 않는다. 공용 발행기가 리뷰·DLT KafkaTemplate을 주입받지 않게 한다.
 history:
   log:
     enabled: false

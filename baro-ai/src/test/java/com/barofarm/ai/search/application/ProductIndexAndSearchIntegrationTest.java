@@ -23,7 +23,6 @@ import com.barofarm.ai.common.exception.GlobalExceptionHandler;
 import com.barofarm.ai.common.llm.LlmCallKind;
 import com.barofarm.ai.common.llm.LlmGateway;
 import com.barofarm.ai.embedding.application.ProductEmbeddingService;
-import com.barofarm.ai.recommend.application.PersonalizedRecommendService;
 import com.barofarm.ai.recommend.application.RecipeRecommendService;
 import com.barofarm.ai.recommend.application.RecommendationMetrics;
 import com.barofarm.ai.recommend.application.SimilarProductRecommendService;
@@ -359,8 +358,7 @@ class ProductIndexAndSearchIntegrationTest {
         operations.save(List.of(source, noVector, noCategory, blankCategory, rankedProduct("배", "PEAR", 0)));
         refresh();
         var searchOperations = spy(operations);
-        var controller = new RecommendationController(mock(PersonalizedRecommendService.class),
-            mock(RecipeRecommendService.class), similarProductService(searchOperations));
+        var controller = new RecommendationController(mock(RecipeRecommendService.class), similarProductService(searchOperations));
         var mvc = MockMvcBuilders.standaloneSetup(controller).setControllerAdvice(new GlobalExceptionHandler())
             .addPlaceholderValue("api.v1", "/api/v1").build();
         String route = "/api/v1/recommendations/similar/{id}";

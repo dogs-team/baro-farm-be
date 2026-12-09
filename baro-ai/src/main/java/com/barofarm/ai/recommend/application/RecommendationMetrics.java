@@ -21,9 +21,6 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class RecommendationMetrics {
 
-    /** 취향 벡터 기반 개인화 추천 */
-    public static final String PERSONALIZED = "personalized";
-
     /** 상품 상세의 유사 상품 추천 */
     public static final String SIMILAR = "similar";
 

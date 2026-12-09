@@ -1,6 +1,5 @@
 package com.barofarm.ai.recommend.presentation;
 
-import com.barofarm.ai.recommend.application.PersonalizedRecommendService;
 import com.barofarm.ai.recommend.application.RecipeRecommendService;
 import com.barofarm.ai.recommend.application.SimilarProductRecommendService;
 import com.barofarm.ai.recommend.application.dto.RecipeRecommendResponse;
@@ -27,11 +26,10 @@ import org.springframework.web.bind.annotation.RestController;
  * AI 기반 상품 및 레시피 추천 API 엔드포인트를 제공하는 프리젠테이션 컨트롤러입니다.
  *
  * [제공 기능]
- * 1. 개인화 상품 추천: 사용자의 누적 행동(장바구니·주문) 취향 벡터 기반 맞춤 상품 목록 제공 (`/personalized/{userId}`)
- * 2. 장바구니 기반 레시피 추천: 사용자의 장바구니 식재료로 조리 가능한 레시피 및 부족한 재료 구매 연관 상품 제공 (`/recipes/{userId}`)
- * 3. 유사 상품 추천: 특정 상품 상세 페이지에서 해당 상품과 성격이 가장 가까운 대체/연관 상품 목록 제공 (`/similar/{productId}`)
+ * 1. 장바구니 기반 레시피 추천: 사용자의 장바구니 식재료로 조리 가능한 레시피 및 부족한 재료 구매 연관 상품 제공 (`/recipes/{userId}`)
+ * 2. 유사 상품 추천: 특정 상품 상세 페이지에서 해당 상품과 성격이 가장 가까운 대체/연관 상품 목록 제공 (`/similar/{productId}`)
  */
-@Tag(name = "추천", description = "개인화 추천 및 레시피 추천 API")
+@Tag(name = "추천", description = "유사 상품 및 레시피 추천 API")
 @RestController
 @RequestMapping("${api.v1}/recommendations")
 @RequiredArgsConstructor
@@ -51,9 +49,6 @@ public class RecommendationController {
      * baro-ai는 토큰을 직접 검증하지 않으므로 이 헤더가 이 모듈이 아는 유일한 신원이다.
      */
     private static final String AUTHENTICATED_USER_HEADER = "X-User-Id";
-
-    /** 사용자 취향 벡터 기반 개인화 추천 서비스 */
-    private final PersonalizedRecommendService personalizedRecommendService;
 
     /** 장바구니에 맞는 원문 레시피와 부족 재료의 구매 후보를 찾는 서비스 */
     private final RecipeRecommendService recipeRecommendService;
@@ -81,31 +76,6 @@ public class RecommendationController {
             throw new CustomException(RecommendErrorCode.EMPTY_CHAT_MESSAGE);
         }
         return ResponseDto.ok(recipeRecommendService.recommend(userId, request.messages(), request.currentRecipeId()));
-    }
-
-    /**
-     * 특정 사용자의 취향 벡터를 기반으로 개인화된 상품 목록을 조회합니다.
-     *
-     * @param userId 추천 대상 사용자의 UUID
-     * @param topK   추천받을 상품 수 (기본값: 5개)
-     * @return 개인화 추천 상품 응답 DTO 목록
-     */
-    @Operation(
-        summary = "개인화 추천 상품 조회",
-        description = "사용자의 행동 로그를 기반으로 생성된 프로필 벡터와 상품 벡터의 유사도를 계산하여 개인화된 상품을 추천"
-    )
-    @GetMapping("/personalized/{userId}")
-    public ResponseDto<List<ProductSummaryResponse>> getPersonalizedRecommendations(
-        @Parameter(description = "사용자 ID", example = "550e8400-e29b-41d4-a716-446655440000")
-        @PathVariable UUID userId,
-        @RequestHeader(value = AUTHENTICATED_USER_HEADER, required = false) UUID authenticatedUserId,
-        @Parameter(description = "추천할 상품 개수 (1~50)", example = "5")
-        @RequestParam(required = false, defaultValue = "5") int topK
-    ) {
-        verifyOwner(userId, authenticatedUserId);
-
-        List<ProductSummaryResponse> result = personalizedRecommendService.recommendProducts(userId, topK);
-        return ResponseDto.ok(result);
     }
 
     /**
@@ -155,28 +125,13 @@ public class RecommendationController {
         return ResponseDto.ok(result);
     }
 
-    /**
-     * 경로에 적힌 사용자와 게이트웨이가 실어 보낸 사용자가 같은지 확인한다.
-     *
-     * <p>2026-09-08까지는 확인하지 않았다. 그래서 주소의 사용자 번호만 바꾸면 남의 개인화 추천을 보거나,
-     * 남의 장바구니 재료로 만든 레시피를 받아 볼 수 있었다 — 레시피 추천은 이 값을 그대로 장바구니
-     * 서비스에 다시 실어 보내기 때문이다.
-     *
-     * <p>헤더가 <b>없으면 막지 않는다.</b> 게이트웨이가 이 헤더를 실제로 넣어 주는지 아직 확인되지 않아
-     * (docs/audits/open-items.md B-2), 지금 헤더를 필수로 만들면 두 API가 통째로 막힐 수 있다.
-     * 헤더가 확인되면 그때 없는 경우도 거절하도록 바꾸고 경로 변수를 지우는 것이 최종 모습이다.
-     * 그전까지도 "남의 것을 대놓고 요청하는" 경우는 이 검사로 막힌다.
-     */
-    private void verifyOwner(UUID pathUserId, UUID authenticatedUserId) {
-        if (authenticatedUserId != null && !authenticatedUserId.equals(pathUserId)) {
-            throw new CustomException(RecommendErrorCode.USER_MISMATCH);
-        }
-    }
     /** 레시피 조회에는 인증된 사용자 ID가 필요하다. 헤더 누락과 경로의 소유자 불일치를 별도 오류로 반환한다. */
     private void verifyRecipeOwner(UUID userId, UUID authenticatedUserId) {
         if (authenticatedUserId == null) {
             throw new CustomException(RecommendErrorCode.MISSING_CHAT_IDENTITY);
         }
-        verifyOwner(userId, authenticatedUserId);
+        if (!userId.equals(authenticatedUserId)) {
+            throw new CustomException(RecommendErrorCode.USER_MISMATCH);
+        }
     }
 }

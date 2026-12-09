@@ -131,8 +131,7 @@ class RecipeRecommendServiceTest {
 
         var sku = food(UUID.randomUUID(), "저염 새우젓", "젓갈", "새우젓");
         when(products.searchPurchaseCandidates(List.of("새우젓"), 2)).thenReturn(List.of(List.of(sku)));
-        var controller = new RecommendationController(mock(PersonalizedRecommendService.class),
-            service, mock(SimilarProductRecommendService.class));
+        var controller = new RecommendationController(service, mock(SimilarProductRecommendService.class));
         var mvc = MockMvcBuilders.standaloneSetup(controller).addPlaceholderValue("api.v1", "/api/v1").build();
         String card = "$.data.missingRecommendations[0]";
         mvc.perform(get("/api/v1/recommendations/recipes/{id}", USER).header("X-User-Id", USER))
@@ -182,8 +181,7 @@ class RecipeRecommendServiceTest {
     /** 후속 질문은 게이트웨이가 전달한 사용자 ID로 장바구니 소유자를 확인한다. */
     @Test
     void chatRequiresGatewayIdentity() throws Exception {
-        var controller = new RecommendationController(mock(PersonalizedRecommendService.class),
-            service, mock(SimilarProductRecommendService.class));
+        var controller = new RecommendationController(service, mock(SimilarProductRecommendService.class));
         var mvc = MockMvcBuilders.standaloneSetup(controller).setControllerAdvice(new GlobalExceptionHandler())
             .addPlaceholderValue("api.v1", "/api/v1").build();
         String route = "/api/v1/recommendations/recipes/{id}/chat";
@@ -343,8 +341,7 @@ class RecipeRecommendServiceTest {
         when(grounding.confirmPurchases(anyList(), eq(messages), eq(source.steps()))).thenReturn(Map.of("m1", List.of(
             new PurchaseMatch(sku.getProductId().toString(), EvidenceField.NAME, "깐마늘"))));
 
-        var controller = new RecommendationController(mock(PersonalizedRecommendService.class),
-            service, mock(SimilarProductRecommendService.class));
+        var controller = new RecommendationController(service, mock(SimilarProductRecommendService.class));
         var mvc = MockMvcBuilders.standaloneSetup(controller).addPlaceholderValue("api.v1", "/api/v1").build();
         String card = "$.data.missingRecommendations[0]";
         mvc.perform(post("/api/v1/recommendations/recipes/{id}/chat", USER).header("X-User-Id", USER)

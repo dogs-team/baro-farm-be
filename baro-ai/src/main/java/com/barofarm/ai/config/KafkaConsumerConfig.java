@@ -1,7 +1,5 @@
 package com.barofarm.ai.config;
 
-import com.barofarm.ai.event.model.CartLogEvent;
-import com.barofarm.ai.event.model.OrderLogEvent;
 import com.barofarm.ai.event.model.ReviewEvent;
 import com.barofarm.ai.search.infrastructure.event.ProductEvent;
 import java.util.HashMap;
@@ -24,7 +22,7 @@ import org.springframework.util.backoff.FixedBackOff;
 
 /**
  * [Kafka Consumer 설정]
- * 도메인별 이벤트(ProductEvent, CartLogEvent, OrderLogEvent, ReviewEvent)를 개별적으로
+ * 도메인별 이벤트(ProductEvent, ReviewEvent)를 개별적으로
  * 처리하기 위한 ConsumerFactory 및 ConcurrentKafkaListenerContainerFactory 설정 클래스.
  *
  * 각 도메인의 처리 특성(처리 소요 시간, 오프셋 격리 필요성 등)에 맞춰 poll 레코드 수와
@@ -48,7 +46,7 @@ public class KafkaConsumerConfig {
     /** 재시도를 다 쓴 메시지를 DLT로 옮기고 지표에 남기는 처리기 (KafkaDeadLetterConfig) */
     private final ConsumerRecordRecoverer deadLetterRecoverer;
 
-    /** 상품·장바구니·주문 컨슈머가 재시도를 소진하면 사용할 실패 처리기를 받는다. */
+    /** 상품 컨슈머가 재시도를 소진하면 사용할 실패 처리기를 받는다. */
     public KafkaConsumerConfig(ConsumerRecordRecoverer deadLetterRecoverer) {
         this.deadLetterRecoverer = deadLetterRecoverer;
     }
@@ -57,14 +55,6 @@ public class KafkaConsumerConfig {
 
     /**
      * 상품 이벤트 한 번의 poll()에서 가져올 최대 레코드 수 (5건) — 묶음 리스너가 이 단위로 색인한다.
-     *
-     * 2026-09-06 이전에는 1건이었다. 건당 외부 호출(임베딩·재료명 LLM)이 길어 max.poll.interval.ms를 넘길까 봐였는데,
-     * 그 대신 처리량이 건당 지연의 역수로 고정됐다. 묶으면 임베딩은 묶음당 1회, ES 저장은 인덱스당 1회가 된다.
-     * 5로 정한 근거: 처음엔 상품 1건의 최악 지연을 임베딩·재료명 호출 각각 "30초 × 3회 = 90초씩 180초"로 봤고,
-     * 5건이면 900초라 아래 PRODUCT_MAX_POLL_INTERVAL_MS(15분)와 같다는 계산이었다. 실제로는 SDK 타임아웃이 재시도까지
-     * 통째로 감싸므로 호출 1회의 최악은 약 36초(30초 + 취소 뒤 대기)라 여유가 더 크다(docs/audits/cart-recipe/010 A-1) —
-     * 값은 그대로 두고 산정만 바로잡았다. 정상 지연(임베딩 묶음 1.5초 + 재료명 건당 약 1.5초)에서는 여유가 크다.
-     * 근거: docs/audits/keyword-search/002-index-throughput-and-search-log.md A-1·M-3
      */
     private static final int PRODUCT_MAX_POLL_RECORDS = 5;
 
@@ -118,7 +108,7 @@ public class KafkaConsumerConfig {
 
     /**
      * 상품 이벤트(ProductEvent) 수신용 ConsumerFactory.
-     * 색인 시 임베딩·재료명 LLM 호출이 끼어 처리 시간이 길므로 poll당 건수와 처리 허용 시간을 함께 정한다.
+     * 색인 시 재료명 추출 호출이 끼어 처리 시간이 길므로 poll당 건수와 처리 허용 시간을 함께 정한다.
      */
     @Bean
     public ConsumerFactory<String, ProductEvent> productEventConsumerFactory() {
@@ -142,53 +132,6 @@ public class KafkaConsumerConfig {
             new ConcurrentKafkaListenerContainerFactory<>();
         factory.setConsumerFactory(productEventConsumerFactory());
         factory.setBatchListener(true);
-        factory.setCommonErrorHandler(retryingErrorHandler());
-        return factory;
-    }
-
-    // === 개인화 추천 로그 수집 Consumer 설정 (장바구니, 주문) ===
-    // 두 팩토리 모두 전용 그룹으로 오프셋을 격리하고, 개인화 데이터를 처음부터 모으기 위해 earliest로 읽는다.
-
-    /**
-     * 장바구니 이벤트(CartLogEvent) 수신용 ConsumerFactory 빈 등록.
-     * 오프셋 격리를 위해 그룹 ID에 '-cart' 접미사를 부여하고, 누적 이력을 모두 반영하기 위해 auto.offset.reset=earliest를 적용합니다.
-     */
-    @Bean
-    public ConsumerFactory<String, CartLogEvent> cartEventConsumerFactory() {
-        return consumerFactory(CartLogEvent.class, "-cart", "earliest", Map.of());
-    }
-
-    /**
-     * 장바구니 이벤트 리스너 컨테이너 팩토리 빈 등록.
-     * 1초 간격 최대 2회 재시도(retryingErrorHandler) 정책을 적용합니다.
-     */
-    @Bean
-    public ConcurrentKafkaListenerContainerFactory<String, CartLogEvent> cartEventListenerContainerFactory() {
-        ConcurrentKafkaListenerContainerFactory<String, CartLogEvent> factory =
-            new ConcurrentKafkaListenerContainerFactory<>();
-        factory.setConsumerFactory(cartEventConsumerFactory());
-        factory.setCommonErrorHandler(retryingErrorHandler());
-        return factory;
-    }
-
-    /**
-     * 주문 이벤트(OrderLogEvent) 수신용 ConsumerFactory 빈 등록.
-     * 오프셋 격리를 위해 그룹 ID에 '-order' 접미사를 부여하고, auto.offset.reset=earliest를 적용합니다.
-     */
-    @Bean
-    public ConsumerFactory<String, OrderLogEvent> orderEventConsumerFactory() {
-        return consumerFactory(OrderLogEvent.class, "-order", "earliest", Map.of());
-    }
-
-    /**
-     * 주문 이벤트 리스너 컨테이너 팩토리 빈 등록.
-     * 1초 간격 최대 2회 재시도(retryingErrorHandler) 정책을 적용합니다.
-     */
-    @Bean
-    public ConcurrentKafkaListenerContainerFactory<String, OrderLogEvent> orderEventListenerContainerFactory() {
-        ConcurrentKafkaListenerContainerFactory<String, OrderLogEvent> factory =
-            new ConcurrentKafkaListenerContainerFactory<>();
-        factory.setConsumerFactory(orderEventConsumerFactory());
         factory.setCommonErrorHandler(retryingErrorHandler());
         return factory;
     }
