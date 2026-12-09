@@ -1,10 +1,8 @@
 package com.barofarm.ai.recommend.presentation;
 
 import com.barofarm.ai.recommend.application.RecipeRecommendService;
-import com.barofarm.ai.recommend.application.SimilarProductRecommendService;
 import com.barofarm.ai.recommend.application.dto.RecipeRecommendResponse;
 import com.barofarm.ai.recommend.exception.RecommendErrorCode;
-import com.barofarm.ai.search.application.dto.product.ProductSummaryResponse;
 import com.barofarm.dto.ResponseDto;
 import com.barofarm.exception.CustomException;
 import io.swagger.v3.oas.annotations.Operation;
@@ -19,17 +17,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * AI 기반 상품 및 레시피 추천 API 엔드포인트를 제공하는 프리젠테이션 컨트롤러입니다.
- *
- * [제공 기능]
- * 1. 장바구니 기반 레시피 추천: 사용자의 장바구니 식재료로 조리 가능한 레시피 및 부족한 재료 구매 연관 상품 제공 (`/recipes/{userId}`)
- * 2. 유사 상품 추천: 특정 상품 상세 페이지에서 해당 상품과 성격이 가장 가까운 대체/연관 상품 목록 제공 (`/similar/{productId}`)
- */
-@Tag(name = "추천", description = "유사 상품 및 레시피 추천 API")
+@Tag(name = "추천", description = "장바구니 레시피 추천 API")
 @RestController
 @RequestMapping("${api.v1}/recommendations")
 @RequiredArgsConstructor
@@ -52,9 +42,6 @@ public class RecommendationController {
 
     /** 장바구니에 맞는 원문 레시피와 부족 재료의 구매 후보를 찾는 서비스 */
     private final RecipeRecommendService recipeRecommendService;
-
-    /** 상품 벡터 기반 유사 상품 추천 서비스 */
-    private final SimilarProductRecommendService similarProductRecommendService;
 
     /**
      * 본인 장바구니와 현재 대화의 발화로 후속 질문을 처리한다.
@@ -101,36 +88,12 @@ public class RecommendationController {
         return ResponseDto.ok(result);
     }
 
-    /**
-     * 특정 상품 상세 페이지에서 해당 상품과 가장 유사한 대체 상품들을 조회합니다.
-     *
-     * @param productId 기준 상품의 UUID
-     * @param topK      추천받을 유사 상품 수 (기본값: 3개)
-     * @return 유사 상품 추천 응답 DTO 목록
-     */
-    @Operation(summary = "특정 상품과 유사한 상품 추천",
-        description = "같은 하위 카테고리의 판매 가능 상품을 벡터 유사도순으로 최대 topK개 반환합니다. 후보가 적으면 있는 만큼 반환합니다."
-    )
-    @GetMapping("/similar/{productId}")
-    public ResponseDto<List<ProductSummaryResponse>> getSimilarProducts(
-        @Parameter(description = "기준 상품 ID", example = "00a1a1a1-a1a1-1a1a-a1a1-a1a1a1a1a1a1")
-        @PathVariable UUID productId,
-        @Parameter(description = "요청 개수(1~50). 상세 화면에는 최대 3개를 반환합니다", example = "3")
-        @RequestParam(required = false, defaultValue = "3") int topK
-    ) {
-        // [서비스 위임 및 응답 포장]
-        // 기준 상품의 임베딩 벡터를 바탕으로 유사 상품 목록을 조회한 후 표준 ResponseDto로 반환합니다.
-        List<ProductSummaryResponse> result =
-            similarProductRecommendService.recommendSimilarProducts(productId, topK);
-        return ResponseDto.ok(result);
-    }
-
     /** 레시피 조회에는 인증된 사용자 ID가 필요하다. 헤더 누락과 경로의 소유자 불일치를 별도 오류로 반환한다. */
     private void verifyRecipeOwner(UUID userId, UUID authenticatedUserId) {
         if (authenticatedUserId == null) {
             throw new CustomException(RecommendErrorCode.MISSING_CHAT_IDENTITY);
         }
-        if (!userId.equals(authenticatedUserId)) {
+        if (!authenticatedUserId.equals(userId)) {
             throw new CustomException(RecommendErrorCode.USER_MISMATCH);
         }
     }

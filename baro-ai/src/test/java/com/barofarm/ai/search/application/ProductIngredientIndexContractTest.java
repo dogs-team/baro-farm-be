@@ -5,11 +5,9 @@ import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.barofarm.ai.embedding.application.ProductEmbeddingService;
 import com.barofarm.ai.search.application.dto.product.ProductIndexRequest;
 import com.barofarm.ai.search.domain.ProductDocument;
 import com.barofarm.ai.search.infrastructure.elasticsearch.ProductSearchRepository;
-import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -53,9 +51,7 @@ class ProductIngredientIndexContractTest {
         var repository = mock(ProductSearchRepository.class);
         when(repository.findAllById(anyList())).thenReturn(List.of(converter.read(ProductDocument.class, previous)));
         when(repository.saveAll(anyList())).thenAnswer(invocation -> invocation.getArgument(0));
-        var embedding = mock(ProductEmbeddingService.class);
-        when(embedding.embedProducts(anyList())).thenReturn(List.of(new float[] {1f}));
-        index = new ProductIndexService(repository, embedding, new SimpleMeterRegistry(), mock(ProductIngredientIndexer.class));
+        index = new ProductIndexService(repository, mock(ProductIngredientIndexer.class));
     }
 
     @Test

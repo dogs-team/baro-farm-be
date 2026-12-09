@@ -30,18 +30,9 @@ public enum SearchErrorCode implements BaseErrorCode {
     INVALID_AUTOCOMPLETE_SIZE(HttpStatus.BAD_REQUEST, "자동완성 개수는 1 이상 20 이하여야 합니다."),
 
     /**
-     * Elasticsearch 조회 자체가 실패한 경우 (연결 불가, 쿼리 오류, 인덱스 없음 등).
-     *
-     * 2026-09-08까지 벡터 후보 조회는 이 실패를 삼키고 빈 목록을 돌려줬다. 그래서 검색 엔진이
-     * 죽어도 추천 API는 200 + 빈 배열을 내보냈고, "추천할 게 없음"과 구분되지 않아 아무도 알아채지
-     * 못했다. 재시도로 풀릴 성격이라 5xx 중에서도 503으로 내보낸다.
-     */
-    SEARCH_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "검색을 일시적으로 사용할 수 없습니다. 잠시 후 다시 시도해 주세요."),
-
-    /**
      * 재색인이 이미 돌고 있는데 또 요청한 경우.
      *
-     * 겹쳐 돌면 같은 상품에 임베딩·재료명 호출이 두 배로 나가고, 그건 곧 외부 AI 한도다.
+     * 겹쳐 돌면 같은 상품에 재료명 추출 호출이 두 배로 나가고, 그건 곧 외부 AI 한도다.
      */
     REINDEX_ALREADY_RUNNING(HttpStatus.CONFLICT, "재색인이 이미 진행 중입니다. 끝난 뒤 다시 요청해 주세요."),
 

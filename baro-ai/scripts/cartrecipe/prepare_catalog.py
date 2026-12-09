@@ -31,7 +31,7 @@ def mysql(query, env):
     return subprocess.run(args, env=env, input=query, text=True, capture_output=True, check=True).stdout
 
 
-# 상품 검색·자동완성과 768차원 추천 벡터가 사용하는 로컬 product 인덱스 설정을 만든다.
+# 상품 검색·자동완성에 사용하는 로컬 product 인덱스 설정을 만든다.
 def mapping():
     settings_path = Path(__file__).resolve().parents[2] / "src/main/resources/settings/autocomplete-analyzer.json"
     settings = json.loads(settings_path.read_text())
@@ -45,8 +45,7 @@ def mapping():
         productName={"type": "text", "analyzer": "nori", "fields": {
             "word": {"type": "text", "analyzer": "standard"},
             "ac": {"type": "text", "analyzer": "autocomplete_analyzer", "search_analyzer": "standard"}}})
-    return {"settings": settings, "mappings": {"_meta": {"embedding_model": "text-embedding-3-small"},
-                                              "properties": properties}}
+    return {"settings": settings, "mappings": {"properties": properties}}
 
 
 # 대표 상품을 분류표와 대조해 카테고리를 채우고, 사용한 분류 경로와 판매 제외 상품을 돌려준다.
@@ -290,22 +289,11 @@ def main():
             flush(batch,index,env)
     if batch:
         flush(batch,index,env)
-    # 4. 저장 건수를 검증한 뒤 기존 추천용 별칭이 있으면 새 상품 목록에 맞게 갱신한다.
+    # 4. 저장 건수와 판매 상품 수를 대조한다.
     local_es("POST",f"/{index}/_refresh")
     es_count = local_es("GET",f"/{index}/_count")["count"]
     if not es_count or es_count != counts["eligible_rows"]:
         raise RuntimeError(f"ES count mismatch: {es_count} vs {counts['eligible_rows']}")
-    similar = "similar-product-catalog"
-    targets = existing_es("/_alias/" + similar)
-    if targets:
-        if set(targets) != {index}:
-            raise RuntimeError("Recommendation alias belongs to a different catalog")
-        selection = {"bool": {"filter": [
-            {"term": {"sourceHash": digest}},
-            {"terms": {"sourceRow": [entry[0]["sourceRow"] for entry in chosen.values()]}},
-            {"terms": {"status": ["ON_SALE", "DISCOUNTED"]}}]}}
-        local_es("POST", "/_aliases", {"actions": [{"add": {
-            "index": index, "alias": similar, "filter": selection, "is_write_index": False}}]})
     retire_categories(old_items, taxonomy, env)
     print(json.dumps({"source_hash":digest, "index":index, "counts":dict(counts), "exclusions":dict(omitted),
                       "shopping_categories":len(list(category_rows(taxonomy))), "distinct_included_titles":len(chosen),"indexed_rows":es_count},ensure_ascii=False))

@@ -5,17 +5,6 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.springframework.http.HttpStatus;
 
-/**
- * 추천 API 요청 파라미터 검증에서 발생하는 비즈니스 예외 코드 열거형(Enum)입니다.
- *
- * [예외 분류]
- * - 추천 개수 예외: 개인화·유사 상품 추천의 `topK`가 허용 범위(1~50)를 벗어난 경우
- *
- * 추천 실패(프로필 없음, 기준 상품 벡터 없음, LLM 호출 실패 등)는 여기에 넣지 않는다.
- * 그 경우들은 예외가 아니라 빈 목록·빈 응답으로 나가는 것이 이 도메인의 정책이다.
- * 레시피 추천은 그 빈 응답이 왜 비었는지를 {@link com.barofarm.ai.recommend.application.dto.RecipeRecommendReason}으로
- * 200 응답 안에 실어 보낸다 — 4xx 에러 코드가 아니라 응답 필드다.
- */
 @Getter
 @AllArgsConstructor
 public enum RecommendErrorCode implements BaseErrorCode {
@@ -24,9 +13,6 @@ public enum RecommendErrorCode implements BaseErrorCode {
     EMPTY_CHAT_MESSAGE(HttpStatus.BAD_REQUEST, "현재 대화의 사용자 발화를 입력해 주세요."),
     /** 장바구니 레시피를 요청하면서 인증된 사용자 ID가 전달되지 않은 경우. */
     MISSING_CHAT_IDENTITY(HttpStatus.BAD_REQUEST, "인증된 사용자 헤더가 필요합니다."),
-
-    /** 추천 개수(topK)가 1 미만이거나 50을 초과한 경우. 상한은 VectorRecommendPipeline.MAX_TOP_K와 같이 움직인다 */
-    INVALID_TOP_K(HttpStatus.BAD_REQUEST, "추천 개수는 1 이상 50 이하여야 합니다."),
 
     /**
      * 게이트웨이가 실어 보낸 사용자와 경로에 적힌 사용자가 다른 경우.

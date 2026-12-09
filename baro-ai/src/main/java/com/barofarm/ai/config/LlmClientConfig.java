@@ -5,11 +5,8 @@ import java.io.IOException;
 import java.net.URI;
 import java.time.Duration;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.document.MetadataMode;
 import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.openai.OpenAiChatOptions;
-import org.springframework.ai.openai.OpenAiEmbeddingModel;
-import org.springframework.ai.openai.OpenAiEmbeddingOptions;
 import org.springframework.ai.openai.api.OpenAiApi;
 import org.springframework.ai.retry.NonTransientAiException;
 import org.springframework.ai.retry.TransientAiException;
@@ -27,7 +24,7 @@ import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 
 /**
- * 상품 임베딩·레시피 추천·리뷰 요약에 OpenAI를 사용한다.
+ * 상품 재료명 추출·레시피 추천·리뷰 요약에 OpenAI를 사용한다.
  * 사용자가 기다리는 레시피 요청에는 읽기 제한 3초와 단일 시도를 적용한다.
  * 배치 클라이언트는 읽기 제한 30초를 사용하며 일시적 실패 시 최대 세 번 시도한다.
  */
@@ -72,20 +69,6 @@ public class LlmClientConfig {
         Environment environment, ObservationRegistry observationRegistry
     ) {
         return openAiChatClient(environment, observationRegistry, BATCH_CALL_TIMEOUT, openAiBatchRetry());
-    }
-
-    /** 상품명으로 product 인덱스의 벡터를 만드는 모델. 문서 매핑과 같은 768차원을 요청한다. */
-    @Bean
-    @Primary
-    OpenAiEmbeddingModel openAiEmbeddingModel(
-        Environment environment, ObservationRegistry observationRegistry
-    ) {
-        var options = OpenAiEmbeddingOptions.builder()
-            .model("text-embedding-3-small")
-            .dimensions(768)
-            .build();
-        return new OpenAiEmbeddingModel(openAiApi(environment, BATCH_CALL_TIMEOUT),
-            MetadataMode.EMBED, options, openAiBatchRetry(), observationRegistry);
     }
 
     /** 배치 호출에서 일시적 HTTP 오류나 연결 실패를 재시도한다. 대기 시간을 늘려 가며 총 시도 횟수를 제한한다. */

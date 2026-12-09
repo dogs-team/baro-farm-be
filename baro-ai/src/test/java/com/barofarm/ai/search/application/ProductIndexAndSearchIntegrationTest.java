@@ -4,31 +4,19 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyIterable;
-import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.json.jackson.JacksonJsonpMapper;
 import co.elastic.clients.transport.rest_client.RestClientTransport;
 import com.barofarm.ai.AiApplication;
-import com.barofarm.ai.common.exception.GlobalExceptionHandler;
 import com.barofarm.ai.common.llm.LlmCallKind;
 import com.barofarm.ai.common.llm.LlmGateway;
-import com.barofarm.ai.embedding.application.ProductEmbeddingService;
-import com.barofarm.ai.recommend.application.RecipeRecommendService;
-import com.barofarm.ai.recommend.application.RecommendationMetrics;
-import com.barofarm.ai.recommend.application.SimilarProductRecommendService;
 import com.barofarm.ai.recommend.domain.RecipeSource;
 import com.barofarm.ai.recommend.infrastructure.elasticsearch.RecipeSourceSearch;
-import com.barofarm.ai.recommend.presentation.RecommendationController;
 import com.barofarm.ai.search.application.dto.product.ProductAutoCompleteResponse;
 import com.barofarm.ai.search.application.dto.product.ProductIndexRequest;
 import com.barofarm.ai.search.application.dto.product.ProductSearchRequest;
@@ -40,7 +28,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
-import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
@@ -65,10 +52,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
-import org.mockito.ArgumentCaptor;
-import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
@@ -79,9 +62,6 @@ import org.springframework.data.elasticsearch.core.convert.ElasticsearchCustomCo
 import org.springframework.data.elasticsearch.core.convert.MappingElasticsearchConverter;
 import org.springframework.data.elasticsearch.core.document.Document;
 import org.springframework.data.elasticsearch.core.mapping.SimpleElasticsearchMappingContext;
-import org.springframework.data.elasticsearch.core.query.Query;
-import org.springframework.data.elasticsearch.repository.support.ElasticsearchRepositoryFactory;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.testcontainers.elasticsearch.ElasticsearchContainer;
 import org.testcontainers.images.builder.ImageFromDockerfile;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -105,9 +85,6 @@ import org.testcontainers.utility.DockerImageName;
 @Testcontainers
 class ProductIndexAndSearchIntegrationTest {
 
-    /** 상품 문서 매핑이 요구하는 임베딩 차원 */
-    private static final int VECTOR_DIMENSION = 768;
-
     private static ElasticsearchContainer elasticsearch;
     private static RestClient restClient;
     private static StaticApplicationContext mappingApplicationContext;
@@ -116,7 +93,6 @@ class ProductIndexAndSearchIntegrationTest {
     private ProductIndexService indexService;
     private ProductSearchService searchService;
     private ProductAutocompleteService autocompleteService;
-    private VectorProductSearchService vectorSearchService;
 
     @BeforeAll
     static void startElasticsearch() {
@@ -178,23 +154,32 @@ class ProductIndexAndSearchIntegrationTest {
         }
         indexOps.createWithMapping();
 
-        ProductEmbeddingService embeddingService = mock(ProductEmbeddingService.class);
-        when(embeddingService.embedProducts(anyList())).thenAnswer(invocation -> {
-            List<String> names = invocation.getArgument(0);
-            List<float[]> vectors = new ArrayList<>();
-            for (int i = 0; i < names.size(); i++) {
-                vectors.add(unitVector(i));
-            }
-            return vectors;
-        });
-
         // 색인 서비스가 실제로 쓰는 저장소 메서드 둘만 같은 템플릿으로 넘겨 준다. Spring 컨텍스트를 띄우지
         // 않는 이유는 여기서 보려는 것이 빈 배선이 아니라 매핑과 쿼리이기 때문이다.
         indexService = new ProductIndexService(
-            templateBackedRepository(), embeddingService, new SimpleMeterRegistry(), mock(ProductIngredientIndexer.class));
+            templateBackedRepository(), mock(ProductIngredientIndexer.class));
         searchService = new ProductSearchService(operations);
         autocompleteService = new ProductAutocompleteService(operations);
-        vectorSearchService = new VectorProductSearchService(operations, new SimpleMeterRegistry());
+    }
+
+    @Test
+    @DisplayName("예전 패키지명으로 저장한 상품을 갱신해도 기존 벡터를 보존한다")
+    void updatesProductWrittenBeforeRecommendationRemoval() throws IOException {
+        var id = UUID.randomUUID();
+        var legacyVector = new float[768];
+        legacyVector[13] = 1f;
+        var request = new org.elasticsearch.client.Request("PUT", "/product/_doc/" + id);
+        request.setJsonEntity(new ObjectMapper().writeValueAsString(Map.of(
+            "_class", "com.barofarm.ai.search.domain.ProductDocument",
+            "productId", id, "productName", "사과", "vector", legacyVector)));
+        restClient.performRequest(request);
+
+        indexService.indexProducts(List.of(new ProductIndexRequest(id, "햇사과", null, "APPLE", "사과",
+            1000L, "ON_SALE", Instant.now(), null), product("배", "ON_SALE")));
+
+        var updated = operations.get(id.toString(), ProductDocument.class);
+        assertThat(updated.getProductName()).isEqualTo("햇사과");
+        assertThat(updated.getVector()).containsExactly(legacyVector);
     }
 
     @Test
@@ -231,31 +216,9 @@ class ProductIndexAndSearchIntegrationTest {
     }
 
     @Test
-    @DisplayName("벡터 후보 조회가 유사도 순으로 돌아오고, 제외 상품과 벡터 없는 상품은 빠진다")
-    void vectorSearch_returnsCandidatesByCosineSimilarity() {
-        List<ProductDocument> saved = indexService.indexProducts(List.of(
-            product("사과", "ON_SALE"),
-            product("배", "ON_SALE"),
-            product("포도", "ON_SALE")));
-        refresh();
-
-        UUID excluded = saved.get(0).getProductId();
-
-        // 0번 상품과 같은 방향의 벡터로 물어보되 그 상품 자신은 제외한다.
-        List<ProductDocument> candidates =
-            vectorSearchService.findSimilarProductDocumentsByVector(unitVector(0), 10, List.of(excluded));
-
-        assertThat(candidates).extracting(ProductDocument::getProductId).doesNotContain(excluded);
-        assertThat(candidates).hasSize(2);
-        // 고르는 쪽이 벡터를 보지 않으므로 후보에는 벡터가 실려 오지 않는다(2026-09-09).
-        // 문서당 약 10KB라, 이게 실제로 빠지는지는 실물 ES가 있어야 확인된다.
-        assertThat(candidates.get(0).getVector()).isNull();
-    }
-
-    @Test
     @DisplayName("늦게 도착한 추출 결과는 판매명이 바뀐 상품을 덮어쓰지 않는다")
     void delayedIngredientResponseCannotOverwriteChangedListing() {
-        var doc = rankedProduct("손질 꽁치", "FISH", 0);
+        var doc = catalogProduct("손질 꽁치", "FISH");
         operations.save(doc);
         var gateway = mock(LlmGateway.class);
         var indexer = new ProductIngredientIndexer(operations, gateway, new ObjectMapper());
@@ -316,76 +279,9 @@ class ProductIndexAndSearchIntegrationTest {
                 .containsExactly(newest, middle));
     }
 
-    @Test
-    @DisplayName("상품 상세는 기준 상품을 제외하고 같은 카테고리의 상위 세 상품을 유사도 순으로 보여준다")
-    void similarProductsKeepTopThreeInSearchOrder() {
-        ProductDocument source = rankedProduct("기준 사과", "APPLE", 0);
-        operations.save(List.of(source, rankedProduct("배", "PEAR", 0), rankedProduct("부사", "APPLE", 2),
-            rankedProduct("감홍", "APPLE", 3), rankedProduct("홍로", "APPLE", 1), rankedProduct("후지", "APPLE", 4)));
-        refresh();
-        var service = similarProductService(operations);
-
-        assertThat(service.recommendSimilarProducts(source.getProductId(), 10))
-            .extracting(ProductSummaryResponse::productName)
-            .containsExactly("홍로", "부사", "감홍");
-    }
-
-    @ParameterizedTest
-    @ValueSource(ints = {1, 3})
-    void similarProductsUseRequestedSearchSize(int topK) {
-        ProductDocument source = rankedProduct("기준 사과", "APPLE", 0);
-        ProductDocument candidate = rankedProduct("홍로", "APPLE", 1);
-        operations.save(List.of(source, candidate, rankedProduct("배", "PEAR", 0)));
-        refresh();
-        var observedOperations = spy(operations);
-        var service = similarProductService(observedOperations);
-
-        assertThat(service.recommendSimilarProducts(source.getProductId(), topK))
-            .extracting(ProductSummaryResponse::productId).containsExactly(candidate.getProductId());
-        var query = ArgumentCaptor.forClass(Query.class);
-        verify(observedOperations).search(query.capture(), eq(ProductDocument.class));
-        assertThat(query.getValue().getPageable().getPageSize()).isEqualTo(topK);
-    }
-
-    /** 정상적인 빈 추천과 Elasticsearch 조회 실패가 API에서 구별되는지 확인한다. */
-    @Test
-    void similarProductApiDistinguishesEmptyResultsFromSearchFailures() throws Exception {
-        var source = rankedProduct("기준 사과", "APPLE", 0);
-        var noVector = new ProductDocument(UUID.randomUUID(), "새 사과", null, "APPLE", "사과", 1000L,
-            "ON_SALE", Instant.now(), null, null);
-        var noCategory = rankedProduct("구분 미정", null, 1);
-        var blankCategory = rankedProduct("분류 확인 중", " ", 1);
-        operations.save(List.of(source, noVector, noCategory, blankCategory, rankedProduct("배", "PEAR", 0)));
-        refresh();
-        var searchOperations = spy(operations);
-        var controller = new RecommendationController(mock(RecipeRecommendService.class), similarProductService(searchOperations));
-        var mvc = MockMvcBuilders.standaloneSetup(controller).setControllerAdvice(new GlobalExceptionHandler())
-            .addPlaceholderValue("api.v1", "/api/v1").build();
-        String route = "/api/v1/recommendations/similar/{id}";
-
-        for (UUID id : List.of(UUID.randomUUID(), noVector.getProductId(), source.getProductId(),
-            noCategory.getProductId(), blankCategory.getProductId())) {
-            mvc.perform(get(route, id)).andExpect(status().isOk()).andExpect(jsonPath("$.data").isEmpty());
-        }
-        mvc.perform(get(route, source.getProductId()).param("topK", "51")).andExpect(status().isBadRequest());
-
-        doThrow(new IllegalStateException("검색 연결 실패")).when(searchOperations)
-            .search(any(Query.class), eq(ProductDocument.class));
-        mvc.perform(get(route, source.getProductId())).andExpect(status().isServiceUnavailable());
-    }
-
-    private SimilarProductRecommendService similarProductService(ElasticsearchOperations searchOperations) {
-        var repository = new ElasticsearchRepositoryFactory(operations).getRepository(ProductSearchRepository.class);
-        var registry = new SimpleMeterRegistry();
-        return new SimilarProductRecommendService(repository, new VectorProductSearchService(searchOperations, registry),
-            new RecommendationMetrics(registry));
-    }
-
-    private static ProductDocument rankedProduct(String name, String category, int secondCoordinate) {
-        float[] vector = unitVector(0);
-        vector[1] = secondCoordinate;
+    private static ProductDocument catalogProduct(String name, String category) {
         return new ProductDocument(UUID.randomUUID(), name, null, category, category, 1000L,
-            "ON_SALE", Instant.now(), null, vector);
+            "ON_SALE", Instant.now(), null, null);
     }
 
     @Test
@@ -552,8 +448,8 @@ class ProductIndexAndSearchIntegrationTest {
     @Test
     @DisplayName("같은 생선 매대에서도 꽁치와 연어는 각각의 레시피와 구매 상품으로만 연결된다")
     void sameShelfProductsFindDistinctRecipeAndPurchaseIds() {
-        var saury = rankedProduct("손질 꽁치 3마리", "FISH", 0);
-        var salmon = rankedProduct("연어 필렛", "FISH", 0);
+        var saury = catalogProduct("손질 꽁치 3마리", "FISH");
+        var salmon = catalogProduct("연어 필렛", "FISH");
         operations.save(List.of(saury, salmon));
         storeIngredient(saury.getProductId(), "꽁치");
         storeIngredient(salmon.getProductId(), "연어");
@@ -578,9 +474,9 @@ class ProductIndexAndSearchIntegrationTest {
     @Test
     @DisplayName("감자 검색은 감자깡과 옛 분류 값만 있는 상품을 구매 후보로 보내지 않는다")
     void potatoSearchRejectsPotatoSnackAndLegacyCategoryValue() {
-        var potato = rankedProduct("수미감자 1kg", "VEGETABLE", 0);
-        var snack = rankedProduct("감자깡", "SNACK", 0);
-        var legacy = rankedProduct("감자 혼합세트", "VEGETABLE", 0);
+        var potato = catalogProduct("수미감자 1kg", "VEGETABLE");
+        var snack = catalogProduct("감자깡", "SNACK");
+        var legacy = catalogProduct("감자 혼합세트", "VEGETABLE");
         operations.save(List.of(potato, snack, legacy));
         storeIngredient(potato.getProductId(), "감자");
         storeIngredient(snack.getProductId(), "감자과자");
@@ -630,58 +526,6 @@ class ProductIndexAndSearchIntegrationTest {
         restClient.performRequest(request);
     }
 
-    @Test
-    @DisplayName("OpenAI 상품 임베딩을 공통 product 인덱스에서 읽고 쓴다")
-    void openAiIndexesAndReadsCanonicalProducts() throws Exception {
-        ProductIndexRequest existing = product("기존 배", "ON_SALE");
-        ProductIndexRequest candidate = product("개발 사과", "ON_SALE");
-        indexService.indexProducts(List.of(existing));
-        assertThat(operations.get(existing.productId().toString(), ProductDocument.class)).isNotNull();
-
-        ObjectMapper mapper = new ObjectMapper();
-        AtomicReference<JsonNode> externalRequest = new AtomicReference<>();
-        HttpServer openAi = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-        openAi.createContext("/v1/embeddings", exchange -> {
-            try {
-                externalRequest.set(mapper.readTree(exchange.getRequestBody()));
-                byte[] response = mapper.writeValueAsBytes(Map.of(
-                    "object", "list",
-                    "model", "text-embedding-3-small",
-                    "data", List.of(Map.of("object", "embedding", "index", 0, "embedding", unitVector(0))),
-                    "usage", Map.of("prompt_tokens", 3, "total_tokens", 3)));
-                exchange.getResponseHeaders().set("Content-Type", "application/json");
-                exchange.sendResponseHeaders(200, response.length);
-                exchange.getResponseBody().write(response);
-            } finally {
-                exchange.close();
-            }
-        });
-        openAi.start();
-
-        try (var context = startOpenAiProfile(openAi)) {
-            var devOperations = context.getBean(ElasticsearchOperations.class);
-            assertThat(devOperations.get(existing.productId().toString(), ProductDocument.class))
-                .as("기존 상품도 product에서 조회한다")
-                .isNotNull();
-
-            context.getBean(ProductIndexService.class).indexProducts(List.of(candidate));
-
-            var indexed = devOperations.get(candidate.productId().toString(), ProductDocument.class);
-            assertThat(indexed).isNotNull();
-            assertThat(indexed.getVector()).hasSize(768).containsExactly(unitVector(0));
-            assertThat(operations.get(candidate.productId().toString(), ProductDocument.class)).isNotNull();
-            assertThat(context.getBean(EmbeddingModel.class)).isInstanceOf(org.springframework.ai.openai.OpenAiEmbeddingModel.class);
-
-            JsonNode request = externalRequest.get();
-            assertThat(request).isNotNull();
-            assertThat(request.path("model").asText()).isEqualTo("text-embedding-3-small");
-            assertThat(request.path("dimensions").asInt()).isEqualTo(768);
-            assertThat(request.path("input").path(0).asText()).isEqualTo("개발 사과");
-        } finally {
-            openAi.stop(0);
-        }
-    }
-
     private static ConfigurableApplicationContext startOpenAiProfile(HttpServer openAi) {
         return new SpringApplicationBuilder(AiApplication.class)
             .web(WebApplicationType.NONE)
@@ -704,6 +548,8 @@ class ProductIndexAndSearchIntegrationTest {
         private final AtomicReference<JsonNode> structuredRequest = new AtomicReference<>();
         private final CountDownLatch releaseSlowResponse = new CountDownLatch(1);
 
+        private final AtomicInteger embeddingCalls = new AtomicInteger();
+
         private HttpServer openAi;
         private ConfigurableApplicationContext context;
         private LlmGateway gateway;
@@ -712,6 +558,11 @@ class ProductIndexAndSearchIntegrationTest {
         void startChatStub() throws IOException {
             openAi = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
             openAi.createContext("/v1/chat/completions", this::respond);
+            openAi.createContext("/v1/embeddings", exchange -> {
+                embeddingCalls.incrementAndGet();
+                exchange.sendResponseHeaders(404, -1);
+                exchange.close();
+            });
             openAi.start();
             context = startOpenAiProfile(openAi);
             gateway = context.getBean(LlmGateway.class);
@@ -729,6 +580,22 @@ class ProductIndexAndSearchIntegrationTest {
             if (openAi != null) {
                 openAi.stop(0);
             }
+        }
+
+
+
+        @Test
+        @DisplayName("상품 색인은 임베딩을 호출하지 않고 상품·리뷰 이벤트만 구독한다")
+        void indexesWithoutEmbeddingAndSubscribesToCurrentTopics() {
+            var topics = context.getBean(org.springframework.kafka.config.KafkaListenerEndpointRegistry.class)
+                .getListenerContainers().stream()
+                .flatMap(c -> java.util.Arrays.stream(c.getContainerProperties().getTopics())).toList();
+            assertThat(topics).containsExactlyInAnyOrder("product-events", "review-events");
+
+            var input = product("감자", "ON_SALE");
+            context.getBean(ProductIndexService.class).indexProducts(List.of(input));
+            assertThat(operations.get(input.productId().toString(), ProductDocument.class).getVector()).isNull();
+            assertThat(embeddingCalls.get()).isZero();
         }
 
         @Test
@@ -864,13 +731,6 @@ class ProductIndexAndSearchIntegrationTest {
         });
 
         return repository;
-    }
-
-    /** 축 하나만 1인 단위 벡터. 서로 직교라 유사도 순서를 예측할 수 있다. */
-    private static float[] unitVector(int axis) {
-        float[] vector = new float[VECTOR_DIMENSION];
-        vector[axis % VECTOR_DIMENSION] = 1f;
-        return vector;
     }
 
 }

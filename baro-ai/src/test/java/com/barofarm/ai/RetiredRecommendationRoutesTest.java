@@ -39,6 +39,12 @@ class RetiredRecommendationRoutesTest {
     }
 
     @Test
+    @DisplayName("유사 상품 추천을 직접 조회하면 404를 반환한다")
+    void similarProductsReturnNotFound() throws Exception {
+        mvc.perform(get(BASE + "/similar/{id}", ID)).andExpect(status().isNotFound());
+    }
+
+    @Test
     @DisplayName("개인화 상품 추천을 직접 조회하면 404를 반환한다")
     void personalizedProductsReturnNotFound() throws Exception {
         mvc.perform(get(BASE + "/personalized/{id}", ID)).andExpect(status().isNotFound());
