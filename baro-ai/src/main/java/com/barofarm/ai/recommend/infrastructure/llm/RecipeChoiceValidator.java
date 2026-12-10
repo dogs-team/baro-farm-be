@@ -4,6 +4,7 @@ import static com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.blank
 import static com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.mentions;
 import static com.barofarm.ai.recommend.infrastructure.llm.RecipeGrounding.text;
 
+import com.barofarm.ai.common.ingredient.IngredientAliases;
 import com.barofarm.ai.recommend.application.LinkedIngredientOwnership;
 import com.barofarm.ai.recommend.application.port.RecipeSelection.CartProduct;
 import com.barofarm.ai.recommend.application.port.RecipeSelection.Choice;
@@ -44,7 +45,7 @@ final class RecipeChoiceValidator {
      */
     static Optional<Choice> validate(Choice raw, Interpretation intent, List<RecipeSource> candidates,
                                      List<String> messages, List<CartProduct> cart,
-                                     boolean fullyClassifiedCart) {
+                                     boolean fullyClassifiedCart, IngredientAliases aliases) {
         // 1. 모델이 선택 결과를 보냈는지 확인하고, 조건에 맞는 후보가 없다는 응답은 따로 검증한다.
         if (raw == null || raw.status() == null) {
             return rejectChoice("STATUS");
@@ -70,18 +71,13 @@ final class RecipeChoiceValidator {
             return rejectChoice("OTHER_TITLE");
         }
         // 3. 원문에서 제외 재료·도구 또는 필수 재료 조건과 충돌하는 내용이 있으면 NO_MATCH로 돌려준다.
-        String whole = source.ingredientsText() + "\n" + String.join("\n", source.steps());
-        if (intent.excludedIngredients().stream()
-            .anyMatch(source::usesIngredient)
-            || intent.excludedTools().stream().anyMatch(term -> usesTool(whole, term))
-            || intent.requiredIngredients().stream()
-                .anyMatch(term -> !source.hasIngredient(term))) {
+        if (conflictsWithConditions(source, intent, aliases)) {
             return Optional.of(NO_MATCH);
         }
         // 4. 재료마다 원문 인용을 확인하고, 보유 판정은 해당 장바구니 상품 또는 집 재료와 대조한다.
         Set<String> seen = new HashSet<>();
         List<Ingredient> result = new ArrayList<>();
-        var resolveUnknown = unknownResolver(fullyClassifiedCart, source, cart, intent, messages);
+        var resolveUnknown = unknownResolver(fullyClassifiedCart, source, cart, intent, messages, aliases);
         for (Ingredient item : raw.ingredients()) {
             if (item == null || item.state() == null || blank(item.sourceText()) || item.cartId() == null
                 || item.searchTerm() == null || nameBeforeAmount(item.sourceText()).isBlank()
@@ -91,14 +87,32 @@ final class RecipeChoiceValidator {
                 return rejectChoice("INGREDIENT_QUOTE");
             }
             List<Item> matchingCart = intent.items().stream().filter(i -> i.state() == ItemState.KNOWN
-                && !intent.excludedIngredients().contains(i.term())
-                && source.supportsQuote(item.sourceText(), i.term())).toList();
+                && intent.excludedIngredients().stream().noneMatch(term -> aliases.matches(term, i.term()))
+                && source.ingredientKey(item.sourceText())
+                    .filter(key -> aliases.matches(key, i.term())).isPresent()).toList();
             boolean atHome = intent.homeIngredients().stream()
-                .anyMatch(term -> source.supportsQuote(item.sourceText(), term));
+                .anyMatch(term -> source.ingredientKey(item.sourceText())
+                    .filter(key -> aliases.matches(key, term)).isPresent());
             if (item.state() == IngredientState.IN_CART) {
                 if (matchingCart.stream().noneMatch(i -> i.productId().equals(item.cartId()))) {
                     return rejectChoice("CART_ANCHOR");
                 }
+                var eligible = cart.stream().filter(p -> matchingCart.stream()
+                    .anyMatch(i -> i.productId().equals(p.productId())))
+                    .filter(p -> p.confirmedFor(source.ingredientKey(item.sourceText()).orElse(""), aliases))
+                    .filter(p -> source.usableCartProduct(item.sourceText(), p.rawName(), aliases)).toList();
+                if (eligible.stream().noneMatch(p -> p.productId().equals(item.cartId()))
+                    || aliases.version() > 0 && eligible.size() > 1) {
+                    result.add(new Ingredient(item.sourceText(), "", IngredientState.UNCERTAIN, ""));
+                    continue;
+                }
+            } else if (aliases.version() > 0 && item.cartId().isEmpty() && atHome) {
+                result.add(new Ingredient(item.sourceText(), "", IngredientState.AT_HOME, ""));
+                continue;
+            } else if (aliases.version() > 0 && item.cartId().isEmpty() && !matchingCart.isEmpty()
+                && item.state() == IngredientState.NOT_FOUND_IN_CART) {
+                result.add(resolveUnknown.apply(new Ingredient(item.sourceText(), "", IngredientState.UNCERTAIN, "")));
+                continue;
             } else if (!item.cartId().isEmpty() || item.state() == IngredientState.AT_HOME && !atHome
                 || item.state() == IngredientState.NOT_FOUND_IN_CART && (atHome || !matchingCart.isEmpty())) {
                 return rejectChoice("INGREDIENT_STATE");
@@ -113,7 +127,7 @@ final class RecipeChoiceValidator {
                     ? resolveUnknown.apply(verified) : verified);
             }
         }
-        if (result.stream().noneMatch(i -> i.state() == IngredientState.IN_CART)) {
+        if (aliases.version() == 0 && result.stream().noneMatch(i -> i.state() == IngredientState.IN_CART)) {
             return rejectChoice("NO_CART_ANCHOR");
         }
         // 5. 모델이 빠뜨린 재료에는 색인 때 확보한 근거를 적용한다.
@@ -123,19 +137,49 @@ final class RecipeChoiceValidator {
                 result.add(resolveUnknown.apply(new Ingredient(quote, "", IngredientState.UNCERTAIN, "")));
             }
         }
+        if (result.stream().noneMatch(i -> i.state() == IngredientState.IN_CART)) {
+            return missingCartAnchor(source, cart, aliases);
+        }
         return Optional.of(new Choice(Status.MATCH, source.recipeId(), List.copyOf(raw.stepNumbers()),
             raw.answer(), List.copyOf(result)));
     }
 
+    private static Optional<Choice> missingCartAnchor(RecipeSource source, List<CartProduct> cart,
+                                                       IngredientAliases aliases) {
+        boolean uncertainForm = source.ingredientEvidence() != null && source.ingredientEvidence().stream()
+                .anyMatch(e -> cart.stream().anyMatch(p -> aliases.matches(e.key(), p.normalizedIngredientName())
+                        && (!p.confirmedFor(e.key(), aliases)
+                            || !source.usableCartProduct(e.quote(), p.rawName(), aliases))));
+        return uncertainForm ? Optional.of(NO_MATCH) : rejectChoice("NO_CART_ANCHOR");
+    }
+
+    private static boolean conflictsWithConditions(RecipeSource source, Interpretation intent,
+                                                  IngredientAliases aliases) {
+        String whole = source.ingredientsText() + "\n" + String.join("\n", source.steps());
+        return intent.excludedIngredients().stream()
+            .flatMap(term -> aliases.names(term).stream()).anyMatch(source::usesIngredient)
+            || intent.excludedTools().stream().anyMatch(term -> usesTool(whole, term))
+            || intent.requiredIngredients().stream()
+                .anyMatch(term -> aliases.names(term).stream().noneMatch(source::hasIngredient));
+    }
+
     /** 같은 재료명을 가진 여러 상품이 있거나 사용자가 대상 재료에 조건을 붙였으면 미확인을 유지한다. */
     private static UnaryOperator<Ingredient> unknownResolver(boolean complete, RecipeSource source,
-            List<CartProduct> cart, Interpretation intent, List<String> messages) {
+            List<CartProduct> cart, Interpretation intent, List<String> messages, IngredientAliases aliases) {
         if (!complete) {
             return UnaryOperator.identity();
         }
-        return item -> LinkedIngredientOwnership.resolve(item, source, cart, messages.isEmpty(),
-            entry -> intent.homeIngredients().contains(entry.key())
-                || messages.stream().anyMatch(message -> mentions(message, entry.key())));
+        return item -> {
+            if (aliases.version() > 0 && source.ingredientKey(item.sourceText())
+                .filter(key -> intent.homeIngredients().stream().anyMatch(term -> aliases.matches(key, term)))
+                .isPresent()) {
+                return new Ingredient(item.sourceText(), "", IngredientState.AT_HOME, "");
+            }
+            return LinkedIngredientOwnership.resolve(item, source, cart, messages.isEmpty(),
+                entry -> intent.homeIngredients().stream().anyMatch(term -> aliases.matches(term, entry.key()))
+                    || messages.stream().anyMatch(message -> aliases.names(entry.key()).stream()
+                        .anyMatch(n -> mentions(message, n))), aliases);
+        };
     }
 
     private static Optional<Choice> rejectChoice(String reason) {

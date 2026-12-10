@@ -1,5 +1,6 @@
 package com.barofarm.ai.recommend.application;
 
+import com.barofarm.ai.common.ingredient.IngredientAliases;
 import com.barofarm.ai.recommend.application.dto.IngredientRecommendResponse;
 import com.barofarm.ai.recommend.application.dto.RecipeRecommendReason;
 import com.barofarm.ai.recommend.application.dto.RecipeRecommendResponse;
@@ -30,17 +31,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /** 첫 추천과 후속 질문에 같은 장바구니·원문 검증을 적용한다. */
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class RecipeRecommendService {
     /** 부족 재료 하나당 상품 검색에서 가져올 최대 후보 수. 판정을 통과한 상품만 화면에 보인다. */
     private static final int PRODUCTS_PER_INGREDIENT = 2;
@@ -67,6 +68,25 @@ public class RecipeRecommendService {
     /** 레시피 요청이 끝날 때 최종 결과 사유를 한 번 기록한다. */
     private final RecommendationMetrics metrics;
 
+    private final Supplier<IngredientAliases> dictionary;
+
+    public RecipeRecommendService(RecipeCart cart, ProductSearchService products, RecipeSelection selection,
+                                  RecipeSources sources, RecommendationMetrics metrics) {
+        this(cart, products, selection, sources, metrics, () -> IngredientAliases.EMPTY);
+    }
+
+    @Autowired
+    public RecipeRecommendService(RecipeCart cart, ProductSearchService products, RecipeSelection selection,
+                                  RecipeSources sources, RecommendationMetrics metrics,
+                                      Supplier<IngredientAliases> aliases) {
+        this.cartClient = cart;
+        this.products = products;
+        this.grounding = selection;
+        this.sources = sources;
+        this.metrics = metrics;
+        this.dictionary = aliases;
+    }
+
     /** 대화가 없는 첫 추천을 시작한다. 현재 장바구니로 고른 원문과 확인된 부족 재료의 구매 후보를 반환한다. */
     public RecipeRecommendResponse recommendFromCartWithMissing(UUID userId) {
         return recommend(userId, List.of(), null);
@@ -83,7 +103,8 @@ public class RecipeRecommendService {
     public RecipeRecommendResponse recommend(UUID userId, List<String> messages, String currentRecipeId) {
         RecipeRecommendResponse response;
         try {
-            response = fromCart(cartClient.productIds(userId), messages, currentRecipeId);
+            var aliases = dictionary.get();
+            response = fromCart(cartClient.productIds(userId), messages, currentRecipeId, aliases);
         } catch (RuntimeException failure) {
             log.warn("장바구니 또는 레시피 원문 조회 실패", failure);
             response = RecipeRecommendResponse.empty(RecipeRecommendReason.UPSTREAM_ERROR);
@@ -93,7 +114,8 @@ public class RecipeRecommendService {
     }
 
     /** 장바구니에서 사용할 상품을 확인하고, 사용자 조건에 따라 원문을 검색한 뒤 검증된 한 편을 응답으로 만든다. */
-    private RecipeRecommendResponse fromCart(List<UUID> cart, List<String> messages, String currentRecipeId) {
+    private RecipeRecommendResponse fromCart(List<UUID> cart, List<String> messages, String currentRecipeId,
+                                              IngredientAliases aliases) {
         if (cart == null || cart.isEmpty()) {
             return RecipeRecommendResponse.empty(RecipeRecommendReason.EMPTY_CART);
         }
@@ -120,7 +142,9 @@ public class RecipeRecommendService {
         if (intent.intent() == Intent.OUT_OF_SCOPE) {
             return RecipeRecommendResponse.empty(RecipeRecommendReason.NO_CONDITION_MATCH);
         }
-        if (intent.cartTerms().isEmpty()) {
+        var cartTerms = intent.cartTerms().stream().filter(name -> intent.excludedIngredients().stream()
+            .noneMatch(excluded -> aliases.matches(name, excluded))).toList();
+        if (cartTerms.isEmpty()) {
             boolean identified = intent.items().stream().anyMatch(i -> i.state() == ItemState.KNOWN);
             return RecipeRecommendResponse.empty(identified
                 ? RecipeRecommendReason.NO_CONDITION_MATCH : RecipeRecommendReason.NO_IDENTIFIED_INGREDIENT);
@@ -134,8 +158,11 @@ public class RecipeRecommendService {
         if (!another && intent.intent() == Intent.CURRENT_RECIPE) {
             candidates = sources.findById(currentRecipeId).stream().toList();
         } else {
-            candidates = sources.search(intent.cartTerms(), intent.excludedIngredients(), intent.requiredIngredients(),
-                another ? currentRecipeId : null);
+            String excludedId = another ? currentRecipeId : null;
+            candidates = aliases.version() == 0
+                ? sources.search(cartTerms, intent.excludedIngredients(), intent.requiredIngredients(), excludedId)
+                : sources.search(cartTerms, intent.excludedIngredients(), intent.requiredIngredients(),
+                    excludedId, aliases);
         }
         log.debug("recipe.search candidates={} elapsedMs={}", candidates.stream().map(RecipeSource::recipeId).toList(),
             (System.nanoTime() - started) / 1_000_000);
@@ -146,7 +173,16 @@ public class RecipeRecommendService {
         boolean cartWasLoaded = cart.stream().noneMatch(Objects::isNull) && documents.keySet().containsAll(ids);
         boolean fullyClassifiedCart = cartWasLoaded && actual.size() == ids.size()
             && intent.items().stream().allMatch(item -> item.state() == ItemState.KNOWN);
-        var choice = grounding.choose(actual, messages, intent, candidates, fullyClassifiedCart);
+        if (aliases.version() > 0 && fullyClassifiedCart) {
+            candidates = candidates.stream().filter(source -> hasUsableCartIngredient(source, actual, aliases))
+                .toList();
+            if (candidates.isEmpty()) {
+                return RecipeRecommendResponse.empty(RecipeRecommendReason.NO_CONDITION_MATCH);
+            }
+        }
+        var choice = aliases.version() == 0
+            ? grounding.choose(actual, messages, intent, candidates, fullyClassifiedCart)
+            : grounding.choose(actual, messages, intent, candidates, fullyClassifiedCart, aliases);
         if (choice.isEmpty()) {
             return RecipeRecommendResponse.empty(RecipeRecommendReason.GENERATION_FAILED);
         }
@@ -154,8 +190,20 @@ public class RecipeRecommendService {
             return RecipeRecommendResponse.empty(RecipeRecommendReason.NO_CONDITION_MATCH);
         }
         return candidates.stream().filter(r -> r.recipeId().equals(choice.get().recipeId())).findFirst()
-            .map(source -> result(source, choice.get(), intent, cartWasLoaded, messages))
+            .map(source -> result(source, choice.get(), intent, cartWasLoaded, messages, aliases))
             .orElseGet(() -> RecipeRecommendResponse.empty(RecipeRecommendReason.GENERATION_FAILED));
+    }
+
+    private static boolean hasUsableCartIngredient(RecipeSource source, List<CartProduct> cart,
+                                                  IngredientAliases aliases) {
+        if (source.ingredientEvidence() == null) {
+            return true;
+        }
+        var matches = source.ingredientEvidence().stream().filter(e -> source.hasIndexedQuote(e.quote()))
+            .filter(e -> cart.stream().anyMatch(p -> aliases.matches(e.key(), p.normalizedIngredientName()))).toList();
+        return matches.isEmpty() || matches.stream().anyMatch(e -> cart.stream()
+            .anyMatch(p -> aliases.matches(e.key(), p.normalizedIngredientName())
+                && p.confirmedFor(e.key(), aliases) && source.usableCartProduct(e.quote(), p.rawName(), aliases)));
     }
 
     /**
@@ -164,7 +212,8 @@ public class RecipeRecommendService {
      * @param canConfirmAbsence 모든 장바구니 상품을 조회했는지 여부
      */
     private RecipeRecommendResponse result(RecipeSource source, Choice choice, Interpretation intent,
-                                           boolean canConfirmAbsence, List<String> messages) {
+                                           boolean canConfirmAbsence, List<String> messages,
+                                               IngredientAliases aliases) {
         // 1. 조회되지 않은 상품이 있으면 부족하다고 판정한 재료를 미확인으로 바꾸고 구매 검색어를 비운다.
         var ingredients = choice.ingredients().stream().map(item ->
             !canConfirmAbsence && item.state() == IngredientState.NOT_FOUND_IN_CART
@@ -182,14 +231,14 @@ public class RecipeRecommendService {
             .mapToObj(i -> (i + 1) + ". " + source.steps().get(i)).collect(Collectors.joining("\n"));
         // 세 제공처의 공통 필드에는 주재료 표시가 없어 기존 핵심 목록을 임의로 채우지 않는다.
         return new RecipeRecommendResponse(RecipeRecommendReason.OK, source.title(), owned, List.of(),
-            purchaseCards(ingredients, messages, source), instructions,
+            purchaseCards(ingredients, messages, source, aliases), instructions,
             RecipeRecommendResponse.Source.from(source),
             source.ingredientsText(), matches, steps, choice.answer());
     }
 
     /** 부족 재료별로 검색하고 판매명 근거가 확인된 상품만 검색 순서대로 묶는다. 후보가 없거나 조회가 실패하면 빈 목록을 반환한다. */
     private List<IngredientRecommendResponse> purchaseCards(List<Ingredient> ingredients, List<String> messages,
-                                                           RecipeSource source) {
+                                                           RecipeSource source, IngredientAliases aliases) {
         // 1. 장바구니에 없다고 확인했고 구매 검색어가 있는 재료만 고른다.
         var missing = ingredients.stream().filter(i -> i.state() == IngredientState.NOT_FOUND_IN_CART
             && !i.searchTerm().isBlank() && source.hasIndexedQuote(i.sourceText())).toList();
@@ -199,12 +248,29 @@ public class RecipeRecommendService {
         try {
             // 2. 재료별 상품 후보를 한 번에 조회하고, 판매 가능한 식품을 원래 검색 순번으로 묶는다.
             var terms = missing.stream().map(i -> source.ingredientKey(i.sourceText()).orElseThrow()).toList();
-            var hits = products.searchPurchaseCandidates(terms, PRODUCTS_PER_INGREDIENT);
+            var hits = aliases.version() == 0 ? products.searchPurchaseCandidates(terms, PRODUCTS_PER_INGREDIENT)
+                : products.searchPurchaseCandidates(terms, PRODUCTS_PER_INGREDIENT, aliases);
+            hits = new ArrayList<>(hits);
+            for (int i = 0; i < hits.size(); i++) {
+                String quote = missing.get(i).sourceText();
+                String term = terms.get(i);
+                if (hits.get(i).size() == PRODUCTS_PER_INGREDIENT
+                    && hits.get(i).stream()
+                        .anyMatch(p -> !modelProduct(p).confirmedFor(term, aliases)
+                            || !source.suitableProduct(quote, p.getProductName(), aliases))) {
+                    hits.set(i, products.searchSuitableCandidates(aliases.names(terms.get(i)), PRODUCTS_PER_INGREDIENT,
+                        p -> modelProduct(p).confirmedFor(term, aliases)
+                            && source.suitableProduct(quote, p.getProductName(), aliases)));
+                }
+            }
             var groups = new ArrayList<PurchaseGroup>();
             for (int i = 0; i < hits.size(); i++) {
                 String term = terms.get(i);
+                String quote = missing.get(i).sourceText();
                 var candidates = hits.get(i).stream().filter(ProductDocument::isPurchasable)
-                    .filter(d -> term.equals(d.getNormalizedIngredientName())).toList();
+                    .filter(d -> modelProduct(d).confirmedFor(term, aliases)
+                        && aliases.matches(term, d.getNormalizedIngredientName())
+                        && source.suitableProduct(quote, d.getProductName(), aliases)).toList();
                 if (candidates.isEmpty() || messages.isEmpty()) {
                     continue;
                 }
@@ -223,8 +289,11 @@ public class RecipeRecommendService {
                 var selectedIds = matches.getOrDefault("m" + (i + 1), List.of()).stream()
                     .map(PurchaseMatch::productId).collect(Collectors.toSet());
                 String term = terms.get(i);
+                String quote = missing.get(i).sourceText();
                 var selected = hits.get(i).stream().filter(ProductDocument::isPurchasable)
-                    .filter(doc -> term.equals(doc.getNormalizedIngredientName()))
+                    .filter(doc -> modelProduct(doc).confirmedFor(term, aliases)
+                        && aliases.matches(term, doc.getNormalizedIngredientName())
+                        && source.suitableProduct(quote, doc.getProductName(), aliases))
                     .filter(doc -> messages.isEmpty() || selectedIds.contains(doc.getProductId().toString()))
                     .map(ProductSummaryResponse::from).toList();
                 if (log.isDebugEnabled()) {
@@ -245,7 +314,10 @@ public class RecipeRecommendService {
 
     /** 문서에서 모델이 상품을 식별하는 데 쓸 ID·판매명·쇼핑 분류명만 꺼낸다. */
     private static CartProduct modelProduct(ProductDocument doc) {
+        var entry = doc.getIngredientNormalization();
+        var proof = entry == null ? null : new IngredientAliases.ProductProof(entry.key(), doc.getProductName(),
+            doc.getProductCategoryName(), entry.evidence(), entry.form());
         return new CartProduct(doc.getProductId().toString(), doc.getProductName(), doc.getProductCategoryName(),
-            doc.getNormalizedIngredientName());
+            doc.getNormalizedIngredientName(), proof);
     }
 }

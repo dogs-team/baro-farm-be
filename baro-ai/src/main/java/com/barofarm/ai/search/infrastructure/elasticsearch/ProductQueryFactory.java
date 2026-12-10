@@ -39,12 +39,24 @@ public final class ProductQueryFactory {
 
     /** 판매 가능하고 검색용 재료명이 정확히 같은 상품을 고른 뒤 판매명 문구와 수정 시각으로 정렬한다. */
     public static NativeQuery purchaseCandidates(String term, Pageable pageable) {
+        return purchaseCandidates(term == null || term.isBlank() ? List.of() : List.of(IngredientNames.name(term)),
+            pageable);
+    }
+
+    public static NativeQuery purchaseCandidates(List<String> names, Pageable pageable) {
         var query = new BoolQuery.Builder();
-        if (term == null || term.isBlank()) {
+        if (names.isEmpty()) {
             query.must(m -> m.matchNone(n -> n));
+        } else if (names.size() == 1) {
+            String name = names.getFirst();
+            query.filter(f -> f.term(t -> t.field("normalizedIngredientName").value(IngredientNames.name(name))));
+            query.should(f -> f.matchPhrase(m -> m.field("productName").query(name)));
         } else {
-            query.filter(f -> f.term(t -> t.field("normalizedIngredientName").value(IngredientNames.name(term))));
-            query.should(f -> f.matchPhrase(m -> m.field("productName").query(term)));
+            query.filter(f -> f.terms(t -> t.field("normalizedIngredientName")
+                .terms(v -> v.value(names.stream().map(FieldValue::of).toList()))));
+            for (String name : names) {
+                query.should(f -> f.matchPhrase(m -> m.field("productName").query(name)));
+            }
         }
         query.filter(f -> f.exists(e -> e.field("productId")));
         applyPriceFilter(query, 0L, null);

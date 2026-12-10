@@ -30,3 +30,57 @@ flowchart TD
 첫 추천은 `GET /api/v1/recommendations/recipes/{userId}`, 후속 질문은 `POST /api/v1/recommendations/recipes/{userId}/chat`이다. 후속 호출에는 현재 대화의 사용자 발화 목록과 선택적으로 `currentRecipeId`를 보낸다. 두 경로에서 `X-User-Id`가 없으면 400, 경로 사용자와 다르면 403을 반환한다. [응답 확인 화면](../reports/recipe-response-viewer.html) · [API 계약과 평가](../specs/cart-recipe/recipe-retrieval-evaluation.md)
 
 제외한 재료가 후보에 남거나 후보 검색 후 채팅이 실패하면 로컬 ES의 원문 인용과 모델 호출 로그를 확인한다. [레시피 추천 트러블슈팅](../audits/cart-recipe/015-product-ingredient-search.md#트러블슈팅)
+
+## 계란을 담았는데 원문에는 달걀이라고 쓰인 경우
+
+로컬 재료명 사전을 켜면 상품에는 `계란`, 원문에는 `달걀`을 그대로 저장한다. 별도 ES 인덱스 `ingredient-alias`에 두 이름과 연결 근거를 둔다. 추천 서버는 요청 시작 때 메모리에서 게시본을 한 번 읽는다. [재료명 사전 스펙](../specs/cart-recipe/ingredient-alias-dictionary.md)
+
+| 언제 | 누가 무엇을 확인하는가 |
+|---|---|
+| 최초 생성 | Java 추천 앱이 활성 상품과 레시피를 전체 조회한다. 실제 근거가 있는 이름을 판단한 뒤 ES에 사전, 출처별 이름, 변경 처리 위치와 완료 표식을 함께 저장한다. 같은 볼륨에서 다시 실행하면 완료 표식을 보고 끝난다. |
+| 이후 상품·원문 변경 | Java 상품 색인기가 ES에 변경 ID를 저장한 뒤 같은 앱의 사전 갱신기를 깨운다. 레시피는 원문 준비 도구가 Java 관리 API에 전달하고, Java가 ES에 게시한 뒤 갱신기를 깨운다. 상품은 변경 ID, 레시피는 직전 게시본과 재료 근거 해시가 다른 ID를 처리한다. 같은 이름의 다른 상품·원문도 근거가 될 때만 다시 읽는다. 모델 판정 결과는 ES에 캐시한다. |
+| 첫 추천 | 서버는 기동할 때와 변경을 처리할 때 게시본을 메모리에 읽는다. 계란 상품을 담으면 ES에서 재료표의 `계란 OR 달걀`을 한 번의 그룹 조건으로 찾는다. 두 표기가 모두 있어도 점수는 한 번만 오른다. 모델이 원문과 단계를 고르고 서버가 ‘달걀 1개’를 실제 계란 SKU와 연결한다. |
+| 발화 또는 구매 | “계란은 빼줘”는 두 이름을 재료표와 단계에서 제외한다. “계란은 집에 있어”는 달걀을 집 보유로 처리한다. 실제로 달걀이 부족하면 두 이름으로 판매 상품을 함께 조회해 적격 SKU를 최대 두 개 반환한다. |
+
+넙치와 광어가 사전에 연결되어 있으면 ‘넙치/기타’를 담은 장바구니에서 광어카르파쵸의 광어를 보유로 인정한다. 가열용·생식 불가라고 명시된 상품은 횟감 원문의 보유 근거에서 제외한다. 횟감을 새로 사도록 카드를 제시할 때는 판매명에서 용도를 확인한다. 초기화 이후 사전 적재가 실패하면 직전 완전한 버전을 계속 사용하고, 최초 게시본을 읽기 전에는 활성화한 API가 `UPSTREAM_ERROR`로 응답한다.
+
+### 최초 생성과 재시작
+
+‘최초’는 연결한 ES에 변경분 처리용 완료 표식이 없는 시점이다. 기존 사전이 있어도 표식이 없는 이전 형식은 한 번 이행한다. 서버는 작업 중단 후 ES에 남은 작업과 처리 위치에서 이어간다. 19200번 로컬 ES의 데이터 위치는 Docker 볼륨 `baro-ai-recipe-es-data`다. ES를 같은 볼륨으로 다시 띄우면 사전도 유지된다. 재기동 전후에는 `docker inspect baro-ai-recipe-es`의 `Mounts`와 `GET /ingredient-alias/_source/current?_source_includes=version,delta.schema` 응답을 대조한다. 예상한 사전이 사라졌으면 원래 볼륨과 백업을 먼저 확인한다. 새 볼륨에서 백업 없이 시작할 때는 로컬 원본을 준비하고 사전을 최초 생성한다.
+
+**왜 출처를 저장하는가.** 판매 상품 A와 B가 모두 ‘계란’이고 조랭이떡국 원문 R이 ‘달걀’이라고 하자. A를 삭제해도 B와 R이 남아 연결을 유지한다. B까지 사라지고 다른 ‘계란’ 근거도 없으면 그룹을 철회한다. 다음 달 다른 상품 C가 계란으로 등록되면 이전부터 있던 R과 다시 연결할 수 있다. ES의 현재 게시본에서 `groups[].evidence[]`를 보면 A·B·R의 실제 `sourceId`, 이름, 인용, 매대 또는 원문 위치와 형태를 볼 수 있다. 조리 단계에는 단계 번호도 붙는다. 구버전 사전은 최초 이행 때 활성 원문과 상품을 다시 읽어 검증한다. ‘계란’으로 저장된 판매명이 7개면, 각 판매명을 ‘달걀’ 근거와 한 번씩 비교한다. 중복 판매명은 한 표다. 5개가 같은 재료이면 이름 쌍을 등록한다. 이후 장바구니에 ‘신선란’이 들어오면 상품에 저장된 재료명 ‘계란’만으로 달걀 보유를 인정한다. 판매 가능 여부와 사용자 지정 조건도 확인한다. 4개만 같으면 이름 쌍을 관리자 검토 목록에 남긴다. 최초 생성과 이후 변경에 같은 규칙을 쓴다.
+
+기존 ES와 쇼핑 서비스가 기동한 상태에서 저장소 루트에서 실행한다. 앱과 호스트의 원문 준비 도구에 같은 관리자 토큰을 설정한다. 최초 생성은 실제 모델을 호출한다. [로컬 구성](../../docker/local/compose.ingredient-alias.yml)
+
+```sh
+./gradlew :baro-ai:bootJar
+docker compose -f baro-ai/docker/local/compose.recommendation.yml \
+  -f baro-ai/docker/local/compose.ingredient-alias.yml up -d --build app
+admin=http://127.0.0.1:18098/api/v1/search/admin/ingredients
+curl --fail -X POST -H "X-Admin-Token: ${BARO_AI_ADMIN_TOKEN}" "$admin/initialize"
+```
+
+초기화 응답은 작업 접수를 의미한다. ES의 `GET /ingredient-alias/_source/current?_source_includes=version,delta.schema`에서 `delta.schema=3`를 확인하면 게시가 끝난 것이다. 같은 볼륨으로 다시 띄운 앱은 처리 위치부터 이어간다. 원문 수집 명령 `publish-recipes`는 정규화한 원문을 `POST /ingredients/recipes`로 보낸다. Java는 인용과 저장 건수를 확인하고 나서 활성 레시피를 전환한다.
+
+### 상품 저장과 사전 갱신 사이에 서버가 멈추면
+
+1. 쇼핑 서버가 MySQL에 상품을 저장하고 커밋한다. 커밋은 DB가 변경을 확정하는 시점이다. 쇼핑 서버는 그 뒤 Kafka에 상품 이벤트를 발행한다. 이 발행이 끝내 실패하면 상품은 MySQL에 남고 AI에는 도착하지 않는다. 이 경우에는 쇼핑 쪽 재전송이나 원본 대조가 필요하다.
+2. AI 서버는 Kafka에서 받은 상품을 ES에 색인하고, ES의 대기 목록에 상품 ID를 쓴다. 두 쓰기는 독립적으로 성공할 수 있다. 중간에 끊기면 Kafka 재처리나, 다음 복구 때 ES에 기록된 상품 변경 번호를 사용해 놓친 색인을 찾는다. 삭제는 대상 ID를 먼저 기록해 두고 실제로 사라진 것을 확인한다.
+3. 상품 ID가 저장되면 같은 Java 앱의 메모리로 알림을 보낸다. 이 알림은 서버 종료 시 사라지지만 대기 목록은 ES 볼륨에 남는다. 기동하거나 변경 알림을 받으면 Java가 목록을 읽는다. 호스트에서 ES에 직접 쓰는 상품 적재 도구도 성공한 ID를 기록한 뒤 같은 ES에 연결한 Java 앱의 관리 API를 호출한다.
+4. Java는 사전 갱신에 필요한 판정을 끝내고 새 사전과 처리 위치를 ES의 현재 게시 문서 한 개에 함께 쓴다. 읽어 둔 버전이 그대로일 때만 이 쓰기가 성공한다. 그 뒤 대기 작업을 삭제한다. 모델이나 ES가 실패하면 기존 사전을 유지하고 재시도한다. 게시 직후 종료돼 작업만 남아도 재처리할 수 있다.
+5. 레시피 게시와 사전 게시도 별도 작업이다. Java는 새 레시피 색인을 완성한 뒤 활성 별칭을 전환하고 갱신기를 깨운다. 별칭 전환 직후 종료되면 다음 기동 때 활성 레시피와 사전에 기록된 직전 레시피를 비교한다.
+
+이 구성에서 상품 Kafka 소비자와 사전 갱신기는 같은 Java 인스턴스에서 실행한다. 예제 Compose의 기본값은 Kafka 수신을 끈 로컬 평가 모드다. 실제 쇼핑 이벤트를 연결할 때는 이 인스턴스의 `SPRING_KAFKA_LISTENER_AUTO_STARTUP=true`와 `KAFKA_BOOTSTRAP_SERVERS`를 설정한다. 유휴 시에는 갱신을 위한 ES·LLM 호출이 없다. 처리 실패가 발생한 동안에만 1초부터 최대 60초 간격으로 재시도한다.
+
+잘못 연결한 두 이름은 다음 명령으로 철회할 수 있다. Java가 철회 목록을 ES에 보존한다. [검증 기록](../audits/cart-recipe/016-ingredient-alias-dictionary.md)
+
+```sh
+curl --fail -X POST -H "X-Admin-Token: ${BARO_AI_ADMIN_TOKEN}" \
+  -H 'Content-Type: application/json' --data '["이름1","이름2"]' "$admin/withdraw"
+```
+
+### 보류된 이름 쌍 검토
+
+로컬 관리자 토큰으로 `GET /api/v1/search/admin/ingredients/reviews`를 호출한다. 응답에서 `status=PENDING`인 쌍의 `names`, 이름별 `counts`(같음/전체), `votes`(판매명·판정·이유), `sources`(상품·원문 인용)를 확인한다. 양쪽이 레시피에만 있는 경우에는 실제 원문 문맥 판정을 확인한다. 표는 같은 판매명끼리 한 번만 세고, 같은 이름 쌍과 같은 비교 근거의 성공 응답은 ES에 보관한다.
+
+해당 쌍의 ID를 경로에 넣고 읽은 `revision`과 결정(`APPROVE` 또는 `REJECT`)을 `POST /api/v1/search/admin/ingredients/reviews/{id}`로 보낸다. 예를 들어 본문은 `{"revision":"조회한 값","decision":"APPROVE"}`다. 두 API는 모두 `X-Admin-Token`을 사용한다. HTTP 200이면 접수된 뒤 Java가 처리한다. 검토 목록에서 최종 상태를 확인한다. 오래된 근거로 요청하거나 같은 결정을 다른 요청이 먼저 접수하면 HTTP 409가 반환된다. 처리 중 원본이 바뀌면 새 근거를 기준으로 다시 집계한다.

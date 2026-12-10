@@ -1,5 +1,6 @@
 package com.barofarm.ai.recommend.domain;
 
+import com.barofarm.ai.common.ingredient.IngredientAliases;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.annotation.Id;
@@ -60,6 +61,41 @@ public record RecipeSource(
         var keys = ingredientEvidence.stream().filter(e -> quote.equals(e.quote()) && hasIngredient(e.key()))
             .map(Evidence::key).distinct().toList();
         return keys.size() == 1 ? Optional.of(keys.getFirst()) : Optional.empty();
+    }
+
+    /** 원문이 요구하는 횟감 용도를 판매명에서 확인한다. 단계의 근거도 같은 재료에 연결되어야 한다. */
+    public boolean requiresRawFish(String quote, IngredientAliases aliases) {
+        if (mentionsRawFish(quote)) {
+            return true;
+        }
+        var key = ingredientKey(quote);
+        return key.isPresent() && stepIngredientEvidence != null && stepIngredientEvidence.stream()
+            .anyMatch(e -> aliases.matches(key.get(), e.key()) && e.stepNumber() > 0 && e.stepNumber() <= steps.size()
+                && steps.get(e.stepNumber() - 1).contains(e.quote()) && mentionsRawFish(steps.get(e.stepNumber() - 1))
+                && (mentionsRawFish(e.quote()) || stepIngredientEvidence.stream()
+                    .filter(other -> other.stepNumber() == e.stepNumber())
+                        .allMatch(other -> aliases.matches(e.key(), other.key()))));
+    }
+
+    public boolean suitableProduct(String quote, String name, IngredientAliases aliases) {
+        return !requiresRawFish(quote, aliases) || mentionsRawFish(name) && compatibleWithRawFish(name);
+    }
+
+    public boolean usableCartProduct(String quote, String name, IngredientAliases aliases) {
+        return !requiresRawFish(quote, aliases) || compatibleWithRawFish(name);
+    }
+
+    private static boolean compatibleWithRawFish(String name) {
+        return name != null && !name.matches(".*(?:가열|구이용|매운탕용|조림용|불가|금지|비권장|아님|아니|아닙|아닌|않|불가능|비추천|불인정).*")
+            && !name.matches(".*(?:횟감용?|횟용|회용|생식용)\\s*[:(（]?\\s*[xX×].*");
+    }
+
+    private static final java.util.regex.Pattern SASHIMI_USE = java.util.regex.Pattern.compile("(?<![일다0-9])회용");
+
+    private static boolean mentionsRawFish(String text) {
+        return text != null && (text.contains("횟감") || text.contains("횟용")
+            || SASHIMI_USE.matcher(text).find()
+            || text.contains("생식용"));
     }
 
     public boolean hasIndexedQuote(String quote) {

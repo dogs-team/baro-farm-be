@@ -1,5 +1,6 @@
 package com.barofarm.ai.search.application;
 
+import com.barofarm.ai.common.ingredient.IngredientAliases;
 import com.barofarm.ai.search.application.dto.product.ProductSearchRequest;
 import com.barofarm.ai.search.application.dto.product.ProductSummaryResponse;
 import com.barofarm.ai.search.domain.ProductDocument;
@@ -73,6 +74,11 @@ public class ProductSearchService {
      * @return 요청한 키워드 순서와 1:1로 대응하는 상품 목록의 목록
      */
     public List<List<ProductDocument>> searchPurchaseCandidates(List<String> keywords, int sizePerKeyword) {
+        return searchPurchaseCandidates(keywords, sizePerKeyword, IngredientAliases.EMPTY);
+    }
+
+    public List<List<ProductDocument>> searchPurchaseCandidates(List<String> keywords, int sizePerKeyword,
+                                                                IngredientAliases aliases) {
         if (keywords == null || keywords.isEmpty()) {
             return List.of();
         }
@@ -80,7 +86,7 @@ public class ProductSearchService {
 
         // 1. 재료별 검색 조건을 입력 순서대로 만들어 결과를 원래 재료에 연결할 수 있게 한다.
         List<NativeQuery> queries = keywords.stream()
-            .map(term -> ProductQueryFactory.purchaseCandidates(term, pageable))
+            .map(term -> ProductQueryFactory.purchaseCandidates(aliases.names(term), pageable))
             .toList();
 
         // 2. 질의를 한 번에 실행한다. 결과 묶음 수가 맞지 않으면 다른 재료의 상품을 연결하지 않도록 모두 비운다.
@@ -94,6 +100,32 @@ public class ProductSearchService {
         // 3. 재료별 결과 순서를 유지하며 실제 구매할 수 있는 식품만 반환한다.
         return hitsPerKeyword.stream().map(hits -> hits.getSearchHits().stream()
             .map(hit -> hit.getContent()).filter(ProductDocument::isPurchasable).toList()).toList();
+    }
+
+    /** 용도 조건이 앞선 SKU를 탈락시킨 경우 안정적인 ID 순으로 후속 판매 상품까지 확인한다. */
+    public List<ProductDocument> searchSuitableCandidates(List<String> names, int limit,
+                                                          java.util.function.Predicate<ProductDocument> suitable) {
+        var found = new java.util.ArrayList<ProductDocument>();
+        var base = ProductQueryFactory.purchaseCandidates(names, PageRequest.of(0, 64));
+        var query = NativeQuery.builder().withQuery(base.getQuery()).withPageable(base.getPageable())
+            .withSourceFilter(base.getSourceFilter()).withSort(s -> s.field(f -> f.field("productId"))).build();
+        while (found.size() < limit) {
+            var hits = operations.search(query, ProductDocument.class).getSearchHits();
+            for (var hit : hits) {
+                var doc = hit.getContent();
+                if (doc.isPurchasable() && suitable.test(doc)) {
+                    found.add(doc);
+                    if (found.size() == limit) {
+                        return found;
+                    }
+                }
+            }
+            if (hits.size() < 64) {
+                break;
+            }
+            query.setSearchAfter(hits.getLast().getSortValues());
+        }
+        return found;
     }
 
     /**

@@ -595,6 +595,23 @@ class ProductIndexAndSearchIntegrationTest {
             assertThat(cards).extracting(ProductDocument::getProductId).containsExactly(potato.getProductId()));
     }
 
+    @Nested
+    @DisplayName("게시된 재료명 사전을 사용하는 장바구니 추천")
+    class PublishedIngredientAliases extends IngredientAliasRecommendationCases {
+        PublishedIngredientAliases() {
+            super(ProductIndexAndSearchIntegrationTest.operations);
+        }
+
+        @BeforeEach
+        void prepareRecipeIndex() {
+            var index = freshRecipeIndex();
+            index.putMapping(Document.parse("""
+                {"properties":{"recipeId":{"type":"keyword"},"ingredientKeys":{"type":"keyword"},
+                 "stepIngredientKeys":{"type":"keyword"}}}
+                """));
+        }
+    }
+
     private org.springframework.data.elasticsearch.core.IndexOperations freshRecipeIndex() {
         var indexOps = operations.indexOps(RecipeSource.class);
         if (indexOps.exists()) {

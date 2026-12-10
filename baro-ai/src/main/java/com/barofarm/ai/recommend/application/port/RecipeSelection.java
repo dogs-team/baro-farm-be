@@ -1,5 +1,6 @@
 package com.barofarm.ai.recommend.application.port;
 
+import com.barofarm.ai.common.ingredient.IngredientAliases;
 import com.barofarm.ai.recommend.domain.RecipeSource;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -14,6 +15,9 @@ public interface RecipeSelection {
     Optional<Choice> choose(List<CartProduct> cart, List<String> messages, Interpretation intent,
                             List<RecipeSource> candidates,
                             boolean fullyClassifiedCart);
+
+    Optional<Choice> choose(List<CartProduct> cart, List<String> messages, Interpretation intent,
+                            List<RecipeSource> candidates, boolean fullyClassifiedCart, IngredientAliases aliases);
 
     Map<String, List<PurchaseMatch>> confirmPurchases(List<PurchaseGroup> groups, List<String> messages,
                                                      List<String> recipeSteps);
@@ -41,7 +45,16 @@ public interface RecipeSelection {
      * @param category 상품을 식별할 때 참고하는 쇼핑 분류명
      */
     record CartProduct(String productId, String rawName, String category,
-                              @JsonIgnore String normalizedIngredientName) {
+                              @JsonIgnore String normalizedIngredientName,
+                              @JsonIgnore IngredientAliases.ProductProof proof) {
+        public CartProduct(String productId, String rawName, String category, String name) {
+            this(productId, rawName, category, name, null);
+        }
+
+        public boolean confirmedFor(String name, IngredientAliases aliases) {
+            return aliases.productConfirmed(name, productId, normalizedIngredientName, proof);
+        }
+
         public CartProduct(String productId, String rawName, String category) {
             this(productId, rawName, category, null);
         }

@@ -1,7 +1,10 @@
 package com.barofarm.ai.recommend.infrastructure.elasticsearch;
 
+import co.elastic.clients.elasticsearch._types.FieldValue;
 import co.elastic.clients.elasticsearch._types.SortOrder;
 import co.elastic.clients.elasticsearch._types.query_dsl.BoolQuery;
+import co.elastic.clients.elasticsearch._types.query_dsl.Query;
+import com.barofarm.ai.common.ingredient.IngredientAliases;
 import com.barofarm.ai.recommend.application.port.RecipeSources;
 import com.barofarm.ai.recommend.domain.RecipeSource;
 import java.util.LinkedHashSet;
@@ -47,9 +50,16 @@ public class RecipeSourceSearch implements RecipeSources {
     /** 다른 요리를 요청하면 직전 원문을 전체 색인에서 먼저 제외한 후 세 편을 고른다. */
     public List<RecipeSource> search(List<String> cartTerms, List<String> excludedIngredients,
                                      List<String> requiredIngredients, String excludedRecipeId) {
+        return search(cartTerms, excludedIngredients, requiredIngredients, excludedRecipeId, IngredientAliases.EMPTY);
+    }
+
+    @Override
+    public List<RecipeSource> search(List<String> cartTerms, List<String> excludedIngredients,
+                                     List<String> requiredIngredients, String excludedRecipeId,
+                                         IngredientAliases aliases) {
         Set<String> excluded = distinctTerms(excludedIngredients);
         Set<String> ingredients = distinctTerms(cartTerms);
-        ingredients.removeAll(excluded);
+        ingredients.removeIf(term -> excluded.stream().anyMatch(e -> aliases.matches(term, e)));
         if (ingredients.isEmpty()) {
             return List.of();
         }
@@ -57,23 +67,22 @@ public class RecipeSourceSearch implements RecipeSources {
         Set<String> requiredKeys = distinctTerms(requiredIngredients);
         // 같은 재료의 여러 표기와 같은 상품의 수량은 점수에 한 번만 반영한다.
         BoolQuery.Builder matches = new BoolQuery.Builder().minimumShouldMatch("1");
-        for (String ingredient : ingredients) {
-            matches.should(q -> q.constantScore(c -> c.filter(f ->
-                f.term(t -> t.field("ingredientKeys").value(ingredient)))));
+        for (var names : aliases.groups(ingredients)) {
+            matches.should(q -> q.constantScore(c -> c.filter(aliasQuery("ingredientKeys", names))));
         }
 
         // 교체할 직전 요리는 빼고, 필수 재료가 모두 재료표에 있는 후보를 남긴다.
         if (excludedRecipeId != null && !excludedRecipeId.isBlank()) {
             matches.mustNot(q -> q.term(t -> t.field("recipeId").value(excludedRecipeId)));
         }
-        for (String required : requiredKeys) {
-            matches.filter(q -> q.term(t -> t.field("ingredientKeys").value(required)));
+        for (var names : aliases.groups(requiredKeys)) {
+            matches.filter(aliasQuery("ingredientKeys", names));
         }
 
         // 제외 재료는 재료표와 조리 단계 양쪽에서 검색한다.
-        for (String ingredient : excluded) {
-            matches.mustNot(q -> q.term(t -> t.field("ingredientKeys").value(ingredient)));
-            matches.mustNot(q -> q.term(t -> t.field("stepIngredientKeys").value(ingredient)));
+        for (var names : aliases.groups(excluded)) {
+            matches.mustNot(aliasQuery("ingredientKeys", names));
+            matches.mustNot(aliasQuery("stepIngredientKeys", names));
         }
 
         // 게시된 색인 전체에서 읽는다. 점수가 같은 요리는 고유 키 순서로 고정한다.
@@ -84,6 +93,11 @@ public class RecipeSourceSearch implements RecipeSources {
             .withPageable(PageRequest.of(0, MAX_CANDIDATES))
             .build();
         return operations.search(query, RecipeSource.class).stream().map(hit -> hit.getContent()).toList();
+    }
+
+    private static Query aliasQuery(String field, List<String> names) {
+        return Query.of(q -> q.terms(t -> t.field(field)
+            .terms(v -> v.value(names.stream().map(FieldValue::of).toList()))));
     }
 
     /** 빈 항목과 앞뒤 공백을 제거하고, 같은 재료가 여러 번 나오면 처음 등장한 순서로 한 번만 남긴다. */

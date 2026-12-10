@@ -1,5 +1,6 @@
 package com.barofarm.ai.recommend.application;
 
+import com.barofarm.ai.common.ingredient.IngredientAliases;
 import com.barofarm.ai.recommend.application.port.RecipeSelection.CartProduct;
 import com.barofarm.ai.recommend.application.port.RecipeSelection.Ingredient;
 import com.barofarm.ai.recommend.application.port.RecipeSelection.IngredientState;
@@ -12,7 +13,8 @@ public final class LinkedIngredientOwnership {
     private LinkedIngredientOwnership() { }
 
     public static Ingredient resolve(Ingredient item, RecipeSource source, List<CartProduct> cart,
-                                     boolean canAssignOwnedSku, Predicate<RecipeSource.Evidence> userCondition) {
+                                     boolean canAssignOwnedSku, Predicate<RecipeSource.Evidence> userCondition,
+                                     IngredientAliases aliases) {
         String quote = item.sourceText();
         if (!source.hasIndexedQuote(quote)) {
             return item;
@@ -25,12 +27,14 @@ public final class LinkedIngredientOwnership {
         if (entry.key() == null || entry.key().isBlank() || userCondition.test(entry)) {
             return item;
         }
-        var matches = cart.stream().filter(p -> entry.key().equals(p.normalizedIngredientName())).toList();
+        var matches = cart.stream().filter(p -> aliases.matches(entry.key(), p.normalizedIngredientName())).toList();
         if (matches.isEmpty()) {
             return new Ingredient(quote, "", IngredientState.NOT_FOUND_IN_CART, entry.key());
         }
-        if (canAssignOwnedSku && matches.size() == 1) {
-            return new Ingredient(quote, matches.getFirst().productId(), IngredientState.IN_CART, "");
+        var eligible = matches.stream().filter(p -> p.confirmedFor(entry.key(), aliases))
+            .filter(p -> source.usableCartProduct(quote, p.rawName(), aliases)).toList();
+        if (canAssignOwnedSku && eligible.size() == 1) {
+            return new Ingredient(quote, eligible.getFirst().productId(), IngredientState.IN_CART, "");
         }
         return item;
     }
