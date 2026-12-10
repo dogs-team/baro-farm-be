@@ -12,7 +12,7 @@ baro-ai의 기능 스펙을 **작업 단위 4개**(취향 벡터·장바구니 �
 - 어떤 클래스가 어느 작업 단위에 속하는지, 감사·스펙을 어느 폴더에 둘지 정할 때
 - 옛 패키지 단위 문서(`search/`·`recommend/` 등)가 어디로 갔는지 찾을 때
 
-레시피의 [추천 흐름](../features/cart-recipe.md), [공개 API와 평가](cart-recipe/recipe-retrieval-evaluation.md), [상품·레시피 색인 계약](cart-recipe/product-ingredient-search.md)을 함께 확인한다. 쇼핑 분류는 [고정 매대 목록](../product/catalog-categories.md)에 정의한다. [정확 일치 누락 재검색](cart-recipe/ingredient-name-miss.md)은 후속 실험 초안이다.
+레시피의 [추천 흐름](../features/cart-recipe.md), [공개 API와 평가](cart-recipe/recipe-retrieval-evaluation.md), [상품·레시피 색인 계약](cart-recipe/product-ingredient-search.md)을 함께 확인한다. 쇼핑 분류는 [고정 매대 목록](../product/catalog-categories.md)에 정의한다. [정확 일치 누락 재검색](cart-recipe/ingredient-name-miss.md)은 후속 실험 초안이다. [재료명 사전 스펙](cart-recipe/ingredient-alias-dictionary.md)은 등록할 때 확인한 같은 재료의 이름을 추천에 재사용하는 계약을 다룬다.
 
 ## 작업 단위 ↔ 코드 ↔ 외부 의존
 
