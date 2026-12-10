@@ -9,6 +9,7 @@ Publishing uses OPENAI_API_KEY and caches verified ingredient evidence in BARO_R
 (default ~/.cache/baro-ai/recipe-ingredients). A failed extraction leaves the existing recipe alias in place.
 The primary key includes the source file digest so replay preserves existing snapshots.
 """
+import alias_events
 import argparse
 import csv
 import hashlib
@@ -375,6 +376,7 @@ def existing_es(path):
         return local_es("GET", path)
     except urllib.error.HTTPError as error:
         if error.code == 404:
+            error.close()
             return {}
         raise
 
@@ -415,36 +417,7 @@ def publish_recipes(expert_digest, mfds_digest, forest_digest=None):
                                 Path.home() / ".cache/baro-ai/recipe-ingredients"))
     for doc in records:
         enrich_recipe(doc, cache)
-    text_mapping = {"type": "text", "analyzer": "nori"}
-    properties = {k: {"type": "keyword"} for k in ("recipeId", "sourceUrl", "sourceKind", "sourceHash")}
-    properties.update(title=text_mapping, ingredientsText=text_mapping, steps=text_mapping,
-                      sourceRow={"type": "integer"}, sourceCredit={"type": "keyword", "index": False})
-    properties.update(normalizationVersion={"type": "keyword"}, ingredientKeys={"type": "keyword"},
-                      stepIngredientKeys={"type": "keyword"}, stepIngredientEvidence={"type": "object", "enabled": False},
-                      ingredientEvidence={"type": "object", "enabled": False})
-    if forest_digest:
-        properties.update(servingCount={"type": "integer"}, sourceTip={"type": "text", "index": False})
-    mapping = {"mappings": {"dynamic": "strict", "properties": properties}}
-    snapshot = json.dumps([mapping, records], sort_keys=True, ensure_ascii=False).encode()
-    index = "recipe-snapshot-" + hashlib.sha256(snapshot).hexdigest()[:24]
-    if not existing_es("/" + index):
-        local_es("PUT", "/" + index, mapping)
-    for start in range(0, len(records), 100):
-        lines = []
-        for doc in records[start:start + 100]:
-            lines.extend([json.dumps({"index": {"_id": doc["recipeId"]}}), json.dumps(doc, ensure_ascii=False)])
-        result = local_es("POST", "/" + index + "/_bulk", "\n".join(lines) + "\n", ndjson=True)
-        if result["errors"]:
-            raise RuntimeError("Recipe bulk indexing failed; alias not changed")
-    local_es("POST", "/" + index + "/_refresh")
-    if local_es("GET", "/" + index + "/_count")["count"] != len(records):
-        raise RuntimeError("Recipe index count mismatch; alias not changed")
-    # 3. 저장 건수 검사를 통과한 인덱스로 recipe 별칭을 전환한다.
-    old = existing_es("/_alias/recipe")
-    if set(old) != {index}:
-        actions = [{"remove": {"index": name, "alias": "recipe"}} for name in old if name != index]
-        actions.append({"add": {"index": index, "alias": "recipe"}})
-        local_es("POST", "/_aliases", {"actions": actions})
+    index = alias_events.admin("recipes", records)
     print(json.dumps({"index": index, "counts": report}, ensure_ascii=False))
 
 

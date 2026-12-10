@@ -5,6 +5,7 @@ The source importer skips ornamental roses. Product categories and non-product e
 Only the newest saleable listing for each exact name is published. Same-day ties keep the first CSV row.
 Publishing uses no LLM or embedding calls. Existing product vectors survive a repeat import.
 """
+import alias_events
 import argparse
 from collections import Counter
 import csv
@@ -121,8 +122,12 @@ def withdraw_nonproducts(excluded, index, env):
         if bytes.fromhex(title).decode() != by_id[pid] or status != "HIDDEN":
             raise RuntimeError("Excluded shopping product identity changed: " + pid)
     for pos in range(0, len(excluded), BATCH_SIZE):
-        lines = [json.dumps({"delete": {"_id": doc["productId"]}}) for doc, *_ in excluded[pos:pos+BATCH_SIZE]]
+        ids = [doc["productId"] for doc, *_ in excluded[pos:pos+BATCH_SIZE]]
+        intents = alias_events.begin_deletions(ids)
+        lines = [json.dumps({"delete": {"_id": pid}}) for pid in ids]
         response = local_es("POST", f"/{index}/_bulk", "\n".join(lines)+"\n", ndjson=True)
+        alias_events.record_bulk(response)
+        alias_events.finish_deletions(intents)
         if any(item["delete"]["status"] not in (200, 404) for item in response["items"]):
             raise RuntimeError("Could not withdraw excluded search documents. Rerun the same import.")
     return len(remain)
@@ -216,6 +221,7 @@ def flush(batch, index, env):
             ctx._source.putAll(params.doc);
             """, "params": {"doc": doc}}, "upsert": doc}, ensure_ascii=False))
     result = local_es("POST", f"/{index}/_bulk", "\n".join(lines)+"\n", ndjson=True)
+    alias_events.record_bulk(result)
     if result["errors"]:
         failure = next(item["update"]["error"] for item in result["items"] if "error" in item["update"])
         raise RuntimeError(f"ES batch failed at source row {batch[0][0]['sourceRow']}: {failure}")

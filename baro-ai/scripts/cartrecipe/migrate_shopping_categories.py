@@ -3,6 +3,7 @@
 Run during local catalog maintenance. Repeating an interrupted migration resumes from MySQL.
 Only the serving product index is updated. Embeddings, inventory and shopping prices stay intact.
 """
+import alias_events
 import argparse
 import json
 import subprocess
@@ -136,6 +137,7 @@ class LocalIndex:
                                       """, 'params': {'doc': doc}}})))
             if lines:
                 response = self.call('POST', f'/{index}/_bulk', '\n'.join(lines)+'\n', ndjson=True)
+                alias_events.record_bulk(response, self.base)
                 if response['errors']:
                     raise RuntimeError(next(i for i in response['items'] if 'error' in i['update']))
             if write and start and start % (BATCH * 15) == 0:

@@ -1,5 +1,6 @@
 package com.barofarm.ai.search.application;
 
+import com.barofarm.ai.common.ingredient.delta.ProductAliasChanges;
 import com.barofarm.ai.embedding.application.ProductEmbeddingService;
 import com.barofarm.ai.search.application.dto.product.ProductIndexRequest;
 import com.barofarm.ai.search.domain.ProductDocument;
@@ -13,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
@@ -41,6 +43,13 @@ public class ProductIndexService {
     /** 색인할 때 상품 벡터를 재사용했는지 새로 만들었는지 세는 지표 */
     private final MeterRegistry meterRegistry;
     private final ProductIngredientIndexer ingredients;
+
+    private ProductAliasChanges aliasChanges;
+
+    @Autowired
+    void setAliasChanges(ProductAliasChanges changes) {
+        this.aliasChanges = changes;
+    }
 
     public ProductIndexService(
         ProductSearchRepository repository,
@@ -134,6 +143,9 @@ public class ProductIndexService {
         List<ProductDocument> saved = new ArrayList<>(requests.size());
         repository.saveAll(docs).forEach(saved::add);
         ingredients.enrich(saved);
+        if (aliasChanges != null) {
+            aliasChanges.record(requests.stream().map(ProductIndexRequest::productId).distinct().toList());
+        }
         return saved;
     }
 
@@ -188,6 +200,10 @@ public class ProductIndexService {
      * @param productId 삭제할 상품 ID
      */
     public void deleteProduct(UUID productId) {
-        repository.deleteById(productId);
+        if (aliasChanges == null) {
+            repository.deleteById(productId);
+        } else {
+            aliasChanges.delete(productId, () -> repository.deleteById(productId));
+        }
     }
 }
