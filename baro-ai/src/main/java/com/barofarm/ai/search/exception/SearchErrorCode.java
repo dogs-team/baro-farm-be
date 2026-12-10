@@ -45,6 +45,8 @@ public enum SearchErrorCode implements BaseErrorCode {
      */
     REINDEX_ALREADY_RUNNING(HttpStatus.CONFLICT, "재색인이 이미 진행 중입니다. 끝난 뒤 다시 요청해 주세요."),
 
+    INGREDIENT_REVIEW_CONFLICT(HttpStatus.CONFLICT, "검토 근거가 바뀌었거나 이미 결정한 이름 쌍입니다."),
+
     /** 관리 API 토큰이 없거나 서버에 설정된 값과 다른 경우 */
     ADMIN_TOKEN_INVALID(HttpStatus.FORBIDDEN, "관리 작업을 수행할 권한이 없습니다.");
 
