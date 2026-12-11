@@ -45,8 +45,8 @@ LLM을 실제로 호출하는 지점은 `chat`을 포함해 정확히 4곳(`chat
 
 | 파일 | 이유 |
 |---|---|
-| [`recommend/infrastructure/llm/RecipeCandidateGenerator.java`](../../src/main/java/com/barofarm/ai/recommend/infrastructure/llm/RecipeCandidateGenerator.java) | 유일하게 동기 HTTP 요청 경로(`RecommendationController` → `RecipeRecommendService`)에서 호출되는 LLM. 구조화 출력·실패분류·테스트 부재가 가장 체감되는 지점 — **1순위** |
-| [`search/infrastructure/llm/ProductIngredientNormalizer.java`](../../src/main/java/com/barofarm/ai/search/infrastructure/llm/ProductIngredientNormalizer.java) | 유일하게 `.param()`으로 Spring AI 템플릿 렌더러를 실제로 타는 호출. temperature를 호출부에서 override하는 유일한 사례이기도 해 "호출 단위 옵션 분리" 비교축의 기준 |
+| [`recommend/infrastructure/llm/RecipeCandidateGenerator.java`](https://github.com/dogs-team/baro-farm-be/blob/aef879c214cfe81243bbe2282aa94f2d85169b9b/baro-ai/src/main/java/com/barofarm/ai/recommend/infrastructure/llm/RecipeCandidateGenerator.java) | 유일하게 동기 HTTP 요청 경로(`RecommendationController` → `RecipeRecommendService`)에서 호출되는 LLM. 구조화 출력·실패분류·테스트 부재가 가장 체감되는 지점 — **1순위** |
+| [`search/infrastructure/llm/ProductIngredientNormalizer.java`](https://github.com/dogs-team/baro-farm-be/blob/aef879c214cfe81243bbe2282aa94f2d85169b9b/baro-ai/src/main/java/com/barofarm/ai/search/infrastructure/llm/ProductIngredientNormalizer.java) | 유일하게 `.param()`으로 Spring AI 템플릿 렌더러를 실제로 타는 호출. temperature를 호출부에서 override하는 유일한 사례이기도 해 "호출 단위 옵션 분리" 비교축의 기준 |
 | [`review/application/summary/ReviewSummaryService.java`](../../src/main/java/com/barofarm/ai/review/application/summary/ReviewSummaryService.java) | `review`는 `baro-ai-performance-refactor.md` 범위 밖(팀원 소유)이지만, 자유 입력 텍스트를 프롬프트에 삽입하는 유일한 사례라 "프롬프팅 인젝션 방어" 비교축의 기준으로는 유효 — **코드 변경 제안은 팀원 확인 필요** |
 | 챗봇 (코드 없음 — [챗봇 기획 상태](../product/mvp.md)) | 감사 당시에는 빈 스텁 `chat/application/ChatService.java`가 있었고 2026-09-05에 삭제했다. ssoss와 1:1 비교 대상은 아니지만, 인젝션 방어·구조화 출력 패턴을 **설계 시점에 미리 참고**할 유일한 신규 도메인 |
 | [`config/LlmClientConfig.java`](../../src/main/java/com/barofarm/ai/config/LlmClientConfig.java) | 4개 호출 지점이 공유하는 유일한 인프라 설정. 타임아웃·재시도 정책을 바꾸면 전부에 영향 |

@@ -85,4 +85,4 @@ baro-ai가 쓰던 Spring AI **1.0.0-M5**의 BOM에는 Vertex AI 쪽만 있었다
 - **왜 지금 바꿨나**: 추천 요청 경로를 동시 요청까지 걸어 재 보니, 후보 15건(기본 `topK=5`)에 507KB가 오가고 그중 계산에 쓰이는 시간은 0.074ms뿐이었다. 비용이 계산이 아니라 벡터를 옮기는 데 있었고, 차원은 그 비용에 그대로 비례한다
 - **품질 확인**: 같은 상품명 154개를 두 차원으로 임베딩해 상위 5개 유사 상품 목록을 비교했다. 94.5%가 그대로였고 1위는 96.1%가 같았다
 - **되돌리는 비용**: `application.yml`의 `dimensions`와 `ProductDocument`의 `dims`를 되돌린 뒤 전량 재색인(취향 벡터는 저장하지 않으므로 되돌릴 매핑이 하나뿐이다). 이 결정의 "되돌리는 비용" 항목과 같다
-- 상세: [`audits/vector-similarity/003`](../audits/vector-similarity/003-embedding-dims-and-candidate-multiplier.md)
+- 상세: [`audits/vector-similarity/003`](../archive/vector-similarity/003-embedding-dims-and-candidate-multiplier.md)

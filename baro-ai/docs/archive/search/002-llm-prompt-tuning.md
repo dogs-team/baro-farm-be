@@ -1,9 +1,9 @@
 # Search Architecture Audit 002 — LLM 프롬프트 튜닝 (2026-09-04)
 
-> **2026-09-09 주:** 이 문서가 현재형으로 적은 기본 모델 `gemini-2.5-flash-lite`는 2026-09-06에 `gemini-3.5-flash-lite`로 바뀌었다(신규 키에서 404, [`cart-recipe/002`](../cart-recipe/002-goldenset-before-after.md)). 모델 tier 선택 근거가 문서화돼 있지 않다는 C-1의 지적 자체는 그대로다.
+> **2026-09-09 주:** 이 문서가 현재형으로 적은 기본 모델 `gemini-2.5-flash-lite`는 2026-09-06에 `gemini-3.5-flash-lite`로 바뀌었다(신규 키에서 404, [`cart-recipe/002`](../../audits/cart-recipe/002-goldenset-before-after.md)). 모델 tier 선택 근거가 문서화돼 있지 않다는 C-1의 지적 자체는 그대로다.
 
 
-search 도메인에서 유일하게 LLM(Large Language Model, 거대 언어 모델)을 호출하는 `ProductIngredientNormalizer`(상품명 → 요리 재료명 추출)의 프롬프트 내용·모델 옵션을 감사한 결과다. 반드시 고칠 A 항목, 유지보수성 B 항목 모두 **0건**이다 — 재시도·구조화 출력 강제·관측은 이미 [`cross-cutting/001-llm-call-infra.md`](../cross-cutting/001-llm-call-infra.md)에서 감사·반영됐다. 이번 라운드가 새로 점검한 토큰 수·few-shot 구성·모델 선택 근거·배치화 가능성은 코드로 확인한 결과 "반드시 고쳐야 한다"는 근거가 나오지 않아 전부 참고(C)·유지(D) 항목으로 분류했다. 이 문서는 감사 시점의 근거·분류를 남기는 스냅샷이며, **A/B가 없으므로 이번 라운드는 승인·구현 단계 없이 감사만으로 종료할 것을 제안한다.**
+search 도메인에서 유일하게 LLM(Large Language Model, 거대 언어 모델)을 호출하는 `ProductIngredientNormalizer`(상품명 → 요리 재료명 추출)의 프롬프트 내용·모델 옵션을 감사한 결과다. 반드시 고칠 A 항목, 유지보수성 B 항목 모두 **0건**이다 — 재시도·구조화 출력 강제·관측은 이미 [`cross-cutting/001-llm-call-infra.md`](../../audits/cross-cutting/001-llm-call-infra.md)에서 감사·반영됐다. 이번 라운드가 새로 점검한 토큰 수·few-shot 구성·모델 선택 근거·배치화 가능성은 코드로 확인한 결과 "반드시 고쳐야 한다"는 근거가 나오지 않아 전부 참고(C)·유지(D) 항목으로 분류했다. 이 문서는 감사 시점의 근거·분류를 남기는 스냅샷이며, **A/B가 없으므로 이번 라운드는 승인·구현 단계 없이 감사만으로 종료할 것을 제안한다.**
 
 ## 범위
 
@@ -12,7 +12,7 @@ search 도메인에서 유일하게 LLM(Large Language Model, 거대 언어 모�
 - 감사자: `researcher`가 조사한 ssoss-server few-shot 사용 패턴을 컨텍스트로 받아 "참고" 절에 그대로 옮기고, 나머지는 코드를 직접 읽어 확인했다(신선한 서브에이전트 스캔)
 - 기준: `audit-checklist.md` 16번(프롬프트 토큰·모델 선택·응답 파싱 안정성 재확인·재시도 재확인·배치화 가능성), `core-guardrails.md` ⛔ STOP
 - `baro-ai-performance-refactor.md`가 활성화된 동안에는 근거 기준(적극적 증거 필수)이 이 문서 전체에 적용된다
-- **범위 밖 (중복 조사 안 함)**: Kafka 컨슈머·색인 흐름 → [`search/001-index-path.md`](001-index-path.md); 재시도·구조화 출력 강제·관측 → [`cross-cutting/001-llm-call-infra.md`](../cross-cutting/001-llm-call-infra.md) A-1/A-2/B-1(이미 반영, 아래 두 불릿에서 코드로만 재확인); `RecipeCandidateGenerator.java`(recommend 도메인) → 다음 라운드
+- **범위 밖 (중복 조사 안 함)**: Kafka 컨슈머·색인 흐름 → [`search/001-index-path.md`](001-index-path.md); 재시도·구조화 출력 강제·관측 → [`cross-cutting/001-llm-call-infra.md`](../../audits/cross-cutting/001-llm-call-infra.md) A-1/A-2/B-1(이미 반영, 아래 두 불릿에서 코드로만 재확인); `RecipeCandidateGenerator.java`(recommend 도메인) → 다음 라운드
 - **STOP §1(문서·구현 정합) 확인**: `application-prod.yml:48-49`의 주석("결정적 추출이 필요한 호출은 호출부에서 0으로 덮어쓴다")과 `ProductIngredientNormalizer.java:21-23,50`의 실제 override가 정확히 일치한다. `ProductIngredientNormalizer.java:12-14`의 클래스 Javadoc("추천 요청 경로에서는 호출하지 않는다")도 `002-ingredient-name-at-index-time.md` 결정과 일치한다 — 이번 범위에서 위반 발견 없음
 - **재확인 — 응답 파싱 안정성** (체크리스트 16번, 이번 라운드 대상 아님. 코드가 실제로 그 상태인지만 확인): `ProductIngredientNormalizer.java:48-53`에 `GoogleGenAiChatOptions.builder().responseMimeType(MediaType.APPLICATION_JSON_VALUE).responseSchema(RESPONSE_CONVERTER.getJsonSchema())`가 이미 적용돼 있다. `cross-cutting/001-llm-call-infra.md` A-2에서 승인·반영된 상태 그대로다.
 - **재확인 — 재시도·타임아웃** (체크리스트 16번, 이번 라운드 대상 아님): `LlmClientConfig.java:39-53`에 SDK 레벨 재시도(총 3회 시도, 초기 지연 1초, 상한 10초)와 30초 호출 타임아웃이 걸려 있다. `cross-cutting/001-llm-call-infra.md` A-1에서 승인·반영된 상태 그대로다. `application-prod.yml`에도 죽은 `spring.ai.retry.*` 블록이 이미 삭제돼 있다(STOP §4 정리 완료 상태 재확인).
@@ -68,7 +68,7 @@ search 도메인에서 유일하게 LLM(Large Language Model, 거대 언어 모�
 
 ## 📎 참고: Best Practice·유사 구현 사례
 
-`researcher` 서브에이전트가 [ssoss-server](https://github.com/Central-MakeUs/ssoss-server)(외부 유사 저장소, Central-MakeUs — [`ssoss-llm-comparison.md`](../ssoss-llm-comparison.md)에서 이미 8개 축으로 비교한 저장소)의 few-shot 사용 패턴을 조사한 결과다. **이건 A/B 판정의 근거가 아니다** — 위 각 항목의 "근거" 필드를 대체하지 않는다.
+`researcher` 서브에이전트가 [ssoss-server](https://github.com/Central-MakeUs/ssoss-server)(외부 유사 저장소, Central-MakeUs — [`ssoss-llm-comparison.md`](../../audits/ssoss-llm-comparison.md)에서 이미 8개 축으로 비교한 저장소)의 few-shot 사용 패턴을 조사한 결과다. **이건 A/B 판정의 근거가 아니다** — 위 각 항목의 "근거" 필드를 대체하지 않는다.
 
 > ssoss-server는 창작형 콘텐츠 생성 태스크에 few-shot(완전한 입력→출력 예시 쌍)을 쓰지 않는다. 유일한 "예시" 사용은 회원 본인 과거 글 1건을 "문체만 참고, 소재는 가져오지 말 것"이라는 스코프 제한과 함께 넣는 것뿐이고, 이는 여러 개의 입력→출력 예시를 주는 고전적 few-shot과 다르다. baro-ai의 `ProductIngredientNormalizer.java`(추출형 태스크, 정답이 하나로 정해짐)는 이미 few-shot 예시 3개를 프롬프트에 갖고 있다(82-99줄) — 이건 추출형 태스크에 적절해 보인다는 관찰. Anthropic 공식 문서(platform.claude.com/docs, 확인일 2026-09-04)는 "예시가 다양하지 않으면 모델이 의도치 않은 패턴을 학습할 수 있다"고 명시한다. baro-ai/build.gradle에 명시된 Spring AI 버전과 Google GenAI 공식 문서는 few-shot 관련 특별한 제약을 언급하지 않는다.
 

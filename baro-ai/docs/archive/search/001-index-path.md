@@ -4,7 +4,7 @@
 
 ## 범위
 
-- 패키지: `com.barofarm.ai.search.infrastructure.event`(`ProductEventConsumer`), `search.application.ProductIndexService.indexProduct()`, `search.domain.ProductDocument`, `search.infrastructure.llm.ProductIngredientNormalizer`(폴백 동작만 — LLM 호출 방식 자체는 [`cross-cutting/001-llm-call-infra.md`](../cross-cutting/001-llm-call-infra.md)에서 다룬다)
+- 패키지: `com.barofarm.ai.search.infrastructure.event`(`ProductEventConsumer`), `search.application.ProductIndexService.indexProduct()`, `search.domain.ProductDocument`, `search.infrastructure.llm.ProductIngredientNormalizer`(폴백 동작만 — LLM 호출 방식 자체는 [`cross-cutting/001-llm-call-infra.md`](../../audits/cross-cutting/001-llm-call-infra.md)에서 다룬다)
 - 설정 파일 중 `config/KafkaConsumerConfig.java`의 **product 컨슈머 팩토리 2개**만 — cart·order·review 팩토리는 `event-log`·`review` 도메인 소관이라 손대지 않는다
 - 감사자: 사용자가 가져온 조사 결과(코드 조사 에이전트 결과 포함)를 이 세션에서 코드로 재확인했다. `safe-refactor`가 정한 "신선한 서브에이전트 감사" 대신 조사 결과 검증으로 대체한 점을 명시한다
 - 기준: `audit-checklist.md` 1~16항목, `core-guardrails.md` ⛔ STOP

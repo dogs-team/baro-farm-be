@@ -13,7 +13,7 @@
 
 ## ✅ A. 반드시 수정해야 하는 사항
 
-없음 — 아래 "확인 결과" 참고. 이 라운드에서 나온 A 항목 2건은 다른 단위 소유다([`taste-vector/003`](../taste-vector/003-shared-executor-saturation.md), [`cart-recipe/006`](../cart-recipe/006-missing-ingredient-product-match.md)).
+없음 — 아래 "확인 결과" 참고. 이 라운드에서 나온 A 항목 2건은 다른 단위 소유다([`taste-vector/003`](../../archive/taste-vector/003-shared-executor-saturation.md), [`cart-recipe/006`](../cart-recipe/006-missing-ingredient-product-match.md)).
 
 ## ✅ B. 유지보수성 향상을 위한 리팩토링
 
@@ -42,7 +42,7 @@
 | 10 | 10.3ms | 34.5ms | 86.7ms |
 | 30 | 25.8ms | 75.5ms | 89.3ms |
 
-검색 응답 경로 자체는 문제가 없다. **다만 같은 측정에서 비동기 부가 작업이 대량으로 버려지는 것이 드러났다 — [`taste-vector/003`](../taste-vector/003-shared-executor-saturation.md) A-1이 그 건이다.** 이 단위의 `002` A-2가 검색 로그를 그 실행자에 얹었으므로 원인의 절반은 여기에 있다.
+검색 응답 경로 자체는 문제가 없다. **다만 같은 측정에서 비동기 부가 작업이 대량으로 버려지는 것이 드러났다 — [`taste-vector/003`](../../archive/taste-vector/003-shared-executor-saturation.md) A-1이 그 건이다.** 이 단위의 `002` A-2가 검색 로그를 그 실행자에 얹었으므로 원인의 절반은 여기에 있다.
 
 ## 덤으로 닫은 것 — `001` 판단 항목 6
 

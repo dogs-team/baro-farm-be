@@ -17,7 +17,7 @@
 
 | 항목 | 값 |
 |------|-----|
-| 실행 도구 | [`scripts/goldenset/`](../../../scripts/goldenset/) — 앱·ES·Kafka·`baro-shopping` 없이 프롬프트만 Gemini에 직접 호출 |
+| 실행 도구 | [`scripts/evaluation/goldenset/`](../../../scripts/evaluation/goldenset/) — 앱·ES·Kafka·`baro-shopping` 없이 프롬프트만 Gemini에 직접 호출 |
 | 실행 | 시나리오 14종 × 3회 × 2팔 = **84건**, 호출 실패 0건 (보유 재료가 없는 S10은 서버가 LLM을 부르지 않아 제외). After는 규칙 3 수정 후 재실행분을 쓴다 |
 | 모델 | `gemini-3.5-flash-lite`, temperature 0.7 |
 | 채점 | 축1·2·4는 사람이 직접(요리 이름·핵심 재료가 같은 것을 묶어 54건), 축3·5는 기계 계산. 기록은 아티팩트 "레시피 골든셋 채점"의 데이터베이스 `grades`(위 정정 블록) |
@@ -114,5 +114,5 @@ Before는 같은 장바구니에서 "보리삼계탕"·"소고기보리국"을 �
 
 - [`recipe-quality-redesign.md`](../../specs/cart-recipe/recipe-quality-redesign.md) — 이 측정의 근거 스펙(골든셋·합격 기준 5축)
 - [`recipe-recommendation.md`](https://github.com/dogs-team/baro-farm-be/blob/e29c81936ab74638f7a198de1c0c19c1461655ed/baro-ai/docs/specs/cart-recipe/recipe-recommendation.md) — 감사 당시 자유 생성 계약. Java 반영 시 갱신 대상
-- [`scripts/goldenset/README.md`](../../../scripts/goldenset/README.md) — 실행 방법·운영 코드와 맞춰 둔 값
+- [`scripts/evaluation/goldenset/README.md`](../../../scripts/evaluation/goldenset/README.md) — 실행 방법·운영 코드와 맞춰 둔 값
 - [`001-cart-integration-and-request-path.md`](001-cart-integration-and-request-path.md) — 장바구니 연동 감사

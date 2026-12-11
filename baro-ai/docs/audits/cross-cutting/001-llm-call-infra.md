@@ -23,7 +23,7 @@ baro-ai가 Gemini를 호출하는 공통 인프라(`LlmClientConfig`·`applicati
   - `google-genai-1.37.0.jar`: 429는 `com.google.genai.errors.ClientException`, 5xx는 `ServerException`으로 던지며, 둘 다 `ApiException` → `BaseException` → `RuntimeException` 계열이다. 위 두 타입 어디에도 속하지 않는다
   - `spring-ai-google-genai-1.1.8.jar`의 `GoogleGenAiChatModel` 바이트코드: `RetryTemplate.execute(...)`로 감싸지만, SDK 예외를 `TransientAiException`으로 변환하는 코드가 없다(catch 블록은 `java.lang.Exception` 하나뿐)
   - `LlmClientConfig.java:29-32`가 만드는 `Client`에 `HttpOptions.retryOptions(...)`가 없다 — 그러면 `google-genai-1.37.0.jar`의 `ApiClient` 생성자가 `HttpRetryOptions.builder().build()`(전부 기본값)로 `RetryInterceptor`를 등록한다(바이트코드 확인). `RetryInterceptor` 기본값: 시도 5회, 초기 지연 1.0초, 최대 60.0초, 배수 2.0, 대상 408·429·500·502·503·504
-- **왜 문제인가**: 동기 추천 API와 Kafka 리스너가 Gemini 장애 시 최악 몇 분까지 붙잡힐 수 있는데, 그 상한을 정한 곳이 코드 어디에도 없다. yml 주석("기본값은 최대 10회 재시도…")은 Spring AI 재시도 기본값을 근거로 삼았지만 실제 동작(SDK 5회)과 다르므로 STOP §1(문서·구현 정합) 위반이다. 재시도가 다 실패하면 레시피 추천은 빈 배열, 재료명은 빈 값으로 떨어진다([`search/001-index-path.md`](../search/001-index-path.md) B-2)
+- **왜 문제인가**: 동기 추천 API와 Kafka 리스너가 Gemini 장애 시 최악 몇 분까지 붙잡힐 수 있는데, 그 상한을 정한 곳이 코드 어디에도 없다. yml 주석("기본값은 최대 10회 재시도…")은 Spring AI 재시도 기본값을 근거로 삼았지만 실제 동작(SDK 5회)과 다르므로 STOP §1(문서·구현 정합) 위반이다. 재시도가 다 실패하면 레시피 추천은 빈 배열, 재료명은 빈 값으로 떨어진다([`search/001-index-path.md`](../../archive/search/001-index-path.md) B-2)
 - **개선 방법**:
   1. `LlmClientConfig.googleGenAiClient()`에서 `HttpOptions.builder().timeout(...).retryOptions(HttpRetryOptions.builder().attempts(n).initialDelay(s).maxDelay(s).expBase(2.0).jitter(...).httpStatusCodes(429, 500, 502, 503, 504))`로 SDK 레벨 재시도를 건다. Builder 메서드 목록은 `HttpRetryOptions$Builder` 바이트코드로 확인했다(`attempts`·`initialDelay`·`maxDelay`·`expBase`·`jitter`·`httpStatusCodes`)
   2. 죽은 설정인 `spring.ai.retry.*` 블록과 그 주석을 `application-prod.yml`에서 삭제한다(STOP §4 — 교체된 구 경로는 같은 변경에서 제거)
@@ -97,7 +97,7 @@ B-1 (가)를 택하면 자연히 살아나고, (나)를 택하면 죽은 설정�
 
 ### C-4. 프롬프트 조립 테스트 없음 — C-3과 같은 이유로 제외
 
-프롬프트가 `RecipeCandidateGenerator.buildRecipeCandidateTemplate()`(56-115줄)·`ProductIngredientNormalizer.PROMPT`(82-101줄)에 있고, 무엇이 들어가고 빠지는지 확인하는 테스트가 없다. 이전 라운드에서 "LLM이 상품명을 그대로 되읊어야 재료로 인정되던" 버그가 늦게 발견된 이유이기도 하다([`recommend/refactor-log.md`](../recommend/refactor-log.md)). C-3이 풀리면 문자열 assert 2~3개로 시작한다. ssoss식 `PromptComposer` 계층은 그때도 만들지 않는다 — 호출부 2곳, 채널 분기 없음.
+프롬프트가 `RecipeCandidateGenerator.buildRecipeCandidateTemplate()`(56-115줄)·`ProductIngredientNormalizer.PROMPT`(82-101줄)에 있고, 무엇이 들어가고 빠지는지 확인하는 테스트가 없다. 이전 라운드에서 "LLM이 상품명을 그대로 되읊어야 재료로 인정되던" 버그가 늦게 발견된 이유이기도 하다([`recommend/refactor-log.md`](../../archive/recommend/refactor-log.md)). C-3이 풀리면 문자열 assert 2~3개로 시작한다. ssoss식 `PromptComposer` 계층은 그때도 만들지 않는다 — 호출부 2곳, 채널 분기 없음.
 
 ## 🚫 D. 수정하지 않는 것이 더 좋은 사항
 

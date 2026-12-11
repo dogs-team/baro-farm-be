@@ -6,7 +6,7 @@
 > **반영 상태 (2026-09-09):** 이 감사에서 나온 **P0~P3을 review 패키지 몫과 아래 예외를 빼고 전부 반영했다**
 > (P0·P1은 2026-09-08, P2·P3은 2026-09-09). 무엇을 어떻게 고쳤는지는 각 작업 단위의 반영 이력에 있다 —
 > [`cross-cutting`](../cross-cutting/refactor-log.md) · [`keyword-search`](../keyword-search/refactor-log.md) ·
-> [`taste-vector`](../taste-vector/refactor-log.md) · [`vector-similarity`](../vector-similarity/refactor-log.md).
+> [`taste-vector`](../../archive/taste-vector/refactor-log.md) · [`vector-similarity`](../../archive/vector-similarity/refactor-log.md).
 >
 > **반영하지 않은 것:** review 패키지 소유 항목(P0-1·3·4·5·6·8, P2-3·4, P3-5)은 팀원 몫이라 손대지 않았다.
 > 측정이 필요했던 셋(P2-9·P2-10·P2-11)은 2026-09-09에 실제로 재고 [`004`](004-measured-open-questions.md)에

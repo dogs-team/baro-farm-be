@@ -8,7 +8,7 @@
 <section id="live" class="live"><h2>직접 요청</h2><p>로컬 쇼핑 DB에 ‘고사리/건고사리’ 한 건을 담은 임시 장바구니를 만들고, 요청이 끝나면 정리합니다. 버튼을 누르면 로컬 추천 앱에서 OpenAI를 호출합니다.</p>
 <div id="offline"><a href="http://127.0.0.1:18107/">로컬 실행 화면 열기 ↗</a></div>
 <div id="interactive" hidden><button id="start" type="button">첫 추천 받기</button><div id="answer" aria-live="polite"></div><div id="purchases"></div><form id="form" hidden><label for="message">같은 대화에서 조건 추가</label><div class="formrow"><input id="message" required placeholder="예: 양파 없이 다른 요리로 추천해 줘"><button id="send">보내기</button></div></form><p id="status" role="status"></p><details id="last" hidden><summary>방금 받은 원문·근거·구매 카드와 전체 JSON</summary><pre id="json"></pre></details></div>
-<details><summary>확인 화면 다시 켜기</summary><p>로컬 Docker의 쇼핑·AI·DB·검색 서버를 실행한 상태에서, 저장소 루트에서 아래 명령을 실행하고 이 화면을 엽니다.</p><pre>python3 baro-ai/scripts/cartrecipe/response_viewer.py</pre></details></section>
+<details><summary>확인 화면 다시 켜기</summary><p>로컬 Docker의 쇼핑·AI·DB·검색 서버를 실행한 상태에서, 저장소 루트에서 아래 명령을 실행하고 이 화면을 엽니다.</p><pre>python3 baro-ai/scripts/local/response_viewer.py</pre></details></section>
 <section class="live" aria-labelledby="example-title"><h2 id="example-title">다진 마늘이 부족할 때</h2><p>아래는 구매 카드의 표시 예시입니다. 판매 상품과 대화 조건을 바꾸어 결과를 비교할 수 있습니다.</p>
 <label for="sample">검색 결과와 요청</label>
 <select id="sample"><option value="both">다진마늘과 깐마늘이 모두 있음</option><option value="whole">깐마늘만 있음 · 직접 다져도 됨</option><option value="excluded">깐마늘만 있음 · “다진 상품만 보여줘”</option></select>

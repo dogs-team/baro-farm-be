@@ -8,12 +8,12 @@
 
 | 항목 | 값 |
 |------|-----|
-| 실행 도구 | [`scripts/goldenset/run_goldenset.py`](../../../scripts/goldenset/run_goldenset.py) — 앱·ES·Kafka 없이 프롬프트만 Gemini에 직접 호출 |
+| 실행 도구 | [`scripts/evaluation/goldenset/run_goldenset.py`](../../../scripts/evaluation/goldenset/run_goldenset.py) — 앱·ES·Kafka 없이 프롬프트만 Gemini에 직접 호출 |
 | 기준선 | 바꾸기 전 프롬프트 = 골든셋 `no-category-rule` 팔. 원본은 이 변경 직전 같은 날 돌린 `raw-after-20260909-040156.jsonl`(당시 `after`) |
 | 비교 | 바꾼 프롬프트 = 현행 `after` 팔. 원본 `raw-after-20260909-061606.jsonl` |
 | 규모 | 시나리오 14종 × 3회 = **팔당 42건**(S10은 보유 재료가 없어 호출하지 않는다). 두 팔의 차이는 규칙 4 문구뿐 — `prompts.py`가 치환으로 만들어 코드로 보장 |
 | 모델 | `gemini-3.5-flash-lite`, temperature 0.7 — 운영 기본값과 같다 |
-| 채점 방식 | 아래 "결과" 표는 전부 **기계 계산**([`classify_missing.py`](../../../scripts/goldenset/classify_missing.py)·[`analyse_arms.py`](../../../scripts/goldenset/analyse_arms.py)). 실재·정합·조리 세 축은 **사용자가 2026-09-09 직접 채점**했다 — 두 팔을 나란히 놓은 채점 도구(아티팩트 "골든셋 채점대")에서 전부 읽고 틀린 것만 지목하는 방식. 도구는 같은 답이 반복된 실행을 한 줄로 합쳐 **64줄**을 보이고, 실행으로 펼치면 팔당 42건이다. 기록은 아티팩트 데이터베이스 `grades` 컬렉션 64건과 아래 "사람 채점 결과" 절. [`goldenset/grading-compare-category-rule-20260909.md`](goldenset/grading-compare-category-rule-20260909.md)는 그 도구의 원본 시트다 |
+| 채점 방식 | 아래 "결과" 표는 전부 **기계 계산**([`classify_missing.py`](../../../scripts/evaluation/goldenset/classify_missing.py)·[`analyse_arms.py`](../../../scripts/evaluation/goldenset/analyse_arms.py)). 실재·정합·조리 세 축은 **사용자가 2026-09-09 직접 채점**했다 — 두 팔을 나란히 놓은 채점 도구(아티팩트 "골든셋 채점대")에서 전부 읽고 틀린 것만 지목하는 방식. 도구는 같은 답이 반복된 실행을 한 줄로 합쳐 **64줄**을 보이고, 실행으로 펼치면 팔당 42건이다. 기록은 아티팩트 데이터베이스 `grades` 컬렉션 64건과 아래 "사람 채점 결과" 절. [`goldenset/grading-compare-category-rule-20260909.md`](goldenset/grading-compare-category-rule-20260909.md)는 그 도구의 원본 시트다 |
 
 "팔지 않는 종류"의 기준은 카테고리 트리다([`008`](008-open-problems-handoff.md) §3 결정) — `scripts/init-db/02-init-categories.sql`의 카테고리에 들어갈 칸이 없는 종류(양념·장류·기름·가루·수산물·가공식품)와, 팔기로 정했지만 카테고리가 아직 없는 김치·두부·장류(예정 카테고리). 프롬프트는 이 둘을 모두 "팔지 않는다"로 알렸으므로 아래 위반 계산도 둘을 합쳐 센다.
 
@@ -91,7 +91,7 @@
 
 **2026-09-09 사용자 결정 셋.**
 
-1. **축 5를 "우리가 파는 종류의 부족 재료 최소 1개"로 재정의한다.** [`classify_missing.py`](../../../scripts/goldenset/classify_missing.py)의 카테고리 매핑으로 계산하고, 채점 시트·실행기가 이 정의로 채운다. **예외를 두지 않는다** — 멸치볶음의 멸치처럼 요리에 꼭 필요한 재료라도 안 파는 종류면 X다. 낱개 예외는 프롬프트와 지표를 길게 만들 뿐이고, "우리 가게로는 못 채우는 요리"는 감점으로 남기는 것이 사실에 가깝다.
+1. **축 5를 "우리가 파는 종류의 부족 재료 최소 1개"로 재정의한다.** [`classify_missing.py`](../../../scripts/evaluation/goldenset/classify_missing.py)의 카테고리 매핑으로 계산하고, 채점 시트·실행기가 이 정의로 채운다. **예외를 두지 않는다** — 멸치볶음의 멸치처럼 요리에 꼭 필요한 재료라도 안 파는 종류면 X다. 낱개 예외는 프롬프트와 지표를 길게 만들 뿐이고, "우리 가게로는 못 채우는 요리"는 감점으로 남기는 것이 사실에 가깝다.
 2. **프롬프트를 더 조이지 않는다.** 남은 8건을 없애려면 "판매 품목으로 못 채우는 요리는 고르지 말라"를 더해야 하는데, 얻는 것은 42건 중 많아야 4건이고 잃는 것은 요리 다양성과 토큰이다. 규칙 4는 유지한다 — 카드 0개 화면을 16건에서 8건으로 줄인 것은 규칙 4가 요리 선택을 바꾼 결과다.
 3. **요리 종류(한식·양식)는 제한하지 않는다.**
 
@@ -131,7 +131,7 @@
 | 무엇 | 어디 |
 |---|---|
 | 규칙 4 문구 교체 + Javadoc 정책 4 | `RecipeCandidateGenerator.buildRecipeCandidateTemplate` |
-| 골든셋 사본 동기화 + 바꾸기 전 프롬프트를 `no-category-rule` 팔로 보존 | `scripts/goldenset/prompts.py` |
+| 골든셋 사본 동기화 + 바꾸기 전 프롬프트를 `no-category-rule` 팔로 보존 | `scripts/evaluation/goldenset/prompts.py` |
 | 현행 서술 갱신 | [`specs/cart-recipe/recipe-recommendation.md`](https://github.com/dogs-team/baro-farm-be/blob/e29c81936ab74638f7a198de1c0c19c1461655ed/baro-ai/docs/specs/cart-recipe/recipe-recommendation.md) 용어 표 · [`pantry-staples-and-catalog-coverage.md`](../../specs/cart-recipe/pantry-staples-and-catalog-coverage.md) 갈래 A 후속 · [`recipe-quality-redesign.md`](../../specs/cart-recipe/recipe-quality-redesign.md) · [`features/cart-recipe.md`](../../features/cart-recipe.md) · 포트폴리오 케이스 스터디 결정 C(저장소 밖) · [`glossary.md`](../../product/glossary.md) |
 | 테스트 | `./gradlew :baro-ai:test` 81건 통과(프롬프트는 문자열이라 직접 검증하는 테스트는 없다 — 골든셋이 담당) |
 | 사람 채점 | 사용자, 2026-09-09. 64줄(실행 84건) × 3축 전부 O, 지목 3줄은 위 표. 기록은 아티팩트 "골든셋 채점대"의 데이터베이스 |
@@ -140,11 +140,11 @@
 
 ```bash
 eval "$(grep -m1 '^export BARO_AI_GEMINI_KEY' ~/.zshrc)"
-python3 baro-ai/scripts/goldenset/run_goldenset.py --arm no-category-rule   # 바꾸기 전
-python3 baro-ai/scripts/goldenset/run_goldenset.py --arm after              # 바꾼 뒤
-python3 baro-ai/scripts/goldenset/classify_missing.py <전.jsonl> <후.jsonl>
-python3 baro-ai/scripts/goldenset/analyse_arms.py <전.jsonl> <후.jsonl>
-python3 baro-ai/scripts/goldenset/compare_arms_sheet.py <전.jsonl> <후.jsonl> --base-label "카테고리 규칙 전" --candidate-label "카테고리 규칙 후" --out <채점시트.md>
+python3 baro-ai/scripts/evaluation/goldenset/run_goldenset.py --arm no-category-rule   # 바꾸기 전
+python3 baro-ai/scripts/evaluation/goldenset/run_goldenset.py --arm after              # 바꾼 뒤
+python3 baro-ai/scripts/evaluation/goldenset/classify_missing.py <전.jsonl> <후.jsonl>
+python3 baro-ai/scripts/evaluation/goldenset/analyse_arms.py <전.jsonl> <후.jsonl>
+python3 baro-ai/scripts/evaluation/goldenset/compare_arms_sheet.py <전.jsonl> <후.jsonl> --base-label "카테고리 규칙 전" --candidate-label "카테고리 규칙 후" --out <채점시트.md>
 ```
 
 ## 관련 문서

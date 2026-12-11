@@ -64,9 +64,9 @@
 아래 이관 실험은 별도 쇼핑 API(18113), 추천 API(18114), 복제 ES(19222)에서 수행했다. 측정을 마치고 이 세 서비스와 복제 MySQL 컨테이너를 정리했다. 당시 MySQL 데이터 볼륨은 보존했고, 복제 ES 데이터 디렉터리는 `baro-taxonomy-eval-es-archive-20261207` 볼륨의 `es-data.tar`에 보관해 SHA-256으로 대조했다. 이관을 다시 실험할 때는 상품·재고를 담은 `baro-shopping-taxonomy-mysql`의 `baro_shopping_taxonomy_eval` 스키마와 같은 상품의 벡터를 담은 복제 ES를 먼저 준비한다. 아래 명령은 이 평가 복제본을 대상으로 실행한다.
 
 ```sh
-python3 baro-ai/scripts/cartrecipe/migrate_shopping_categories.py plan --report /tmp/shopping-leaves-plan.csv
-python3 baro-ai/scripts/cartrecipe/migrate_shopping_categories.py prepare
-python3 baro-ai/scripts/cartrecipe/migrate_shopping_categories.py activate
+python3 baro-ai/scripts/data_setup/migrate_shopping_categories.py plan --report /tmp/shopping-leaves-plan.csv
+python3 baro-ai/scripts/data_setup/migrate_shopping_categories.py prepare
+python3 baro-ai/scripts/data_setup/migrate_shopping_categories.py activate
 ```
 
 `rollback`은 로컬 상품의 이전 매대 ID와 이전 ES 별칭을 복구한다. DB와 ES는 별도 저장소이므로 활성화·복구 동안 이 복제본의 추천 트래픽을 멈춘다. 이 실험은 실제 사용자 방문·구매를 측정하지 않는다. 19개 상세와 세 장바구니의 결과에서 전체 품목의 추천 정확도나 구매 전환율을 추정할 수 없다.

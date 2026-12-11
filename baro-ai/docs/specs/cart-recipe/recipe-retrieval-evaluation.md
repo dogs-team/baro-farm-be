@@ -10,18 +10,20 @@
 
 ## 원본과 검색
 
-수집 도구가 제공처·원본 ID, 재료표와 조리 단계를 원본 MySQL에 보존한다. 게시 도구는 검증된 원문으로 ES 스냅샷을 만들어 `recipe` 별칭을 연결한다. 장바구니는 쇼핑 서비스에서 최신 상품 ID를 읽고 해당 ID로 상품 ES의 판매 상태와 검색용 재료명을 확인한다. 상품 등록량·재료 표기·검색 알고리즘이 달라지면 같은 ID와 원문으로 다시 비교할 수 있다. [레시피 게시](../../../scripts/cartrecipe/import_source.py) · [인덱스 구조](../../ELASTICSEARCH_SEARCH_EMBEDDING_ARCHITECTURE.md)
+수집 도구가 제공처·원본 ID, 재료표와 조리 단계를 원본 MySQL에 보존한다. 게시 도구는 검증된 원문으로 ES 스냅샷을 만들어 `recipe` 별칭을 연결한다. 장바구니는 쇼핑 서비스에서 최신 상품 ID를 읽고 해당 ID로 상품 ES의 판매 상태와 검색용 재료명을 확인한다. 상품 등록량·재료 표기·검색 알고리즘이 달라지면 같은 ID와 원문으로 다시 비교할 수 있다. [레시피 게시](../../../scripts/data_setup/import_source.py) · [인덱스 구조](../../ELASTICSEARCH_SEARCH_EMBEDDING_ARCHITECTURE.md)
 
 ## 승인된 API와 응답
 
+장바구니 레시피 흐름을 시작할 때 클라이언트는 사용자 발화 없이 첫 추천을 한 번 요청한다. 이후 사용자가 질문하거나 다른 요리를 요청할 때마다 후속 채팅을 호출한다. 화면에 표시한 레시피의 `source.recipeId`를 후속 요청의 `currentRecipeId`로 전달하면 서버가 현재 원문을 조회하거나 다음 검색에서 그 원문을 제외할 수 있다.
+
 | 요청 | 동작 |
 |---|---|
-| `GET /api/v1/recommendations/recipes/{userId}` | 발화 없이 현재 장바구니로 원문을 검색한다. |
+| `GET /api/v1/recommendations/recipes/{userId}` | 발화 없이 현재 장바구니로 원문을 검색하고, 선택한 레시피와 재료별 상태 및 구매 가능한 부족 재료의 상품 카드를 한 응답에 담는다. |
 | `POST /api/v1/recommendations/recipes/{userId}/chat` | 현재 대화의 사용자 발화 목록 `messages`와 선택적 `currentRecipeId`를 받는다. 빈 목록이나 공백 발화는 400이다. 직전 요리에 대한 질문이면 그 원문을 다시 읽고, 다른 요리를 요청하면 직전 ID를 빼고 검색한다. |
 
-두 요청 모두 `X-User-Id`가 없으면 400, 경로 사용자와 다르면 403이다. 재료를 집에 보유했다는 발화는 대화 조건에 포함하며 실제 장바구니 상품 ID를 부여하지 않는다. [컨트롤러](../../../src/main/java/com/barofarm/ai/recipe/RecipeController.java)
+두 요청 모두 `X-User-Id`가 없으면 400, 경로 사용자와 다르면 403이다. 재료를 집에 보유했다는 발화는 대화 조건에 포함하며 실제 장바구니 상품 ID를 부여하지 않는다. [컨트롤러](../../../src/main/java/com/barofarm/ai/recipe/controller/RecipeController.java)
 
-서버는 선택된 후보의 ID·원문 재료 인용·조리 단계 번호를 대조한다. `source`, `instructions`, `evidenceSteps`는 원문에서, `answer`는 모델의 선택 응답에서 구성한다. `ingredientMatches`는 원문 재료별 상태를 나타낸다. 구매할 상품이 있는 재료만 `missingRecommendations[].products`에 실제 상품 ID가 들어간다. 원문의 재료 중 ‘핵심’ 여부를 확인할 수 없으면 기존 핵심 목록은 비운다. [응답 타입](../../../src/main/java/com/barofarm/ai/recipe/RecipeRecommendResponse.java) · [응답 확인 화면](../../reports/recipe-response-viewer.html)
+서버는 선택된 후보의 ID·원문 재료 인용·조리 단계 번호를 대조한다. `source`, `instructions`, `evidenceSteps`는 원문에서, `answer`는 원문을 선택한 모델의 응답에서 구성한다. 현재 요리의 단순 부족·구매 조회에서는 서버가 원문 인용과 보유 상태로 `answer`를 작성하고 `evidenceSteps`는 빈 목록으로 반환한다. `ingredientMatches`는 원문 재료별 상태를 나타낸다. 구매할 상품이 있는 재료만 `missingRecommendations[].products`에 실제 상품 ID가 들어간다. 원문의 재료 중 ‘핵심’ 여부를 확인할 수 없으면 기존 핵심 목록은 비운다. [응답 타입](../../../src/main/java/com/barofarm/ai/recipe/dto/RecipeRecommendResponse.java) · [응답 확인 화면](../../reports/recipe-response-viewer.html)
 
 ## 실패와 부분 성공
 

@@ -6,13 +6,13 @@
 
 ## 맥락
 
-`VectorProductSearchService`는 `script_score` + `cosineSimilarity`로 필터를 통과한 문서 전부를 선형 스캔한다. 그런데 서버 기본값(`index: true`)이라 **HNSW 그래프는 색인 시 이미 만들어지고 있다** — 그래프를 만들어 놓고 조회에서 쓰지 않는 상태다([`audits/vector-similarity/001`](../audits/vector-similarity/001-vector-search-and-diversity.md) C-1). "그러니 `knn`으로 바꾸자"가 자연스러운 다음 문장이지만, 이 이니셔티브의 근거 기준은 "일반적으로 좋다"를 근거로 인정하지 않는다. 그래서 잰 뒤 정했다.
+`VectorProductSearchService`는 `script_score` + `cosineSimilarity`로 필터를 통과한 문서 전부를 선형 스캔한다. 그런데 서버 기본값(`index: true`)이라 **HNSW 그래프는 색인 시 이미 만들어지고 있다** — 그래프를 만들어 놓고 조회에서 쓰지 않는 상태다([`audits/vector-similarity/001`](../archive/vector-similarity/001-vector-search-and-diversity.md) C-1). "그러니 `knn`으로 바꾸자"가 자연스러운 다음 문장이지만, 이 이니셔티브의 근거 기준은 "일반적으로 좋다"를 근거로 인정하지 않는다. 그래서 잰 뒤 정했다.
 
 ## 결정
 
 - **`script_score`를 유지한다.** 상품 1만 건까지는 p95 8ms 미만이라 바꿀 이유가 없다.
 - 상품이 **수만 건을 넘어 10만 건에 가까워지면** 이 결정을 다시 연다. 그때의 판단 재료(재현율 손실·`num_candidates` 튜닝)도 아래에 미리 적어 둔다.
-- 결론 규칙은 측정 **전에** 감사 문서에 적었다: "1만 건에서 p95 50ms 미만이면 전환하지 않는다"([`audits/vector-similarity/002`](../audits/vector-similarity/002-vector-transfer-knn-and-diversity.md) M-1).
+- 결론 규칙은 측정 **전에** 감사 문서에 적었다: "1만 건에서 p95 50ms 미만이면 전환하지 않는다"([`audits/vector-similarity/002`](../archive/vector-similarity/002-vector-transfer-knn-and-diversity.md) M-1).
 
 ## 근거
 
@@ -62,6 +62,6 @@
 
 ## 관련 문서
 
-- [`audits/vector-similarity/002`](../audits/vector-similarity/002-vector-transfer-knn-and-diversity.md) — 측정 계획·결론 규칙
-- [`audits/vector-similarity/001`](../audits/vector-similarity/001-vector-search-and-diversity.md) C-1 — 매핑 기본값·클라이언트 지원 확인
+- [`audits/vector-similarity/002`](../archive/vector-similarity/002-vector-transfer-knn-and-diversity.md) — 측정 계획·결론 규칙
+- [`audits/vector-similarity/001`](../archive/vector-similarity/001-vector-search-and-diversity.md) C-1 — 매핑 기본값·클라이언트 지원 확인
 - [`specs/vector-similarity/vector-similarity-search.md`](https://github.com/dogs-team/baro-farm-be/blob/954aaeb5440a9b57b050f903f2be38463cd1aa4d/baro-ai/docs/specs/vector-similarity/vector-similarity-search.md)

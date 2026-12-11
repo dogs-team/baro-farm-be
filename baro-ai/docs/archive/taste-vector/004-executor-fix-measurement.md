@@ -12,7 +12,7 @@
 
 ### 환경을 먼저 만들었다
 
-그동안 이 저장소는 앱을 띄운 통합 확인을 한 번도 못 했다. 로컬 Elasticsearch에 한국어 형태소 분석기(nori)가 없어 검색 매핑이 뜨지 않았기 때문이다([`open-items.md`](../open-items.md) A-2).
+그동안 이 저장소는 앱을 띄운 통합 확인을 한 번도 못 했다. 로컬 Elasticsearch에 한국어 형태소 분석기(nori)가 없어 검색 매핑이 뜨지 않았기 때문이다([`open-items.md`](../../audits/open-items.md) A-2).
 
 - `baro-ai/docker/local/` — 운영과 같은 ES 9.1.2에 `analysis-nori`를 넣어 빌드하고, Kafka와 함께 올린다. 팀 공용 `docker-compose.data.yml`과 포트를 어긋나게(9201·9093) 둬서 나란히 띄울 수 있다
 - 장바구니(`baro-shopping`)는 MySQL까지 필요해 **스텁 HTTP 서버**로 대신했다. 레시피 경로만 쓰는 의존이라 계약대로 응답하면 충분하다
@@ -90,7 +90,7 @@ C안을 재려면 사용자 수를 파라미터로 받아 분산시키는 기능
 
 ## 남은 결정
 
-`003` A-1의 방향 선택([`open-items.md`](../open-items.md) C-14)은 그대로 열려 있다. 이 문서가 더한 것은 A안의 값표 하나다.
+`003` A-1의 방향 선택([`open-items.md`](../../audits/open-items.md) C-14)은 그대로 열려 있다. 이 문서가 더한 것은 A안의 값표 하나다.
 
 - A안을 택하면: 검색 기록 유실 0%, 대신 검색 p95가 75~146ms
 - A안을 안 택하면: 검색은 지금처럼 빠르고, 취향 데이터의 35~63%를 계속 버린다
@@ -101,5 +101,5 @@ C안을 재려면 사용자 수를 파라미터로 받아 분산시키는 기능
 ## 관련 문서
 
 - [`003-shared-executor-saturation.md`](003-shared-executor-saturation.md) — A-1 방향 선택의 원래 감사
-- [`open-items.md`](../open-items.md) C-14 — 유실 허용 범위 결정 대기
+- [`open-items.md`](../../audits/open-items.md) C-14 — 유실 허용 범위 결정 대기
 - [`005-signal-and-weight-simplification.md`](005-signal-and-weight-simplification.md) — 검색을 신호에서 뺀 뒤의 후속

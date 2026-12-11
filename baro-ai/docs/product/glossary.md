@@ -15,7 +15,7 @@ baro-ai 코드·문서에서 반복해서 쓰는 도메인 용어의 SSOT. 같�
 | 작업 단위 | baro-ai를 감사·문서·설명하는 기본 단위. 사용자가 수행하는 기능 | [`specs/README.md`](../specs/README.md) |
 | 상태 필터 | 검색·자동완성이 공통으로 적용하는 `ON_SALE`·`DISCOUNTED`만 노출 조건 | `applyStatusFilter`, `buildBoolQuery` |
 | 상품 상태 (ProductStatus) | `ON_SALE`·`DISCOUNTED`·`SOLD_OUT`·`HIDDEN`·`DELETED`. 판매자 수정으로만 바뀌고 재고 0이 자동으로 `SOLD_OUT`을 만들지 않는다 | `baro-shopping` `ProductStatus` |
-| 카테고리 코드 | 고객이 같이 찾아볼 상품을 묶는 쇼핑 분류의 코드. 쇼핑 상품과 ES 검색 문서가 같은 하위 카테고리를 참조한다. | [실데이터 적재기](../../scripts/cartrecipe/prepare_catalog.py) |
+| 카테고리 코드 | 고객이 같이 찾아볼 상품을 묶는 쇼핑 분류의 코드. 쇼핑 상품과 ES 검색 문서가 같은 하위 카테고리를 참조한다. | [실데이터 적재기](../../scripts/data_setup/prepare_catalog.py) |
 | `X-User-Id` | 레시피 GET·채팅 POST에 필수인 사용자 헤더다. | [클라이언트 전제](platform.md) |
 | Sentiment · 베스트 리뷰 | review 도메인(팀원 소유) 용어 — `POSITIVE`/`NEGATIVE`/`MIXED`, 매일 배치로 갱신되는 대표 리뷰 목록 | `Sentiment.java`, `BestReviewListDocument` |
 
@@ -25,7 +25,7 @@ baro-ai 코드·문서에서 반복해서 쓰는 도메인 용어의 SSOT. 같�
 |------|------|-----------------|
 | 도매 품목 | 이번에 수집한 원본 파일의 `품목` 열. 자료를 추적하고 판매 상품을 쇼핑 카테고리로 분류할 때 참고한다. 추천 요청은 판매명과 쇼핑 카테고리를 읽는다. | [상품·분류 예시](catalog-categories.md) |
 | 구매 후보 | 부족한 원문 재료와 검색용 재료명이 정확히 일치하는 판매 가능 상품. 별도 구매 조건은 판매명도 확인한다. | [구매 카드 계약](../specs/cart-recipe/product-ingredient-search.md) |
-| 보유 재료 | 현재 장바구니 상품 ID에 저장된 재료명과 원문 인용의 검색명이 일치하는 재료. 수량 충족 여부는 별개다. | `RecipeGrounding` |
+| 보유 재료 | 현재 장바구니 상품 ID에 저장된 재료명과 원문 인용의 검색명이 일치하는 재료. 수량 충족 여부는 별개다. | `RecipeAiService` |
 | 검색용 재료명 | 상품·원문을 각각 색인할 때 LLM이 추출하고 서버가 원문 근거를 확인한 이름. ‘햇감자 1kg’과 ‘감자 1개’는 ‘감자’로 연결된다. | [추천 흐름](../features/cart-recipe.md) |
 | 레시피 후보 | 사용 가능한 장바구니 재료를 포함한 검색 원문 최대 세 편. 현재 요리에 대한 사실 질문일 때는 해당 원문 한 편을 다시 읽는다. | [레시피 흐름](../features/cart-recipe.md) |
 | 부족 재료 | 선택된 원문의 재료와 장바구니의 대조 결과. 보유 여부가 불확실하면 구매 검색을 생략한다. | `RecipeRecommendResponse.ingredientMatches` |

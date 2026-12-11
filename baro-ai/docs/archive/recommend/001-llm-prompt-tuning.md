@@ -1,6 +1,6 @@
 # Recommend Architecture Audit 001 — LLM 프롬프트 튜닝 (2026-09-04)
 
-> **2026-09-09 주:** 이 문서가 현재형으로 적은 기본 모델 `gemini-2.5-flash-lite`는 2026-09-06에 `gemini-3.5-flash-lite`로 바뀌었다(신규 키에서 404, [`cart-recipe/002`](../cart-recipe/002-goldenset-before-after.md)). 모델 tier 선택 근거가 문서화돼 있지 않다는 C-1의 지적 자체는 그대로다.
+> **2026-09-09 주:** 이 문서가 현재형으로 적은 기본 모델 `gemini-2.5-flash-lite`는 2026-09-06에 `gemini-3.5-flash-lite`로 바뀌었다(신규 키에서 404, [`cart-recipe/002`](../../audits/cart-recipe/002-goldenset-before-after.md)). 모델 tier 선택 근거가 문서화돼 있지 않다는 C-1의 지적 자체는 그대로다.
 
 
 `recommend` 도메인에서 유일하게 LLM(Large Language Model, 거대 언어 모델)을 호출하는 `RecipeCandidateGenerator`(보유 재료 → 레시피 후보 3개 생성)의 프롬프트 내용·모델 옵션·few-shot 도입 여부를 감사한 결과다. 반드시 고칠 A 항목은 **0건**이고, 유지보수성 B 항목은 프롬프트 자체가 아니라 인접 도메인 클래스의 주석 정합성 문제 **1건**이다. 이번 라운드의 핵심 질문이었던 "완전한 input→output few-shot 예시 도입"은 코드로 확인한 사실(이미 명시적 규칙으로 강제되는 다양성 요구, 서버 재검증이 대체하는 항목, 과거 실제 사고가 few-shot과 무관한 다른 유형이었다는 점, 동기 요청 경로라는 점)을 근거로 **D(도입하지 않는 것이 더 좋음)**로 판단했다. 이 문서는 감사 시점의 근거·분류를 남기는 스냅샷이며, **A가 없고 B가 1건(경미한 주석 정리)뿐이므로 사용자가 원하면 B-1만 짧게 반영하고 이번 라운드를 종료할 것을 제안한다.**
@@ -12,7 +12,7 @@
 - 감사자: `researcher`가 조사한 ssoss-server few-shot 사용 패턴을 컨텍스트로 받아 "참고" 절에 그대로 옮기고, 나머지(핵심 질문 포함)는 코드를 직접 읽어 확인했다(신선한 서브에이전트 스캔)
 - 기준: `audit-checklist.md` 16번(프롬프트 토큰·few-shot·모델 선택·응답 파싱 안정성 재확인·재시도 재확인·배치화 가능성), `core-guardrails.md` ⛔ STOP
 - `baro-ai-performance-refactor.md`가 활성화된 동안에는 근거 기준(적극적 증거 필수)이 이 문서 전체에 적용된다
-- **범위 밖 (중복 조사 안 함)**: 재시도·구조화 출력 강제·관측 → [`cross-cutting/001-llm-call-infra.md`](../cross-cutting/001-llm-call-infra.md) A-1/A-2/B-1(이미 반영, 아래 두 불릿에서 코드로만 재확인); `ProductIngredientNormalizer.java`(search 도메인) → [`search/002-llm-prompt-tuning.md`](../search/002-llm-prompt-tuning.md); `ReviewSummaryService.java`(review 도메인) → 팀원 소유, 범위 밖; 요청 전체 타임아웃 예산 → `cross-cutting/001-llm-call-infra.md` C-1이 이미 "동기 HTTP 경로인 `RecipeCandidateGenerator`에 가치가 크다"고 언급·문서화한 상태이고, 이번 라운드에서 새로 판단하지 않는다; `enhanceWithServerValidation`(154-195줄)의 상세 재검증 로직 자체 → LLM 호출·프롬프트가 아니므로 상세히 다루지 않는다. 다만 이 메서드가 **이미 존재해서 LLM의 자체 보고 값(사용한 재료·부족한 재료)을 신뢰하지 않고 서버가 다시 계산한다**는 사실은 few-shot 판단(D-1)의 근거로 아래에서 활용한다
+- **범위 밖 (중복 조사 안 함)**: 재시도·구조화 출력 강제·관측 → [`cross-cutting/001-llm-call-infra.md`](../../audits/cross-cutting/001-llm-call-infra.md) A-1/A-2/B-1(이미 반영, 아래 두 불릿에서 코드로만 재확인); `ProductIngredientNormalizer.java`(search 도메인) → [`search/002-llm-prompt-tuning.md`](../search/002-llm-prompt-tuning.md); `ReviewSummaryService.java`(review 도메인) → 팀원 소유, 범위 밖; 요청 전체 타임아웃 예산 → `cross-cutting/001-llm-call-infra.md` C-1이 이미 "동기 HTTP 경로인 `RecipeCandidateGenerator`에 가치가 크다"고 언급·문서화한 상태이고, 이번 라운드에서 새로 판단하지 않는다; `enhanceWithServerValidation`(154-195줄)의 상세 재검증 로직 자체 → LLM 호출·프롬프트가 아니므로 상세히 다루지 않는다. 다만 이 메서드가 **이미 존재해서 LLM의 자체 보고 값(사용한 재료·부족한 재료)을 신뢰하지 않고 서버가 다시 계산한다**는 사실은 few-shot 판단(D-1)의 근거로 아래에서 활용한다
 - **STOP §1(문서·구현 정합) 확인**: `application-prod.yml:48-49` 주석과 `RecipeCandidateGenerator.java`의 실제 override(없음)가 정확히 일치한다. 다만 감사 중 **다른 정합성 문제 1건**을 발견했다 — 아래 B-1
 - **재확인 — 응답 파싱 안정성** (체크리스트 16번, 이번 라운드 대상 아님): `RecipeCandidateGenerator.java:113-125`에 `GoogleGenAiChatOptions.builder().responseMimeType(MediaType.APPLICATION_JSON_VALUE).responseSchema(RESPONSE_CONVERTER.getJsonSchema())`가 이미 적용돼 있다. `cross-cutting/001-llm-call-infra.md` A-2에서 승인·반영된 상태 그대로다.
 - **재확인 — 재시도·타임아웃** (체크리스트 16번, 이번 라운드 대상 아님): `LlmClientConfig.java:39-53`의 `googleGenAiClient` 빈(총 3회 시도, 초기 지연 1초, 상한 10초, 호출당 30초 타임아웃)을 `chatClient`(55-59줄, `@Primary`) 하나가 감싸고, `RecipeCandidateGenerator`는 이 빈을 그대로 주입받는다(`RecipeCandidateGenerator.java:29`). `cross-cutting/001-llm-call-infra.md` A-1에서 승인·반영된 상태 그대로다.
@@ -95,5 +95,5 @@ A 항목이 없고 B-1(주석 2줄 정리)만 있다. C-1(모델 tier 근거 문
 
 ## 구현 결과 (2026-09-05)
 
-B-1을 반영했다. 다만 이 항목만 따로 고친 것이 아니라, [`cart-recipe/001`](../cart-recipe/001-cart-integration-and-request-path.md) B-3이 `CandidateRecipePlan`을 record로 재작성하면서 필드 주석을 실제 계약값으로 다시 썼다 — `cookingMethod`는 `"ONE_POT"`·`"STIR_FRY"`·`"NO_COOK"`·`"OVEN_BAKE"`, `mealType`은 `"MAIN"`·`"SIDE"`·`"SOUP"`. 같은 라운드에서 `RecipeCandidateGenerator`의 "LLM #2"·"한식/일식/양식 각 1개씩" 주석(3회 호출 시절의 잔재)도 함께 정정했다. 반영 이력은 [`cart-recipe/refactor-log.md`](../cart-recipe/refactor-log.md)에 있다.
+B-1을 반영했다. 다만 이 항목만 따로 고친 것이 아니라, [`cart-recipe/001`](../../audits/cart-recipe/001-cart-integration-and-request-path.md) B-3이 `CandidateRecipePlan`을 record로 재작성하면서 필드 주석을 실제 계약값으로 다시 썼다 — `cookingMethod`는 `"ONE_POT"`·`"STIR_FRY"`·`"NO_COOK"`·`"OVEN_BAKE"`, `mealType`은 `"MAIN"`·`"SIDE"`·`"SOUP"`. 같은 라운드에서 `RecipeCandidateGenerator`의 "LLM #2"·"한식/일식/양식 각 1개씩" 주석(3회 호출 시절의 잔재)도 함께 정정했다. 반영 이력은 [`cart-recipe/refactor-log.md`](../../audits/cart-recipe/refactor-log.md)에 있다.
 

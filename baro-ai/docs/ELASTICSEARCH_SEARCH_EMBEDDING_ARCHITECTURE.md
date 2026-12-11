@@ -1,6 +1,6 @@
 # Elasticsearch 인덱스 매핑
 
-`baro-ai`가 만들고 읽는 Elasticsearch 인덱스의 매핑·analyzer·연결 설정을 코드 기준으로 적은 참조 문서다. **매핑의 SSOT는 각 `@Document` 클래스**이고 이 문서는 그것을 한 자리에 옮겨 적은 것이다 — 어긋나면 코드가 맞다. 쿼리가 어떻게 조립되는지, 색인·추천 흐름이 어떻게 도는지는 여기 두지 않고 각 작업 단위 스펙이 담당한다(아래 "흐름·쿼리는 어디에").
+`baro-ai`가 만들고 읽는 Elasticsearch 인덱스의 매핑·analyzer·연결 설정을 코드 기준으로 적은 참조 문서다. 레시피는 [공통 필드 정의](../src/main/java/com/barofarm/ai/recipe/repository/RecipeRepository.java)와 각 저장 코드에서, 상품은 문서 클래스에서 매핑을 확인한다. 쿼리가 어떻게 조립되는지, 색인·추천 흐름이 어떻게 도는지는 여기 두지 않고 각 작업 단위 스펙이 담당한다(아래 "흐름·쿼리는 어디에").
 
 ## 언제 이 문서를 보는가
 
@@ -12,8 +12,9 @@
 
 | 인덱스 | 매핑 클래스 | 무엇 | 만드는 곳 |
 |--------|-------------|------|-----------|
-| `product` | `search.ProductDocument` | 상품 검색·자동완성·구매 카드. 자동완성은 상품명 서브필드를 사용한다. | 상품 이벤트 색인과 도매 적재기 |
-| `recipe` | `recipe.source.RecipeSource` | 재료표·단계에서 검색할 수 있는 공개 레시피 원문 | 원본 MySQL 적재 도구가 검증한 스냅샷에 별칭을 연결한다. |
+| `product` | `search.document.ProductDocument` | 상품 검색·자동완성·구매 카드. 자동완성은 상품명 서브필드를 사용한다. | 상품 이벤트 색인과 도매 적재기 |
+| `recipe-user` | `recipe.document.RecipeDocument` | 직접 등록한 공개 레시피 | 첫 등록에서 만들고 글마다 새 ID를 발급한다. |
+| `recipe` | `recipe.document.RecipeDocument` | 재료표·단계에서 검색할 수 있는 공개 레시피 원문 | 원본 MySQL 적재 도구가 검증한 스냅샷에 별칭을 연결한다. |
 | `review_event` · `product_review_summary` · `product_best_review_index` | `review.*` | 리뷰 감정 분석·요약 — **팀원 소유**, 이 문서에서 다루지 않는다 | `review` 패키지 |
 
 
@@ -27,7 +28,7 @@
 | `productName` | `text`, `nori` | 형태소 검색. 아래 서브필드 둘을 갖는다 |
 | `productName.word` | `text`, `standard` | 오탈자 보정(`fuzzy`) — 띄어쓰기 단위 토큰 |
 | `productName.ac` | 색인 `autocomplete_analyzer`(edge_ngram 1~20자) / 조회 `standard` | 자동완성 접두어 |
-| `productCategoryId` · `productCategoryCode` · `productCategoryName` | `keyword` | 쇼핑 DB에서 상품이 연결된 하위 카테고리의 ID·코드·이름을 쓴다. 원본 자료의 품목은 수집 파일·원본 DB에서 추적한다. [적재기](../scripts/cartrecipe/prepare_catalog.py) |
+| `productCategoryId` · `productCategoryCode` · `productCategoryName` | `keyword` | 쇼핑 DB에서 상품이 연결된 하위 카테고리의 ID·코드·이름을 쓴다. 원본 자료의 품목은 수집 파일·원본 DB에서 추적한다. [적재기](../scripts/data_setup/prepare_catalog.py) |
 | `productCategoryPathCodes` · `productShelfCode` | `keyword` 배열 · `keyword` | 상위 매대 탐색 경로와 매대 코드을 저장한다. |
 | `normalizedIngredientName` · `ingredientNormalization` | `keyword` · 객체 | 상품 색인 시 판매명·매대로 추출한 조리용 재료명과 그 근거(버전·이름·판매명 인용·가공 형태)다. 검색명을 확인할 수 없으면 `keyword`는 비워 둔다. |
 | `categoryResolved` | `boolean` | 쇼핑 상품의 매대 배정 여부다. |
@@ -40,9 +41,11 @@
 
 analyzer 설정은 `src/main/resources/settings/autocomplete-analyzer.json`(`ProductDocument`의 `@Setting`이 가리킨다): `edge_ngram_tokenizer`(`min_gram=1`, `max_gram=20`, `token_chars` letter·digit) + `lowercase`.
 
-## `recipe`
+## `recipe`와 `recipe-user`
 
-공개 원문 ID와 출처는 `keyword`, 제목·재료표·조리 단계는 Nori `text`로 색인한다. 실제 장바구니 재료 하나 이상이 재료표와 맞아야 후보가 되고, 필수 재료는 별도 필터로 적용한다. 제외할 재료가 재료표나 조리 단계에 있으면 후보에서 뺀다. 같은 원본 스냅샷을 다시 적재하면 동일한 문서 ID가 유지된다. 형식 검사에서 제외한 원문도 MySQL에서 다시 찾아볼 수 있다. [색인 매핑과 게시](../scripts/cartrecipe/import_source.py) · [검색 조건](../src/main/java/com/barofarm/ai/recipe/source/RecipeSourceSearch.java)
+[등록 저장소](../src/main/java/com/barofarm/ai/recipe/repository/RegisteredRecipeRepository.java)는 사용자 글을 `USER:`로 시작하는 ID로 저장한다. 작성자 `authorId`는 원문에만 보관하고 검색과 정렬에서 제외한다. 두 색인을 함께 검색해 최대 세 편을 고른다. 첫 등록 전에는 기존 색인만 검색할 수 있고 기존 문서를 다시 색인할 필요가 없다. 공공데이터 갱신은 `recipe`가 가리키는 목록만 바꾼다.
+
+공개 원문 ID와 출처는 `keyword`, 제목·재료표·조리 단계는 Nori `text`로 색인한다. 실제 장바구니 재료 하나 이상이 재료표와 맞아야 후보가 되고, 필수 재료는 별도 필터로 적용한다. 제외할 재료가 재료표나 조리 단계에 있으면 후보에서 뺀다. 같은 원본 스냅샷을 다시 적재하면 동일한 문서 ID가 유지된다. 형식 검사에서 제외한 원문도 MySQL에서 다시 찾아볼 수 있다. [색인 매핑과 게시](../scripts/data_setup/import_source.py) · [검색 조건](../src/main/java/com/barofarm/ai/recipe/repository/RecipeRepository.java)
 
 ES의 정확 일치는 저장된 두 키의 글자가 같다는 뜻이다. 한쪽 추출값이 빠지거나 다른 이름이 붙으면 검색할 수 있다 해도 후보를 놓친다. 원문 인용과 상품 판매명을 재검토해 추출 누락과 검색 오매칭을 구분한다.
 
@@ -59,10 +62,10 @@ ES의 정확 일치는 저장된 두 키의 글자가 같다는 뜻이다. 한�
 
 ## 관련 코드
 
-- 상품 스키마: `src/main/java/com/barofarm/ai/search/ProductDocument.java`
-- 질의 조립: `src/main/java/com/barofarm/ai/search/ProductQueryFactory.java`
-- 색인·재색인: `search/indexing/ProductIndexService.java` · `ProductReindexService.java`
-- 설정: `src/main/resources/application.yml` · `settings/autocomplete-analyzer.json`
+- [상품 문서](../src/main/java/com/barofarm/ai/search/document/ProductDocument.java) · [레시피 원문](../src/main/java/com/barofarm/ai/recipe/document/RecipeDocument.java)
+- [검색 조건 조립](../src/main/java/com/barofarm/ai/search/repository/ProductQueryFactory.java) · [상품 조회](../src/main/java/com/barofarm/ai/search/repository/ProductQueryRepository.java)
+- [상품 색인](../src/main/java/com/barofarm/ai/search/service/ProductIndexService.java) · [재색인](../src/main/java/com/barofarm/ai/search/service/ProductReindexService.java)
+- [실행 설정](../src/main/resources/application.yml) · [자동완성 분석기](../src/main/resources/settings/autocomplete-analyzer.json)
 
 ## 관련 문서
 

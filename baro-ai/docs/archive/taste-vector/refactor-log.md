@@ -2,7 +2,7 @@
 
 취향 벡터 작업 단위에서 근거 기반 성능 리팩토링(`baro-ai-performance-refactor.md`(당시 프로젝트 지침)) 이니셔티브로 실제 반영한 변경 이력이다. 무엇을 고쳤고 어떻게 검증했는지 날짜순으로 남긴다. 감사 결과 원본은 같은 폴더의 `001-*.md`에 있다.
 
-> **이어지는 변경(2026-09-07 오후):** 이 라운드로 소비자가 사라진 `quantity`와, 처음부터 읽는 곳이 없던 `categoryCode`를 로그 문서·수신 모델에서 아예 지웠다. 취향 계산 로직은 그대로이므로 별도 절을 두지 않고 [`cross-cutting/refactor-log.md`](../cross-cutting/refactor-log.md) 2026-09-07 항목에 함께 적었다.
+> **이어지는 변경(2026-09-07 오후):** 이 라운드로 소비자가 사라진 `quantity`와, 처음부터 읽는 곳이 없던 `categoryCode`를 로그 문서·수신 모델에서 아예 지웠다. 취향 계산 로직은 그대로이므로 별도 절을 두지 않고 [`cross-cutting/refactor-log.md`](../../audits/cross-cutting/refactor-log.md) 2026-09-07 항목에 함께 적었다.
 
 ## 2026-09-07 — 검색 신호 제거 · 수량 축 제거 (감사 005 A-1·A-2)
 
@@ -163,7 +163,7 @@
 
 ## 2026-09-06 — 장바구니 이벤트 수신 칸 2개 정리
 
-**반영 항목**: 감사가 아니라 다른 단위 작업의 곁가지다. 장바구니 레시피 쪽에서 수신 DTO의 안 쓰는 칸을 정리하다가, 같은 성격의 것이 이 단위에도 있어 함께 정리했다. 전체 맥락·검증 근거는 [`cart-recipe/refactor-log.md`](../cart-recipe/refactor-log.md) 2026-09-06 절에 있다.
+**반영 항목**: 감사가 아니라 다른 단위 작업의 곁가지다. 장바구니 레시피 쪽에서 수신 DTO의 안 쓰는 칸을 정리하다가, 같은 성격의 것이 이 단위에도 있어 함께 정리했다. 전체 맥락·검증 근거는 [`cart-recipe/refactor-log.md`](../../audits/cart-recipe/refactor-log.md) 2026-09-06 절에 있다.
 
 ### 왜 문제였나 (쉬운 말로)
 
@@ -237,7 +237,7 @@
 
 ## 2026-09-08 — 취향 벡터를 미리 만들지 않고 추천할 때 계산
 
-**근거:** 사용자 요청으로 2026-09-08에 `baro-ai` 전체를 다시 감사한 결과다. 기존 감사(`00N-*.md`)처럼 작업 단위 하나를 좁게 본 것이 아니라 모듈 전체를 훑었고, 결과 문서는 [`full-module/`](../full-module/001-complexity-and-overengineering.md) 세 편이다. 여기서 "P0"는 동작하지 않거나 잘못된 설계로 판정해 반드시 고치기로 한 것, "P1"은 백엔드 설계 판단을 코드에 드러내기 위해 보강하기로 한 것을 가리킨다 — `core-scope.md`의 `priority: must/could` 라벨과는 다른 축이다. review 패키지는 팀원 소유라 이번 범위에서 제외했다.
+**근거:** 사용자 요청으로 2026-09-08에 `baro-ai` 전체를 다시 감사한 결과다. 기존 감사(`00N-*.md`)처럼 작업 단위 하나를 좁게 본 것이 아니라 모듈 전체를 훑었고, 결과 문서는 [`full-module/`](../../audits/full-module/001-complexity-and-overengineering.md) 세 편이다. 여기서 "P0"는 동작하지 않거나 잘못된 설계로 판정해 반드시 고치기로 한 것, "P1"은 백엔드 설계 판단을 코드에 드러내기 위해 보강하기로 한 것을 가리킨다 — `core-scope.md`의 `priority: must/could` 라벨과는 다른 축이다. review 패키지는 팀원 소유라 이번 범위에서 제외했다.
 
 
 ### 왜 문제였나 (쉬운 말로)
@@ -286,7 +286,7 @@
 
 ## 2026-09-09 — 행동 로그 인덱스 둘을 하나로 합쳤다
 
-**근거:** [`full-module/003-target-architecture-and-priority.md`](../full-module/003-target-architecture-and-priority.md)의 P2·P3 항목이다. P0·P1은 2026-09-08에 반영했고, 이번에 나머지를 처리했다. review 패키지 소유 항목(P2-3·P2-4·P3-5)은 팀원 몫이라 손대지 않았다.
+**근거:** [`full-module/003-target-architecture-and-priority.md`](../../audits/full-module/003-target-architecture-and-priority.md)의 P2·P3 항목이다. P0·P1은 2026-09-08에 반영했고, 이번에 나머지를 처리했다. review 패키지 소유 항목(P2-3·P2-4·P3-5)은 팀원 몫이라 손대지 않았다.
 
 ### 왜 문제였나 (쉬운 말로)
 
@@ -387,7 +387,7 @@
 - 취향 계산은 바꾸지 않았다. 실제 Kafka·Elasticsearch 위에서 계산 결과를 숫자로 확인만 했다
 - 확인하려고 앱을 띄우다 **현재 코드로는 앱이 어디서도 뜨지 않는 결함 2건**이 드러났다. 둘 다 매번 재현돼, 사용자 결정으로 `application.yml` 설정만 고쳤다. baro-ai 테스트에는 앱 전체를 띄우는 테스트가 없어서, 둘 다 `./gradlew :baro-ai:test`로는 드러나지 않는다
 
-> 아래 표는 개발자 참조용이라 코드 식별자를 그대로 쓴다. 기동 결함의 쉬운 설명·상세는 [`cross-cutting/refactor-log.md`](../cross-cutting/refactor-log.md) 2026-09-22 절이 SSOT다.
+> 아래 표는 개발자 참조용이라 코드 식별자를 그대로 쓴다. 기동 결함의 쉬운 설명·상세는 [`cross-cutting/refactor-log.md`](../../audits/cross-cutting/refactor-log.md) 2026-09-22 절이 SSOT다.
 
 | 결함 | 언제부터 | 고친 것 |
 |---|---|---|

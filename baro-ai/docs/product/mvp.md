@@ -11,6 +11,7 @@ baro-ai가 지금 무엇을 제공하고, 무엇을 아직 제공하지 않는�
 
 | 작업 단위 | 제공하는 것 | 스펙 |
 |-----------|-------------|------|
+| 공개 레시피 등록 | 한 편씩 등록하고 모든 사용자의 추천과 공용 재료 사전에 반영 | [레시피 등록 계약](../specs/cart-recipe/recipe-registration.md) |
 | 장바구니 레시피 | 장바구니로 원문 1편과 구매 카드를 찾는 첫 추천·후속 채팅 | [원문 추천 계약](../specs/cart-recipe/recipe-retrieval-evaluation.md) |
 | 키워드 검색 | 상품 이벤트 색인, 키워드 검색 API, 자동완성 API, **재색인 관리 API**(2026-09-09, 한 요청에 한 페이지) | [`product-search-and-autocomplete.md`](../specs/keyword-search/product-search-and-autocomplete.md) |
 | 로컬 쇼핑 카탈로그 | 판매 대상 21,261개의 하위 카테고리를 쇼핑 DB와 ES에 연결한다. | [상품별 분류 및 제외 내역](catalog-categories.md) |

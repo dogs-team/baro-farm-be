@@ -33,7 +33,7 @@ Gemini에 프롬프트 1회 (요리 이름 · 핵심 재료 3~5개 · 조리법)
 - **부족 재료를 LLM이 정하지 않는다.** LLM은 핵심 재료만 내고, 대조는 서버가 한다(`CandidateRecipePlan.from`). 환각 방지 목적이고, 이 판단 자체는 타당하다.
 - **대조가 문자열 정확 일치다.** `IngredientProcessingUtil.normalizeForCompare`가 공백 제거 + 소문자화만 한다. 동의어·표기 변형을 흡수하지 않는다.
 
-프롬프트 규칙은 5개이고, 이 문서에서 반복 등장하는 둘은 다음과 같다([`RecipeCandidateGenerator.java:105-118`](../../../src/main/java/com/barofarm/ai/recommend/infrastructure/llm/RecipeCandidateGenerator.java)).
+프롬프트 규칙은 5개이고, 이 문서에서 반복 등장하는 둘은 다음과 같다([`RecipeCandidateGenerator.java:105-118`](https://github.com/dogs-team/baro-farm-be/blob/aef879c214cfe81243bbe2282aa94f2d85169b9b/baro-ai/src/main/java/com/barofarm/ai/recommend/infrastructure/llm/RecipeCandidateGenerator.java)).
 
 - **규칙 3(판매 유도):** "부족한 핵심 재료가 최소 1개는 반드시 있어야 합니다."
 - **규칙 4(기본 양념):** "기본 양념(물·소금·후추·식용유·설탕·식초·간장 등)은 이미 있다고 가정하고 재료 목록에 넣지 않습니다." — **2026-09-09 교체됨.** 지금은 판매 카테고리(농산물·축산물 6종, 지역 특산물 제외) 밖은 팔지 않는다고 알리고 핵심 재료에서 빼게 한다([`009`](009-category-rule-in-prompt.md)). 아래 §2·§4의 "규칙 4"는 교체 전 문구를 가리킨다
@@ -115,7 +115,7 @@ S15(대파·쪽파·실파)가 극단적이다.
 | [`scripts/init-db/02-init-categories.sql`](../../../../scripts/init-db/02-init-categories.sql) | `docker-compose.data.yml:23`이 MySQL 초기화 경로로 마운트 → **실제로 DB에 들어간다.** 카테고리 21개 | **예 — 카테고리에 한해서만** |
 | `scripts/generate-dummy/product_dummy_origin.sql` | 상품 63건. **어디서도 실행되지 않는다**(참조 0건). 2026-02 작성 | 아니오 |
 | `scripts/generate-dummy/product_dummy_data.csv` | 상품 1,000건. 카테고리 UUID가 **179종** — 실제 카테고리 21개와 맞지 않는 구 스키마 | 아니오 |
-| `baro-ai/scripts/localstub/seeded-products.json` | 70건. **에이전트가 벤치마크용으로 지어낸 것**(`seed_catalog.py`가 상품명을 하드코딩) | 아니오 |
+| `baro-ai/scripts/local/seeded-products.json` | 70건. **에이전트가 벤치마크용으로 지어낸 것**(`seed_catalog.py`가 상품명을 하드코딩) | 아니오 |
 | `classify_missing.py`의 `PRODUCE`/`SEASONING` 목록 | 사람이 손으로 적은 목록. 어떤 실물도 근거로 삼지 않았다 | 아니오 |
 
 ### 이것 때문에 무너지는 수치들
@@ -156,7 +156,7 @@ S15(대파·쪽파·실파)가 극단적이다.
 **결정 (2026-09-09, 사용자).** (c)를 택하되 두 층으로 나눈다.
 
 - **설계의 SSOT는 상품 검색 인덱스 자체다.** 부족 재료로 검색해 0건이면 카드를 빼는 현행 동작이 그것이다. 코드·프롬프트에 "파는 재료 목록"을 따로 두지 않는다.
-- **측정의 SSOT는 상품이 0건인 동안 카테고리 트리다.** [`classify_missing.py`](../../../scripts/goldenset/classify_missing.py)가 부족 재료를 실카테고리 21개(+2026-09-06 결정의 예정 카테고리 3개)에 매핑하고, 매핑 코드가 SQL에 실재하는지 실행마다 검사한다. 지표 이름은 "판매 가능 종류가 없는 추천"이다 — **종류 수준**이고 개별 상품 판정이 아니다.
+- **측정의 SSOT는 상품이 0건인 동안 카테고리 트리다.** [`classify_missing.py`](../../../scripts/evaluation/goldenset/classify_missing.py)가 부족 재료를 실카테고리 21개(+2026-09-06 결정의 예정 카테고리 3개)에 매핑하고, 매핑 코드가 SQL에 실재하는지 실행마다 검사한다. 지표 이름은 "판매 가능 종류가 없는 추천"이다 — **종류 수준**이고 개별 상품 판정이 아니다.
 - (b)는 세 번째로 목록을 지어내는 셈이라 기각. (a)는 병행 요청하되 기다리지 않는다. 시드가 오면 손 매핑을 인덱스 집계로 갈아탄다.
 - `[미정]` 지역 특산물 칸의 해석(가공품 포함 여부). 스크립트는 이 칸에 아무것도 매핑하지 않았다.
 
@@ -210,12 +210,12 @@ seed를 못 쓰니(§2-1) 결정성의 유일한 수단이다. §3과 독립적�
 
 ## 6. 고쳐야 할 문서
 
-**2026-09-09 전부 반영했다.** 파생 인용([`open-items.md`](../open-items.md) B-13, [`goldenset/README.md`](../../../scripts/goldenset/README.md))도 같이 고쳤다. 아래 표는 무엇이 틀렸었는지의 기록이다.
+**2026-09-09 전부 반영했다.** 파생 인용([`open-items.md`](../open-items.md) B-13, [`goldenset/README.md`](../../../scripts/evaluation/goldenset/README.md))도 같이 고쳤다. 아래 표는 무엇이 틀렸었는지의 기록이다.
 
 | 파일 | 무엇이 틀렸나 (→ 어떻게 고쳤나) |
 |---|---|
 | [`specs/.../pantry-staples-and-catalog-coverage.md`](../../specs/cart-recipe/pantry-staples-and-catalog-coverage.md) | "카탈로그에 자리가 없으니 지금은 팔지 않는다"를 사실로 단정. 판매 품목 SSOT가 없다는 것이 실제 상태다. 갈래 B의 수치 전부 → 정정 callout·상태줄·리스크 행 추가, 단정을 "Level 1 칸이 없다"로 좁힘. 같은 날 카테고리 기준 재측정으로 값이 거의 그대로 나와 수치마다 **[종류 수준]** 표시로 통일 |
-| [`classify_missing.py`](../../../scripts/goldenset/classify_missing.py) | 손으로 적은 `PRODUCE`/`SEASONING` 목록이 어떤 실물도 근거로 삼지 않는다. 이 스크립트가 낸 모든 비율이 같은 문제를 물려받는다 → 같은 날 사용자 결정으로 **카테고리 매핑 방식으로 교체**(§3 결정). 매핑 코드가 SQL에 실재하는지 실행마다 검사 |
+| [`classify_missing.py`](../../../scripts/evaluation/goldenset/classify_missing.py) | 손으로 적은 `PRODUCE`/`SEASONING` 목록이 어떤 실물도 근거로 삼지 않는다. 이 스크립트가 낸 모든 비율이 같은 문제를 물려받는다 → 같은 날 사용자 결정으로 **카테고리 매핑 방식으로 교체**(§3 결정). 매핑 코드가 SQL에 실재하는지 실행마다 검사 |
 | [`003`](003-pantry-staples-and-variants.md) | 규칙 4 위반율을 "현행 프롬프트의 성질"처럼 읽히게 서술 — 실제로는 목록을 넓힌 실험 팔의 결과 → 정정 callout, 소제목·문장을 "넓힌 팔"로 한정, 현행 위반 1/42 명시 |
 | `researcher.md`(당시 프로젝트 지침) | Spring AI를 `1.0.0-M5`로 전제(3곳). 실제는 `1.1.8` GA. **조사 에이전트 2개가 이 문구 때문에 잘못된 전제로 출발했다.** → 사용자 승인(2026-09-09) 후 3곳을 1.1.8로 고치고 `build.gradle` `springAiVersion`을 SSOT로 가리키게 함 |
 
@@ -226,13 +226,13 @@ seed를 못 쓰니(§2-1) 결정성의 유일한 수단이다. §3과 독립적�
 ```bash
 # 골든셋 실행 (Gemini 키 필요)
 eval "$(grep -m1 '^export BARO_AI_GEMINI_KEY' ~/.zshrc)"
-python3 baro-ai/scripts/goldenset/run_goldenset.py --arm after
+python3 baro-ai/scripts/evaluation/goldenset/run_goldenset.py --arm after
 
 # 두 팔 지표 비교
-python3 baro-ai/scripts/goldenset/analyse_arms.py <raw-A.jsonl> <raw-B.jsonl>
+python3 baro-ai/scripts/evaluation/goldenset/analyse_arms.py <raw-A.jsonl> <raw-B.jsonl>
 
 # 부족 재료 분류 (⚠ 손으로 적은 목록 기준 — §3 참고)
-python3 baro-ai/scripts/goldenset/classify_missing.py <raw.jsonl>
+python3 baro-ai/scripts/evaluation/goldenset/classify_missing.py <raw.jsonl>
 ```
 
 ## 관련 문서

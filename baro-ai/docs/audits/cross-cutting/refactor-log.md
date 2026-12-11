@@ -104,7 +104,7 @@ review 소유 파일의 중복 설정 3건(`@EnableKafka` 중복, 본문이 빈 
 
 ## 2026-09-05 — 의존성·설정·죽은 코드 정리 (감사 002 A-1·A-2·B-1~B-7, B-8 제외)
 
-**반영 항목**: [`002-dependencies-config-and-dead-code.md`](002-dependencies-config-and-dead-code.md)의 A 2건·B 7건. **B-8(ES 클라이언트 버전 고정 해제)은 반영하지 않았다** — 아래 "남긴 것" 참고. A-2(cart·order 역직렬화 방어)는 [`taste-vector/refactor-log.md`](../taste-vector/refactor-log.md)에서 이미 반영했고, 이번에는 B-6의 공통 메서드로 옮기기만 했다. 착수 시점 결정은 감사 문서의 "구현 결과 (2026-09-05)" 절에 있다.
+**반영 항목**: [`002-dependencies-config-and-dead-code.md`](002-dependencies-config-and-dead-code.md)의 A 2건·B 7건. **B-8(ES 클라이언트 버전 고정 해제)은 반영하지 않았다** — 아래 "남긴 것" 참고. A-2(cart·order 역직렬화 방어)는 [`taste-vector/refactor-log.md`](../../archive/taste-vector/refactor-log.md)에서 이미 반영했고, 이번에는 B-6의 공통 메서드로 옮기기만 했다. 착수 시점 결정은 감사 문서의 "구현 결과 (2026-09-05)" 절에 있다.
 
 ### 왜 문제였나 (쉬운 말로)
 
@@ -190,7 +190,7 @@ review 소유 파일의 중복 설정 3건(`@EnableKafka` 중복, 본문이 빈 
 
 ### 남긴 것 · 알려진 제약
 
-- **B-8(ES 버전 고정 해제)은 보류했다** — 고정을 풀면 클라이언트가 8.18.x로 올라가면서 `FetchSourceFilter.of`·`RangeQuery.Builder.field`·`Script.Builder.inline` 3곳이 컴파일에 실패한다. 마이그레이션은 작지만, 운영 ES 9.1.2와의 호환을 인프라 담당자에게 확인하기 전까지 버전을 바꾸지 않기로 이미 정해 둔 항목이라 되돌렸다([`vector-similarity/001`](../vector-similarity/001-vector-search-and-diversity.md) 승인 결과). 고정 이유는 `build.gradle` 주석에 남겼다
+- **B-8(ES 버전 고정 해제)은 보류했다** — 고정을 풀면 클라이언트가 8.18.x로 올라가면서 `FetchSourceFilter.of`·`RangeQuery.Builder.field`·`Script.Builder.inline` 3곳이 컴파일에 실패한다. 마이그레이션은 작지만, 운영 ES 9.1.2와의 호환을 인프라 담당자에게 확인하기 전까지 버전을 바꾸지 않기로 이미 정해 둔 항목이라 되돌렸다([`vector-similarity/001`](../../archive/vector-similarity/001-vector-search-and-diversity.md) 승인 결과). 고정 이유는 `build.gradle` 주석에 남겼다
 - **B-5는 계약이 바뀌는 변경이다** — 추천 3개 API의 성공 응답이 `[...]`에서 `{"status":200,"data":[...],"message":null}`로 바뀐다. 호출하는 클라이언트·모듈은 저장소 전체에서 0건이다
 - **컨슈머 그룹 이름이 바뀌었다** — 상품 이벤트 그룹이 `search-service`에서 `ai-service`로 바뀌므로 읽던 위치가 초기화된다. `latest`라 과거 이벤트는 건너뛴다. dev 모드라 문제없다는 사용자 확인을 받았다
 - **review 소유 항목은 손대지 않았다** — `reviewEventConsumerFactory`(공통 메서드에서 제외), `KafkaProducerConfig`의 중복 `@EnableKafka`, `spring.kafka.producer` yml, `ReviewBatchController`의 응답 형식. 전부 팀원 확인 대상
@@ -341,7 +341,7 @@ review 소유 파일의 중복 설정 3건(`@EnableKafka` 중복, 본문이 빈 
 
 **셋째, 주소창의 사용자 번호만 바꾸면 남의 정보를 볼 수 있었다.** 개인화 추천과 레시피 추천이 주소에 적힌 번호를 그대로 믿었고, 레시피 쪽은 그 번호로 장바구니 서비스에 다시 물어보기까지 했다.
 
-**넷째, 검색 엔진이 죽어도 "추천할 게 없음"과 똑같이 보였다.** 이 건은 같은 날 함께 고쳤지만 공유 인프라가 아니라 벡터 검색 고유 변경이라, 상세는 [`vector-similarity/refactor-log.md`](../vector-similarity/refactor-log.md) 2026-09-08에 있다. 여기서는 계약이 바뀐 사실만 아래 표에 남긴다.
+**넷째, 검색 엔진이 죽어도 "추천할 게 없음"과 똑같이 보였다.** 이 건은 같은 날 함께 고쳤지만 공유 인프라가 아니라 벡터 검색 고유 변경이라, 상세는 [`vector-similarity/refactor-log.md`](../../archive/vector-similarity/refactor-log.md) 2026-09-08에 있다. 여기서는 계약이 바뀐 사실만 아래 표에 남긴다.
 
 ### 무엇을 바꿨나
 
@@ -379,7 +379,7 @@ review 소유 파일의 중복 설정 3건(`@EnableKafka` 중복, 본문이 빈 
 - `recommend/infrastructure/llm/RecipeCandidateGenerator.java`·`search/infrastructure/llm/ProductIngredientNormalizer.java` — 관문 경유로 전환
 - `recommend/presentation/RecommendationController.java` — 헤더 대조
 - `recommend/exception/RecommendErrorCode.java` — `USER_MISMATCH` 추가
-- 벡터 조회 실패 처리(`SearchErrorCode`·`VectorProductSearchService`)는 [`vector-similarity/refactor-log.md`](../vector-similarity/refactor-log.md) 2026-09-08 참고
+- 벡터 조회 실패 처리(`SearchErrorCode`·`VectorProductSearchService`)는 [`vector-similarity/refactor-log.md`](../../archive/vector-similarity/refactor-log.md) 2026-09-08 참고
 - 테스트(신규): `LlmClientConfigTest`(2)·`LlmGatewayTest`(2)
 
 ### 검증
@@ -462,7 +462,7 @@ review 소유 파일의 중복 설정 3건(`@EnableKafka` 중복, 본문이 빈 
 
 ## 2026-09-22 — 앱이 기동하지 못하던 설정 결함 2건 수정
 
-**계기:** 취향 벡터 가중 평균을 로컬에서 확인하려고 앱을 띄우다 드러났다([`taste-vector/refactor-log.md`](../taste-vector/refactor-log.md) 2026-09-22). 감사 문서 없이 버그 트랙으로 처리했고, 두 건 모두 매번 재현돼 사용자 결정으로 설정을 고쳤다.
+**계기:** 취향 벡터 가중 평균을 로컬에서 확인하려고 앱을 띄우다 드러났다([`taste-vector/refactor-log.md`](../../archive/taste-vector/refactor-log.md) 2026-09-22). 감사 문서 없이 버그 트랙으로 처리했고, 두 건 모두 매번 재현돼 사용자 결정으로 설정을 고쳤다.
 
 ### 왜 문제였나 (쉬운 말로)
 
@@ -498,3 +498,11 @@ review 소유 파일의 중복 설정 3건(`@EnableKafka` 중복, 본문이 빈 
 ## 2026-12-10 레시피 추천과 상품 검색 정리
 
 유사 상품·개인화 추천을 종료하고 레시피·검색·재료별로 패키지를 옮겼다. 변경 전후의 요청과 응답, 상품 벡터와 Kafka 재처리 헤더 호환성, 재료 별칭 작업과 합칠 지점은 [구현 스펙의 검증 결과](../../specs/cross-cutting/recipe-search-focus.md)에 기록했다.
+
+## 2026-12-11 공통 설정과 모델 호출 정리
+
+SwaggerConfig를 config에 모으고, LlmGateway에서 쓰이지 않는 asData와 temperature 인자를 제거했다. 기존 프롬프트와 모델 정책을 유지했다. 과거 검색·추천과 종료한 개인화·유사 상품 실험 파일 26개를 [실험 보관함](../../archive/README.md)으로 옮겼다. [감사 004과 검증 결과](004-structure.md)
+
+## 2026-12-11 로컬 도구 정리
+
+원본 적재와 검색·추천 평가, 로컬 실행 도구를 분리했다. [감사 005와 검증 결과](005-local-tools.md) · [도구별 시작 파일](../../../scripts/README.md)

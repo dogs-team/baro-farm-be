@@ -236,7 +236,7 @@
     ],
     "lexical_baseline": {
       "reference": "판매자가 기록한 품목과 일치하는지 비교했다. 품목이 요리 재료와 다를 수 있으며, 포함 여부는 정답 품목을 미리 알고 검사한 값이다.",
-      "reproduce": "python3 baro-ai/scripts/goldenset/measure_title_baseline.py <원본 CSV 경로>",
+      "reproduce": "python3 baro-ai/scripts/evaluation/goldenset/measure_title_baseline.py <원본 CSV 경로>",
       "counts": {
         "source_rows": {
           "compared": 237308,

@@ -4,7 +4,7 @@
 
 ## 1차 구현에서 무엇을 정답으로 삼았나
 
-평가할 때는 상품 ID별로 **그 상품을 구매하면 레시피가 지정한 재료를 그 상태로 얻게 되는지**를 판매명과 쇼핑 카테고리·설명으로 먼저 판독했다. 상품 ID와 판매 상태는 로컬 쇼핑 서비스의 상품 상세와 ES(Elasticsearch)에서 대조했다. 판매명이 모호하고 설명으로도 확인할 수 없으면 카드 보류를 정답으로 기록했다. 평가자가 사전 판정한 이 목록은 모델에 보내지 않는다. 일반 장바구니 평가에서 이 목록에 없는 상품은 미판정으로 따로 센다. [사례별 ID와 판정](../../scripts/cartrecipe/evaluate_baskets.py)
+평가할 때는 상품 ID별로 **그 상품을 구매하면 레시피가 지정한 재료를 그 상태로 얻게 되는지**를 판매명과 쇼핑 카테고리·설명으로 먼저 판독했다. 상품 ID와 판매 상태는 로컬 쇼핑 서비스의 상품 상세와 ES(Elasticsearch)에서 대조했다. 판매명이 모호하고 설명으로도 확인할 수 없으면 카드 보류를 정답으로 기록했다. 평가자가 사전 판정한 이 목록은 모델에 보내지 않는다. 일반 장바구니 평가에서 이 목록에 없는 상품은 미판정으로 따로 센다. [사례별 ID와 판정](../../scripts/evaluation/evaluate_baskets.py)
 
 예를 들어 `다진마늘 1kg`은 다진 마늘과 일치한다. `마늘/깐마늘 대서`는 껍질을 벗긴 것만 확인할 수 있다. 반대로 `껍질 벗긴 생강`을 찾을 때 판매명의 `박피생강`은 같은 손질 상태를 뜻하므로 정답이다. 코드로 상품 ID와 근거 인용이 실제 후보에 있는지를 확인해도, 인용한 문구가 이런 의미까지 뒷받침하는지는 별도로 판독해야 한다.
 
@@ -47,7 +47,7 @@
 
 ### 안내 문구를 모델이 작성했을 때
 
-예시를 제거한 프롬프트와 구조화된 응답으로 바꾼 뒤 세 번째 호출만 반복했다. 모델 버전은 같았고 온도는 0이었다. 고정 상품을 쓰는 두 실험에서는 적합 상품과 혼동하기 쉬운 상품을 포함해 재료마다 후보 두 개씩을 배치했다. 닭가슴살처럼 둘 다 보류가 정답인 재료도 있다. 검색 실험에서는 첫 두 후보가 바뀌지 않았는지 상품 ID로 확인했다. 네 재료를 묶은 실험에는 조리 단계를 넣지 않았다. 원문을 넣는 실험은 별도 행에 표시했다. [재현 평가기](../../scripts/cartrecipe/evaluate_baskets.py)
+예시를 제거한 프롬프트와 구조화된 응답으로 바꾼 뒤 세 번째 호출만 반복했다. 모델 버전은 같았고 온도는 0이었다. 고정 상품을 쓰는 두 실험에서는 적합 상품과 혼동하기 쉬운 상품을 포함해 재료마다 후보 두 개씩을 배치했다. 닭가슴살처럼 둘 다 보류가 정답인 재료도 있다. 검색 실험에서는 첫 두 후보가 바뀌지 않았는지 상품 ID로 확인했다. 네 재료를 묶은 실험에는 조리 단계를 넣지 않았다. 원문을 넣는 실험은 별도 행에 표시했다. [재현 평가기](../../scripts/evaluation/evaluate_baskets.py)
 
 | 입력 | 실제 호출 | 노출된 상품 | 부적합 상품 | 적합 상품 누락 | 직접·조건부 분류 오류 |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -150,15 +150,15 @@
 
 ```bash
 cd baro-ai
-python3 scripts/cartrecipe/evaluate_baskets.py --dir build/card-preparation card-preparation --jar build/libs/baro-ai-0.0.1-SNAPSHOT.jar
-python3 scripts/cartrecipe/evaluate_baskets.py --dir build/card-replay card-fixtures
-python3 scripts/cartrecipe/evaluate_baskets.py --dir build/card-replay card-probe --jar build/libs/baro-ai-0.0.1-SNAPSHOT.jar
-python3 scripts/cartrecipe/evaluate_baskets.py --dir build/card-replay card-probe --retrieved --jar build/libs/baro-ai-0.0.1-SNAPSHOT.jar
-python3 scripts/cartrecipe/evaluate_baskets.py --dir build/card-replay card-probe --retrieved --ready-only --jar build/libs/baro-ai-0.0.1-SNAPSHOT.jar
-python3 scripts/cartrecipe/evaluate_baskets.py --dir build/card-new --case-set followup card-fixtures
-python3 scripts/cartrecipe/evaluate_baskets.py --dir build/card-new --case-set followup card-probe --jar build/libs/baro-ai-0.0.1-SNAPSHOT.jar
-python3 scripts/cartrecipe/evaluate_baskets.py --dir build/card-source --case-set recipe card-fixtures
-python3 scripts/cartrecipe/evaluate_baskets.py --dir build/card-source --case-set recipe --repeats 1 card-probe --jar build/libs/baro-ai-0.0.1-SNAPSHOT.jar
+python3 scripts/evaluation/evaluate_baskets.py --dir build/card-preparation card-preparation --jar build/libs/baro-ai-0.0.1-SNAPSHOT.jar
+python3 scripts/evaluation/evaluate_baskets.py --dir build/card-replay card-fixtures
+python3 scripts/evaluation/evaluate_baskets.py --dir build/card-replay card-probe --jar build/libs/baro-ai-0.0.1-SNAPSHOT.jar
+python3 scripts/evaluation/evaluate_baskets.py --dir build/card-replay card-probe --retrieved --jar build/libs/baro-ai-0.0.1-SNAPSHOT.jar
+python3 scripts/evaluation/evaluate_baskets.py --dir build/card-replay card-probe --retrieved --ready-only --jar build/libs/baro-ai-0.0.1-SNAPSHOT.jar
+python3 scripts/evaluation/evaluate_baskets.py --dir build/card-new --case-set followup card-fixtures
+python3 scripts/evaluation/evaluate_baskets.py --dir build/card-new --case-set followup card-probe --jar build/libs/baro-ai-0.0.1-SNAPSHOT.jar
+python3 scripts/evaluation/evaluate_baskets.py --dir build/card-source --case-set recipe card-fixtures
+python3 scripts/evaluation/evaluate_baskets.py --dir build/card-source --case-set recipe --repeats 1 card-probe --jar build/libs/baro-ai-0.0.1-SNAPSHOT.jar
 ```
 
 실행 후 `--dir`로 지정한 폴더의 `*card-probe*.jsonl`에서 호출별 상품 ID와 토큰 수를 확인할 수 있다.

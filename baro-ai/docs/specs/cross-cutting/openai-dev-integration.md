@@ -30,7 +30,7 @@ docker compose -f baro-ai/docker/local/compose.recommendation.yml run --rm --no-
   -e LOGGING_LEVEL_COM_BAROFARM_AI_RECIPE=DEBUG -e BARO_RECIPE_CHOICE_MODEL=gpt-6.1-terra app
 ```
 
-로컬 Docker는 `OPENAI_API_KEY`를 실행 시 주입받는다. 이 Mac에서는 로그인 키체인의 서비스 이름이 `baro-farm-dev.openai`, 계정이 macOS 로그인 사용자명이다. 키체인 접근 앱에서 서비스 이름을 검색하면 찾을 수 있다. [로컬 실행](../../../scripts/localstub/README.md#openai-레시피-추천-앱)
+로컬 Docker는 `OPENAI_API_KEY`를 실행 시 주입받는다. 이 Mac에서는 로그인 키체인의 서비스 이름이 `baro-farm-dev.openai`, 계정이 macOS 로그인 사용자명이다. 키체인 접근 앱에서 서비스 이름을 검색하면 찾을 수 있다. [로컬 실행](../../../scripts/local/README.md#openai-레시피-추천-앱)
 
 ## 개발 프로필에서 확인했던 결과
 

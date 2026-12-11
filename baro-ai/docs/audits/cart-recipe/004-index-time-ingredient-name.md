@@ -10,7 +10,7 @@
 
 | 항목 | 값 |
 |------|-----|
-| 실행 도구 | [`check_normalizer.py`](../../../scripts/goldenset/check_normalizer.py) — 앱·ES 없이 프롬프트만 Gemini에 직접 호출 |
+| 실행 도구 | [`check_normalizer.py`](../../../scripts/evaluation/goldenset/check_normalizer.py) — 앱·ES 없이 프롬프트만 Gemini에 직접 호출 |
 | 입력 | 상품명 17종 (기존 농산물 6 · 김치류 4 · 두부·콩가공 3 · 장류 4) × 1회 |
 | 모델 | `gemini-3.5-flash-lite`, **temperature 0.0** — 운영과 같다(추출이지 창작이 아니라서 0을 쓴다) |
 | 판정 | 상품마다 "이 이름으로 색인되면 레시피가 성립하는가"를 허용 목록으로 미리 정해 두고 기계 비교 |
@@ -26,7 +26,7 @@
 | `raw-normalizer-current-20260906-112343.jsonl` | **개선 후** 프롬프트(Java 반영본) | 17/17 |
 
 
-**개선 전 프롬프트를 얼려 뒀다.** [`normalizer_prompts.py`](../../../scripts/goldenset/normalizer_prompts.py)의 `pre-catalog` 팔이다. `current` 팔은 옮겨 적지 않고 **Java 파일에서 직접 읽는다** — 옮겨 적으면 언젠가 어긋나고, 어긋난 프롬프트로 잰 수치는 운영에 대해 아무것도 말해 주지 않는다.
+**개선 전 프롬프트를 얼려 뒀다.** [`normalizer_prompts.py`](../../../scripts/evaluation/goldenset/normalizer_prompts.py)의 `pre-catalog` 팔이다. `current` 팔은 옮겨 적지 않고 **Java 파일에서 직접 읽는다** — 옮겨 적으면 언젠가 어긋나고, 어긋난 프롬프트로 잰 수치는 운영에 대해 아무것도 말해 주지 않는다.
 
 **허용 목록은 필자 판단이다.** 예를 들어 "포기김치"는 불합격으로 뒀는데, 레시피가 "김치"라고 쓰지 "포기김치"라고 쓰지 않기 때문이다. 반대로 "열무김치"는 합격이다 — 열무국수·열무비빔밥은 일반 김치로 대체되지 않는다.
 
@@ -84,8 +84,8 @@
 
 ```bash
 export BARO_AI_GEMINI_KEY="..."
-python3 baro-ai/scripts/goldenset/check_normalizer.py --arm current      # 운영 프롬프트
-python3 baro-ai/scripts/goldenset/check_normalizer.py --arm pre-catalog  # 2026-09-06 이전
+python3 baro-ai/scripts/evaluation/goldenset/check_normalizer.py --arm current      # 운영 프롬프트
+python3 baro-ai/scripts/evaluation/goldenset/check_normalizer.py --arm pre-catalog  # 2026-09-06 이전
 ```
 
 ## 관련 문서

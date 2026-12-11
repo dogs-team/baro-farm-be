@@ -4,7 +4,7 @@
 
 같이 확인된 사실 하나가 더 있고, 그게 갈래 A가 실패한 이유다: **목록을 넓히면 모델이 "이건 이미 있다"는 규칙을 자주 어긴다.** 목록을 늘려도 목록을 지키지 않으면 소용이 없다.
 
-> **⚠ 2026-09-09 정정** ([`008`](008-open-problems-handoff.md) §3·§2-4). 이 문서의 "살 게 없는 추천"·"농산물/양념/가공" 비율은 [`classify_missing.py`](../../../scripts/goldenset/classify_missing.py)에 손으로 적은 목록 기준이다. 그 목록은 카테고리 21개가 농산물 계열이라는 사실에서 **Level 1 칸의 유무**만 가져왔고, 개별 재료를 파는지는 어떤 실물로도 확인하지 않았다 — 이 저장소에 판매 품목 SSOT가 없다. 따라서 갈래 A 기각 근거 중 "목표 지표가 안 움직였다"는 손 목록 기준이고, "모델이 목록을 안 지킨다"는 **목록을 7개에서 15개로 넓힌 실험 팔**의 성질이다. 현행 7개 목록의 위반은 42회 중 1회(2%)다. 변종 실험 절은 카탈로그와 무관해 그대로 유효하다. **같은 날 후속:** 측정 기준을 카테고리 트리로 바꾼 뒤(사용자 결정) 같은 원본을 다시 재니 이 문서의 수치가 **종류 수준에서 거의 그대로 나온다** — 현행 50%→52%(총칭 "나물" 1건을 매핑에서 뺀 차이), 양념 확대 45%→45%, 갈래 B 10%→10%. 수치는 살아났지만 뜻은 "팔 수 있는 상품"이 아니라 "카테고리에 칸이 있는 종류"다. 상세는 [스펙 정정 블록](../../specs/cart-recipe/pantry-staples-and-catalog-coverage.md).
+> **⚠ 2026-09-09 정정** ([`008`](008-open-problems-handoff.md) §3·§2-4). 이 문서의 "살 게 없는 추천"·"농산물/양념/가공" 비율은 [`classify_missing.py`](../../../scripts/evaluation/goldenset/classify_missing.py)에 손으로 적은 목록 기준이다. 그 목록은 카테고리 21개가 농산물 계열이라는 사실에서 **Level 1 칸의 유무**만 가져왔고, 개별 재료를 파는지는 어떤 실물로도 확인하지 않았다 — 이 저장소에 판매 품목 SSOT가 없다. 따라서 갈래 A 기각 근거 중 "목표 지표가 안 움직였다"는 손 목록 기준이고, "모델이 목록을 안 지킨다"는 **목록을 7개에서 15개로 넓힌 실험 팔**의 성질이다. 현행 7개 목록의 위반은 42회 중 1회(2%)다. 변종 실험 절은 카탈로그와 무관해 그대로 유효하다. **같은 날 후속:** 측정 기준을 카테고리 트리로 바꾼 뒤(사용자 결정) 같은 원본을 다시 재니 이 문서의 수치가 **종류 수준에서 거의 그대로 나온다** — 현행 50%→52%(총칭 "나물" 1건을 매핑에서 뺀 차이), 양념 확대 45%→45%, 갈래 B 10%→10%. 수치는 살아났지만 뜻은 "팔 수 있는 상품"이 아니라 "카테고리에 칸이 있는 종류"다. 상세는 [스펙 정정 블록](../../specs/cart-recipe/pantry-staples-and-catalog-coverage.md).
 
 ## 어떻게 쟀나
 
@@ -12,14 +12,14 @@
 
 | 항목 | 값 |
 |------|-----|
-| 실행 도구 | [`scripts/goldenset/`](../../../scripts/goldenset/) — 앱·ES·Kafka 없이 프롬프트만 Gemini에 직접 호출 |
+| 실행 도구 | [`scripts/evaluation/goldenset/`](../../../scripts/evaluation/goldenset/) — 앱·ES·Kafka 없이 프롬프트만 Gemini에 직접 호출 |
 | 갈래 A | 시나리오 14종 × 3회 = **42건**. 비교 대상은 [`002`](002-goldenset-before-after.md)가 채택한 현행 프롬프트 실행분(같은 날·같은 모델) |
-| 변종 실험 | 장바구니 3종 × 5회 = **15건** ([`experiment_variants.py`](../../../scripts/goldenset/experiment_variants.py)) |
+| 변종 실험 | 장바구니 3종 × 5회 = **15건** ([`experiment_variants.py`](../../../scripts/evaluation/goldenset/experiment_variants.py)) |
 | 모델 | `gemini-3.5-flash-lite`, temperature 0.7 — 운영 기본값과 같다 |
 | 판정 | **전부 기계 계산.** 사람 채점은 하지 않았다 (아래 "채점하지 않은 것") |
 | 원본 | `goldenset/raw-pantry-20260906-100602.jsonl` · `goldenset/raw-variants-20260906-100959.jsonl` |
 
-**부족 재료 분류를 코드로 고정했다.** [`002`](002-goldenset-before-after.md)는 손으로 분류해서 두 팔을 비교할 때 기준이 흔들렸다. 이번엔 [`classify_missing.py`](../../../scripts/goldenset/classify_missing.py)에 목록을 박아 두 팔에 똑같이 적용한다. 분류 목록은 손으로 적었다. 카테고리 21개가 전부 농산물 계열이라는 사실([`02-init-categories.sql`](../../../../scripts/init-db/02-init-categories.sql))은 "장류·기름 칸이 없다"까지만 뒷받침하고, 목록의 개별 재료가 실제로 팔리는지는 뒷받침하지 않는다(위 정정).
+**부족 재료 분류를 코드로 고정했다.** [`002`](002-goldenset-before-after.md)는 손으로 분류해서 두 팔을 비교할 때 기준이 흔들렸다. 이번엔 [`classify_missing.py`](../../../scripts/evaluation/goldenset/classify_missing.py)에 목록을 박아 두 팔에 똑같이 적용한다. 분류 목록은 손으로 적었다. 카테고리 21개가 전부 농산물 계열이라는 사실([`02-init-categories.sql`](../../../../scripts/init-db/02-init-categories.sql))은 "장류·기름 칸이 없다"까지만 뒷받침하고, 목록의 개별 재료가 실제로 팔리는지는 뒷받침하지 않는다(위 정정).
 
 **채점하지 않은 것.** 갈래 A는 요리 품질(실재성·재료 정합성·조리법)을 사람이 채점하지 않았다. 아래에서 보듯 이 안을 채택하지 않기로 결론이 나서, 42건을 더 채점할 이유가 없었다. **그래서 이 문서는 "양념 확대안이 품질을 해치지 않는다"고 말하지 않는다** — 채택하려면 채점이 먼저다.
 
@@ -69,7 +69,7 @@
 
 ### 출력측 — 이미 가진 재료를 사라고 하는가
 
-서버의 재료 비교([`IngredientProcessingUtil.normalizeForCompare`](../../../src/main/java/com/barofarm/ai/recommend/domain/IngredientProcessingUtil.java))는 공백 제거·소문자화만 하는 완전일치다. 그래서 사용자가 "마늘"을 가졌는데 모델이 "다진마늘"을 핵심 재료로 내면, 서버는 **이미 가진 마늘을 사라고** 계산한다 — 구조적으로 가능한 결함이다.
+서버의 재료 비교([`IngredientProcessingUtil.normalizeForCompare`](https://github.com/dogs-team/baro-farm-be/blob/aef879c214cfe81243bbe2282aa94f2d85169b9b/baro-ai/src/main/java/com/barofarm/ai/recommend/domain/IngredientProcessingUtil.java))는 공백 제거·소문자화만 하는 완전일치다. 그래서 사용자가 "마늘"을 가졌는데 모델이 "다진마늘"을 핵심 재료로 내면, 서버는 **이미 가진 마늘을 사라고** 계산한다 — 구조적으로 가능한 결함이다.
 
 장바구니 `[마늘, 양파, 돼지고기]`로 5회 돌렸다.
 
@@ -103,7 +103,7 @@
 - 입력측은 합쳐서 나아지지 않았다
 - S15가 약한 건 변종 때문이 아니라 **파 종류만 담긴 장바구니로 그럴듯한 요리를 만들기가 원래 어렵기 때문**으로 보인다. 이건 정규화로 풀 문제가 아니다
 
-`normalizeForCompare`가 완전일치라는 사실 자체는 남는다. 나중에 실제로 "가진 걸 또 사라고 한다"는 제보가 오면 이 문서를 다시 열고, [`experiment_variants.py`](../../../scripts/goldenset/experiment_variants.py)로 재현부터 확인한다.
+`normalizeForCompare`가 완전일치라는 사실 자체는 남는다. 나중에 실제로 "가진 걸 또 사라고 한다"는 제보가 오면 이 문서를 다시 열고, [`experiment_variants.py`](../../../scripts/evaluation/goldenset/experiment_variants.py)로 재현부터 확인한다.
 
 ## 곁가지로 확인한 것
 
@@ -119,9 +119,9 @@
 
 ```bash
 export BARO_AI_GEMINI_KEY="..."
-python3 baro-ai/scripts/goldenset/run_goldenset.py --arm pantry --repeats 3
-python3 baro-ai/scripts/goldenset/experiment_variants.py
-python3 baro-ai/scripts/goldenset/classify_missing.py baro-ai/docs/audits/cart-recipe/goldenset/raw-*.jsonl
+python3 baro-ai/scripts/evaluation/goldenset/run_goldenset.py --arm pantry --repeats 3
+python3 baro-ai/scripts/evaluation/goldenset/experiment_variants.py
+python3 baro-ai/scripts/evaluation/goldenset/classify_missing.py baro-ai/docs/audits/cart-recipe/goldenset/raw-*.jsonl
 ```
 
 ## 관련 문서

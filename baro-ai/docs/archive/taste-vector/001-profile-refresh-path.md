@@ -20,9 +20,9 @@
 | 문서 | 그쪽 소유 | 이 문서와의 접점 |
 |------|-----------|------------------|
 | [`vector-similarity/001`](../vector-similarity/001-vector-search-and-diversity.md) | B-4 `List<Double>`→`float[]` 전환, B-3 추천 파이프라인 공유화, B-1 `RecommendErrorCode` 정리, `ElasticsearchConfig` 정리, 카테고리 보너스 판단 | B-4가 `UserProfileEmbeddingService.embedText`(`:299-303`) 5줄을 바꾼다 — 이 문서 B-3과 같은 메서드라 구현 순서를 맞춘다 |
-| [`keyword-search/001`](../keyword-search/001-query-path.md) | B-1 `ProductIndexService` 책임 분리 — "`updateUserProfileAsync`는 취향 벡터 감사가 전용 빈을 제안하면 그때 따라간다" | 이 문서 **A-2**가 그 전용 빈이다. A-2를 먼저 반영하면 keyword-search B-1은 자동완성 이동만 남는다 |
+| [`keyword-search/001`](../../audits/keyword-search/001-query-path.md) | B-1 `ProductIndexService` 책임 분리 — "`updateUserProfileAsync`는 취향 벡터 감사가 전용 빈을 제안하면 그때 따라간다" | 이 문서 **A-2**가 그 전용 빈이다. A-2를 먼저 반영하면 keyword-search B-1은 자동완성 이동만 남는다 |
 | [`search/001`](../search/001-index-path.md) | product 컨슈머 재시도·poll 건수(A-1), DLQ(Dead Letter Queue, 실패 메시지 보관 토픽) 안 함(D-1), `spring.kafka.consumer.*` 죽은 설정(C-1) | 이 문서 A-5는 같은 결정을 cart·order 팩토리에 적용하는 것이다. 팩토리 4중복 정리는 cross-cutting/002 후보(C-2) |
-| [`cross-cutting/001`](../cross-cutting/001-llm-call-infra.md) | Gemini 재시도·타임아웃·actuator 지표 | 이 문서의 검증 방법이 그때 추가된 `/actuator/metrics`를 쓴다 |
+| [`cross-cutting/001`](../../audits/cross-cutting/001-llm-call-infra.md) | Gemini 재시도·타임아웃·actuator 지표 | 이 문서의 검증 방법이 그때 추가된 `/actuator/metrics`를 쓴다 |
 
 **가설 판정 요약**
 
@@ -144,7 +144,7 @@
 
 ### A-5. cart·order 컨슈머에 역직렬화 보호·에러 핸들러가 없다 — 깨진 레코드 1건이 파티션을 영구히 막고, 일시 장애는 0ms 간격 10회 재시도, 재시도는 중복 로그를 만든다
 
-> **SSOT 분담**: 이 항목이 컨슈머 동작(재시도 간격·중복 로그·결정적 문서 ID)의 SSOT다. 역직렬화 래핑과 팩토리 코드 자체의 변경은 [`cross-cutting/002`](../cross-cutting/002-dependencies-config-and-dead-code.md) A-2·B-6(공통 팩토리)에서 한 번에 구현하며, 그때 이 항목의 백오프·ID 결정을 함께 반영한다.
+> **SSOT 분담**: 이 항목이 컨슈머 동작(재시도 간격·중복 로그·결정적 문서 ID)의 SSOT다. 역직렬화 래핑과 팩토리 코드 자체의 변경은 [`cross-cutting/002`](../../audits/cross-cutting/002-dependencies-config-and-dead-code.md) A-2·B-6(공통 팩토리)에서 한 번에 구현하며, 그때 이 항목의 백오프·ID 결정을 함께 반영한다.
 
 - **Priority**: High
 - **Category**: Architecture (Resilience)
@@ -227,7 +227,7 @@
 
 - **Priority**: Low
 - **Category**: Cleanup
-- **문제**: `CartEventConsumer`는 "수신"(`:33`)·"처리 시작"(`:39,56,73`)·"저장 완료"(`:50,67,84`)를 찍고 `LogWriteService`가 "저장"(`:49`)을 또 찍는다 — 같은 상품명이 4번. 주문은 "수신"(`:34`)·"처리 시작"(`:55`)·상품마다 "저장"(`LogWriteService:74`)·"완료"(`:74`). [`keyword-search/001`](../keyword-search/001-query-path.md) B-4가 product 컨슈머에서 지적한 것과 같은 패턴이다. `application-prod.yml:66`이 `com.barofarm.ai: DEBUG`라 전부 출력된다
+- **문제**: `CartEventConsumer`는 "수신"(`:33`)·"처리 시작"(`:39,56,73`)·"저장 완료"(`:50,67,84`)를 찍고 `LogWriteService`가 "저장"(`:49`)을 또 찍는다 — 같은 상품명이 4번. 주문은 "수신"(`:34`)·"처리 시작"(`:55`)·상품마다 "저장"(`LogWriteService:74`)·"완료"(`:74`). [`keyword-search/001`](../../audits/keyword-search/001-query-path.md) B-4가 product 컨슈머에서 지적한 것과 같은 패턴이다. `application-prod.yml:66`이 `com.barofarm.ai: DEBUG`라 전부 출력된다
 - **근거**: 위 줄 번호. A-1이 `switch`를 없애면 "처리 시작"·"저장 완료" 3쌍은 자연히 1쌍이 된다
 - **왜 문제인가**: A-5 재시도가 걸리면 시도마다 반복되고, `earliest`로 토픽을 재생하면 수천 줄이 된다
 - **개선 방법**: 컨슈머는 완료 시점 INFO 1줄(종류·사용자·상품)만 남기고 수신·시작 줄은 DEBUG로 내리거나 지운다. `LogWriteService`의 INFO 3줄은 DEBUG로. A-1과 같은 파일이라 같은 턴에 한다

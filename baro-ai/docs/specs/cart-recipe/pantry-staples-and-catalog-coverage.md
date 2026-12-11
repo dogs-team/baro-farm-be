@@ -4,11 +4,11 @@
 
 ## 갈래 A · 기본 양념
 
-보유한다고 가정하는 양념을 프롬프트에서 7개에서 15개로 늘려도 구매 카드를 보여 줄 수 있는 추천의 비율은 개선되지 않았다. [당시 프롬프트](../../../scripts/goldenset/prompts.py) · [실험 결과](../../audits/cart-recipe/003-pantry-staples-and-variants.md)
+보유한다고 가정하는 양념을 프롬프트에서 7개에서 15개로 늘려도 구매 카드를 보여 줄 수 있는 추천의 비율은 개선되지 않았다. [당시 프롬프트](../../../scripts/evaluation/goldenset/prompts.py) · [실험 결과](../../audits/cart-recipe/003-pantry-staples-and-variants.md)
 
 ## 갈래 B · 판매 품목
 
-추천 42건 중 기존 카테고리로는 부족 재료를 살 수 있는 종류가 하나도 없는 경우가 22건이었다. 당시 추가를 검토한 김치·두부·장류까지 포함하자 4건이었다. 이 계산은 9월의 카테고리 범위를 사용했다. [당시 분류 도구](../../../scripts/goldenset/classify_missing.py) · [재계산과 한계](../../audits/cart-recipe/008-open-problems-handoff.md)
+추천 42건 중 기존 카테고리로는 부족 재료를 살 수 있는 종류가 하나도 없는 경우가 22건이었다. 당시 추가를 검토한 김치·두부·장류까지 포함하자 4건이었다. 이 계산은 9월의 카테고리 범위를 사용했다. [당시 분류 도구](../../../scripts/evaluation/goldenset/classify_missing.py) · [재계산과 한계](../../audits/cart-recipe/008-open-problems-handoff.md)
 
 ### 당시 열어 둔 분류 질문
 

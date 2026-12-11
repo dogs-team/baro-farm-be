@@ -65,7 +65,7 @@
 ### B-4. HTTP로 나갈 수 없는 에러 코드
 
 - **문제**: `EmbeddingErrorCode.EMBEDDING_GENERATION_FAILED`(HTTP 500)의 유일한 throw는 `ProductEmbeddingService.embedProduct`이고, 그 메서드의 유일한 호출자는 같은 클래스의 묶음 폴백이며 거기서 곧바로 잡아 `null`로 바꾼다. `GlobalExceptionHandler`까지 갈 경로가 없고, embedding 패키지에는 컨트롤러도 없다
-- **왜 문제인가**: 에러 코드 목록은 "이 API가 이런 실패를 돌려준다"는 계약으로 읽힌다. 나갈 수 없는 코드가 섞여 있으면 그 목록 전체를 믿기 어려워진다. 같은 이유로 [`vector-similarity/001`](../vector-similarity/001-vector-search-and-diversity.md)에서 이미 6종을 지운 전례가 있다
+- **왜 문제인가**: 에러 코드 목록은 "이 API가 이런 실패를 돌려준다"는 계약으로 읽힌다. 나갈 수 없는 코드가 섞여 있으면 그 목록 전체를 믿기 어려워진다. 같은 이유로 [`vector-similarity/001`](../../archive/vector-similarity/001-vector-search-and-diversity.md)에서 이미 6종을 지운 전례가 있다
 - **개선 방법**: `embedProduct`를 private으로 낮추고 실패를 `null` 반환으로 표현한다("벡터 없음"을 이미 `null`로 나타내고 있어 표현이 하나로 합쳐진다). `EmbeddingErrorCode`는 상수가 그것 하나뿐이라 파일째 지운다
 - **파급**: `.claude/rules/core-guardrails.md`·`harness-map.md`가 이 enum을 "에러코드 패턴이 있다"는 근거로 인용하고 있어 같은 턴에 `SearchErrorCode`로 바꿔 적었다
 - **반영**: 2026-09-07 완료

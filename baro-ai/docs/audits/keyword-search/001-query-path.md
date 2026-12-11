@@ -11,16 +11,16 @@
 - 감사자: 메인 세션이 넘긴 가설 10개를 신선한 컨텍스트에서 코드로 독립 검증했다 — safe-refactor 1단계. 가설 H1~H10의 판정 결과는 아래 표
 - 기준: `audit-checklist.md` 1~16항목(16번 LLM·프롬프트는 이번 범위에 해당 코드 없음), `core-guardrails.md` ⛔ STOP
 - `baro-ai-performance-refactor.md`가 활성화된 동안에는 근거 기준(적극적 증거 필수)이 이 문서 전체에 적용된다 — 아래 A 항목의 "근거" 필드는 생략할 수 없다
-- 저장 스키마(ES 매핑)는 동결 대상이 아니다 — `baro-ai-performance-refactor.md` "데이터 마이그레이션 방침". 단 **재색인 경로가 없어**([`search/001`](../search/001-index-path.md) 개선 제안 1) 매핑을 바꾸면 `product` 인덱스를 지우고 상품 이벤트를 다시 흘려야 한다
+- 저장 스키마(ES 매핑)는 동결 대상이 아니다 — `baro-ai-performance-refactor.md` "데이터 마이그레이션 방침". 단 **재색인 경로가 없어**([`search/001`](../../archive/search/001-index-path.md) 개선 제안 1) 매핑을 바꾸면 `product` 인덱스를 지우고 상품 이벤트를 다시 흘려야 한다
 - 재현 환경: `docker run elasticsearch:8.12.0`(nori 없음 — `productName` 주 필드는 `standard`로 대체해 실험), 실험 스크립트는 세션 스크래치에만 두고 저장소에 넣지 않았다. 각 항목의 "검증 방법"에 같은 절차를 다시 적었다
 
 **이전 라운드가 이미 다뤄서 이번에 다시 보지 않은 것**
 
 | 이미 다룬 문서 | 제외한 내용 |
 |---------------|-------------|
-| [`search/001-index-path.md`](../search/001-index-path.md) | product 컨슈머 재시도·poll 건수(A-1), 죽은 `catch`(B-1), 정규식 폴백 제거(B-2), `spring.kafka.consumer.*` 미적용(C-1), DLQ·병렬화·사전 대체(D-1~3), 재색인 경로(개선 제안 1) |
-| [`search/002-llm-prompt-tuning.md`](../search/002-llm-prompt-tuning.md) | 재료명 추출 프롬프트·모델 선택·배치화 |
-| [`search/refactor-log.md`](../search/refactor-log.md) · [`decisions/001`](../../decisions/001-autocomplete-caching.md) | 자동완성 캐시 활성화(Caffeine 1,000개·5분), 캐싱 범위 결정 |
+| [`search/001-index-path.md`](../../archive/search/001-index-path.md) | product 컨슈머 재시도·poll 건수(A-1), 죽은 `catch`(B-1), 정규식 폴백 제거(B-2), `spring.kafka.consumer.*` 미적용(C-1), DLQ·병렬화·사전 대체(D-1~3), 재색인 경로(개선 제안 1) |
+| [`search/002-llm-prompt-tuning.md`](../../archive/search/002-llm-prompt-tuning.md) | 재료명 추출 프롬프트·모델 선택·배치화 |
+| [`search/refactor-log.md`](../../archive/search/refactor-log.md) · [`decisions/001`](../../decisions/001-autocomplete-caching.md) | 자동완성 캐시 활성화(Caffeine 1,000개·5분), 캐싱 범위 결정 |
 | [`cross-cutting/001-llm-call-infra.md`](../cross-cutting/001-llm-call-infra.md) | Gemini 호출 타임아웃·재시도·지표 |
 
 **가설 판정 요약**
@@ -94,7 +94,7 @@
     |------|--------|------|
     | `match_phrase_prefix`(현재) | `토마` | 2건 (`토마토`, `토마토 주스`) |
     | `match` | `토마` | 2건 — 같은 집합, 같은 순서 |
-    | `match_phrase_prefix`(현재) | `청송 사` | 1건 (`사`가 pos 2에 있어서 우연히 걸림) |
+    | `match_phrase_prefix`(현재) | `청송 사` | 1건 (`사`가 위치 2에서 우연히 일치함) |
     | `match_phrase_prefix`(현재) | `청송 사과` | **0건** |
     | `match`(`operator: and`) | `청송 사과` | **1건** (`청송 사과 프리미엄 1kg`) |
     | `match_phrase_prefix`(현재) / `match` | `청송사` | 1건 / 1건 (`청송사과`) |
@@ -179,7 +179,7 @@
 - **테스트 영향도**: 없음
 - **예상 효과**: 조회 경로가 파일 하나에서 읽힌다. 컨트롤러 의존성이 조회 서비스 하나로 준다
 
-### B-2. `ElasticsearchConfig` 정리 — [`vector-similarity/001`](../vector-similarity/001-vector-search-and-diversity.md) A-2로 이관
+### B-2. `ElasticsearchConfig` 정리 — [`vector-similarity/001`](../../archive/vector-similarity/001-vector-search-and-diversity.md) A-2로 이관
 
 같은 클래스의 같은 결함(`ClientConfiguration` 빈이 아무도 읽지 않아 타임아웃 설정이 죽어 있고, 수동 `RestClient` 빈이 Boot의 `spring.elasticsearch.*`를 우회하며, Javadoc이 ANN·VectorStore를 현행처럼 서술)을 두 감사가 독립적으로 발견했다. **SSOT는 `vector-similarity/001` A-2**(등급 A·근거·개선 방법·검증 절차 전부 그쪽)이며, 이 문서에서는 중복 구현을 피하기 위해 항목 번호만 남긴다. 검색 경로에 특유한 영향 한 가지만 여기 적는다: 실효 connect 타임아웃이 1초라 ES가 잠깐 느리면 검색·자동완성이 곧바로 실패하는데, 색인 경로와 달리 검색에는 재시도가 없다(`ProductSearchService.search`에 재시도 없음, `search/001` A-1은 컨슈머만). A-2가 반영되면 `docs/specs/keyword-search/product-search-and-autocomplete.md` 배포 전제 표의 ES 행에 실효 타임아웃 값을 한 줄 추가한다.
 
@@ -239,7 +239,7 @@
 
 ### C-4. `spring.kafka.consumer.*` yml 블록이 커스텀 팩토리에는 적용되지 않음 (H10)
 
-[`search/001-index-path.md`](../search/001-index-path.md) C-1과 동일. 이번 라운드에서 재감사하지 않았고 상태도 그대로다(`application-prod.yml:29-33` 유지, `KafkaConsumerConfig`가 별도 `ConsumerFactory` 생성). 교차 참조만 남긴다
+[`search/001-index-path.md`](../../archive/search/001-index-path.md) C-1과 동일. 이번 라운드에서 재감사하지 않았고 상태도 그대로다(`application-prod.yml:29-33` 유지, `KafkaConsumerConfig`가 별도 `ConsumerFactory` 생성). 교차 참조만 남긴다
 
 ### C-5. 자동완성 캐시 키가 검색어를 정규화하지 않고, 2글자 미만 입력도 캐시 슬롯을 차지함
 

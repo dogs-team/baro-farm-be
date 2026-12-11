@@ -12,7 +12,7 @@ A-1은 2026-09-08에 넣은 "요청 경로 3초 상한·재시도 없음"이 SDK
   - `com.barofarm.ai.common.llm.{LlmGateway, LlmCallKind}` · `config.LlmClientConfig` · `config.KafkaConsumerConfig`(product 팩토리, 재료명 호출 시간 산정 부분만)
   - `src/main/resources/application.yml`의 LLM·Feign·ES 타임아웃 키
   - 테스트: `src/test/java/com/barofarm/ai/recommend/**`, `common/llm/LlmGatewayTest`, `config/LlmClientConfigTest`
-  - 대조 문서(수정하지 않음): `docs/specs/cart-recipe/*.md` 3편, `docs/audits/cart-recipe/001~009`, `refactor-log.md`, `open-items.md`, `scripts/goldenset/*`
+  - 대조 문서(수정하지 않음): `docs/specs/cart-recipe/*.md` 3편, `docs/audits/cart-recipe/001~009`, `refactor-log.md`, `open-items.md`, `scripts/evaluation/goldenset/*`
   - 외부 실물: `~/.gradle` 캐시의 `google-genai-1.37.0.jar`·`spring-ai-google-genai-1.1.8.jar`를 `javap`로 읽었다
 - 제외: `com.barofarm.ai.review`(팀원 소유 — 읽지 않았다)
 - 감사자: 서브에이전트(`Agent` 툴, 읽기 전용). 코드는 한 줄도 고치지 않았다
@@ -95,7 +95,7 @@ A-1은 2026-09-08에 넣은 "요청 경로 3초 상한·재시도 없음"이 SDK
 
 - **Priority**: Medium
 - **Category**: Cleanup (테스트 가능성)
-- **문제**: 005 C-1은 "`ChatClient` 플루언트 체인 4단계를 전부 stub해야 해서" 생성기 테스트를 미뤘다. 2026-09-08 이후 두 클래스는 `ChatClient`가 아니라 **`LlmGateway` 하나만** 주입받는다([`RecipeCandidateGenerator.java:31,46`](../../../src/main/java/com/barofarm/ai/recommend/infrastructure/llm/RecipeCandidateGenerator.java), [`ProductIngredientNormalizer.java:28,51-55`](../../../src/main/java/com/barofarm/ai/search/infrastructure/llm/ProductIngredientNormalizer.java)). `LlmGateway.call`은 public 비final 메서드라 Mockito로 한 줄에 stub된다. 그런데 두 클래스의 분기 — 후보 배열이 `null`, 이름이 빈 후보 건너뛰기, 외부 값의 중괄호 제거가 **호출 지점에서 실제로 적용되는지**, 카테고리 없음 대체 문구, 빈 답을 빈 문자열로 — 를 고정하는 테스트가 없다. `LlmGatewayTest`는 `asData` 정적 메서드만 본다
+- **문제**: 005 C-1은 "`ChatClient` 플루언트 체인 4단계를 전부 stub해야 해서" 생성기 테스트를 미뤘다. 2026-09-08 이후 두 클래스는 `ChatClient`가 아니라 **`LlmGateway` 하나만** 주입받는다([`RecipeCandidateGenerator.java:31,46`](https://github.com/dogs-team/baro-farm-be/blob/aef879c214cfe81243bbe2282aa94f2d85169b9b/baro-ai/src/main/java/com/barofarm/ai/recommend/infrastructure/llm/RecipeCandidateGenerator.java), [`ProductIngredientNormalizer.java:28,51-55`](https://github.com/dogs-team/baro-farm-be/blob/aef879c214cfe81243bbe2282aa94f2d85169b9b/baro-ai/src/main/java/com/barofarm/ai/search/infrastructure/llm/ProductIngredientNormalizer.java)). `LlmGateway.call`은 public 비final 메서드라 Mockito로 한 줄에 stub된다. 그런데 두 클래스의 분기 — 후보 배열이 `null`, 이름이 빈 후보 건너뛰기, 외부 값의 중괄호 제거가 **호출 지점에서 실제로 적용되는지**, 카테고리 없음 대체 문구, 빈 답을 빈 문자열로 — 를 고정하는 테스트가 없다. `LlmGatewayTest`는 `asData` 정적 메서드만 본다
 - **근거**: `src/test/java/com/barofarm/ai/recommend/**`에 `RecipeCandidateGenerator` 테스트 없음(`ls` 확인). `ProductIndexServiceTest`는 정규화기를 mock으로 대체한다(`:45-48`)
 - **왜 문제인가**: 프롬프트 인젝션 방어(`asData`)는 정적 메서드 테스트로는 "호출 지점이 그걸 거치는지"를 보장하지 못한다. 2026-09-07에 감사 006이 원인 하나를 놓친 것처럼, 후보 선택·빈 값 처리는 프롬프트가 아니라 코드 분기라 골든셋이 잡아 주지 않는다
 - **개선 방법**: 두 테스트 클래스 신설. 생성기: (1) 관문이 empty → empty, (2) `candidates == null` → empty, (3) 첫 후보 이름이 공백이면 두 번째를 고른다, (4) 보유 재료 `"사과 {2kg}"`가 프롬프트에 `- 사과 2kg`로 들어간다(`ArgumentCaptor`), (5) 프롬프트에 보유 재료 줄이 전부 있다. 정규화기: (1) 상품명 공백이면 관문을 부르지 않고 `""`, (2) 카테고리 `null` → 프롬프트에 `(카테고리 없음)`, (3) 관문 empty → `""`, (4) 답이 공백만이면 `""`, (5) 온도 0.0·`BATCH`로 부른다. 프롬프트 **문구 자체**는 단언하지 않는다 — 문구는 골든셋 담당이고, 테스트가 문장에 붙으면 프롬프트를 고칠 때마다 깨진다
@@ -120,8 +120,8 @@ A-1은 2026-09-08에 넣은 "요청 경로 3초 상한·재시도 없음"이 SDK
   | 같은 문서 `:154` 리스크 표 | "`RecommendErrorCode` … `INVALID_TOP_K` 1건" — `USER_MISMATCH`가 2026-09-08에 추가돼 2건이고, 레시피 컨트롤러가 던진다(`RecommendationController.java:140`) |
   | [`RecipeRecommendReason.java:22`](https://github.com/dogs-team/baro-farm-be/blob/954aaeb5440a9b57b050f903f2be38463cd1aa4d/baro-ai/src/main/java/com/barofarm/ai/recommend/application/dto/RecipeRecommendReason.java) | "제외 카테고리 목록이 비어 있는 지금은" — 목록이 없다 |
   | [`ProductDocument.java:84`](https://github.com/dogs-team/baro-farm-be/blob/954aaeb5440a9b57b050f903f2be38463cd1aa4d/baro-ai/src/main/java/com/barofarm/ai/search/domain/ProductDocument.java) | "레시피 추천의 제외 카테고리 판정에도 쓸 수 있다(그 목록은 현재 비어 있다)" — 판정 코드가 없다 |
-  | [`RecipeCandidateDrafts.java:9`](../../../src/main/java/com/barofarm/ai/recommend/infrastructure/llm/RecipeCandidateDrafts.java) | "복수의 레시피 후보를 감싸는" — 프롬프트는 1개를 요구하고 168회 측정 전부 1개였다(D-1). 배열을 유지하는 이유(빈 이름 방어)를 적는 편이 맞다 |
-  | [`scripts/goldenset/README.md:104`](../../../scripts/goldenset/README.md) | "호출 타임아웃 30초 · 재시도 총 3회"가 운영과 같다고 적혀 있으나 운영 요청 경로는 3초·0회다. 실행기 `CALL_TIMEOUT_SEC = 30`(`run_goldenset.py:44`)이라 **골든셋은 운영이 겪을 타임아웃을 한 번도 관측하지 못한다**(판단 항목 1·3) |
+  | [`RecipeCandidateDrafts.java:9`](https://github.com/dogs-team/baro-farm-be/blob/aef879c214cfe81243bbe2282aa94f2d85169b9b/baro-ai/src/main/java/com/barofarm/ai/recommend/infrastructure/llm/RecipeCandidateDrafts.java) | "복수의 레시피 후보를 감싸는" — 프롬프트는 1개를 요구하고 168회 측정 전부 1개였다(D-1). 배열을 유지하는 이유(빈 이름 방어)를 적는 편이 맞다 |
+  | [`scripts/evaluation/goldenset/README.md:104`](../../../scripts/evaluation/goldenset/README.md) | "호출 타임아웃 30초 · 재시도 총 3회"가 운영과 같다고 적혀 있으나 운영 요청 경로는 3초·0회다. 실행기 `CALL_TIMEOUT_SEC = 30`(`run_goldenset.py:44`)이라 **골든셋은 운영이 겪을 타임아웃을 한 번도 관측하지 못한다**(판단 항목 1·3) |
 - **근거**: 위 표의 각 줄을 코드와 대조했다. 스펙 파일은 감사 시점 working tree에서 편집 중이었다(`git diff --stat` 13+/10-, 흐름 표 2단계의 `isRecipeEligible` 행은 이미 고쳐져 있었다) — 반영할 때 편집 중인 내용과 합친다
 - **왜 문제인가**: 스펙이 이 단위의 SSOT인데 존재하지 않는 필터·필드·시간을 사실로 말한다. 다음 감사자가 이 문구를 근거로 삼으면 006 때처럼 처방이 틀어진다
 - **개선 방법**: 표의 문구를 현행으로 고친다. 스펙은 "제외 카테고리" 용어 행(`:34`)이 이미 "더 이상 없다"로 돼 있으니 `:28`은 그 행을 가리키게만 하면 된다. 골든셋 README는 "요청 경로는 3초·0회이고 실행기는 30초로 잰다"고 차이를 명시한다(맞추는 것은 판단 항목 1 결과 뒤)
@@ -136,7 +136,7 @@ A-1은 2026-09-08에 넣은 "요청 경로 3초 상한·재시도 없음"이 SDK
 
 - **Priority**: Low
 - **Category**: Architecture
-- **문제**: 도메인 record의 정적 팩토리가 LLM 응답 스키마 타입을 파라미터로 받는다([`CandidateRecipePlan.java:3,40`](../../../src/main/java/com/barofarm/ai/recommend/domain/CandidateRecipePlan.java)). `RecipeCandidateDraft`는 `BeanOutputConverter`가 Gemini 스키마로 등록하는 인프라 계약이라(`RecipeCandidateDraft.java:9`) 도메인이 그것에 의존하면 스키마를 바꿀 때 도메인 테스트(`CandidateRecipePlanTest.java:5`)까지 같이 바뀐다. `spring-boot-java.md` 레이어 절은 domain을 "순수 계산 유틸·프레임워크 의존 최소"로 둔다
+- **문제**: 도메인 record의 정적 팩토리가 LLM 응답 스키마 타입을 파라미터로 받는다([`CandidateRecipePlan.java:3,40`](https://github.com/dogs-team/baro-farm-be/blob/aef879c214cfe81243bbe2282aa94f2d85169b9b/baro-ai/src/main/java/com/barofarm/ai/recommend/domain/CandidateRecipePlan.java)). `RecipeCandidateDraft`는 `BeanOutputConverter`가 Gemini 스키마로 등록하는 인프라 계약이라(`RecipeCandidateDraft.java:9`) 도메인이 그것에 의존하면 스키마를 바꿀 때 도메인 테스트(`CandidateRecipePlanTest.java:5`)까지 같이 바뀐다. `spring-boot-java.md` 레이어 절은 domain을 "순수 계산 유틸·프레임워크 의존 최소"로 둔다
 - **근거**: import 한 줄로 확인. `recommend.domain` 두 클래스 중 다른 하나(`IngredientProcessingUtil`)는 순수하다
 - **왜 문제인가**: 유지보수 — 지금은 필드 3개라 눈에 띄지 않지만, 응답 스키마에 필드를 더하거나 이름을 바꾸는 순간 도메인이 따라 움직인다. baro-ai에는 ArchUnit이 없어 사람이 잡아야 한다
 - **개선 방법**: `CandidateRecipePlan.from(String recipeName, List<String> core, String instructions, List<String> ownedIngredients)`로 바꾸고 `RecipeCandidateGenerator.generateRecipe`가 draft를 풀어서 넘긴다(`:58`). 테스트 헬퍼도 같은 모양으로. record 자체는 옮기지 않는다 — 스키마 record는 인프라에 있는 것이 맞다
@@ -160,11 +160,11 @@ A-1은 2026-09-08에 넣은 "요청 경로 3초 상한·재시도 없음"이 SDK
 
 ### C-3. 인프라 클래스의 스테레오타입이 갈린다 — `@Service`(생성기) vs `@Component`(정규화기)
 
-[`RecipeCandidateGenerator.java:27`](../../../src/main/java/com/barofarm/ai/recommend/infrastructure/llm/RecipeCandidateGenerator.java)은 `@Service`, [`ProductIngredientNormalizer.java:18`](../../../src/main/java/com/barofarm/ai/search/infrastructure/llm/ProductIngredientNormalizer.java)은 `@Component`, `LlmGateway`도 `@Component`다. 둘 다 유스케이스가 아니라 외부 호출 어댑터라 `@Component`가 맞다. **왜 지금 안 하나**: 동작 차이가 없고, 애너테이션 하나 바꾸는 커밋이 다른 변경에 섞이면 diff만 흐린다. B-4를 반영할 때 같은 파일을 만지므로 그때 한 줄 같이 고치면 된다.
+[`RecipeCandidateGenerator.java:27`](https://github.com/dogs-team/baro-farm-be/blob/aef879c214cfe81243bbe2282aa94f2d85169b9b/baro-ai/src/main/java/com/barofarm/ai/recommend/infrastructure/llm/RecipeCandidateGenerator.java)은 `@Service`, [`ProductIngredientNormalizer.java:18`](https://github.com/dogs-team/baro-farm-be/blob/aef879c214cfe81243bbe2282aa94f2d85169b9b/baro-ai/src/main/java/com/barofarm/ai/search/infrastructure/llm/ProductIngredientNormalizer.java)은 `@Component`, `LlmGateway`도 `@Component`다. 둘 다 유스케이스가 아니라 외부 호출 어댑터라 `@Component`가 맞다. **왜 지금 안 하나**: 동작 차이가 없고, 애너테이션 하나 바꾸는 커밋이 다른 변경에 섞이면 diff만 흐린다. B-4를 반영할 때 같은 파일을 만지므로 그때 한 줄 같이 고치면 된다.
 
 ### C-4. 색인 시점 재료명이 판매자 상품명에서 나오므로 레시피 프롬프트에 간접 인젝션 경로가 있다
 
-상품명 → (`ProductIngredientNormalizer`, LLM) → `ingredientName` → 레시피 프롬프트의 `<보유 재료>`(`RecipeCandidateGenerator.java:97-100`). 관문의 `asData`는 중괄호만 지우고, `LlmGateway.java:87-88` Javadoc이 "지시문처럼 읽히는 문장은 막지 못한다"고 이미 인정한다. 정규화 프롬프트가 "한 단어 명사"를 요구해 지시문이 통과할 여지는 좁지만, 규칙을 어긴 답이 그대로 색인되는 것을 막는 검사는 없다. **왜 지금 안 하나**: 관측된 사례가 없고, 막으려면 (a) 정규화 결과의 길이·문자 종류 검사(코드) 또는 (b) 레시피 프롬프트 문구 변경인데, (b)는 골든셋 재측정을 부른다. 먼저 `scripts/localstub/seed_catalog.py`에 지시문처럼 생긴 상품명 하나를 넣어 색인 결과를 보는 것이 순서다. 결과가 나오면 (a)만으로 충분한지 판단한다.
+상품명 → (`ProductIngredientNormalizer`, LLM) → `ingredientName` → 레시피 프롬프트의 `<보유 재료>`(`RecipeCandidateGenerator.java:97-100`). 관문의 `asData`는 중괄호만 지우고, `LlmGateway.java:87-88` Javadoc이 "지시문처럼 읽히는 문장은 막지 못한다"고 이미 인정한다. 정규화 프롬프트가 "한 단어 명사"를 요구해 지시문이 통과할 여지는 좁지만, 규칙을 어긴 답이 그대로 색인되는 것을 막는 검사는 없다. **왜 지금 안 하나**: 관측된 사례가 없고, 막으려면 (a) 정규화 결과의 길이·문자 종류 검사(코드) 또는 (b) 레시피 프롬프트 문구 변경인데, (b)는 골든셋 재측정을 부른다. 먼저 `scripts/local/seed_catalog.py`에 지시문처럼 생긴 상품명 하나를 넣어 색인 결과를 보는 것이 순서다. 결과가 나오면 (a)만으로 충분한지 판단한다.
 
 ### C-5. 골든셋 실행기가 지연을 기록하지 않고 30초 상한으로 잰다
 

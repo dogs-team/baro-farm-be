@@ -26,7 +26,7 @@
 
 ## 2026-09-05 — 검색·자동완성 조회 경로 전면 반영 (감사 001 A-1~A-4·B-1·B-3·B-4)
 
-**반영 항목**: [`001-query-path.md`](001-query-path.md)의 A 4건·B 3건. B-2(`ElasticsearchConfig` 정리)는 [`vector-similarity/refactor-log.md`](../vector-similarity/refactor-log.md)에서 이미 반영했다. C·D 항목은 감사 판정대로 손대지 않았다. 구현 라운드에서 정해진 것은 같은 문서의 "구현 결과 (2026-09-05)" 절에 있다.
+**반영 항목**: [`001-query-path.md`](001-query-path.md)의 A 4건·B 3건. B-2(`ElasticsearchConfig` 정리)는 [`vector-similarity/refactor-log.md`](../../archive/vector-similarity/refactor-log.md)에서 이미 반영했다. C·D 항목은 감사 판정대로 손대지 않았다. 구현 라운드에서 정해진 것은 같은 문서의 "구현 결과 (2026-09-05)" 절에 있다.
 
 ### 왜 문제였나 (쉬운 말로)
 
@@ -106,7 +106,7 @@
 
 `productName`의 서브필드가 `raw`(keyword)에서 `word`(text)로 바뀌었다. Elasticsearch는 이미 만들어진 인덱스의 필드 타입을 바꾸지 못하므로 **`product` 인덱스를 지우고 다시 만든 뒤 상품 이벤트를 재발행**해야 오탈자 검색이 동작한다. 되돌릴 수 없는 삭제라 사람이 직접 실행한다(`core-guardrails.md` STOP §3).
 
-`product-autocomplete`·`user_profile_embeddings` 등 다른 인덱스는 이번 변경의 대상이 아니다. 다만 [`taste-vector/refactor-log.md`](../taste-vector/refactor-log.md)가 요청한 인덱스 4개 재생성은 여전히 남아 있다.
+`product-autocomplete`·`user_profile_embeddings` 등 다른 인덱스는 이번 변경의 대상이 아니다. 다만 [`taste-vector/refactor-log.md`](../../archive/taste-vector/refactor-log.md)가 요청한 인덱스 4개 재생성은 여전히 남아 있다.
 
 ### 남긴 것 · 알려진 제약
 
@@ -287,3 +287,7 @@
 
 - `./gradlew :baro-ai:build` — 전건 통과. 통합 테스트 3건이 분리 후에도 색인→검색·자동완성이 그대로 동작함을 실물 ES로 확인
 - **미검증:** 재색인 API 실동작. `baro-shopping`이 떠 있어야 하고 Gemini 호출이 실제로 나가므로 로컬에서 돌리지 않았다
+
+## 2026-12-11 상품 검색과 색인 정리
+
+상품 검색 조건과 실행을 각각 ProductQueryFactory와 ProductQueryRepository에 모았다. 검색 서비스는 입력 검증, 구매 가능 여부, 순서 확인과 대체 검색을 맡는다. 상품 문서 타입 별칭과 실패 이벤트 헤더의 기존 이름을 유지했다. 이전 빌드와 새 빌드로 PurchaseCardProbe를 각각 컴파일하고 감자와 대파의 구매 후보 질의가 일치하는지 확인했다. [감사 005과 검증 결과](005-structure.md)

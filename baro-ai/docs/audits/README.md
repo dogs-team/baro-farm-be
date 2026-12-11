@@ -13,36 +13,28 @@
 | `full-module/{NNN}-{kebab-topic}.md` | 작업 단위 하나가 아니라 **모듈 전체**를 한 번에 훑은 감사. 파일 번호 규칙(`001`부터)만 같고, 폴더 이름이 작업 단위가 아니며 분류도 A/B/C/D가 아니라 P0~P3이다 — 아래 절에 이유를 적었다 |
 | `{topic}-comparison.md` | 도메인 축이 아닌 **외부 저장소 비교 조사** — 감사에 쓸 근거를 모으는 배경 문서. A/B/C/D 분류를 강제하지 않는다(예: `ssoss-llm-comparison.md`) |
 
+## 2026-12-11 코드 구조 정리
+
+[공통 설정과 모델 호출](cross-cutting/004-structure.md) · [레시피와 식재료 사전](cart-recipe/019-structure.md) · [상품 검색과 색인](keyword-search/005-structure.md)
+
 ## 종료한 상품 추천 실험
 
-유사 상품과 개인화 추천은 종료했다. 쌀 상품에 배가 섞이던 사례의 [전후 응답](vector-similarity/004-category-filter.md)과 [취향 비중 검증](taste-vector/006-behavior-weight-semantics.md)은 측정 당시 조건으로 읽는다. 해당 API와 재현 도구를 함께 실행할 때는 [종료 전 코드와 스크립트](https://github.com/dogs-team/baro-farm-be/tree/954aaeb5440a9b57b050f903f2be38463cd1aa4d/baro-ai)를 사용한다.
+유사 상품과 개인화 추천은 종료했다. 쌀 상품에 배가 섞이던 사례의 [전후 응답](../archive/vector-similarity/004-category-filter.md)과 [취향 비중 검증](../archive/taste-vector/006-behavior-weight-semantics.md)은 측정 당시 조건으로 읽는다. 해당 API와 재현 도구를 함께 실행할 때는 [종료 전 코드와 스크립트](https://github.com/dogs-team/baro-farm-be/tree/954aaeb5440a9b57b050f903f2be38463cd1aa4d/baro-ai)를 사용한다.
 
 레시피 검색 설계 초안에 있던 11월 30일의 실제 상품 검색·공개 API 비교는 [당시 보고서](https://github.com/dogs-team/baro-farm-be/blob/954aaeb5440a9b57b050f903f2be38463cd1aa4d/baro-ai/docs/reports/%EB%B0%94%EB%A1%9C%ED%8C%9C%20%EB%A0%88%EC%8B%9C%ED%94%BC%20%EA%B2%80%EC%83%89%20%EC%84%A4%EA%B3%84.md)에 남아 있다. 현재 동작은 [원문 추천 계약](../specs/cart-recipe/product-ingredient-search.md)을 따른다.
 
-## 옛 폴더 ↔ 작업 단위
-
-| 옛 문서 | 속하는 작업 단위 | 비고 |
-|---------|------------------|------|
-| [`search/001-index-path.md`](search/001-index-path.md) | 키워드 검색 (색인 경로) | A-1·B-1·B-2 반영 완료 |
-| [`search/002-llm-prompt-tuning.md`](search/002-llm-prompt-tuning.md) | 장바구니 레시피 (색인 시점 재료명 프롬프트) | A/B 0건 |
-| [`search/refactor-log.md`](search/refactor-log.md) | 키워드 검색 | 자동완성 캐시·컨슈머 설정·폴백 제거 이력 |
-| [`recommend/001-llm-prompt-tuning.md`](recommend/001-llm-prompt-tuning.md) | 장바구니 레시피 | B-1(주석 2줄)만 |
-| [`recommend/002-recipe-scoring.md`](recommend/002-recipe-scoring.md) | 장바구니 레시피 | C-1, 사용자 결정 대기 |
-| [`recommend/refactor-log.md`](recommend/refactor-log.md) | 장바구니 레시피 · 공유 인프라 | Gemini 전환·재료명 색인 시점 이동 이력 |
-| [`cross-cutting/001-llm-call-infra.md`](cross-cutting/001-llm-call-infra.md) | 공유 인프라 | 재시도·스키마 강제·지표 반영 완료 |
-
-새 감사는 작업 단위 폴더에 `001`부터 만든다. 옛 폴더에는 더 이상 새 문서를 추가하지 않는다.
+이전 검색·추천 감사와 종료한 실험은 [실험 보관함](../archive/README.md)에 모았다.
 
 ## 작업 단위별 감사 (2026-09-04 이후)
 
 | 문서 | 범위 | 결과 (2026-09-05 전부 승인 — 각 문서 "승인 결과" 절) |
 |------|------|------------------|
-| [`taste-vector/001-profile-refresh-path.md`](taste-vector/001-profile-refresh-path.md) | 행동 로그 수집 → 프로필 갱신 → 개인화 추천 | A 5 · B 4 · C 3 · D 4 |
+| [`taste-vector/001-profile-refresh-path.md`](../archive/taste-vector/001-profile-refresh-path.md) | 행동 로그 수집 → 프로필 갱신 → 개인화 추천 | A 5 · B 4 · C 3 · D 4 |
 | [`cart-recipe/001-cart-integration-and-request-path.md`](cart-recipe/001-cart-integration-and-request-path.md) | 장바구니 Feign 연동 → 레시피 요청 경로 (프롬프트·스코어링은 `recommend/001`·`002`) | A 2 · B 5 · C 6 · D 4 |
 | [`cart-recipe/002-goldenset-before-after.md`](cart-recipe/002-goldenset-before-after.md) | 프롬프트 재설계 Before/After 골든셋 측정 (A/B/C/D 아닌 측정 보고서) | 실행 합격 69.0%→90.5%, 출력 토큰 −70.8% |
 | [`cart-recipe/003-pantry-staples-and-variants.md`](cart-recipe/003-pantry-staples-and-variants.md) | 기본 양념 확대안·재료명 변종 가설 측정 (측정 보고서) | 가설 2건 모두 기각, 코드 변경 없음 |
 | [`cart-recipe/004-index-time-ingredient-name.md`](cart-recipe/004-index-time-ingredient-name.md) | 색인 시점 재료명 추출 프롬프트 (측정 보고서) | 16/17→17/17, 프롬프트 반영 |
-| [`vector-similarity/001-vector-search-and-diversity.md`](vector-similarity/001-vector-search-and-diversity.md) | 상품 임베딩 · 벡터 검색 · 다양화 · ES 설정 | A 2 · B 5 · C 2 · D 5 |
+| [`vector-similarity/001-vector-search-and-diversity.md`](../archive/vector-similarity/001-vector-search-and-diversity.md) | 상품 임베딩 · 벡터 검색 · 다양화 · ES 설정 | A 2 · B 5 · C 2 · D 5 |
 | [`keyword-search/001-query-path.md`](keyword-search/001-query-path.md) | 검색·자동완성 조회 경로 (색인 경로는 `search/001`) | A 4 · B 4 · C 6 · D 3 |
 | [`cross-cutting/002-dependencies-config-and-dead-code.md`](cross-cutting/002-dependencies-config-and-dead-code.md) | 의존성 · 설정 · Kafka 팩토리 · 죽은 패키지 · 응답 규격 (LLM 인프라는 `001`) | A 2 · B 8 · C 5 · D 4 |
 
@@ -53,19 +45,19 @@ nori를 넣은 Elasticsearch 9.1.2와 Kafka로 앱을 띄워, 그동안 "기동�
 | 문서 | 범위 | 결과 |
 |------|------|------|
 | [`keyword-search/003-local-integration-verification.md`](keyword-search/003-local-integration-verification.md) | 통합 확인 기록 · 색인/검색 실측 | A 0 · C 1(오타 매칭의 합성어 한계) — 확인 6건 통과 |
-| [`taste-vector/003-shared-executor-saturation.md`](taste-vector/003-shared-executor-saturation.md) | 공유 실행자 포화 · 취향 데이터 유실 | A 1 — **닫힘(2026-09-07)**. 검색을 신호에서 빼자 유입이 사라져 코드 수정 없이 해소 |
+| [`taste-vector/003-shared-executor-saturation.md`](../archive/taste-vector/003-shared-executor-saturation.md) | 공유 실행자 포화 · 취향 데이터 유실 | A 1 — **닫힘(2026-09-07)**. 검색을 신호에서 빼자 유입이 사라져 코드 수정 없이 해소 |
 | [`cart-recipe/006-missing-ingredient-product-match.md`](cart-recipe/006-missing-ingredient-product-match.md) | 부족 재료 → 상품 연결 | **A 2 · B 1 · 반영 완료(2026-09-07)** — 색인해 둔 `ingredientName` 정확 일치 절과 마지막 어절 검색어를 넣었다 |
-| [`taste-vector/004-executor-fix-measurement.md`](taste-vector/004-executor-fix-measurement.md) | 개선안 A 실적용 Before/After (측정 보고서) | A안은 유실 0%를 만들지만 검색 p95가 최대 7.5배. 이 측정이 005의 계기가 됐다 |
-| [`taste-vector/005-signal-and-weight-simplification.md`](taste-vector/005-signal-and-weight-simplification.md) | 검색 신호 제거 · 수량 축 제거 | **A 2 · 반영 완료** — 신호 3종→2종, 가중치 2축→1축. 003이 함께 닫혔다 |
+| [`taste-vector/004-executor-fix-measurement.md`](../archive/taste-vector/004-executor-fix-measurement.md) | 개선안 A 실적용 Before/After (측정 보고서) | A안은 유실 0%를 만들지만 검색 p95가 최대 7.5배. 이 측정이 005의 계기가 됐다 |
+| [`taste-vector/005-signal-and-weight-simplification.md`](../archive/taste-vector/005-signal-and-weight-simplification.md) | 검색 신호 제거 · 수량 축 제거 | **A 2 · 반영 완료** — 신호 3종→2종, 가중치 2축→1축. 003이 함께 닫혔다 |
 
 ## 2026-09-06 비판 평가 후속 라운드 (4개 단위 동시 감사 · 구현은 단위별)
 
 | 문서 | 범위 | 결과 |
 |------|------|------|
 | [`cart-recipe/005-request-path-defects-and-tests.md`](cart-recipe/005-request-path-defects-and-tests.md) | 최상위 catch · 부족 재료 N+1 · 일급 컬렉션 · 첫 단위 테스트 · 응답 `reason` | A 2 · B 3 · 판단 1 — **반영 완료** |
-| [`taste-vector/002-weight-axes-and-tests.md`](taste-vector/002-weight-axes-and-tests.md) | 가중치 3축 실효성 · 테스트 가능화 | A 0 · B 2 · 판단 2 (시간 축 삭제) — **반영 완료** |
+| [`taste-vector/002-weight-axes-and-tests.md`](../archive/taste-vector/002-weight-axes-and-tests.md) | 가중치 3축 실효성 · 테스트 가능화 | A 0 · B 2 · 판단 2 (시간 축 삭제) — **반영 완료** |
 | [`keyword-search/002-index-throughput-and-search-log.md`](keyword-search/002-index-throughput-and-search-log.md) | 색인 배치화 · 검색 로그 비동기 · 페이징 테스트 | A 2 · B 1 · 측정 M-3 — **반영 완료**(묶음 5건·15분) |
-| [`vector-similarity/002-vector-transfer-knn-and-diversity.md`](vector-similarity/002-vector-transfer-knn-and-diversity.md) | 벡터 전송량 · `knn` 전환 실측 · 다양화 효과 실측 | A 1 · B 2 · 측정 M-1·M-2 — **반영 완료**: `knn` 전환 안 함(`decisions/004`), 다양화 ×3 유지(당시). **다양화는 2026-09-09에 삭제**돼 카테고리당 상한 2로 바뀌었다(`vector-similarity/refactor-log.md` 2026-09-09) |
+| [`vector-similarity/002-vector-transfer-knn-and-diversity.md`](../archive/vector-similarity/002-vector-transfer-knn-and-diversity.md) | 벡터 전송량 · `knn` 전환 실측 · 다양화 효과 실측 | A 1 · B 2 · 측정 M-1·M-2 — **반영 완료**: `knn` 전환 안 함(`decisions/004`), 다양화 ×3 유지(당시). **다양화는 2026-09-09에 삭제**돼 카테고리당 상한 2로 바뀌었다(`vector-similarity/refactor-log.md` 2026-09-09) |
 
 같은 클래스를 두 문서가 다룰 때는 한쪽을 SSOT로 정하고 다른 쪽은 참조만 남긴다(`ElasticsearchConfig` → `vector-similarity/001` A-2, cart·order 팩토리 래핑 → `cross-cutting/002` A-2·B-6, 컨슈머 재시도·중복 로그 → `taste-vector/001` A-5, `SimilarProductResponse` → `vector-similarity/001` B-1).
 
@@ -75,7 +67,7 @@ nori를 넣은 Elasticsearch 9.1.2와 Kafka로 앱을 띄워, 그동안 "기동�
 
 | 문서 | 범위 | 결과 |
 |------|------|------|
-| [`vector-similarity/003-embedding-dims-and-candidate-multiplier.md`](vector-similarity/003-embedding-dims-and-candidate-multiplier.md) | 임베딩 차원 · `topK` 상한과 다양화 배수의 정합 | **A 2 · 반영 완료 · 로컬 재색인 확인** — 차원 1536→768(전송 절반·동시 30 p95 3.5배), `topK` 상한 50→33(**2026-09-09 다양화 삭제로 다시 50**). 측정 M-1~M-3. D 3 · 판단 1(배포 재색인 시점) |
+| [`vector-similarity/003-embedding-dims-and-candidate-multiplier.md`](../archive/vector-similarity/003-embedding-dims-and-candidate-multiplier.md) | 임베딩 차원 · `topK` 상한과 다양화 배수의 정합 | **A 2 · 반영 완료 · 로컬 재색인 확인** — 차원 1536→768(전송 절반·동시 30 p95 3.5배), `topK` 상한 50→33(**2026-09-09 다양화 삭제로 다시 50**). 측정 M-1~M-3. D 3 · 판단 1(배포 재색인 시점) |
 | [`cross-cutting/003-stale-comments-and-write-only-fields.md`](cross-cutting/003-stale-comments-and-write-only-fields.md) | 사실이 아닌 주석 · 쓰기 전용 필드 · 도달 불가 코드 | **A 1 · B 5 · 반영 완료** — 설명 12곳, 필드 2개, 에러 코드 1종, 중복 상수 정리. C 2 · D 1 |
 | [`cart-recipe/007-fruit-exclusion-and-prompt-example.md`](cart-recipe/007-fruit-exclusion-and-prompt-example.md) | 프롬프트 예시 · 과일 제외 규칙 재검토 | **A 2 · 반영 완료** — 예시 교체(골든셋 84건×2팔, 차이 없음)와 **과일 제외 해제**. 제외의 원인은 과일이 아니라 옛 프롬프트의 후보 3개 압력이었고(M-2), 과일을 넣어도 할루시네이션이 늘지 않는다(M-3, 보유 재료 사용률 79.4% vs 63.9%). M-4에서 장바구니 스텁으로 레시피 경로를 처음 끝까지 통과시켰다 |
 
@@ -100,7 +92,7 @@ nori를 넣은 Elasticsearch 9.1.2와 Kafka로 앱을 띄워, 그동안 "기동�
 
 | 문서 | 범위 | 결과 |
 |------|------|------|
-| [`taste-vector/006-behavior-weight-semantics.md`](taste-vector/006-behavior-weight-semantics.md) | 행동 가중치 의미 · 삭제·취소 철회 · 최소 로그 조건 · 발행 측 이벤트 | A 1 · B 4 · C 3 · D 3 — **A-1·B-1~B-4 반영 완료(2026-09-15)**. C·D는 보류 |
+| [`taste-vector/006-behavior-weight-semantics.md`](../archive/taste-vector/006-behavior-weight-semantics.md) | 행동 가중치 의미 · 삭제·취소 철회 · 최소 로그 조건 · 발행 측 이벤트 | A 1 · B 4 · C 3 · D 3 — **A-1·B-1~B-4 반영 완료(2026-09-15)**. C·D는 보류 |
 
 ## 관련 문서
 

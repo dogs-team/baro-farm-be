@@ -1,6 +1,6 @@
 # Cart-recipe Architecture Audit 001 — 장바구니 연동·요청 경로 (2026-09-04)
 
-장바구니 레시피 작업 단위에서 **장바구니 조회(Feign) → 보유 재료 조회 → 레시피 후보 생성 호출 → 부족 재료 상품 검색 → 응답**까지의 요청 경로를 감사한 결과다. 프롬프트 내용·모델 옵션([`recommend/001`](../recommend/001-llm-prompt-tuning.md))과 채점 정책([`recommend/002`](../recommend/002-recipe-scoring.md))은 이미 감사했으므로 여기서 다시 다루지 않는다. 반드시 고칠 A 항목은 **2건**(prod에서 `shopping-service` 이름이 해석되지 않음, Feign 응답 envelope 언래핑 누락 — 둘 중 하나만 있어도 실제 사용자 경로는 항상 빈 응답이다), 유지보수성 B 항목은 **5건**이다. 코드는 수정하지 않았고 **2026-09-05 승인 완료**(문서 끝 "승인 결과" 절).
+장바구니 레시피 작업 단위에서 **장바구니 조회(Feign) → 보유 재료 조회 → 레시피 후보 생성 호출 → 부족 재료 상품 검색 → 응답**까지의 요청 경로를 감사한 결과다. 프롬프트 내용·모델 옵션([`recommend/001`](../../archive/recommend/001-llm-prompt-tuning.md))과 채점 정책([`recommend/002`](../../archive/recommend/002-recipe-scoring.md))은 이미 감사했으므로 여기서 다시 다루지 않는다. 반드시 고칠 A 항목은 **2건**(prod에서 `shopping-service` 이름이 해석되지 않음, Feign 응답 envelope 언래핑 누락 — 둘 중 하나만 있어도 실제 사용자 경로는 항상 빈 응답이다), 유지보수성 B 항목은 **5건**이다. 코드는 수정하지 않았고 **2026-09-05 승인 완료**(문서 끝 "승인 결과" 절).
 
 ## 범위
 
@@ -17,8 +17,8 @@
 
 | 주제 | 어디서 다뤘나 | 이번 라운드 |
 |------|---------------|-------------|
-| 프롬프트 문구·길이·few-shot·모델 tier·temperature | [`recommend/001`](../recommend/001-llm-prompt-tuning.md) C-1·D-1~D-3 | 다루지 않음. 단 그 문서 B-1(`CandidateRecipePlan` 주석 2줄)은 아직 코드에 반영되지 않은 것을 확인했고(`CandidateRecipePlan.java:15,17`) 아래 B-3에 흡수한다 |
-| 후보 채점식·가중치·동점 처리 | [`recommend/002`](../recommend/002-recipe-scoring.md) C-1 | 다루지 않음(사용자 검토 대기) |
+| 프롬프트 문구·길이·few-shot·모델 tier·temperature | [`recommend/001`](../../archive/recommend/001-llm-prompt-tuning.md) C-1·D-1~D-3 | 다루지 않음. 단 그 문서 B-1(`CandidateRecipePlan` 주석 2줄)은 아직 코드에 반영되지 않은 것을 확인했고(`CandidateRecipePlan.java:15,17`) 아래 B-3에 흡수한다 |
+| 후보 채점식·가중치·동점 처리 | [`recommend/002`](../../archive/recommend/002-recipe-scoring.md) C-1 | 다루지 않음(사용자 검토 대기) |
 | Gemini 재시도·응답 스키마 강제·관측 지표 | [`cross-cutting/001`](../cross-cutting/001-llm-call-infra.md) A-1·A-2·B-1(반영 완료) | 다루지 않음. 스키마가 서버 계산 필드까지 강제한다는 후속 후보만 아래 B-3으로 가져온다 |
 | `review` 도메인 | 팀원 소유 | 코드·문서 모두 건드리지 않음 |
 
@@ -192,7 +192,7 @@
 - **개선 방법**: 앞 세 개 삭제. 로그는 catch 범위를 유지한 채(D-2) 문구를 "레시피 추천 실패(장바구니 조회·재료 조회·후보 생성 중 예외)"처럼 실제 범위로 고친다. `baro-shopping` 사본 DTO 주석(`CartInfo.java:7`, `CartItemInfo.java:5`)의 "Buyer Service"도 현재 모듈명 `baro-shopping`으로
 - **검증 방법**: 컴파일. 로그 문구는 `SHOPPING_SERVICE_URL`을 틀린 주소로 두고 1회 호출해 새 문구가 찍히는지 확인
 - **API 영향**: No Impact
-- **예상 변경 파일**: `recommend/infrastructure/client/dto/CartInfo.java`, `CartItemInfo.java`, `recommend/application/RecipeRecommendService.java` (같은 패키지의 빈 record `SimilarProductResponse` 삭제는 [`vector-similarity/001`](../vector-similarity/001-vector-search-and-diversity.md) B-1이 SSOT — 여기서 중복 등재하지 않는다)
+- **예상 변경 파일**: `recommend/infrastructure/client/dto/CartInfo.java`, `CartItemInfo.java`, `recommend/application/RecipeRecommendService.java` (같은 패키지의 빈 record `SimilarProductResponse` 삭제는 [`vector-similarity/001`](../../archive/vector-similarity/001-vector-search-and-diversity.md) B-1이 SSOT — 여기서 중복 등재하지 않는다)
 - **예상 변경 라인 수**: −20줄 내외
 - **위험도**: Low
 - **테스트 영향도**: 없음
@@ -222,7 +222,7 @@
 
 ### C-1. `recommend.application`이 `search.infrastructure.ProductSearchRepository`를 직접 주입 (H7)
 
-`RecipeRecommendService.java:17,40,180`이 다른 도메인의 리포지터리를 건너 들어간다. `SimilarProductRecommendService`도 같은 방식이라 이 단위에서 생긴 패턴은 아니고, [`recommend/refactor-log.md`](../recommend/refactor-log.md) 143줄이 이미 후속 과제로 적어 뒀다. `RecipeRecommendService`는 이미 `ProductSearchService`를 주입받고 있으므로(`:37`) 거기에 `findAllById` 성격의 조회 메서드 하나를 두면 의존성이 하나 준다. **왜 지금 안 하나**: 런타임 동작이 바뀌지 않는 순수 레이어 정리이고, 같이 고쳐야 할 `SimilarProductRecommendService`는 임베딩 유사도 검색 단위 소관이다. C-2를 하기로 하면 같은 줄을 만지므로 그때 함께 하는 것이 자연스럽다.
+`RecipeRecommendService.java:17,40,180`이 다른 도메인의 리포지터리를 건너 들어간다. `SimilarProductRecommendService`도 같은 방식이라 이 단위에서 생긴 패턴은 아니고, [`recommend/refactor-log.md`](../../archive/recommend/refactor-log.md) 143줄이 이미 후속 과제로 적어 뒀다. `RecipeRecommendService`는 이미 `ProductSearchService`를 주입받고 있으므로(`:37`) 거기에 `findAllById` 성격의 조회 메서드 하나를 두면 의존성이 하나 준다. **왜 지금 안 하나**: 런타임 동작이 바뀌지 않는 순수 레이어 정리이고, 같이 고쳐야 할 `SimilarProductRecommendService`는 임베딩 유사도 검색 단위 소관이다. C-2를 하기로 하면 같은 줄을 만지므로 그때 함께 하는 것이 자연스럽다.
 
 ### C-2. 장바구니 항목의 카테고리 코드가 한글 폴백 문자열로 올 수 있음 (H10)
 
@@ -245,7 +245,7 @@
 
 ### C-5. `RecommendErrorCode`의 나머지 6개 상수도 던지는 곳이 없음
 
-`RecommendErrorCode.java:12-17`의 `USER_PROFILE_NOT_FOUND`·`PRODUCT_NOT_FOUND`·`INVALID_TOP_K`·`RECOMMENDATION_FAILED`·`VECTOR_SEARCH_FAILED`·`INVALID_VECTOR_DATA`는 저장소 어디에서도 참조되지 않는다(`grep -rn "RecommendErrorCode\."`는 B-1의 디코더 한 곳뿐). 개인화·유사 상품 추천 단위 소관이라 이 라운드의 B에 넣지 않았다 — [`vector-similarity/001`](../vector-similarity/001-vector-search-and-diversity.md) B-1이 이 6개 상수를 Dead Code로 다룬다. 사용자가 원하면 B-1(이 문서)과 같은 변경에서 enum 파일째 정리할 수 있다(STOP §4).
+`RecommendErrorCode.java:12-17`의 `USER_PROFILE_NOT_FOUND`·`PRODUCT_NOT_FOUND`·`INVALID_TOP_K`·`RECOMMENDATION_FAILED`·`VECTOR_SEARCH_FAILED`·`INVALID_VECTOR_DATA`는 저장소 어디에서도 참조되지 않는다(`grep -rn "RecommendErrorCode\."`는 B-1의 디코더 한 곳뿐). 개인화·유사 상품 추천 단위 소관이라 이 라운드의 B에 넣지 않았다 — [`vector-similarity/001`](../../archive/vector-similarity/001-vector-search-and-diversity.md) B-1이 이 6개 상수를 Dead Code로 다룬다. 사용자가 원하면 B-1(이 문서)과 같은 변경에서 enum 파일째 정리할 수 있다(STOP §4).
 
 ### C-6. `recipe-recommend.yml`이 prod 프로필에서만 로드됨
 
@@ -288,7 +288,7 @@ Feign 클라이언트가 하나, 메서드가 하나다. 범용 언래핑 디코
 
 ## 승인 결과 (2026-09-05)
 
-사용자가 A·B 전 항목을 승인했다. 채점식 단순화([`recommend/002`](../recommend/002-recipe-scoring.md) C-1)는 이 단위가 구현 순서상 마지막이라 **착수 시점에 결정**하기로 했다. 판단 항목 1·2·4는 팀 전달, 나머지는 구현 세션에서 결정한다.
+사용자가 A·B 전 항목을 승인했다. 채점식 단순화([`recommend/002`](../../archive/recommend/002-recipe-scoring.md) C-1)는 이 단위가 구현 순서상 마지막이라 **착수 시점에 결정**하기로 했다. 판단 항목 1·2·4는 팀 전달, 나머지는 구현 세션에서 결정한다.
 
 원래 승인 대기 문구: 사용자 승인 후 A/B 항목만 우선순위 순으로 구현한다 — 제안 순서는 **A-2 → A-1**(둘 다 High, A-2가 요청 경로에서 먼저 실패하고 yml만 만진다) → B-5(같은 yml 블록) → B-1 → B-4 → B-2 → B-3. C/D는 이번 라운드에서 수정하지 않는다. A-1·A-2·B-5의 검증은 baro-shopping을 로컬에 띄워야 하므로, 구현 후 사용자가 직접 실행할 수동 절차로 `refactor-log.md`에 남긴다.
 
@@ -298,12 +298,12 @@ A 2건·B 5건을 전부 반영했다. 무엇을 바꿨고 무엇을 남겼는�
 
 | 항목 | 결정 | 반영 위치 |
 |------|------|-----------|
-| 채점식([`recommend/002`](../recommend/002-recipe-scoring.md) C-1) | **삭제한다**(사용자 결정). 점수·판매 기회 보너스·동점 셔플을 걷어내고 LLM이 낸 순서의 첫 번째 유효 후보를 쓴다. `safe-refactor` 절대 원칙 2(정책 불변)를 사용자 승인으로 벗어난 유일한 변경이다 | `RecipeCandidates.chooseFirst` · 스펙 비즈니스 규칙 |
+| 채점식([`recommend/002`](../../archive/recommend/002-recipe-scoring.md) C-1) | **삭제한다**(사용자 결정). 점수·판매 기회 보너스·동점 셔플을 걷어내고 LLM이 낸 순서의 첫 번째 유효 후보를 쓴다. `safe-refactor` 절대 원칙 2(정책 불변)를 사용자 승인으로 벗어난 유일한 변경이다 | `RecipeCandidates.chooseFirst` · 스펙 비즈니스 규칙 |
 | 3 (테스트 엔드포인트) | **삭제**(a안, 사용자 결정) | `RecommendationController` · `FEATURES.md` · `README.md` |
 | 5 (B-5 타임아웃 값) | **연결 1초 · 읽기 3초**(감사 잠정 제안값, 사용자 결정). baro-shopping 정상 응답 시간은 재지 못했다 — 담은 상품이 많을 때 정상 조회가 3초를 넘길 위험이 남는다 | `application-prod.yml` |
 | 7 (record 스키마 생성) | **해소** — `spring-ai-model` 1.1.8이 쓰는 `jsonschema-generator` 4.38.0으로 같은 구조의 record를 만들어 스키마 생성과 JSON→record 변환을 로컬에서 실행해 확인했다(`spring-reviewer` 2026-09-05). 다만 실제 Gemini 응답으로의 end-to-end 확인은 아직이다 | `RecipeCandidateDraft` |
 | 1·2·4·6 | **미해결** — 게이트웨이·배포 담당자 확인 또는 운영 재개 후 측정이 필요하다 | 스펙 리스크 표 |
 
-**채점식 삭제의 되돌릴 수 없는 성격**: 삭제 전에도 후보별 점수를 로그로 남기지 않아, 삭제 전후의 추천 품질을 비교할 자료가 없다. 되돌리려면 [`recommend/002`](../recommend/002-recipe-scoring.md) C-1에 적힌 가중치(핵심 ×10, 추가 ×3, 부족 0개 −10 / 1~2개 +15 / 3개 이상 −5)를 근거로 복원해야 한다.
+**채점식 삭제의 되돌릴 수 없는 성격**: 삭제 전에도 후보별 점수를 로그로 남기지 않아, 삭제 전후의 추천 품질을 비교할 자료가 없다. 되돌리려면 [`recommend/002`](../../archive/recommend/002-recipe-scoring.md) C-1에 적힌 가중치(핵심 ×10, 추가 ×3, 부족 0개 −10 / 1~2개 +15 / 3개 이상 −5)를 근거로 복원해야 한다.
 
-**B-1의 부수 효과**: `RecommendErrorCode.CART_NOT_FOUND`를 지우자 남은 상수가 0개가 됐다(나머지 6개는 [`vector-similarity/001`](../vector-similarity/001-vector-search-and-diversity.md) B-1에서 이미 삭제). 상수 없는 enum을 남기지 않고 파일째 지웠다.
+**B-1의 부수 효과**: `RecommendErrorCode.CART_NOT_FOUND`를 지우자 남은 상수가 0개가 됐다(나머지 6개는 [`vector-similarity/001`](../../archive/vector-similarity/001-vector-search-and-diversity.md) B-1에서 이미 삭제). 상수 없는 enum을 남기지 않고 파일째 지웠다.

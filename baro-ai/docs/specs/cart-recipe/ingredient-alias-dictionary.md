@@ -51,6 +51,7 @@ flowchart LR
 | ES 인덱스 | 저장하는 내용 | 쓰기·읽기 |
 |---|---|---|
 | `product` | 실제 상품 ID·판매명·매대·판매 상태·검색 이름(`normalizedIngredientName`)·추출 근거 | 상품 색인기가 쓴다. 추천 서버가 장바구니의 상품 ID 및 부족 재료에 맞는 판매 상품을 읽는다. |
+| `recipe-user` | [직접 등록한 글](recipe-registration.md)의 재료표와 단계별 인용 | 저장 후 사전 갱신을 요청한다. `delta.userRecipeCursor`에 처리 위치를 기록해 앱이 재시작할 때 놓친 글을 읽는다. |
 | `recipe` | 원문 ID·재료표·조리 단계, 각 표기의 검색 이름(`ingredientKeys`, `stepIngredientKeys`)과 인용 | 게시 도구가 쓴다. 서버가 원문 후보와 보유·제외의 근거를 읽는다. 단계 인용에는 단계 번호가 있다. |
 | `ingredient-alias` (신규 논리 인덱스) | 버전별 재료 그룹. 그룹 ID, 정확히 비교할 이름 목록(`keyword`), 적용 문맥·가공 형태, 표기별 출처 ID·원문 인용, 판정 및 정정 이력 | `baro-ai`의 공통 사전 처리 경로가 쓴다. 추천 서버는 게시된 버전의 유효한 그룹만 메모리에 읽는다. |
 
@@ -109,7 +110,7 @@ flowchart LR
 - [x] 기존 상품·레시피 스냅샷, 장바구니 ID, 발화, 기대 원문·구매 SKU를 고정한다. 기존 14턴의 기준 답을 유지하고 위 시나리오를 통과한다. 실제 GET·POST 응답, 별도 ES 결과, 모의 모델 테스트의 결과를 구분한다.
 - [ ] 사람이 동일·상이·보류 정답을 먼저 작성하고, 개발 예시에 공개하지 않은 이름 쌍을 따로 보관한다. 고정된 평가에서 후보로 발견한 정상 쌍 / 전체 정상 쌍, 올바르게 연결한 쌍 / 게시한 쌍, 누락·보류·오병합 건수를 기록한다. 보지 않은 정상 쌍에서 기존 정확 일치 대비 누락이 줄어야 한다.
 - [ ] 검색 상한 전 회수·순위, 상위 3편, 최종 원문 ID·사유, 보유 SKU와 구매 카드 SKU를 각각 비교한다. 사전 생성·갱신의 LLM 호출·토큰·시간과 요청당 ES·모델 호출·비용·종단 지연을 따로 기록한다. 요청 수와 실패 수를 남기고 충분한 반복에서 p50·p95를 계산한다.
-- [x] 저장소 루트에서 `./gradlew :baro-ai:test :baro-ai:build`와 `python3 -m unittest discover -s baro-ai/scripts/cartrecipe -p 'test_*.py'`를 실행한다. 실행·통과·건너뜀을 구분해 로컬 감사에 기록한다.
+- [x] 저장소 루트에서 `./gradlew :baro-ai:test :baro-ai:build`와 `python3 -B -m unittest discover -s baro-ai/scripts/data_setup`와 `python3 -B -m unittest discover -s baro-ai/scripts/evaluation`를 실행한다. 실행·통과·건너뜀을 구분해 로컬 감사에 기록한다.
 
 실제 사용자는 없다. 확인할 성과는 고정한 장바구니의 정답 복구와 오매칭·비용이다. 가장 큰 리스크는 잘못 게시한 관계가 여러 요청에 재사용되는 점이다. 원문 출처·버전별 철회와 미공개 대조군 평가를 구현 승인 및 검증 기준으로 삼는다.
 

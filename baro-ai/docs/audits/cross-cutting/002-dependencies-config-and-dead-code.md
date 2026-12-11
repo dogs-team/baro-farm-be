@@ -8,7 +8,7 @@ baro-ai의 공유 인프라 — `build.gradle`, `application*.yml`, `AiApplicati
 - 감사자: 메인 세션이 넘긴 가설 11개를 신선한 컨텍스트에서 코드·빌드 파일·jar로 독립 검증했다 — `safe-refactor` 1단계. 의존성 사실은 `./gradlew :baro-ai:dependencies --configuration runtimeClasspath` 출력(770줄, 이하 "의존성 보고서")으로, 자동설정 조건은 gradle 캐시의 jar를 `javap`으로 열어 확인했다
 - 기준: `audit-checklist.md` 1~16항목(이번 라운드는 2·3·9·12·13번이 중심, 16번 LLM(Large Language Model, 거대 언어 모델)은 [`001`](001-llm-call-infra.md)에서 끝나 제외), `core-guardrails.md` ⛔ STOP
 - `baro-ai-performance-refactor.md`가 활성화된 동안에는 근거 기준(적극적 증거 필수)이 이 문서 전체에 적용된다 — 아래 A 항목의 "근거" 필드는 생략할 수 없다
-- **제외**: LLM 호출 인프라(`LlmClientConfig`·`spring.ai.*`)는 [`001`](001-llm-call-infra.md)에서 반영 완료 — 재감사하지 않는다. `ElasticsearchConfig` 삭제와 `spring.elasticsearch.*` 타임아웃은 [`vector-similarity/001` A-2](../vector-similarity/001-vector-search-and-diversity.md)(= [`keyword-search/001` B-2](../keyword-search/001-query-path.md))가 소유한다. **review 전용 설정**(`NegativeReviewPropertiesConfig`·`SentimentPropertiesConfig`·`KafkaProducerConfig`·`reviewEventConsumerFactory`)과 review 컨트롤러는 팀원 소유라 A/B에 넣지 않고 "판단이 서지 않는 항목"으로 보냈다. 단위 테스트 관련 항목은 2026-09-04 사용자 결정으로 제외. `k8s/` 파일은 이 하네스 쓰기 범위 밖이라 "배포 담당자가 할 일"로만 적는다
+- **제외**: LLM 호출 인프라(`LlmClientConfig`·`spring.ai.*`)는 [`001`](001-llm-call-infra.md)에서 반영 완료 — 재감사하지 않는다. `ElasticsearchConfig` 삭제와 `spring.elasticsearch.*` 타임아웃은 [`vector-similarity/001` A-2](../../archive/vector-similarity/001-vector-search-and-diversity.md)(= [`keyword-search/001` B-2](../keyword-search/001-query-path.md))가 소유한다. **review 전용 설정**(`NegativeReviewPropertiesConfig`·`SentimentPropertiesConfig`·`KafkaProducerConfig`·`reviewEventConsumerFactory`)과 review 컨트롤러는 팀원 소유라 A/B에 넣지 않고 "판단이 서지 않는 항목"으로 보냈다. 단위 테스트 관련 항목은 2026-09-04 사용자 결정으로 제외. `k8s/` 파일은 이 하네스 쓰기 범위 밖이라 "배포 담당자가 할 일"로만 적는다
 - **형제 감사에서 넘어온 항목과 이 문서의 대응**
 
 | 형제 감사 항목 | 이 문서 |
@@ -45,7 +45,7 @@ baro-ai의 공유 인프라 — `build.gradle`, `application*.yml`, `AiApplicati
 
 ### A-2. cart·order 컨슈머가 역직렬화에 실패한 메시지 1건에 영구 정지함
 
-> **SSOT 분담**: 같은 결함을 [`taste-vector/001`](../taste-vector/001-profile-refresh-path.md) A-5가 컨슈머 동작 관점(재시도 백오프·중복 로그·결정적 문서 ID)까지 넓게 다룬다. 이 항목은 `KafkaConsumerConfig`의 팩토리 코드 변경(래핑, B-6 공통 메서드)만 소유하고, 구현 시 A-5의 백오프·ID 결정을 같은 변경에 반영한다.
+> **SSOT 분담**: 같은 결함을 [`taste-vector/001`](../../archive/taste-vector/001-profile-refresh-path.md) A-5가 컨슈머 동작 관점(재시도 백오프·중복 로그·결정적 문서 ID)까지 넓게 다룬다. 이 항목은 `KafkaConsumerConfig`의 팩토리 코드 변경(래핑, B-6 공통 메서드)만 소유하고, 구현 시 A-5의 백오프·ID 결정을 같은 변경에 반영한다.
 
 - **Priority**: Medium
 - **Category**: Architecture (Resilience)
@@ -325,6 +325,6 @@ A 2건·B 8건 중 **B-8을 뺀 9건**을 반영했다. 무엇을 바꿨고 무�
 | 7·9·10 | **팀 전달**(승인 결과에서 이미 결정) | — |
 | 8 | **B-8 보류** — 아래 참고 | — |
 
-**B-8은 반영하지 않았다.** 버전 고정을 풀자 `elasticsearch-java`가 8.18.x로, `spring-data-elasticsearch`가 5.5.6으로 올라가면서 baro-ai 코드 3곳이 컴파일에 실패했다(`FetchSourceFilter.of`·`RangeQuery.Builder.field`·`Script.Builder.inline` 시그니처 변경). 마이그레이션 자체는 3곳이라 작지만, **[`vector-similarity/001`](../vector-similarity/001-vector-search-and-diversity.md) 승인 결과가 "ES 서버 9.1.2 ↔ 클라이언트 호환은 인프라 담당자 답변 전까지 버전 고정을 바꾸지 않는다"로 정해 둔 항목**이라 되돌렸다. 답이 오면 이 3곳 마이그레이션과 함께 다시 시도한다. 고정 이유를 `build.gradle` 주석에 남겨 다음 사람이 근거를 찾을 수 있게 했다.
+**B-8은 반영하지 않았다.** 버전 고정을 풀자 `elasticsearch-java`가 8.18.x로, `spring-data-elasticsearch`가 5.5.6으로 올라가면서 baro-ai 코드 3곳이 컴파일에 실패했다(`FetchSourceFilter.of`·`RangeQuery.Builder.field`·`Script.Builder.inline` 시그니처 변경). 마이그레이션 자체는 3곳이라 작지만, **[`vector-similarity/001`](../../archive/vector-similarity/001-vector-search-and-diversity.md) 승인 결과가 "ES 서버 9.1.2 ↔ 클라이언트 호환은 인프라 담당자 답변 전까지 버전 고정을 바꾸지 않는다"로 정해 둔 항목**이라 되돌렸다. 답이 오면 이 3곳 마이그레이션과 함께 다시 시도한다. 고정 이유를 `build.gradle` 주석에 남겨 다음 사람이 근거를 찾을 수 있게 했다.
 
 **B-6에서 감사안과 다르게 간 곳**: 감사는 product 팩토리의 `setFailedDeserializationFunction(record -> null)`을 유지하라고 했으나 삭제했다. 셋 다 같은 실패 동작(에러 핸들러가 로그 후 건너뜀)을 갖는 편이 낫고, 그래야 "product만 다르다"는 이 항목의 문제의식과도 맞기 때문이다. 도달할 수 없게 된 `ProductEventConsumer`의 `event == null` 분기도 같은 변경에서 정리했다.

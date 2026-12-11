@@ -25,12 +25,12 @@
 
 ### 어떻게 쟀나
 
-로컬 시드 카탈로그 70건(카테고리 14개 × 5건, `scripts/localstub/seeded-products.json`)을 두 방식으로 임베딩했다. 운영과 같은 모델(`gemini-embedding-001`)·같은 차원(768)이다.
+로컬 시드 카탈로그 70건(카테고리 14개 × 5건, `scripts/local/seeded-products.json`)을 두 방식으로 임베딩했다. 운영과 같은 모델(`gemini-embedding-001`)·같은 차원(768)이다.
 
 - **name**: `productName`
 - **name+category**: `productName + " " + productCategoryName`
 
-도구: [`scripts/vectorbench/embedding_text_ab.py`](https://github.com/dogs-team/baro-farm-be/blob/954aaeb5440a9b57b050f903f2be38463cd1aa4d/baro-ai/scripts/vectorbench/embedding_text_ab.py) · 원본: [`vectorbench/embedding-text-ab-20260909-042228.json`](../vector-similarity/vectorbench/embedding-text-ab-20260909-042228.json)
+도구: [`scripts/vectorbench/embedding_text_ab.py`](https://github.com/dogs-team/baro-farm-be/blob/954aaeb5440a9b57b050f903f2be38463cd1aa4d/baro-ai/scripts/vectorbench/embedding_text_ab.py) · 원본: [`vectorbench/embedding-text-ab-20260909-042228.json`](../../archive/vector-similarity/vectorbench/embedding-text-ab-20260909-042228.json)
 
 ### 판정 규칙 (재기 전에 정함)
 
@@ -62,7 +62,7 @@
 
 다만 **원래 노렸던 경우**(이름이 안 겹치는 동종 상품)에서의 이득이 미리 정한 문턱에 못 미쳤다. 순도가 크게 오른 것은 주로 카테고리 문자열이 공통 성분으로 들어가 전반적으로 뭉친 결과이고, "한우 등심과 삼겹살을 잇는다"는 구체적 목표에는 +0.038만큼만 기여했다.
 
-**그리고 이 판단은 같은 날의 다른 변경 때문에 더 분명해졌다.** 2026-09-09에 추천이 다양화를 버리고 **카테고리 상한(같은 카테고리 최대 2개)**을 쓰게 됐다([`vector-similarity/refactor-log.md`](../vector-similarity/refactor-log.md) 2026-09-09). 카테고리 분산은 이제 선택 단계가 직접 보장한다 — 임베딩이 카테고리로 더 뭉칠 이유가 사라졌다는 뜻이다. 오히려 후보 상위가 한 카테고리로 더 몰리면 상한에 걸려 건너뛰는 후보가 늘고, 그만큼 덜 유사한 상품까지 내려가서 채우게 된다.
+**그리고 이 판단은 같은 날의 다른 변경 때문에 더 분명해졌다.** 2026-09-09에 추천이 다양화를 버리고 **카테고리 상한(같은 카테고리 최대 2개)**을 쓰게 됐다([`vector-similarity/refactor-log.md`](../../archive/vector-similarity/refactor-log.md) 2026-09-09). 카테고리 분산은 이제 선택 단계가 직접 보장한다 — 임베딩이 카테고리로 더 뭉칠 이유가 사라졌다는 뜻이다. 오히려 후보 상위가 한 카테고리로 더 몰리면 상한에 걸려 건너뛰는 후보가 늘고, 그만큼 덜 유사한 상품까지 내려가서 채우게 된다.
 
 즉 **감사 시점에는 유망했던 가설이, 같은 라운드의 다른 변경 때문에 이득이 줄었다.** 이런 상호작용은 두 항목을 따로 보면 놓친다.
 
@@ -88,12 +88,12 @@
 
 **전제 확인:** 측정 전에 골든셋의 `AFTER_TEMPLATE`이 운영 코드(`RecipeCandidateGenerator`)와 **한 글자도 다르지 않음**을 대조했다. 이게 어긋나면 "현행 품질을 잰다"는 전제가 깨진다.
 
-두 팔의 차이는 규칙 3 하나뿐이며, 나머지 문장은 치환으로 만들어 **코드가 그 사실을 보장한다**(`scripts/goldenset/prompts.py`의 `_NO_SALES_OLD_RULE`).
+두 팔의 차이는 규칙 3 하나뿐이며, 나머지 문장은 치환으로 만들어 **코드가 그 사실을 보장한다**(`scripts/evaluation/goldenset/prompts.py`의 `_NO_SALES_OLD_RULE`).
 
 - 기준선: 현행 프롬프트 — [`raw-after-20260909-040156.jsonl`](../cart-recipe/goldenset/raw-after-20260909-040156.jsonl)
 - 실험: 규칙 3을 "보유 재료만으로 완성되는 요리여도 괜찮습니다"로 교체 — [`raw-no-sales-rule-20260909-040558.jsonl`](../cart-recipe/goldenset/raw-no-sales-rule-20260909-040558.jsonl)
 
-지표 계산은 [`scripts/goldenset/analyse_arms.py`](../../../scripts/goldenset/analyse_arms.py)가 하고, 재료 대조 규칙은 자바(`IngredientProcessingUtil`·`CandidateRecipePlan.from`)와 같다.
+지표 계산은 [`scripts/evaluation/goldenset/analyse_arms.py`](../../../scripts/evaluation/goldenset/analyse_arms.py)가 하고, 재료 대조 규칙은 자바(`IngredientProcessingUtil`·`CandidateRecipePlan.from`)와 같다.
 
 ### 결과
 
@@ -163,7 +163,7 @@
 - **최대 10개**다(그 10건에 등장한 서로 다른 상품 수).
 - **30일이 지나면 풀린다.**
 - **행동 10건이 더 쌓이면 밀려나서 풀린다.**
-- **뺀 상품·취소한 주문은 애초에 들어가지 않는다**(비중 0이라 `isUsable`에서 걸러진다). *(2026-09-15 정정: 당시 코드는 삭제 로그 한 줄만 걸렀고, 같은 상품의 담기 로그는 남아 경험 상품에 계속 들어갔다. 지금은 삭제가 그 이전 담기 비중까지 지운다 — [`taste-vector/006`](../taste-vector/006-behavior-weight-semantics.md) A-1. 취소 이벤트는 발행되지 않는다 — 같은 문서 B-2)*
+- **뺀 상품·취소한 주문은 애초에 들어가지 않는다**(비중 0이라 `isUsable`에서 걸러진다). *(2026-09-15 정정: 당시 코드는 삭제 로그 한 줄만 걸렀고, 같은 상품의 담기 로그는 남아 경험 상품에 계속 들어갔다. 지금은 삭제가 그 이전 담기 비중까지 지운다 — [`taste-vector/006`](../../archive/taste-vector/006-behavior-weight-semantics.md) A-1. 취소 이벤트는 발행되지 않는다 — 같은 문서 B-2)*
 
 실질적으로는 "**이번에 담은 것은 다음 장보기 전까지 추천에 안 뜬다**"에 가깝다. 일주일에 한 번 8개씩 사는 사용자라면 이번 주 장바구니가 대략 그 10건이고, 다음 주가 되면 자연히 풀린다.
 

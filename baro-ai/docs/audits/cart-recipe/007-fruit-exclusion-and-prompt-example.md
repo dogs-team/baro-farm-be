@@ -8,7 +8,7 @@
 
 - 코드: `recommend.infrastructure.llm.RecipeCandidateGenerator`(프롬프트), `recommend.application.RecipeRecommendService`(제외 필터), `recommend.application.config.RecommendProperties`, `src/main/resources/recipe-recommend.yml`
 - 감사자: 메인 세션 + 결론을 주지 않은 읽기 전용 서브에이전트(모순을 독립적으로 지적)
-- 측정: `scripts/goldenset/run_goldenset.py`(M-1), `scripts/goldenset/fruit_scenarios.py`(M-2·M-3), `scripts/localstub/`의 장바구니 스텁 + 로컬 ES·Kafka(M-4). 모델은 전부 `gemini-3.5-flash-lite`. M-1은 시나리오 15개 × 3회 × 2라운드 = 팔당 기록 90행이고, 그중 S10(보유 재료 0개)은 서버가 LLM을 부르지 않으므로 **실제 호출은 팔당 84건**이다
+- 측정: `scripts/evaluation/goldenset/run_goldenset.py`(M-1), `scripts/evaluation/goldenset/fruit_scenarios.py`(M-2·M-3), `scripts/local/`의 장바구니 스텁 + 로컬 ES·Kafka(M-4). 모델은 전부 `gemini-3.5-flash-lite`. M-1은 시나리오 15개 × 3회 × 2라운드 = 팔당 기록 90행이고, 그중 S10(보유 재료 0개)은 서버가 LLM을 부르지 않으므로 **실제 호출은 팔당 84건**이다
 
 ## ✅ A. 반드시 수정해야 하는 사항
 
@@ -65,7 +65,7 @@
 
 **계기**: 사용자가 2026-09-07에 제외 규칙의 원래 근거를 기억해 냈다 — "과일을 포함하면 **토마토밥** 같은 이상한 음식이 나와서 뺐다." 기록으로 남아 있지 않던 관찰이다. 그 사이 프롬프트가 크게 바뀌었으므로(후보 3개 → 1개, 부족 재료 30~50% → 최소 1개), 같은 현상이 지금도 나는지 재봤다.
 
-**방법**: 과일이 든 시나리오 8개를 만들어 옛 프롬프트(`before` 팔)와 현행(`after` 팔)에 각각 2회씩 돌렸다(`scripts/goldenset/fruit_scenarios.py`, 원본 `goldenset/raw-fruit-*.jsonl`). 시나리오 재료는 전부 이 쇼핑몰이 실제로 파는 카테고리에서 골랐다. `before`는 후보를 3개 내므로 이름이 6개, `after`는 1개라 2개다.
+**방법**: 과일이 든 시나리오 8개를 만들어 옛 프롬프트(`before` 팔)와 현행(`after` 팔)에 각각 2회씩 돌렸다(`scripts/evaluation/goldenset/fruit_scenarios.py`, 원본 `goldenset/raw-fruit-*.jsonl`). 시나리오 재료는 전부 이 쇼핑몰이 실제로 파는 카테고리에서 골랐다. `before`는 후보를 3개 내므로 이름이 6개, `after`는 1개라 2개다.
 
 | 시나리오 | 옛 프롬프트가 낸 요리 | 현행 프롬프트가 낸 요리 |
 |---|---|---|
@@ -91,7 +91,7 @@
 
 **질문**: 사용자가 "디저트·음료도 집밥 레시피로 보고 싶다. 그런데 그러면 할루시네이션이 더 심해지지 않나"라고 물었다. M-2는 옛 프롬프트와 현행을 비교했을 뿐, **현행 프롬프트 안에서 과일 유무가 차이를 만드는지**는 답하지 않았다.
 
-**방법**: 현행 프롬프트(`after` 팔)로 과일이 든 조합 10개와 과일이 없는 조합 10개를 각각 3회씩, 총 60회 돌렸다(`scripts/goldenset/fruit_scenarios.py`, 원본 `goldenset/raw-fruit-20260907-190435.jsonl`). 지표는 서버가 실제로 하는 계산(`CandidateRecipePlan.from`)과 같은 규칙으로 뽑았다.
+**방법**: 현행 프롬프트(`after` 팔)로 과일이 든 조합 10개와 과일이 없는 조합 10개를 각각 3회씩, 총 60회 돌렸다(`scripts/evaluation/goldenset/fruit_scenarios.py`, 원본 `goldenset/raw-fruit-20260907-190435.jsonl`). 지표는 서버가 실제로 하는 계산(`CandidateRecipePlan.from`)과 같은 규칙으로 뽑았다.
 
 | 지표 | 과일 포함 | 과일 없음(대조군) |
 |---|---|---|
@@ -113,7 +113,7 @@
 
 ### M-4. 앱을 띄워 레시피 경로를 끝까지 돌린 확인
 
-`baro-shopping` 장바구니 API를 흉내 내는 최소 스텁(`scripts/localstub/`)을 띄워, 그동안 로컬에서 한 번도 돌려 보지 못한 레시피 추천 경로 전체(Feign 장바구니 조회 → 제외 필터 → ES 재료명 조회 → LLM → 서버 재료 계산 → 부족 재료 상품 검색)를 실제로 통과시켰다.
+`baro-shopping` 장바구니 API를 흉내 내는 최소 스텁(`scripts/local/`)을 띄워, 그동안 로컬에서 한 번도 돌려 보지 못한 레시피 추천 경로 전체(Feign 장바구니 조회 → 제외 필터 → ES 재료명 조회 → LLM → 서버 재료 계산 → 부족 재료 상품 검색)를 실제로 통과시켰다.
 
 **이건 통계가 아니라 경로가 뚫리는지 보는 확인이라 장바구니 두 가지를 한 번씩만 돌렸다.** 품질 판단은 M-1~M-3이 맡는다.
 
