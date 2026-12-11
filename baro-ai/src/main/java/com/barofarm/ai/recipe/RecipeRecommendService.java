@@ -8,6 +8,7 @@ import com.barofarm.ai.recipe.selection.Choice;
 import com.barofarm.ai.recipe.selection.Choice.Ingredient;
 import com.barofarm.ai.recipe.selection.Choice.IngredientState;
 import com.barofarm.ai.recipe.selection.Choice.Status;
+import com.barofarm.ai.recipe.selection.CurrentRecipeIngredients;
 import com.barofarm.ai.recipe.selection.Interpretation;
 import com.barofarm.ai.recipe.selection.Interpretation.CartProduct;
 import com.barofarm.ai.recipe.selection.Interpretation.Intent;
@@ -15,6 +16,7 @@ import com.barofarm.ai.recipe.selection.Interpretation.Item;
 import com.barofarm.ai.recipe.selection.Interpretation.ItemState;
 import com.barofarm.ai.recipe.selection.PurchaseGroup;
 import com.barofarm.ai.recipe.selection.PurchaseGroup.PurchaseMatch;
+import com.barofarm.ai.recipe.selection.RecipeChoiceValidator;
 import com.barofarm.ai.recipe.selection.RecipeSelection;
 import com.barofarm.ai.recipe.source.RecipeSource;
 import com.barofarm.ai.recipe.source.RecipeSources;
@@ -136,8 +138,29 @@ public class RecipeRecommendService {
             return RecipeRecommendResponse.empty(RecipeRecommendReason.GENERATION_FAILED);
         }
         var intent = interpretation.get();
+        log.debug("recipe.intent type={} purchaseTarget={}", intent.intent(), intent.purchaseTarget());
         if (intent.intent() == Intent.OUT_OF_SCOPE) {
             return RecipeRecommendResponse.empty(RecipeRecommendReason.NO_CONDITION_MATCH);
+        }
+        boolean cartWasLoaded = cart.stream().noneMatch(Objects::isNull) && documents.keySet().containsAll(ids);
+        boolean fullyClassifiedCart = cartWasLoaded && actual.size() == ids.size()
+            && intent.items().stream().allMatch(item -> item.state() == ItemState.KNOWN);
+        boolean another = currentRecipeId != null && !currentRecipeId.isBlank() && !messages.isEmpty()
+            && (intent.intent() == Intent.ANOTHER_RECIPE || ANOTHER_DISH.matcher(messages.getLast()).find());
+        if (!another && intent.isIngredientLookup()) {
+            if (currentRecipeId == null || currentRecipeId.isBlank()) {
+                return RecipeRecommendResponse.empty(RecipeRecommendReason.NO_RECIPE_MATCH);
+            }
+            return sources.findById(currentRecipeId).map(source -> {
+                if (RecipeChoiceValidator.conflictsWithConditions(source, intent, aliases)
+                    || (aliases.version() > 0 && fullyClassifiedCart
+                        && !hasUsableCartIngredient(source, actual, aliases))) {
+                    return RecipeRecommendResponse.empty(RecipeRecommendReason.NO_CONDITION_MATCH);
+                }
+                var lookup = CurrentRecipeIngredients.lookup(source, intent, actual, fullyClassifiedCart, aliases);
+                return response(source, intent, lookup.all(), List.of(), lookup.answer(),
+                    purchaseCards(lookup.requested(), List.of(), source, aliases));
+            }).orElseGet(() -> RecipeRecommendResponse.empty(RecipeRecommendReason.NO_RECIPE_MATCH));
         }
         var cartTerms = intent.cartTerms().stream().filter(name -> intent.excludedIngredients().stream()
             .noneMatch(excluded -> aliases.matches(name, excluded))).toList();
@@ -148,8 +171,6 @@ public class RecipeRecommendService {
         }
 
         long started = System.nanoTime();
-        boolean another = currentRecipeId != null && !currentRecipeId.isBlank() && !messages.isEmpty()
-            && ANOTHER_DISH.matcher(messages.getLast()).find();
         // 4. 요리 교체 요청이면 직전 원문을 빼고 검색한다. 현재 요리에 관한 질문이면 그 원문을 다시 읽는다.
         List<RecipeSource> candidates;
         if (!another && intent.intent() == Intent.CURRENT_RECIPE) {
@@ -167,9 +188,6 @@ public class RecipeRecommendService {
             return RecipeRecommendResponse.empty(RecipeRecommendReason.NO_RECIPE_MATCH);
         }
         // 5. 후보 중 조건에 맞는 원문을 선택하고, 검증된 원문과 재료로 응답을 만든다.
-        boolean cartWasLoaded = cart.stream().noneMatch(Objects::isNull) && documents.keySet().containsAll(ids);
-        boolean fullyClassifiedCart = cartWasLoaded && actual.size() == ids.size()
-            && intent.items().stream().allMatch(item -> item.state() == ItemState.KNOWN);
         if (aliases.version() > 0 && fullyClassifiedCart) {
             candidates = candidates.stream().filter(source -> hasUsableCartIngredient(source, actual, aliases))
                 .toList();
@@ -215,7 +233,14 @@ public class RecipeRecommendService {
         var ingredients = choice.ingredients().stream().map(item ->
             !canConfirmAbsence && item.state() == IngredientState.NOT_FOUND_IN_CART
                 ? new Ingredient(item.sourceText(), "", IngredientState.UNCERTAIN, "") : item).toList();
-        // 2. 장바구니 상품 ID를 재료명에 연결해 보유 재료 목록과 원문 재료별 상태를 만든다.
+        return response(source, intent, ingredients, choice.stepNumbers(), choice.answer(),
+            purchaseCards(ingredients, messages, source, aliases));
+    }
+
+    private static RecipeRecommendResponse response(RecipeSource source, Interpretation intent,
+            List<Ingredient> ingredients, List<Integer> stepNumbers, String answer,
+            List<IngredientRecommendResponse> cards) {
+        // 장바구니 상품 ID를 재료명에 연결해 보유 재료 목록과 원문 재료별 상태를 만든다.
         var terms = intent.items().stream().collect(Collectors.toMap(Item::productId,
             Item::term));
         var owned = ingredients.stream().filter(i -> i.state() == IngredientState.IN_CART)
@@ -223,19 +248,19 @@ public class RecipeRecommendService {
         var matches = ingredients.stream().map(i -> new IngredientMatch(i.sourceText(), i.cartId(),
             i.state().name(), i.searchTerm())).toList();
         // 3. 선택한 근거 단계와 전체 조리법을 원문에서 가져온다. 근거 번호는 1부터 센다.
-        var steps = choice.stepNumbers().stream().map(n -> new EvidenceStep(n, source.steps().get(n - 1))).toList();
+        var steps = stepNumbers.stream().map(n -> new EvidenceStep(n, source.steps().get(n - 1))).toList();
         String instructions = IntStream.range(0, source.steps().size())
             .mapToObj(i -> (i + 1) + ". " + source.steps().get(i)).collect(Collectors.joining("\n"));
         // 세 제공처의 공통 필드에는 주재료 표시가 없어 기존 핵심 목록을 임의로 채우지 않는다.
         return new RecipeRecommendResponse(RecipeRecommendReason.OK, source.title(), owned, List.of(),
-            purchaseCards(ingredients, messages, source, aliases), instructions,
+            cards, instructions,
             RecipeRecommendResponse.Source.from(source),
-            source.ingredientsText(), matches, steps, choice.answer());
+            source.ingredientsText(), matches, steps, answer);
     }
 
     /** 부족 재료별로 검색하고 판매명 근거가 확인된 상품만 검색 순서대로 묶는다. 후보가 없거나 조회가 실패하면 빈 목록을 반환한다. */
-    private List<IngredientRecommendResponse> purchaseCards(List<Ingredient> ingredients, List<String> messages,
-                                                           RecipeSource source, IngredientAliases aliases) {
+    private List<IngredientRecommendResponse> purchaseCards(List<Ingredient> ingredients,
+            List<String> purchaseConditions, RecipeSource source, IngredientAliases aliases) {
         // 1. 장바구니에 없다고 확인했고 구매 검색어가 있는 재료만 고른다.
         var missing = ingredients.stream().filter(i -> i.state() == IngredientState.NOT_FOUND_IN_CART
             && !i.searchTerm().isBlank() && source.hasIndexedQuote(i.sourceText())).toList();
@@ -261,6 +286,7 @@ public class RecipeRecommendService {
                 }
             }
             var groups = new ArrayList<PurchaseGroup>();
+            var eligible = new ArrayList<List<ProductDocument>>();
             for (int i = 0; i < hits.size(); i++) {
                 String term = terms.get(i);
                 String quote = missing.get(i).sourceText();
@@ -268,7 +294,8 @@ public class RecipeRecommendService {
                     .filter(d -> modelProduct(d).confirmedFor(term, aliases)
                         && aliases.matches(term, d.getNormalizedIngredientName())
                         && source.suitableProduct(quote, d.getProductName(), aliases)).toList();
-                if (candidates.isEmpty() || messages.isEmpty()) {
+                eligible.add(candidates);
+                if (candidates.isEmpty() || purchaseConditions.isEmpty()) {
                     continue;
                 }
                 // 검색 결과에서 빈 그룹을 건너뛰어도 원래 재료를 찾을 수 있게 검색 순번으로 ID를 만든다.
@@ -279,24 +306,19 @@ public class RecipeRecommendService {
             }
             // 3. 조리 단계와 사용자가 요청한 구매 형태에 맞는지 후보별로 확인한다.
             Map<String, List<PurchaseMatch>> matches = groups.isEmpty() ? Map.of()
-                : grounding.confirmPurchases(groups, messages, source.steps());
+                : grounding.confirmPurchases(groups, purchaseConditions, source.steps());
             // 4. 확인된 상품 ID를 원래 검색 순서에 맞춰 담고, 후보가 남은 재료만 카드로 내보낸다.
             var cards = new ArrayList<IngredientRecommendResponse>();
             for (int i = 0; i < hits.size(); i++) {
                 var selectedIds = matches.getOrDefault("m" + (i + 1), List.of()).stream()
                     .map(PurchaseMatch::productId).collect(Collectors.toSet());
-                String term = terms.get(i);
-                String quote = missing.get(i).sourceText();
-                var selected = hits.get(i).stream().filter(ProductDocument::isPurchasable)
-                    .filter(doc -> modelProduct(doc).confirmedFor(term, aliases)
-                        && aliases.matches(term, doc.getNormalizedIngredientName())
-                        && source.suitableProduct(quote, doc.getProductName(), aliases))
-                    .filter(doc -> messages.isEmpty() || selectedIds.contains(doc.getProductId().toString()))
+                var selected = eligible.get(i).stream()
+                    .filter(doc -> purchaseConditions.isEmpty() || selectedIds.contains(doc.getProductId().toString()))
                     .map(ProductSummaryResponse::from).toList();
                 if (log.isDebugEnabled()) {
-                    log.debug("recipe.purchase group=m{} candidates={} shown={}", i + 1,
+                    log.debug("recipe.purchase group=m{} candidates={} shown={} ingredient={}", i + 1,
                         hits.get(i).stream().map(ProductDocument::getProductId).toList(),
-                        selected.stream().map(ProductSummaryResponse::productId).toList());
+                        selected.stream().map(ProductSummaryResponse::productId).toList(), missing.get(i).sourceText());
                 }
                 if (!selected.isEmpty()) {
                     cards.add(new IngredientRecommendResponse(missing.get(i).sourceText(), selected));

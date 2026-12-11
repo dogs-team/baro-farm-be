@@ -87,7 +87,7 @@ public class RecipeGrounding implements RecipeSelection {
             .flatMap(raw -> checkInterpretation(List.of(), messages, raw))
             .map(result -> new Interpretation(result.intent(), stored, result.excludedIngredients(),
                 result.homeIngredients(), result.requiredIngredients(), result.excludedTools(),
-                result.conditionEvidence()));
+                result.conditionEvidence(), result.purchaseTarget()));
     }
 
     /** 원문 ID, 실제 보유 상품과 재료 인용을 검증한다. 잘못된 모델 출력은 빈 Optional로 구분한다. */
@@ -209,6 +209,8 @@ public class RecipeGrounding implements RecipeSelection {
                                                                Interpretation raw) {
         // 1. 상품별 응답 수가 맞고 모델이 추출한 사용자 조건을 실제 발화에서 찾을 수 있는지 확인한다.
         if (raw == null || raw.intent() == null || raw.items() == null || raw.items().size() != cart.size()
+            || (raw.intent() == Intent.PURCHASE_INGREDIENT && (blank(raw.purchaseTarget())
+                || !fromMessages(List.of(raw.purchaseTarget()), messages)))
             || !fromMessages(raw.excludedIngredients(), messages, raw.conditionEvidence())
             || !fromMessages(raw.excludedTools(), messages)
             || !fromMessages(raw.homeIngredients(), messages, raw.conditionEvidence())
@@ -234,7 +236,8 @@ public class RecipeGrounding implements RecipeSelection {
         }
         return Optional.of(new Interpretation(raw.intent(), List.copyOf(items),
             conditionKeys(raw.excludedIngredients()), conditionKeys(raw.homeIngredients()),
-            conditionKeys(raw.requiredIngredients()), raw.excludedTools(), evidence));
+            conditionKeys(raw.requiredIngredients()), raw.excludedTools(), evidence,
+            raw.intent() == Intent.PURCHASE_INGREDIENT ? raw.purchaseTarget() : ""));
     }
 
     private static List<String> conditionKeys(List<String> terms) {

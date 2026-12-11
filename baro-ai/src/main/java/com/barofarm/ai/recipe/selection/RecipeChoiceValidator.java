@@ -25,7 +25,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /** 모델이 반환한 요리와 재료별 보유 판정을 검색 원문과 대조한다. */
-final class RecipeChoiceValidator {
+public final class RecipeChoiceValidator {
 
     private static final Logger LOG = LoggerFactory.getLogger(RecipeGrounding.class);
 
@@ -150,7 +150,7 @@ final class RecipeChoiceValidator {
         return uncertainForm ? Optional.of(NO_MATCH) : rejectChoice("NO_CART_ANCHOR");
     }
 
-    private static boolean conflictsWithConditions(RecipeSource source, Interpretation intent,
+    public static boolean conflictsWithConditions(RecipeSource source, Interpretation intent,
                                                   IngredientAliases aliases) {
         String whole = source.ingredientsText() + "\n" + String.join("\n", source.steps());
         return intent.excludedIngredients().stream()

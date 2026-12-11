@@ -14,6 +14,7 @@ import java.util.List;
  * @param homeIngredients 사용자가 집에 있다고 밝힌 재료
  * @param requiredIngredients 요리에 넣어 달라고 한 재료. 집에 있는지는 별도로 확인한다.
  * @param excludedTools 사용자가 쓰고 싶지 않다고 한 조리 도구
+ * @param purchaseTarget 단순 구매 조회에서 사용자가 말한 대상 재료
  * @param conditionEvidence 발화의 재료 표기가 검색명과 다를 때 확인할 인용
  */
 public record Interpretation(@JsonProperty(required = true) Intent intent,
@@ -22,10 +23,21 @@ public record Interpretation(@JsonProperty(required = true) Intent intent,
                              @JsonProperty(required = true) List<String> homeIngredients,
                              @JsonProperty(required = true) List<String> requiredIngredients,
                              @JsonProperty(required = true) List<String> excludedTools,
-                             List<ConditionEvidence> conditionEvidence) {
+                             List<ConditionEvidence> conditionEvidence,
+                             @JsonProperty(required = true) String purchaseTarget) {
+    public Interpretation(Intent intent, List<Item> items, List<String> excluded, List<String> home,
+                          List<String> required, List<String> tools, List<ConditionEvidence> evidence) {
+        this(intent, items, excluded, home, required, tools, evidence, "");
+    }
+
     public Interpretation(Intent intent, List<Item> items, List<String> excluded, List<String> home,
                           List<String> required, List<String> tools) {
         this(intent, items, excluded, home, required, tools, List.of());
+    }
+
+    @JsonIgnore
+    public boolean isIngredientLookup() {
+        return intent == Intent.MISSING_INGREDIENTS || intent == Intent.PURCHASE_INGREDIENT;
     }
 
     /** 식별한 상품에서 제외 재료를 빼고 원문 검색에 쓸 재료명을 등장 순서대로 한 번씩 반환한다. */
@@ -35,7 +47,9 @@ public record Interpretation(@JsonProperty(required = true) Intent intent,
     }
 
     /** 대화가 새 요리 추천인지, 직전 레시피에 관한 질문인지, 처리 범위 밖인지 구분한다. */
-    public enum Intent { RECOMMEND, CURRENT_RECIPE, OUT_OF_SCOPE }
+    public enum Intent {
+        RECOMMEND, CURRENT_RECIPE, MISSING_INGREDIENTS, PURCHASE_INGREDIENT, ANOTHER_RECIPE, OUT_OF_SCOPE
+    }
 
     /** 상품 색인에 검색용 재료명이 있는지 나타낸다. KNOWN인 상품만 원문 검색에 쓴다. */
     public enum ItemState { KNOWN, UNKNOWN }

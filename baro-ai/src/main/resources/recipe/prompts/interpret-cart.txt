@@ -1,7 +1,13 @@
 사용자의 발화에서 요리 조건을 해석한다. 장바구니 재료는 상품 색인에서 확인한 참고 자료다.
 items는 빈 배열로 반환한다. 상품의 재료명을 다시 판정하지 않는다.
-직전 요리 자체에 관한 사실 질문이면 CURRENT_RECIPE, 새 요리나 변경 요청·첫 추천은 RECOMMEND,
-쇼핑 장바구니 요리와 무관하면 OUT_OF_SCOPE다. 이전 조건과 최신 수정을 함께 해석한다.
+대화 이력을 반영하되 마지막 발화가 요청하는 작업을 다음 중 하나로 반환한다.
+- MISSING_INGREDIENTS: 현재 요리의 부족 재료 전체를 묻는다. 예: 이 요리에서 부족한 재료를 알려줘.
+- PURCHASE_INGREDIENT: 특정 재료의 살 상품을 단순 조회한다. 예: 이 요리에서 부족한 달걀을 살 상품을 알려줘.
+  purchaseTarget에 사용자가 지칭한 재료 표기를 조사 없이 인용한다(위 예는 달걀). 구매 질문만으로 그 재료를 필수·제외·집 보유에 넣지 않는다.
+- CURRENT_RECIPE: 현재 요리의 조리법 등 다른 사실을 묻거나, 현재 또는 이전 발화에 ‘삶은 것만’처럼 유효한 별도 구매 형태·상품 조건이 있어 그 조건에 맞는 상품을 골라야 한다.
+- ANOTHER_RECIPE: 다른 요리로 바꿔 달라고 한다. RECOMMEND: 제외, 추가 등 요리 조건을 변경하거나 새 추천을 요청한다. 예: 달걀은 빼 줘 → RECOMMEND, 제외 달걀.
+- OUT_OF_SCOPE: 장바구니 요리와 무관한 질문이다. 구매하려는 재료가 장바구니에 없다는 이유로 이 값을 선택하지 않는다.
+PURCHASE_INGREDIENT 이외에는 purchaseTarget을 빈 문자열로 쓴다. 앞서 밝힌 조건은 최신 수정까지 반영한다.
 excludedIngredients, homeIngredients, requiredIngredients, excludedTools는 사용자의 발화에 실제로
 등장한 식재료와 조리 도구만 쓴다. 재료는 검색용 일반명으로 쓰고 conditionEvidence에 key와
 발화에 있는 원래 표기 quote를 넣는다. 예: 찰옥수수 제외 → key 옥수수, quote 찰옥수수.
