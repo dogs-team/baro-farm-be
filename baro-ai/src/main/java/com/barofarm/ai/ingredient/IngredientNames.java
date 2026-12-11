@@ -3,7 +3,6 @@ package com.barofarm.ai.ingredient;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import org.springframework.core.io.ClassPathResource;
@@ -13,8 +12,6 @@ public final class IngredientNames {
     public static final String VERSION = "ko-v2";
     private static final String DEFAULT_FORM = "INGREDIENT";
     private static final Policy POLICY;
-    public static final String INSTRUCTIONS;
-    public static final String PRODUCT_INSTRUCTIONS;
 
     private record Policy(List<String> preparedPrefixes, Map<String, String> aliases, List<Form> forms) { }
     private record Form(String name, List<String> labels, List<String> categories) { }
@@ -22,10 +19,6 @@ public final class IngredientNames {
     static {
         try (var input = new ClassPathResource("ingredients/forms.json").getInputStream()) {
             POLICY = new ObjectMapper().readValue(input, Policy.class);
-            PRODUCT_INSTRUCTIONS = new ClassPathResource("ingredients/prompts/product-index.txt")
-                .getContentAsString(StandardCharsets.UTF_8);
-            INSTRUCTIONS = new ClassPathResource("ingredients/prompts/" + VERSION + ".txt")
-                .getContentAsString(StandardCharsets.UTF_8);
         } catch (IOException failure) {
             throw new UncheckedIOException(failure);
         }

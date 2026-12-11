@@ -11,6 +11,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 
 import com.barofarm.ai.common.llm.LlmCallKind;
 import com.barofarm.ai.common.llm.LlmGateway;
+import com.barofarm.ai.ingredient.IngredientAliases;
 import com.barofarm.ai.recipe.selection.Choice.Ingredient;
 import com.barofarm.ai.recipe.selection.Choice.IngredientState;
 import com.barofarm.ai.recipe.selection.Choice.Status;
@@ -122,6 +123,24 @@ class RecipeGroundingTest {
         reply(Choice.class, choice(List.of(anchor, missing, uncertain, atHome)));
         assertThat(grounding.choose(mixedCart, messages, request, List.of(source))).get()
             .extracting(Choice::ingredients).isEqualTo(List.of(anchor, missing, uncertain, atHome));
+    }
+
+    @Test
+    @DisplayName("동의어가 있는 첫 추천에서만 두 보조 지시문을 순서대로 붙인다")
+    void firstChoiceIncludesAliasAndEvidenceInstructions() {
+        var aliases = new IngredientAliases(1, List.of(List.of("감자", "감저")));
+        var intent = interpretation(List.of(potato));
+        grounding.choose(cart, List.of(), intent, List.of(source), true, aliases);
+        grounding.choose(cart, List.of(), intent, List.of(source), true, IngredientAliases.EMPTY);
+
+        var prompt = ArgumentCaptor.forClass(String.class);
+        verify(gateway, org.mockito.Mockito.times(2))
+            .callInteractive(prompt.capture(), eq(Choice.class), eq("gpt-6.1-terra"));
+        var first = prompt.getAllValues().getFirst();
+        var plain = prompt.getAllValues().getLast();
+        assertThat(first).startsWith(plain + "\n같은 식재료로 확인된 표기 그룹 [[\"감자\",\"감저\"]]")
+            .contains("\n이번 첫 추천은 서버가").doesNotEndWith("\n");
+        assertThat(plain).doesNotContain("같은 식재료로 확인된 표기 그룹", "이번 첫 추천은 서버가");
     }
 
     @Test

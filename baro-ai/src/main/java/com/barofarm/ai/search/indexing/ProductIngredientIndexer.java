@@ -3,6 +3,7 @@ package com.barofarm.ai.search.indexing;
 import com.barofarm.ai.common.llm.LlmCallKind;
 import com.barofarm.ai.common.llm.LlmGateway;
 import com.barofarm.ai.ingredient.IngredientNames;
+import com.barofarm.ai.ingredient.prompt.IngredientPrompts;
 import com.barofarm.ai.search.ProductDocument;
 import com.barofarm.ai.search.ProductDocument.IngredientNormalization;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -57,7 +58,7 @@ public class ProductIngredientIndexer {
         }
         var inputs = batch.entrySet().stream().map(row -> Map.of("id", row.getKey(),
             "판매명", row.getValue().getProductName(), "분류", row.getValue().getProductCategoryName())).toList();
-        String prompt = IngredientNames.INSTRUCTIONS + "\n" + IngredientNames.PRODUCT_INSTRUCTIONS
+        String prompt = IngredientPrompts.EXTRACT_NAMES + "\n" + IngredientPrompts.EXTRACT_PRODUCT
             + json.valueToTree(inputs);
         gateway.call(LlmCallKind.BATCH, prompt, Batch.class, null).ifPresent(answer -> {
             if (answer.items() == null || answer.items().size() != batch.size()

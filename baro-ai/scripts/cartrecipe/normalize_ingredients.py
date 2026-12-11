@@ -3,17 +3,17 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import tempfile
+from functools import cache
 from pathlib import Path
 from urllib.request import Request, urlopen
 
 VERSION = "recipe-ko-v3"
 MODEL = "gpt-6-luna"
-RESOURCES = Path(__file__).resolve().parents[2] / "src/main/resources"
-INGREDIENTS = RESOURCES / "ingredients"
-RECIPE_PROMPTS = RESOURCES / "recipe/prompts"
-RULES = (INGREDIENTS / "prompts/ko-v2.txt").read_text(encoding="utf-8")
-FORMS = json.loads((INGREDIENTS / "forms.json").read_text(encoding="utf-8"))
+MAIN = Path(__file__).resolve().parents[2] / "src/main"
+PROMPTS = MAIN / "java/com/barofarm/ai/ingredient/prompt/IngredientPrompts.java"
+FORMS = json.loads((MAIN / "resources/ingredients/forms.json").read_text(encoding="utf-8"))
 PAIR = {"type": "object", "properties": {k: {"type": "string"} for k in ("key", "quote")},
         "required": ["key", "quote"], "additionalProperties": False}
 STEP = {**PAIR, "properties": {**PAIR["properties"], "stepNumber": {"type": "integer", "minimum": 1}},
@@ -21,7 +21,16 @@ STEP = {**PAIR, "properties": {**PAIR["properties"], "stepNumber": {"type": "int
 SCHEMA = {"type": "object", "properties": {
     "ingredients": {"type": "array", "items": PAIR}, "steps": {"type": "array", "items": STEP}},
     "required": ["ingredients", "steps"], "additionalProperties": False}
-INSTRUCTIONS = RULES + "\n" + (RECIPE_PROMPTS / (VERSION + ".txt")).read_text(encoding="utf-8").rstrip("\n")
+
+
+@cache
+def recipe_instructions():
+    """원문을 추출할 때만 Java 원본에서 지시문을 한 번 읽는다."""
+    try:
+        result = subprocess.run(["java", str(PROMPTS)], check=True, stdout=subprocess.PIPE, timeout=30)
+    except (OSError, subprocess.SubprocessError) as error:
+        raise RuntimeError(f"재료 추출 지시문을 읽을 수 없습니다. JDK 21과 {PROMPTS}을 확인하세요.") from error
+    return result.stdout.decode("utf-8")
 
 
 def form_of(text):
@@ -56,7 +65,7 @@ def ingredient_identity(key, quote):
 
 def extraction_request(doc):
     return {"model": MODEL, "store": False, "reasoning_effort": "none",
-            "messages": [{"role": "system", "content": INSTRUCTIONS},
+            "messages": [{"role": "system", "content": recipe_instructions()},
                          {"role": "user", "content": json.dumps(
                              {k: doc[k] for k in ("ingredientsText", "steps")}, ensure_ascii=False)}],
             "response_format": {"type": "json_schema", "json_schema": {

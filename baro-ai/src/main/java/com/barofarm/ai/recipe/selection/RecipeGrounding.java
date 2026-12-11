@@ -2,9 +2,10 @@ package com.barofarm.ai.recipe.selection;
 
 import com.barofarm.ai.common.llm.LlmCallKind;
 import com.barofarm.ai.common.llm.LlmGateway;
-import com.barofarm.ai.common.llm.PromptText;
 import com.barofarm.ai.ingredient.IngredientAliases;
 import com.barofarm.ai.ingredient.IngredientNames;
+import com.barofarm.ai.ingredient.prompt.IngredientPrompts;
+import com.barofarm.ai.recipe.prompt.RecipePrompts;
 import com.barofarm.ai.recipe.selection.Interpretation.CartProduct;
 import com.barofarm.ai.recipe.selection.Interpretation.ConditionEvidence;
 import com.barofarm.ai.recipe.selection.Interpretation.Intent;
@@ -28,14 +29,6 @@ import org.springframework.stereotype.Component;
 /** 장바구니 해석과 검색 원문 선택을 각각 구조화된 응답으로 받아 서버에서 대조한다. */
 @Component
 public class RecipeGrounding implements RecipeSelection {
-    private static final String INTERPRET_PROMPT = PromptText.read("recipe/prompts/interpret-cart.txt");
-    private static final String CHOOSE_PROMPT = PromptText.read("recipe/prompts/choose-source.txt");
-    private static final String PURCHASE_PROMPT = PromptText.read("recipe/prompts/confirm-purchases.txt");
-
-    private static final String ALIAS_GROUPS_PROMPT = PromptText.read("recipe/prompts/choose-alias-groups.txt");
-    private static final String FIRST_WITH_EVIDENCE_PROMPT =
-        PromptText.read("recipe/prompts/choose-first-with-evidence.txt");
-
     private record PromptStep(int number, String text) { }
 
 
@@ -81,7 +74,7 @@ public class RecipeGrounding implements RecipeSelection {
             return Optional.of(new Interpretation(Intent.RECOMMEND, stored, List.of(), List.of(),
                 List.of(), List.of()));
         }
-        String prompt = IngredientNames.INSTRUCTIONS + "\n" + INTERPRET_PROMPT
+        String prompt = IngredientPrompts.EXTRACT_NAMES + "\n" + RecipePrompts.INTERPRET_CART
             + "\n장바구니 재료 " + json(stored) + "\n발화 " + json(messages);
         return gateway.call(LlmCallKind.INTERACTIVE, prompt, Interpretation.class, 0.0)
             .flatMap(raw -> checkInterpretation(List.of(), messages, raw))
@@ -117,7 +110,7 @@ public class RecipeGrounding implements RecipeSelection {
             return Optional.of(RecipeChoiceValidator.NO_MATCH);
         }
         // 2. 후보 원문과 실제 장바구니만 전달. 사용자와 출처가 건넨 문자열은 JSON 문자열로 인코딩한다.
-        String prompt = CHOOSE_PROMPT + context(cart, messages)
+        String prompt = RecipePrompts.CHOOSE_SOURCE + context(cart, messages)
             + "\n상품 해석 " + json(intent.items())
             + "\n조건 " + json(List.of(intent.excludedIngredients(), intent.homeIngredients(),
                 intent.requiredIngredients(), intent.excludedTools()))
@@ -131,11 +124,11 @@ public class RecipeGrounding implements RecipeSelection {
         terms.addAll(intent.homeIngredients());
         var groups = aliases.groups(terms).stream().filter(names -> names.size() > 1).toList();
         if (!groups.isEmpty()) {
-            prompt += ALIAS_GROUPS_PROMPT.formatted(json(groups));
+            prompt += RecipePrompts.CHOOSE_ALIAS_GROUPS.formatted(json(groups));
         }
         if (aliases.version() > 0 && messages.isEmpty() && fullyClassifiedCart
             && candidates.stream().allMatch(c -> c.ingredientEvidence() != null && !c.ingredientEvidence().isEmpty())) {
-            prompt += FIRST_WITH_EVIDENCE_PROMPT;
+            prompt += RecipePrompts.CHOOSE_FIRST_WITH_EVIDENCE;
         }
         // 3. 참조와 원문 대조. 유효한 NO_MATCH와 계약 오류를 호출자가 구분할 수 있게 한다.
         return gateway.callInteractive(prompt, Choice.class, choiceModel)
@@ -149,7 +142,7 @@ public class RecipeGrounding implements RecipeSelection {
         if (groups.stream().allMatch(group -> group.candidates().isEmpty())) {
             return Map.of();
         }
-        String prompt = PURCHASE_PROMPT
+        String prompt = RecipePrompts.CONFIRM_PURCHASES
             + json(Map.of("ingredients", groups, "messages", messages, "recipeSteps", recipeSteps));
         return gateway.call(LlmCallKind.INTERACTIVE, prompt, PurchaseSelection.class, 0.0)
             .map(selection -> checkedPurchases(groups, selection)).orElseGet(Map::of);

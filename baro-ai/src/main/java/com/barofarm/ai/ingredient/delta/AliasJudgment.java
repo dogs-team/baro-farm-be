@@ -2,7 +2,7 @@ package com.barofarm.ai.ingredient.delta;
 
 import com.barofarm.ai.common.llm.LlmCallKind;
 import com.barofarm.ai.common.llm.LlmGateway;
-import com.barofarm.ai.common.llm.PromptText;
+import com.barofarm.ai.ingredient.prompt.IngredientPrompts;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
@@ -19,8 +19,6 @@ import org.springframework.stereotype.Component;
 /** A provider failure leaves the durable job pending. DIFFERENT and DEFER are completed judgments. */
 @Component
 class AliasJudgment {
-    private static final String JUDGE_PROMPT = PromptText.read("ingredients/prompts/judge-alias-evidence.txt");
-    private static final String SUGGEST_PROMPT = PromptText.read("ingredients/prompts/suggest-aliases.txt");
     record Proposals(List<String> names) { }
     record Verdict(String decision, String sourceId, String reason) { }
     record Verdicts(List<Verdict> verdicts) { }
@@ -42,7 +40,7 @@ class AliasJudgment {
         if (saved.isArray()) {
             return saved.valueStream().map(JsonNode::asText).toList();
         }
-        var result = model.call(LlmCallKind.BATCH, SUGGEST_PROMPT
+        var result = model.call(LlmCallKind.BATCH, IngredientPrompts.SUGGEST_ALIASES
             + json.valueToTree(Map.of("name", name, "examples", samples)), Proposals.class, null).orElseThrow();
         var names = result.names().stream().map(String::strip).filter(s -> !s.isEmpty() && !s.equals(name))
             .distinct().limit(3).toList();
@@ -232,7 +230,7 @@ class AliasJudgment {
             occurrences.add(new AliasEvidence(row.name(), Integer.toString(occurrences.size()), row.quote(),
                 row.text(), row.form(), row.context(), row.step()));
         }
-        var prompt = JUDGE_PROMPT
+        var prompt = IngredientPrompts.JUDGE_ALIAS_EVIDENCE
             + json.valueToTree(Map.of("reference", reference, "occurrences", occurrences));
         var answer = model.call(LlmCallKind.BATCH, prompt, Verdicts.class, null).orElseThrow().verdicts();
         var valid = new LinkedHashMap<String, Verdict>();

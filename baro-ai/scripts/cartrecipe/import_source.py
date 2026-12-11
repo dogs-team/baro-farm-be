@@ -5,7 +5,8 @@ Usage: python3 import_source.py wholesale path/to/products.csv
        python3 import_source.py mfds path/to/sample.json
        python3 import_source.py forest path/to/forest.json
        python3 import_source.py publish-recipes EXPERT_SHA256 MFDS_SHA256 [FOREST_SHA256]
-Publishing uses OPENAI_API_KEY and caches verified ingredient evidence in BARO_RECIPE_INGREDIENT_CACHE
+Publishing needs JDK 21 on PATH to read the recipe instructions from IngredientPrompts.java.
+It uses OPENAI_API_KEY and caches verified ingredient evidence in BARO_RECIPE_INGREDIENT_CACHE
 (default ~/.cache/baro-ai/recipe-ingredients). A failed extraction leaves the existing recipe alias in place.
 The primary key includes the source file digest so replay preserves existing snapshots.
 """

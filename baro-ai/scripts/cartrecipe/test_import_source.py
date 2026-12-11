@@ -1,10 +1,14 @@
 # 공개 레시피를 가져올 때 원문 번호·재료 인용·문단 경계를 보존하는지 검증한다.
+import importlib
+import os
+import subprocess
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
 
 import import_source
+import normalize_ingredients
 
 from import_source import numbered_steps, recipe_document
 
@@ -18,6 +22,25 @@ class CatalogSourceRowsTest(unittest.TestCase):
 
 
 class RecipeNormalizationTest(unittest.TestCase):
+    def test_multiple_recipes_share_one_java_prompt_load(self):
+        with patch("subprocess.run", wraps=subprocess.run) as run:
+            importlib.reload(normalize_ingredients)
+            self.assertEqual(run.call_count, 0)
+            first = normalize_ingredients.extraction_request(self.recipe())
+            second = normalize_ingredients.extraction_request(self.recipe("감자 1개"))
+            self.assertEqual(run.call_count, 1)
+        instructions = first["messages"][0]["content"]
+        self.assertEqual(instructions, second["messages"][0]["content"])
+        self.assertIn("재료표에서 식별할 수 있는 모든 재료", instructions)
+        self.assertFalse(instructions.endswith("\n"))
+
+    def test_java_is_required_only_for_extraction(self):
+        with patch.dict(os.environ, PATH=""):
+            importlib.reload(normalize_ingredients)
+            self.assertEqual(normalize_ingredients.form_of("감자"), "INGREDIENT")
+            with self.assertRaisesRegex(RuntimeError, "JDK 21"):
+                normalize_ingredients.extraction_request(self.recipe())
+
     @staticmethod
     def recipe(ingredients="강원도찰옥수수 알맹이 80g"):
         return {"recipeId": "fixture-1", "ingredientsText": ingredients, "steps": ["옥수수 알을 익힌다."]}
@@ -75,7 +98,7 @@ class RecipeNormalizationTest(unittest.TestCase):
 
         model = Mock(side_effect=[extraction("적양파"), extraction("양파")])
         with TemporaryDirectory() as folder:
-            with patch("normalize_ingredients.INSTRUCTIONS", "기존 게시 프롬프트"):
+            with patch("normalize_ingredients.recipe_instructions", return_value="기존 게시 프롬프트"):
                 import_source.enrich_recipe(doc, Path(folder), model)
             self.assertIn("적양파", doc["ingredientKeys"])
             import_source.enrich_recipe(doc, Path(folder), model)
