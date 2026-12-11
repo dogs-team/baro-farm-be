@@ -5,7 +5,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 
-from evaluate_baskets import actual_shopping_cart, local_http
+from shopping_cart import actual_shopping_cart, local_http
 
 PORT = 18107
 ORIGIN = f"http://127.0.0.1:{PORT}"

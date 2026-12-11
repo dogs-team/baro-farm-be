@@ -16,7 +16,7 @@ import argparse, json, os, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import prompts
-from run_goldenset import call_openai, DEFAULT_MODEL, extract_candidates, normalize
+from run_goldenset import call_openai, DEFAULT_MODEL, DEFAULT_OUT, extract_candidates, normalize
 
 # 과일이 보유 재료로 들어오는 조합. 제외를 풀면 실제로 생길 장바구니를 상정했다.
 FRUIT = [
@@ -67,7 +67,7 @@ def main():
     ap.add_argument("--repeats", type=int, default=3)
     ap.add_argument("--delay", type=float, default=4.0)
     ap.add_argument("--model", default=os.environ.get("BARO_EVAL_CHAT_MODEL", DEFAULT_MODEL))
-    ap.add_argument("--out", default="../../docs/audits/cart-recipe/goldenset")
+    ap.add_argument("--out", default=str(DEFAULT_OUT))
     a = ap.parse_args()
 
     key = os.environ.get("OPENAI_API_KEY", "").strip()

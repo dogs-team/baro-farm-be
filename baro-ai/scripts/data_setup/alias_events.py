@@ -1,4 +1,4 @@
-"""Wake the local Java consumer after committed ES writes. ES owns all durable work."""
+"""직접 색인한 상품의 변경 내역을 Elasticsearch에 기록하고 Java 앱에 사전 갱신과 원문 게시를 요청한다."""
 import json
 import os
 from urllib.error import HTTPError

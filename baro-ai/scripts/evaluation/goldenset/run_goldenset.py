@@ -44,7 +44,7 @@ RETRY_MAX_DELAY_SEC = 10.0
 DEFAULT_DELAY_SEC = 4.0
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-DEFAULT_OUT = SCRIPT_DIR.parent.parent / "docs" / "audits" / "cart-recipe" / "goldenset"
+DEFAULT_OUT = SCRIPT_DIR.parents[2] / "docs" / "audits" / "cart-recipe" / "goldenset"
 CATALOG_FILE = SCRIPT_DIR / "catalog.txt"
 
 # 스펙 "골든셋 — 장바구니 15종". 재료명은 scripts/init-db/02-init-categories.sql 카테고리 기준.

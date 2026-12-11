@@ -9,8 +9,8 @@
 
 실행:
     export OPENAI_API_KEY="..."
-    python3 baro-ai/scripts/goldenset/check_normalizer.py --arm current
-    python3 baro-ai/scripts/goldenset/check_normalizer.py --arm pre-catalog
+    python3 baro-ai/scripts/evaluation/goldenset/check_normalizer.py --arm current
+    python3 baro-ai/scripts/evaluation/goldenset/check_normalizer.py --arm pre-catalog
 """
 import argparse
 import json

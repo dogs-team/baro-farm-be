@@ -28,7 +28,7 @@ VARIANT는 원물의 종류는 분명하지만 요청된 형태가 다른 것(�
 실행은 "팔 게 없어서 실패한 추천"이 아니므로 이 세 값의 분모에서 빼고 따로 센다.
 
 실행:
-    python3 baro-ai/scripts/goldenset/classify_missing.py <raw-*.jsonl> [...]
+    python3 baro-ai/scripts/evaluation/goldenset/classify_missing.py <raw-*.jsonl> [...]
 """
 import json
 import re
@@ -36,7 +36,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-CATEGORY_SQL = Path(__file__).resolve().parents[3] / "scripts" / "init-db" / "02-init-categories.sql"
+CATEGORY_SQL = Path(__file__).resolve().parents[4] / "scripts" / "init-db" / "02-init-categories.sql"
 
 # ── 실카테고리 (Level 1). 코드는 실행 시 SQL과 대조한다 ──────────────────────────────────────────
 FRUIT, VEG, GRAIN, SPECIAL, NUT, LIVESTOCK = (

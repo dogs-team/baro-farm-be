@@ -5,14 +5,13 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import evaluate_baskets as evaluation
-from import_source import recipe_document
 
 
 class RecipeSourceComparisonTest(unittest.TestCase):
     def setUp(self):
         self.row = {"RCP_SEQ": 7, "RCP_NM": "감자국", "RCP_PARTS_DTLS": "감자 1개",
                     "MANUAL01": "감자를 씻는다.", "MANUAL02": "감자를 끓인다."}
-        self.raw = recipe_document("mfds", "digest", 2, self.row)
+        self.raw = evaluation.recipe_document("mfds", "digest", 2, self.row)
         self.indexed = dict(self.raw, normalizationVersion="ko-v2", ingredientKeys=["감자"],
                             stepIngredientKeys=["감자"], ingredientEvidence=[{"key": "감자", "quote": "감자 1개"}],
                             stepIngredientEvidence=[{"key": "감자", "quote": "감자", "stepNumber": 1}])

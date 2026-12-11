@@ -1,6 +1,6 @@
 """실제 도매 상품명과 판매자가 등록한 품목의 문자열 일치 건수를 센다.
 
-python3 baro-ai/scripts/goldenset/measure_title_baseline.py <원본 CSV>
+python3 baro-ai/scripts/evaluation/goldenset/measure_title_baseline.py <원본 CSV>
 외부 API를 사용하지 않는다. 품목 일치율은 요리 재료명 정확도가 아니다.
 """
 
@@ -13,7 +13,7 @@ from collections import Counter
 from pathlib import Path
 
 SOURCE_HASH = "c3d8bb41500f4915d2172f9909ef4de5d1d57990ccfabe8635034ea1b8be2f09"
-PILOT = Path(__file__).resolve().parents[2] / "docs/audits/cart-recipe/public-source-pilot-20261128.json"
+PILOT = Path(__file__).resolve().parents[3] / "docs/audits/cart-recipe/public-source-pilot-20261128.json"
 # '감자 3kg'과 '양파15kg 5줄'처럼 상품명 끝의 수량·단위만 걷어낸다.
 QUANTITY_SUFFIX = re.compile(
     r"(?:\s*\d+(?:\.\d+)?\s*(?:kg|g|㎏|그램|킬로그램|단|줄|개|망|봉|박스|팩|포기))+\s*$", re.I

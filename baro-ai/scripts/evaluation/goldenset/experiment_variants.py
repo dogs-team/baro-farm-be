@@ -13,7 +13,7 @@
 
 실행:
     export OPENAI_API_KEY="..."
-    python3 baro-ai/scripts/goldenset/experiment_variants.py
+    python3 baro-ai/scripts/evaluation/goldenset/experiment_variants.py
 """
 import json
 import os

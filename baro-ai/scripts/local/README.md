@@ -1,6 +1,6 @@
 # 실제 도매 상품으로 장바구니 추천 확인하기
 
-로컬 쇼핑 서비스를 사용할 수 있을 때는 실제 장바구니와 상품 상세 API로 확인한다. 쇼핑 서비스 없이 추천 경로만 확인할 때는 장바구니 스텁을 사용한다.
+[응답 뷰어](response_viewer.py)는 로컬 쇼핑 앱의 상품 상세 API로 판매 정보를 확인한 뒤 [임시 장바구니](shopping_cart.py)를 만든다. 추천 앱의 응답을 받아 화면에 표시하고 시연에 사용한 장바구니를 정리한다.
 
 ## Docker에서 실제 쇼핑 상품 상세 열기
 
@@ -65,7 +65,7 @@ curl -fsSG http://127.0.0.1:18092/api/v1/search/autocomplete --data-urlencode 'q
 
 브라우저에서 `http://127.0.0.1:18092`로 보내는 GET은 로컬 Nginx가 AI 앱에 전달한다. AI 앱은 검색 서버와 쇼핑 앱을 내부 네트워크에서 직접 조회한다. 실제 모델 키나 Kafka가 필요 없는 조회 경로를 점검하는 구성이다. 기존 레시피 GET에 빈 장바구니를 주면 쇼핑 앱을 거쳐 `EMPTY_CART`가 돌아온다. URL과 `X-User-Id`의 사용자가 다르면 403을 반환한다. 장바구니에 상품을 넣고 모델 응답까지 확인하려면 모델 호출이 가능한 별도 구성이 필요하다.
 
-도매 데이터 적재 직후에는 위 일반 검색이 500이었다. 쇼핑 이벤트는 `2026-07-30T15:00:00.123Z`처럼 밀리초를 쓰고, 도매 적재기는 `2026-07-31T00:00:00+09:00`처럼 초까지만 기록한다. 상품 시간 필드가 두 표기를 모두 읽게 변경하고 AI 앱을 다시 띄우자 같은 검색에서 `감자/홍감자` 2건을 200으로 받았다. [상품 시간 필드](../../src/main/java/com/barofarm/ai/search/ProductDocument.java) · [날짜 호환성 회귀 테스트](../../src/test/java/com/barofarm/ai/search/indexing/ProductIndexServiceTest.java)
+도매 데이터 적재 직후에는 위 일반 검색이 500이었다. 쇼핑 이벤트는 `2026-07-30T15:00:00.123Z`처럼 밀리초를 쓰고, 도매 적재기는 `2026-07-31T00:00:00+09:00`처럼 초까지만 기록한다. 상품 시간 필드가 두 표기를 모두 읽게 변경하고 AI 앱을 다시 띄우자 같은 검색에서 `감자/홍감자` 2건을 200으로 받았다. [상품 시간 필드](../../src/main/java/com/barofarm/ai/search/document/ProductDocument.java) · [날짜 호환성 회귀 테스트](../../src/test/java/com/barofarm/ai/search/service/ProductIndexServiceTest.java)
 
 ### AI 조회 환경을 처음 만들 때
 
@@ -115,40 +115,22 @@ docker start baro-ai-recipe-http
 
 ## 실제 모델을 사용하는 RAG 평가 앱
 
-현재 추천 앱의 API 명세는 [18098의 Swagger UI](http://127.0.0.1:18098/swagger-ui/index.html)에서 확인한다. 저장소 루트에서 `python3 baro-ai/scripts/cartrecipe/response_viewer.py`를 실행하면 [응답 확인 화면](http://127.0.0.1:18107/)이 이 앱으로 요청을 보낸다. 이전 측정에 사용한 18092·18095·18096·18097의 응답은 당시 빌드의 기록이다.
+현재 추천 앱의 API 명세는 [18098의 Swagger UI](http://127.0.0.1:18098/swagger-ui/index.html)에서 확인한다. 저장소 루트에서 `python3 baro-ai/scripts/local/response_viewer.py`를 실행하면 [응답 확인 화면](http://127.0.0.1:18107/)이 이 앱으로 요청을 보낸다. 이전 측정에 사용한 18092·18095·18096·18097의 응답은 당시 빌드의 기록이다.
 
 가공 상태와 일부 미조회 장바구니의 구매 카드 보류 기준을 반영한 최종 빌드에서 API 명세와 응답 화면이 모두 200을 반환했다. 실제 고사리 장바구니의 첫 추천은 3.9초 뒤 ‘고사리나물’이었으며 보유 재료는 ‘고사리’였다.
 
 직전 빌드에서 ‘고사리/건고사리’를 담아 첫 추천 ‘고사리나물’을 받고, ‘양파 없는 다른 요리’를 보내 ‘마른 나물 찹쌀전’을 받았다. 갈치를 담은 별도 장바구니에서는 ‘갈치생강구이’의 ‘생강 1톨’에 ‘생강/깐생강’과 ‘생강/생강(일반)’ 두 상품이 연결됐다. 두 상세 페이지의 ID·판매명·가격·판매 상태를 응답과 대조했다. 다른 호출에서는 모델 제공처가 503을 반환해 구매 카드만 비었고, 원문 선택 단계에서 같은 오류가 나면 `GENERATION_FAILED`를 반환했다. 설명이 없는 ‘골든에그 4kg’만 담았을 때는 보유 재료가 비어 있고 이유는 `NO_IDENTIFIED_INGREDIENT`였다. ‘깐양파 10kg’은 도매 원본의 잘못된 품목 ‘사과’와 관계없이 보유 재료 ‘양파’와 돼지양념볶음을 반환했다. 이 기록은 해당 시점의 호출 결과다.
 
-아래 `BUYER_ID`에는 테스트할 장바구니 소유자의 UUID를 넣는다. 첫 조회와 후속 채팅 모두 같은 사용자 헤더를 보낸다.
+아래 `BUYER_ID`에는 테스트할 장바구니 소유자의 UUID를 넣는다. 예제는 사용자 발화 없이 첫 추천을 한 번 조회하고, 원문 ID를 받으면 사용자가 다른 요리를 요청하는 후속 채팅을 재현한다.
 
 ```bash
-curl -fsS -H "X-User-Id: $BUYER_ID" \
-  "http://127.0.0.1:18098/api/v1/recommendations/recipes/$BUYER_ID"
-curl -fsS -H "X-User-Id: $BUYER_ID" -H 'Content-Type: application/json' \
-  --data '{"messages":["양파 없는 다른 요리를 추천해줘"],"currentRecipeId":null}' \
-  "http://127.0.0.1:18098/api/v1/recommendations/recipes/$BUYER_ID/chat"
+recipe_url="http://127.0.0.1:18098/api/v1/recommendations/recipes/$BUYER_ID"
+first_recipe=$(curl -fsS -H "X-User-Id: $BUYER_ID" "$recipe_url")
+if current_id=$(jq -er '.data.source.recipeId // empty' <<< "$first_recipe"); then
+  jq -n --arg id "$current_id" '{messages:["양파 없는 다른 요리를 추천해줘"], currentRecipeId:$id}' |
+    curl -fsS -H "X-User-Id: $BUYER_ID" -H 'Content-Type: application/json' \
+      --data @- "$recipe_url/chat"
+fi
 ```
 
 직전 요리에 대한 질문이면 첫 응답의 `source.recipeId`를 `currentRecipeId`에 넣고, 같은 대화에서 누적한 발화를 `messages`에 전달한다. 18096에서 빈 장바구니는 GET·POST 모두 `EMPTY_CART`를 반환했다. 채팅이 받는 사용자 헤더가 비면 400, URL의 소유자와 다르면 403이었다. 모델을 호출하는 평가에서는 시작한 셸의 무료 키를 이름으로 전달하고 검색 후보·토큰 수·지연·제한된 실패 유형만 별도의 비공개 측정 파일에 남겼다.
-
-## 상품 목록 준비
-
-[도매 상품 적재기](../cartrecipe/prepare_catalog.py)로 로컬 쇼핑 DB와 Elasticsearch에 상품을 넣은 뒤 이 디렉터리에서 다음 명령을 실행한다.
-
-```bash
-python3 seed_catalog.py
-```
-
-이 명령은 로컬 검색 색인에 원본 파일 식별자와 행 번호가 등록된 판매 가능 상품을 읽는다. 기본 70건을 `seeded-products.json`에 저장한다. 표본 크기는 `--limit`, 저장 파일은 `--out`으로 지정한다. 스텁은 이 목록의 실제 상품 ID를 사용한다. 카테고리별 품질을 비교할 때는 표본에 필요한 카테고리가 있는지 먼저 확인한다.
-
-## 장바구니 조회를 스텁으로 대체하기
-
-상품 목록에 있는 이름 일부를 쉼표로 구분해 입력한다. 파일을 다른 위치에 저장했다면 `STUB_PRODUCTS`에 경로를 지정한다.
-
-```bash
-python3 cart_stub.py 8081 "감자,양파"
-```
-
-앱을 실행할 때 쇼핑 서비스 주소를 `SHOPPING_SERVICE_URL=http://127.0.0.1:8081`, 검색 서버 주소를 `ELASTICSEARCH_URIS=http://127.0.0.1:19200`으로 지정한다. 스텁은 시작 시 고른 고정 장바구니를 반환한다. 실제 쇼핑 API 응답과 상품 상세 연결은 로컬 쇼핑 서비스에서 따로 검증한다.
