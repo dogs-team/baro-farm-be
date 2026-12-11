@@ -50,9 +50,13 @@ public final class IngredientPrompts {
         occurrence에 대해 입력의 짧은 sourceId, 판정, 한 구절의 이유를 한 번씩 반환한다.
         """;
 
+    public static String recipeInstructions() {
+        return EXTRACT_NAMES + "\n" + EXTRACT_RECIPE.stripTrailing();
+    }
+
     /** 원문 게시 도구가 캐시 키와 모델 요청에 함께 쓰는 문구를 추가 개행 없이 전달한다. */
     public static void main(String[] args) {
-        String instructions = EXTRACT_NAMES + "\n" + EXTRACT_RECIPE.stripTrailing();
+        String instructions = recipeInstructions();
         System.out.writeBytes(instructions.getBytes(StandardCharsets.UTF_8));
     }
 }
