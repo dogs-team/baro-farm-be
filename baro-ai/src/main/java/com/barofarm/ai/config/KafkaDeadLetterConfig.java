@@ -1,6 +1,6 @@
 package com.barofarm.ai.config;
 
-import com.barofarm.ai.search.indexing.ProductEvent;
+import com.barofarm.ai.search.dto.ProductEvent;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.util.HashMap;

@@ -4,14 +4,14 @@ import co.elastic.clients.elasticsearch.core.SearchRequest;
 import co.elastic.clients.json.jackson.JacksonJsonpMapper;
 import com.barofarm.ai.common.llm.LlmCallKind;
 import com.barofarm.ai.common.llm.LlmGateway;
-import com.barofarm.ai.recipe.selection.RecipeGrounding;
-import com.barofarm.ai.recipe.selection.PurchaseGroup;
-import com.barofarm.ai.search.ProductQueryFactory;
+import com.barofarm.ai.recipe.schema.PurchaseGroup;
+import com.barofarm.ai.recipe.service.RecipeAiService;
+import com.barofarm.ai.search.repository.ProductQueryFactory;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import io.micrometer.observation.ObservationRegistry;
-import io.micrometer.core.instrument.MeterRegistry;
 import java.io.StringWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -27,7 +27,7 @@ public class PurchaseCardProbe {
     /** OpenAI 평가 JAR의 관문을 감싸 서버 검증 전 모델 응답을 기록한다. */
     private static class RecordingGateway extends LlmGateway {
         /** 이번 실행에서 파싱된 원래 판정. 최종 구매 목록과 대조해 모델 거절과 서버 거절을 구분한다. */
-        private RecipeGrounding.PurchaseSelection modelOutput;
+        private RecipeAiService.PurchaseSelection modelOutput;
 
         /** 평가 JAR의 클라이언트와 호출 지표를 그대로 사용한다. */
         RecordingGateway(ChatClient client, MeterRegistry registry) {
@@ -36,10 +36,10 @@ public class PurchaseCardProbe {
 
         /** 일반 호출 결과를 그대로 반환하면서 구매 판정 응답만 관측값으로 보관한다. */
         @Override
-        public <T> Optional<T> call(LlmCallKind kind, String prompt, Class<T> type, Double temperature) {
-            Optional<T> result = super.call(kind, prompt, type, temperature);
-            result.filter(RecipeGrounding.PurchaseSelection.class::isInstance)
-                .map(RecipeGrounding.PurchaseSelection.class::cast).ifPresent(value -> modelOutput = value);
+        public <T> Optional<T> call(LlmCallKind kind, String prompt, Class<T> type) {
+            Optional<T> result = super.call(kind, prompt, type);
+            result.filter(RecipeAiService.PurchaseSelection.class::isInstance)
+                .map(RecipeAiService.PurchaseSelection.class::cast).ifPresent(value -> modelOutput = value);
             return result;
         }
     }
@@ -90,7 +90,7 @@ public class PurchaseCardProbe {
                                 Scenario request) throws Exception {
         gateway.modelOutput = null;
         long start = System.nanoTime();
-        var selected = new RecipeGrounding(gateway, "").confirmPurchases(request.groups(), request.messages(), request.steps());
+        var selected = new RecipeAiService(gateway, "").confirmPurchases(request.groups(), request.messages(), request.steps());
         System.out.println("CARD_OBSERVATION " + json.writeValueAsString(Map.of(
             "messages", request.messages(), "elapsedMs", (System.nanoTime() - start) / 1_000_000,
             "model", LlmClientConfig.RECIPE_MODEL,

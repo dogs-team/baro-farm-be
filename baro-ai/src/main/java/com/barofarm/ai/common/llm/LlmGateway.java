@@ -18,33 +18,7 @@ import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 
-/**
- * 레시피와 재료 해석이 모델을 호출하는 관문.
- *
- * 이 클래스를 만든 이유는 호출 지점마다 정책이 달랐기 때문이다. 색인 경로와 추천 경로가 같은
- * 30초 × 3회를 쓰고 있었고, 응답 형식을 스키마로 못 박는 곳과 프롬프트 문장으로만 부탁하는 곳이
- * 섞여 있었으며, 실패했을 때 남는 흔적은 로그 한 줄뿐이라 "LLM이 요즘 얼마나 실패하는지"를
- * 아무도 알 수 없었다. 관문을 하나 두면 이 셋을 한 곳에서 정한다.
- *
- * <p><b>여기서 정하는 것</b>
- * <ol>
- *   <li><b>예산</b> — {@link LlmCallKind}에 따라 3초짜리 클라이언트와 30초짜리 클라이언트 중 하나를 고른다</li>
- *   <li><b>격벽</b> — 요청 경로의 동시 호출을 {@value #INTERACTIVE_MAX_CONCURRENT}개로 묶는다.
- *       모델 제공자가 느려져도 Tomcat 요청 스레드가 그 수만큼만 잡히므로, 검색·자동완성 같은
- *       LLM과 무관한 API가 함께 죽지 않는다. 자리가 없으면 기다리지 않고 즉시 빈 결과다 —
- *       기다리게 하면 격벽을 둔 의미가 없다</li>
- *   <li><b>구조화 출력</b> — 응답 타입의 JSON 스키마를 모델에 넘긴다. 프롬프트로 형식을
- *       부탁하는 것보다 훨씬 안정적이다(그래도 파싱 실패가 0이 되지는 않아 아래에서 예외를 잡는다)</li>
- *   <li><b>관측</b> — 호출 수·지연·결과를 {@code llm.call} 타이머에 남긴다. 태그는 종류와 결과이고,
- *       결과는 {@code success}·{@code empty}·{@code failed}(타임아웃·429·파싱 실패)·{@code rejected}(격벽) 넷이다</li>
- *   <li><b>실패의 표현</b> — 예외를 올리지 않고 {@link Optional#empty()}로 돌려준다. LLM 실패는
- *       이 서비스에서 오류가 아니라 "이번엔 못 만들었다"는 상태이고, 호출자들이 전부 그렇게 다룬다</li>
- * </ol>
- *
- * <p><b>여기서 정하지 않는 것</b>: 프롬프트 문구. 문구는 호출자가 소유한다 — 레시피 프롬프트는
- * 골든셋 15종 × 3회로 검증된 문장이라(69.0% → 90.5%) 이 관문이 임의로 손대면 그 측정이 무효가 된다.
- * 현재 레시피 추천은 입력을 JSON으로 직렬화하고, 과거 평가 프롬프트는 {@link #asData(String)}를 쓴다.
- */
+/** 레시피와 재료 해석의 모델 호출 예산, 동시 요청 수, 응답 스키마와 실패 지표를 관리한다. */
 @Slf4j
 @Component
 public class LlmGateway {
@@ -88,26 +62,14 @@ public class LlmGateway {
     }
 
     /**
-     * 자유 생성·재료명 추출 평가에서는 과거 프롬프트와 같은 입력을 만들기 위해 치환값에서 중괄호를 지운다.
-     * null은 빈 문자열로 바꾼다. 현재 원문 기반 레시피는 상품명과 발화를 JSON으로 직렬화한다.
-     */
-    public static String asData(String raw) {
-        if (raw == null) {
-            return "";
-        }
-        return raw.replace("{", "").replace("}", "");
-    }
-
-    /**
      * 프롬프트를 보내고 응답을 {@code responseType}으로 받는다.
      *
      * @param kind         호출 경로 — 예산과 격벽이 여기서 갈린다
      * @param prompt       호출자가 입력 데이터를 포함해 완성한 사용자 메시지
      * @param responseType 받을 타입. 이 타입의 JSON 스키마가 모델에 전달된다
-     * @param temperature  이전 호출자와 호환하기 위한 값. OpenAI 요청은 모델 기본 온도를 사용한다
-     * @return 파싱된 응답. 격벽 거절·호출 실패·파싱 실패는 전부 {@link Optional#empty()}
+      * @return 파싱된 응답. 격벽 거절·호출 실패·파싱 실패는 전부 {@link Optional#empty()}
      */
-    public <T> Optional<T> call(LlmCallKind kind, String prompt, Class<T> responseType, Double temperature) {
+    public <T> Optional<T> call(LlmCallKind kind, String prompt, Class<T> responseType) {
         if (kind != LlmCallKind.INTERACTIVE) {
             return timed(kind, responseType, () -> invoke(batchChatClient, prompt, responseType, null));
         }
