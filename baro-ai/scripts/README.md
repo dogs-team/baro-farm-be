@@ -16,6 +16,10 @@
 
 [alias_events.py](data_setup/alias_events.py)는 준비된 전체 목록을 `POST /api/v1/search/admin/ingredients/recipes`로 전송한다. [관리자 컨트롤러](../src/main/java/com/barofarm/ai/ingredient/controller/IngredientAdminController.java)가 관리 토큰을 확인한다. [Java 게시 서비스](../src/main/java/com/barofarm/ai/ingredient/service/RecipePublishService.java)는 새 검색 색인에 목록을 저장하고 건수 검증까지 성공하면 추천 앱이 새 색인을 읽도록 전환한다. 이 과정에서 MySQL 원본은 그대로 남는다.
 
+**한 편씩 올릴 때는 [공개 등록 API](../docs/specs/cart-recipe/recipe-registration.md)를 사용한다.** `POST /api/v1/recipes`는 Java가 재료를 추출해 사용자 글을 추가한다. 전체 게시 API에 한 편만 보내면 공공데이터 목록이 그 한 편으로 교체된다. 사용자가 직접 등록한 글은 두 경우 모두 남는다.
+
+기존 [장바구니 평가](evaluation/evaluate_baskets.py)는 공공데이터 목록을 기준으로 채점한다. 기존 결과를 재현할 때는 사용자 글이 없는 별도 평가 환경을 사용한다. 사용자 글이 후보에 섞이면 평가기가 해당 ID의 원문을 찾지 못한다.
+
 ## 상품을 직접 적재할 때
 
 판매자가 상품을 등록하면 [쇼핑 서비스](../../baro-shopping/src/main/java/com/barofarm/shopping/product/application/ProductService.java)가 선택한 `categoryId`로 기존 매대를 확인한다. 도매 상품을 한꺼번에 넣을 때는 [shopping_taxonomy.py](data_setup/shopping_taxonomy.py)가 상품별 분류표를 [고정 매대 목록](../../baro-shopping/src/main/resources/catalog/shopping-shelves.csv)과 대조한다.

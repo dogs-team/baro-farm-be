@@ -250,6 +250,26 @@ class IngredientAliasUpdateServiceTest {
         assertThatThrownBy(() -> publisher.publish(List.of(doc.deepCopy().put("unexpected", "strict mapping"))))
             .isInstanceOf(IllegalStateException.class);
         assertThat(store.activeRecipe()).isEqualTo(published);
+        settle(worker);
+
+        // 알림 전에 종료해도 다음 실행에서 사용자가 작성한 글을 찾아 공용 사전에 반영한다.
+        var userRecipe = doc.deepCopy().put("recipeId", "USER:first").put("sourceKind", "USER");
+        call("PUT", "/recipe-user/_doc/USER:first?refresh=true", userRecipe);
+        var restarted = new IngredientAliasUpdateService(store, judgments);
+        settle(restarted);
+        assertUserRecipeSource("USER:first");
+        call("PUT", "/recipe-user/_doc/USER:second?refresh=true", userRecipe.put("recipeId", "USER:second"));
+        publisher.publish(List.of(doc.deepCopy().put("recipeId", "replacement")));
+        settle(restarted);
+        assertUserRecipeSource("USER:first");
+        assertUserRecipeSource("USER:second");
+        assertThat(restarted.runOnce()).isFalse();
+        assertThatThrownBy(() -> publisher.publish(List.of(userRecipe))).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    private static void assertUserRecipeSource(String id) throws Exception {
+        var sources = call("GET", CURRENT, null).at("/_source/delta/sourceNames");
+        assertThat(sources.path("recipe/" + id).path(0).asText()).isEqualTo("달걀");
     }
 
     @Test

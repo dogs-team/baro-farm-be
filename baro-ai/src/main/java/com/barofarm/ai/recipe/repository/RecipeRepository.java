@@ -8,12 +8,16 @@ import com.barofarm.ai.ingredient.service.IngredientAliases;
 import com.barofarm.ai.recipe.document.RecipeDocument;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.elasticsearch.client.elc.NativeQuery;
 import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
+import org.springframework.data.elasticsearch.core.mapping.IndexCoordinates;
+import org.springframework.data.elasticsearch.core.query.IndicesOptions;
 import org.springframework.stereotype.Repository;
 
 /** 게시된 레시피 전체에서 장바구니 재료와 겹치는 원문을 고르거나 직전 대화의 원문을 다시 읽는다. */
@@ -24,15 +28,36 @@ public class RecipeRepository {
     /** 한 번의 추천에서 모델에 전달할 수 있는 원문 수. */
     private static final int MAX_CANDIDATES = 3;
 
-    /** 수집기가 게시한 현재 레시피 별칭에서 원문을 읽는다. */
+    private static final IndexCoordinates SEARCH = IndexCoordinates.of("recipe", RecipeDocument.USER_INDEX);
     private final ElasticsearchOperations operations;
+
+    /** 두 색인에서 같은 필드와 정렬 규칙을 사용한다. */
+    public static Map<String, Object> indexProperties() {
+        var properties = new TreeMap<String, Object>();
+        for (String field : List.of("recipeId", "sourceUrl", "sourceKind", "sourceHash", "normalizationVersion",
+            "ingredientKeys", "stepIngredientKeys")) {
+            properties.put(field, Map.of("type", "keyword"));
+        }
+        for (String field : List.of("title", "ingredientsText", "steps")) {
+            properties.put(field, Map.of("type", "text", "analyzer", "nori"));
+        }
+        for (String field : List.of("ingredientEvidence", "stepIngredientEvidence")) {
+            properties.put(field, Map.of("type", "object", "enabled", false));
+        }
+        properties.put("sourceTip", Map.of("type", "text", "index", false));
+        properties.put("sourceRow", Map.of("type", "integer"));
+        properties.put("servingCount", Map.of("type", "integer"));
+        properties.put("sourceCredit", Map.of("type", "keyword", "index", false));
+        return properties;
+    }
 
     /** 재료를 다시 검색하지 않고 사용자가 보고 있는 레시피 한 편을 조회한다. */
     public Optional<RecipeDocument> findById(String recipeId) {
         if (recipeId == null || recipeId.isBlank()) {
             return Optional.empty();
         }
-        return Optional.ofNullable(operations.get(recipeId, RecipeDocument.class));
+        String index = recipeId.startsWith(RecipeDocument.USER_PREFIX) ? RecipeDocument.USER_INDEX : "recipe";
+        return Optional.ofNullable(operations.get(recipeId, RecipeDocument.class, IndexCoordinates.of(index)));
     }
 
     /** 보유 재료를 하나 이상 쓰고, 재료표와 단계에 명시된 제외 재료가 없는 원문을 찾는다. */
@@ -90,7 +115,9 @@ public class RecipeRepository {
             .withSort(s -> s.field(f -> f.field("recipeId").order(SortOrder.Asc)))
             .withPageable(PageRequest.of(0, MAX_CANDIDATES))
             .build();
-        return operations.search(query, RecipeDocument.class).stream().map(hit -> hit.getContent()).toList();
+        // 첫 등록 전에는 사용자 색인이 없어도 공공데이터만으로 검색한다.
+        query.setIndicesOptions(IndicesOptions.LENIENT_EXPAND_OPEN);
+        return operations.search(query, RecipeDocument.class, SEARCH).stream().map(hit -> hit.getContent()).toList();
     }
 
     private static Query aliasQuery(String field, List<String> names) {

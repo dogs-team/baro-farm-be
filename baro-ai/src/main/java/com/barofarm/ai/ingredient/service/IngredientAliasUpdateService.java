@@ -25,7 +25,7 @@ public class IngredientAliasUpdateService {
     }
 
     public boolean runOnce() {
-        var fields = "?_source_includes=delta.schema,delta.recipeIndex,delta.productCursor,delta.evidenceVersion";
+        var fields = "?_source_includes=delta.schema,delta.recipeIndex,delta.productCursor,delta.userRecipeCursor";
         var marker = store.request("GET", IngredientAliasRepository.HEAD + fields, null)
             .path("_source").path("delta");
         if (marker.path("schema").asInt() != 3) {
@@ -41,9 +41,11 @@ public class IngredientAliasUpdateService {
         var jobs = store.jobs();
         var deletions = store.completedDeletions();
         String recipe = store.activeRecipe();
-        var cursor = ProductIndexCheckpoint.read(store);
+        var cursor = IndexCheckpoint.PRODUCT.read(store);
+        var userCursor = IndexCheckpoint.USER_RECIPE.read(store);
         if (jobs.isEmpty() && deletions.isEmpty()
             && recipe.equals(marker.path("recipeIndex").asText())
+            && (userCursor.isEmpty() || userCursor.equals(marker.path("userRecipeCursor")))
             && cursor.equals(marker.path("productCursor"))) {
             return false;
         }
@@ -56,11 +58,17 @@ public class IngredientAliasUpdateService {
         var withdrawalNames = new TreeSet<String>();
         boolean corrected = applyWithdrawals(next, jobs, withdrawalNames);
         jobs.forEach(job -> job.path("_source").path("products").forEach(id -> ids.add("product/" + id.asText())));
-        cursor = ProductIndexCheckpoint.read(store);
+        cursor = IndexCheckpoint.PRODUCT.read(store);
         boolean advanced = !cursor.equals(delta.required("productCursor"));
         if (advanced) {
-            delta.set("productCursor", ProductIndexCheckpoint.collect(store, delta.required("productCursor"), cursor,
+            delta.set("productCursor", IndexCheckpoint.PRODUCT.collect(store, delta.required("productCursor"), cursor,
                 delta.required("sourceNames"), ids));
+        }
+        userCursor = IndexCheckpoint.USER_RECIPE.read(store);
+        boolean registered = !userCursor.isEmpty() && !userCursor.equals(delta.path("userRecipeCursor"));
+        if (registered) {
+            delta.set("userRecipeCursor", IndexCheckpoint.USER_RECIPE.collect(store, delta.path("userRecipeCursor"),
+                userCursor, delta.required("sourceNames"), ids));
         }
         boolean switched = !recipe.equals(delta.required("recipeIndex").asText());
         if (switched) {
@@ -78,7 +86,7 @@ public class IngredientAliasUpdateService {
         var lookup = new EvidenceLookup(store, recipe, delta.required("sourceNames"), inputs);
         var groups = new AffectedAliasGroups(store.json(), model, lookup::rows);
         rebuild(next, delta, affected, changedNames, lookup, groups);
-        if (advanced || corrected || switched || !affected.isEmpty()) {
+        if (advanced || registered || corrected || switched || !affected.isEmpty()) {
             if (!recipe.equals(store.activeRecipe()) || !inputs.equals(store.evidence(inputs.keySet(), recipe))) {
                 throw new IllegalStateException("Ingredient evidence changed during verification");
             }
@@ -107,7 +115,7 @@ public class IngredientAliasUpdateService {
         delta.putObject("suggestions");
         String recipe = store.activeRecipe();
         delta.put("recipeIndex", recipe);
-        var cursor = ProductIndexCheckpoint.read(store);
+        var cursor = IndexCheckpoint.PRODUCT.read(store);
         delta.set("productCursor", cursor);
         if (store.request("POST", "/product," + recipe + "/_refresh", null)
             .required("_shards").required("failed").asInt() != 0) {
@@ -125,6 +133,13 @@ public class IngredientAliasUpdateService {
             hashes.put(id, RecipePublishService.evidenceHash(store.json(), source));
             inputs.put("recipe/" + id, IngredientEvidence.extract("recipe/" + id, source));
         });
+        var userCursor = IndexCheckpoint.USER_RECIPE.read(store);
+        if (!userCursor.isEmpty()) {
+            var ids = new TreeSet<String>();
+            delta.set("userRecipeCursor", IndexCheckpoint.USER_RECIPE.collect(store, delta.path("userRecipeCursor"),
+                userCursor, delta.required("sourceNames"), ids));
+            inputs.putAll(store.evidence(ids, recipe));
+        }
         var affected = updateSources(delta, inputs);
         // Old groups whose last source disappeared must also be reconsidered.
         next.withArray("groups").forEach(g -> g.required("names").forEach(n -> affected.add(n.asText())));
@@ -141,7 +156,7 @@ public class IngredientAliasUpdateService {
         } else {
             rebuild(next, delta, affected, affected, lookup, groups);
         }
-        if (!recipe.equals(store.activeRecipe()) || !cursor.equals(ProductIndexCheckpoint.read(store))) {
+        if (!recipe.equals(store.activeRecipe()) || !cursor.equals(IndexCheckpoint.PRODUCT.read(store))) {
             throw new IllegalStateException("Catalog changed during bootstrap");
         }
         store.publish(previous, next);

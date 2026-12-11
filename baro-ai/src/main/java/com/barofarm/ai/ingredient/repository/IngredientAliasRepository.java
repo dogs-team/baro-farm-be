@@ -1,6 +1,7 @@
 package com.barofarm.ai.ingredient.repository;
 
 import com.barofarm.ai.ingredient.dto.IngredientEvidence;
+import com.barofarm.ai.recipe.document.RecipeDocument;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -159,7 +160,9 @@ public class IngredientAliasRepository {
             var batch = sources.subList(offset, Math.min(offset + 100, sources.size()));
             var docs = batch.stream().map(source -> {
                 var product = source.startsWith("product/");
-                return Map.of("_index", product ? "product" : recipeIndex, "_id", source.split("/", 2)[1],
+                String id = source.split("/", 2)[1];
+                String index = id.startsWith(RecipeDocument.USER_PREFIX) ? RecipeDocument.USER_INDEX : recipeIndex;
+                return Map.of("_index", product ? "product" : index, "_id", id,
                     "_source", (product ? IngredientEvidence.PRODUCT_FIELDS
                         : IngredientEvidence.RECIPE_FIELDS).split(","));
             }).toList();

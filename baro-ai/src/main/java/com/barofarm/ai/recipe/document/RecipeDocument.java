@@ -8,7 +8,7 @@ import org.springframework.data.annotation.TypeAlias;
 import org.springframework.data.elasticsearch.annotations.Document;
 
 /**
- * 공개 레시피 한 편의 원문이다. 데이터 수집기가 검사를 마친 문서만 {@code recipe} 별칭으로 게시한다.
+ * 공개 레시피 한 편의 원문이다. 공공데이터와 사용자가 직접 등록한 글을 같은 검색 조건으로 읽는다.
  *
  * @param recipeId 제공처와 원본 식별자를 합친 키
  * @param title 원문 제목
@@ -42,6 +42,9 @@ public record RecipeDocument(
     List<Evidence> ingredientEvidence,
     List<StepEvidence> stepIngredientEvidence
 ) {
+    public static final String USER_PREFIX = "USER:";
+    public static final String USER_INDEX = "recipe-user";
+
     public record Evidence(String key, String quote, String form) { }
 
     public record StepEvidence(int stepNumber, String key, String quote) { }

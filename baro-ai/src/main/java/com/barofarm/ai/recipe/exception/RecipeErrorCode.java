@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 @AllArgsConstructor
 public enum RecipeErrorCode implements BaseErrorCode {
 
+    INGREDIENT_EXTRACTION_FAILED(HttpStatus.BAD_GATEWAY, "레시피 원문에서 재료를 확인하지 못했습니다."),
     /** 후속 질문에 발화 목록이 없거나 빈 발화가 포함된 경우. */
     EMPTY_CHAT_MESSAGE(HttpStatus.BAD_REQUEST, "현재 대화의 사용자 발화를 입력해 주세요."),
     /** 장바구니 레시피를 요청하면서 인증된 사용자 ID가 전달되지 않은 경우. */

@@ -2,6 +2,8 @@ package com.barofarm.ai.ingredient.service;
 
 import com.barofarm.ai.ingredient.dto.IngredientEvidence;
 import com.barofarm.ai.ingredient.repository.IngredientAliasRepository;
+import com.barofarm.ai.recipe.document.RecipeDocument;
+import com.barofarm.ai.recipe.repository.RecipeRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
@@ -83,25 +85,14 @@ public class RecipePublishService {
         for (var doc : records) {
             validate(doc);
             String id = doc.required("recipeId").asText();
+            if (id.startsWith(RecipeDocument.USER_PREFIX)) {
+                throw new IllegalArgumentException("사용자 글의 ID는 공공데이터에 사용할 수 없습니다.");
+            }
             if (hashes.putIfAbsent(id, evidenceHash(store.json(), doc)) != null) {
                 throw new IllegalArgumentException("Invalid or repeated recipe");
             }
         }
-        var properties = new TreeMap<String, Object>();
-        for (String field : List.of("recipeId", "sourceUrl", "sourceKind", "sourceHash", "normalizationVersion",
-            "ingredientKeys", "stepIngredientKeys")) {
-            properties.put(field, Map.of("type", "keyword"));
-        }
-        for (String field : List.of("title", "ingredientsText", "steps")) {
-            properties.put(field, Map.of("type", "text", "analyzer", "nori"));
-        }
-        for (String field : List.of("ingredientEvidence", "stepIngredientEvidence")) {
-            properties.put(field, Map.of("type", "object", "enabled", false));
-        }
-        properties.put("sourceTip", Map.of("type", "text", "index", false));
-        properties.put("sourceRow", Map.of("type", "integer"));
-        properties.put("servingCount", Map.of("type", "integer"));
-        properties.put("sourceCredit", Map.of("type", "keyword", "index", false));
+        var properties = RecipeRepository.indexProperties();
         String index = "recipe-snapshot-" + IngredientEvidence.digest(store.json(), records).substring(0, 24);
         var old = store.request("GET", "/_alias/recipe", null);
         if (old.size() == 1 && old.has(index)) {
