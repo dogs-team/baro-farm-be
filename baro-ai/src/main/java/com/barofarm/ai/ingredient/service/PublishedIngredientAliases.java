@@ -1,24 +1,36 @@
 package com.barofarm.ai.ingredient.service;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
 import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.function.Supplier;
 import org.elasticsearch.client.Request;
+import org.elasticsearch.client.ResponseException;
 import org.elasticsearch.client.RestClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-/** 완전히 읽은 게시본만 교체한다. 활성화 후 첫 적재 실패는 추천 API의 upstream 오류로 전달된다. */
+/** Elasticsearch에서 새 별칭 사전을 끝까지 읽은 뒤에만 추천에 쓰는 사전을 교체한다. */
 @Component
 public final class PublishedIngredientAliases implements Supplier<IngredientAliases> {
-    @com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
+    private static final String PRODUCT_PREFIX = "product/";
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
     private record Evidence(String name, String sourceId, String text, String context, String quote, String form) { }
-    @com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
+    @JsonIgnoreProperties(ignoreUnknown = true)
     private record Group(List<String> names, List<String> deferredProducts, List<Evidence> evidence) { }
-    @com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
-    private record Snapshot(long version, int policySchema, List<Group> groups) { }
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    private record Snapshot(long version, int policySchema, List<Group> groups) {
+        private boolean requiresProductEvidence() {
+            return policySchema < 3;
+        }
+    }
 
     private final RestClient client;
     private final ObjectMapper mapper;
@@ -39,38 +51,55 @@ public final class PublishedIngredientAliases implements Supplier<IngredientAlia
         }
     }
 
+    /** 더 높은 버전의 사전만 적용한다. 게시된 문서가 없으면 현재 사전을 그대로 사용한다. */
     public void refresh() {
         try {
             var snapshot = read("delta,withdrawn,reviewPairs,groups.evidence,groups.votes,groups.reasons");
             if (snapshot.version() <= 0 || snapshot.groups() == null) {
                 throw new IllegalArgumentException("Incomplete dictionary snapshot");
             }
-            if (current == null || snapshot.version() > current.version()) {
-                if (snapshot.policySchema() < 3) {
-                    snapshot = read("delta,withdrawn,reviewPairs,groups.reasons,groups.votes");
-                }
-                var approved = new java.util.HashMap<String, IngredientAliases.ProductProof>();
-                for (var group : snapshot.groups()) {
-                    if (group.evidence() != null) {
-                        group.evidence().stream().filter(e -> e.sourceId().startsWith("product/")).forEach(e ->
-                            approved.put(e.sourceId().substring("product/".length()),
-                                new IngredientAliases.ProductProof(e.name(), e.text(), e.context(),
-                                    e.quote(), e.form())));
-                    }
-                }
-                current = IngredientAliases.published(snapshot.version(), snapshot.policySchema(),
-                    snapshot.groups().stream().map(Group::names).toList(),
-                    snapshot.groups().stream().filter(g -> g.deferredProducts() != null)
-                        .flatMap(g -> g.deferredProducts().stream()).collect(java.util.stream.Collectors.toSet()),
-                    approved);
+            if (current != null && snapshot.version() <= current.version()) {
+                return;
             }
-        } catch (org.elasticsearch.client.ResponseException failure) {
+
+            if (snapshot.requiresProductEvidence()) {
+                // 예전 사전은 같은 재료라도 상품마다 별칭 허용 여부가 달라 상품명과 인용 문구까지 다시 읽는다.
+                snapshot = read("delta,withdrawn,reviewPairs,groups.reasons,groups.votes");
+            }
+            current = toAliases(snapshot);
+        } catch (ResponseException failure) {
+            // 서버가 처음 기동될 때는 아직 사전이 게시되지 않았을 수 있다.
             if (failure.getResponse().getStatusLine().getStatusCode() != 404) {
-                throw new java.io.UncheckedIOException(failure);
+                throw new UncheckedIOException(failure);
             }
         } catch (IOException failure) {
-            throw new java.io.UncheckedIOException(failure);
+            throw new UncheckedIOException(failure);
         }
+    }
+
+    private IngredientAliases toAliases(Snapshot snapshot) {
+        var namesByGroup = new ArrayList<List<String>>();
+        var deferredProductIds = new HashSet<String>();
+        var proofsByProductId = new HashMap<String, IngredientAliases.ProductProof>();
+        for (Group group : snapshot.groups()) {
+            namesByGroup.add(group.names());
+            if (group.deferredProducts() != null) {
+                deferredProductIds.addAll(group.deferredProducts());
+            }
+            if (group.evidence() == null) {
+                continue;
+            }
+            for (Evidence evidence : group.evidence()) {
+                if (evidence.sourceId().startsWith(PRODUCT_PREFIX)) {
+                    String productId = evidence.sourceId().substring(PRODUCT_PREFIX.length());
+                    var proof = new IngredientAliases.ProductProof(evidence.name(), evidence.text(),
+                        evidence.context(), evidence.quote(), evidence.form());
+                    proofsByProductId.put(productId, proof);
+                }
+            }
+        }
+        return IngredientAliases.published(snapshot.version(), snapshot.policySchema(),
+            namesByGroup, deferredProductIds, proofsByProductId);
     }
 
     private Snapshot read(String excludes) throws IOException {
@@ -81,6 +110,7 @@ public final class PublishedIngredientAliases implements Supplier<IngredientAlia
         }
     }
 
+    /** 사전 사용이 켜진 상태에서 아직 한 번도 읽지 못했다면 별칭이 없다고 가정하지 않고 실패를 알린다. */
     @Override
     public IngredientAliases get() {
         var snapshot = current;

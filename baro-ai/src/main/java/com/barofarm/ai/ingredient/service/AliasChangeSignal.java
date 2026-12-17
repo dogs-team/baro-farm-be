@@ -3,16 +3,18 @@ package com.barofarm.ai.ingredient.service;
 import java.util.concurrent.ArrayBlockingQueue;
 import org.springframework.stereotype.Component;
 
-/** 변경 내역은 저장소에 남으므로 여러 알림이 쌓여도 처리 스레드를 한 번만 깨운다. */
+/** 재료 사전을 갱신할 일이 생기면 대기 중인 스레드를 깨운다. */
 @Component
 public class AliasChangeSignal {
-    private final ArrayBlockingQueue<Boolean> pending = new ArrayBlockingQueue<>(1);
+    private final ArrayBlockingQueue<Boolean> pendingChange = new ArrayBlockingQueue<>(1);
 
+    /** 한 번 깨어나면 저장소에 남은 작업을 모두 확인하므로 알림은 하나만 남긴다. */
     public void changed() {
-        pending.offer(true);
+        pendingChange.offer(true);
     }
 
+    /** 사전을 갱신하는 동안 알림이 왔다면 기다리지 않고 바로 반환한다. */
     public void awaitChange() throws InterruptedException {
-        pending.take();
+        pendingChange.take();
     }
 }

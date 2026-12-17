@@ -107,7 +107,7 @@ class IngredientAliasUpdateServiceTest {
         verifyNoInteractions(judgments);
         var first = addEgg("계란 10구");
         changes.record(List.of(first));
-        // 이전 앱의 작업이 ES에 남은 상태에서 새 앱이 처리한다.
+        // 서버를 재시작해도 Elasticsearch에 남아 있는 사전 갱신 요청을 처리해야 한다.
         var worker = new IngredientAliasUpdateService(new IngredientAliasRepository(client, JSON), judgments);
         var serving = new PublishedIngredientAliases(client, JSON, true);
         var listener = new AliasChangeListener(signal, worker, serving);
@@ -159,6 +159,16 @@ class IngredientAliasUpdateServiceTest {
         assertThatThrownBy(() -> admin.review("test", pair, approve))
             .isInstanceOf(com.barofarm.exception.CustomException.class);
         String refreshed = admin.reviews("test").data().required(pair).required("revision").asText();
+        // 삭제 전의 상품 목록을 보고 내린 결정이 늦게 도착해도 새 검토 요청은 그대로 남아야 한다.
+        call("POST", "/ingredient-alias-pending/_doc",
+            Map.of("reviewId", pair, "revision", revision, "decision", "APPROVE"));
+        settle(worker);
+        assertEmptyGroups();
+        var stillPending = admin.reviews("test").data().required(pair);
+        assertThat(stillPending.required("revision").asText()).isEqualTo(refreshed);
+        assertThat(stillPending.required("status").asText()).isEqualTo("PENDING");
+        assertThat(store.jobs()).isEmpty();
+
         admin.review("test", pair, new Review(refreshed, "REJECT"));
         settle(worker);
         assertEmptyGroups();
@@ -167,12 +177,12 @@ class IngredientAliasUpdateServiceTest {
         var temporary = addEgg("계란 2구");
         changes.record(List.of(temporary));
         settle(worker);
-        call("DELETE", "/product/_doc/" + temporary, null);
-        changes.record(List.of(temporary));
+        changes.delete(temporary, () -> store.request("DELETE", "/product/_doc/" + temporary, null));
+        assertThat(store.completedDeletions()).doesNotContainKey(temporary.toString());
         settle(worker);
         assertEggEvidence(expected);
 
-        // Reopen an older dictionary containing just one representative SKU.
+        // 대표 상품 하나만 저장하던 사전에서 나머지 상품의 재료 정보까지 복구하는지 확인한다.
         var legacy = (ObjectNode) call("GET", CURRENT, null).required("_source");
         ((ObjectNode) legacy.required("delta")).put("schema", 1);
         ((ObjectNode) legacy.required("groups").get(0)).withArray("evidence")
@@ -192,17 +202,16 @@ class IngredientAliasUpdateServiceTest {
         assertEggGroup();
         assertEggEvidence(List.of("product/" + second + "|계란", "recipe/" + RECIPE + "|달걀 1개"));
         store.beginDeletions(Map.of(second.toString(), UUID.randomUUID().toString()));
-        settle(worker); // A wake before deletion must preserve the intent.
+        settle(worker); // 상품이 아직 남아 있다면 삭제 예정 기록도 남아야 한다.
         assertEggGroup();
         call("DELETE", "/product/_doc/" + second, null);
-        // The writer crashed after ES deletion, before recording or signalling completion.
+        // 상품을 지운 직후 사전에 알리기 전에 서버가 종료된 경우를 재현한다.
         settle(new IngredientAliasUpdateService(new IngredientAliasRepository(client, JSON), judgments));
         assertEmptyGroups();
 
-        // 늦게 들어온 레시피가 앞서 등록된 실제 SKU의 재료명과 다시 만난다.
         publishRecipe("recipes-v2", "recipes-v1", null);
         settle(worker);
-        // A direct import or a partially completed bulk write can omit the notification.
+        // 사전에 알리지 않고 상품만 등록해도 다음 확인 때 변경을 찾을 수 있어야 한다.
         addEgg("계란 12구");
         settle(worker);
         assertEmptyGroups();
@@ -346,6 +355,30 @@ class IngredientAliasUpdateServiceTest {
     }
 
     @Test
+    @DisplayName("상품 ID만 바뀌면 기존 판정을 새 상품에 적용하고 인용 문구가 바뀌면 다시 판정한다")
+    void reusesDecisionWithCurrentProductIdUntilQuoteChanges() {
+        String title = "무항생제 계란 12구";
+        var recipe = List.of(new IngredientEvidence("달걀", "recipe/cache", "달걀", "달걀 2개", "INGREDIENT", "재료표", 0));
+        var repository = new IngredientAliasRepository(client, JSON);
+        var firstModel = modelGateway(Map.of(), new ArrayList<>(), new AtomicBoolean());
+        var initial = new IngredientAiService(firstModel, JSON, repository);
+        assertThat(initial.verify(List.of(productEvidence("original", title)), recipe).accepted()).isTrue();
+
+        var nextModel = modelGateway(Map.of(title, "DEFER", "계란", "DEFER"), new ArrayList<>(), new AtomicBoolean());
+        var restarted = new IngredientAiService(nextModel, JSON, repository);
+        var reused = restarted.verify(List.of(productEvidence("replacement", title)), recipe);
+
+        assertThat(reused.accepted()).isTrue();
+        assertThat(reused.votes()).extracting(IngredientAiService.Vote::sourceId)
+            .containsExactly("product/replacement");
+
+        var changed = new IngredientEvidence("계란", "product/replacement", "계란", title, "INGREDIENT", "알류", 0);
+        var updated = restarted.verify(List.of(changed), recipe);
+        assertThat(updated.accepted()).isFalse();
+        assertThat(updated.votes()).extracting(IngredientAiService.Vote::decision).containsExactly("DEFER");
+    }
+
+    @Test
     void preservesReferenceWhenOtherSideGainsAnEarlierProduct() {
         var left = List.of(productEvidence("keep-1", "기준유지 계란 1판"), productEvidence("keep-2", "기준유지 계란 2판"));
         var later = new IngredientEvidence("달걀", "product/late", "하", "하 달걀", "INGREDIENT", "알류", 0);
@@ -407,6 +440,25 @@ class IngredientAliasUpdateServiceTest {
         assertThat(decision.votes()).extracting(IngredientAiService.Vote::sourceId)
             .containsExactly("product/malformed-1", "product/malformed-2");
         assertThat(seen).containsExactly("응답 시험 계란 1판", "응답 시험 계란 2판", "응답 시험 계란 2판");
+    }
+
+    @Test
+    @DisplayName("상품 없이 레시피만 비교할 때는 인용 세 개 중 하나만 판단을 보류해도 별칭으로 등록하지 않는다")
+    void recipeEvidenceRequiresUnanimousAgreement() {
+        var left = new ArrayList<IngredientEvidence>();
+        for (int i = 1; i <= 3; i++) {
+            String quote = "일치 확인 계란 " + i + "개";
+            left.add(new IngredientEvidence("계란", "recipe/only-" + i, quote, quote, "INGREDIENT", "재료표", 0));
+        }
+        var right = new IngredientEvidence("달걀", "recipe/only-egg", "달걀", "달걀 1개", "INGREDIENT", "재료표", 0);
+        var gateway = modelGateway(Map.of("일치 확인 계란 3개", "DEFER"), new ArrayList<>(), new AtomicBoolean());
+        var model = new IngredientAiService(gateway, JSON, new IngredientAliasRepository(client, JSON));
+
+        var decision = model.verify(left, List.of(right));
+
+        assertThat(decision.accepted()).isFalse();
+        assertThat(decision.votes()).extracting(IngredientAiService.Vote::decision)
+            .containsExactlyInAnyOrder("SAME", "SAME", "DEFER");
     }
 
     private static IngredientEvidence productEvidence(String id, String title) {
@@ -481,6 +533,31 @@ class IngredientAliasUpdateServiceTest {
         var citations = new java.util.ArrayList<String>();
         group.required("evidence").forEach(row -> citations.add(row.required("sourceId").asText()));
         assertThat(citations).contains("product/clear-egg", "product/second-egg", "recipe/egg-soup");
+    }
+
+    @Test
+    @DisplayName("계란과 신선란의 연결을 철회하면 달걀을 거쳐 세 이름이 다시 합쳐지지 않는다")
+    void withdrawnPairCannotRejoinThroughAnotherName() {
+        var head = JSON.createObjectNode();
+        var published = head.putArray("groups");
+        published.addObject().putArray("names").add("계란").add("달걀");
+        var unaffected = published.addObject();
+        unaffected.putArray("names").add("고수").add("향채");
+        head.putArray("withdrawn").addArray().add("신선란").add("계란");
+
+        var proposals = JSON.createObjectNode();
+        proposals.putArray("신선란").add("달걀");
+        var gateway = modelGateway(Map.of(), new ArrayList<>(), new AtomicBoolean());
+        var model = new IngredientAiService(gateway, JSON, new IngredientAliasRepository(client, JSON));
+        var aliases = new AffectedAliasGroups(JSON, model, name -> List.of(
+            new IngredientEvidence(name, "recipe/chain-" + name, name, name, "INGREDIENT", "재료표", 0)));
+
+        var groups = aliases.rebuild(head, java.util.Set.of("신선란"), proposals);
+
+        assertThat(groups.size()).isEqualTo(2);
+        assertThat(groups.get(0)).isEqualTo(unaffected);
+        assertThat(JSON.convertValue(groups.get(1).required("names"), String[].class))
+            .containsExactly("계란", "달걀");
     }
 
     private static void settle(IngredientAliasUpdateService worker) throws Exception {

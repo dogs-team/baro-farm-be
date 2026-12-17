@@ -15,6 +15,7 @@ import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+/** 모델이 제시한 재료명과 인용 문구를 레시피 원문과 대조해 검색에 쓸 재료명을 추린다. */
 @Service
 @RequiredArgsConstructor
 public class IngredientExtractionService {
@@ -26,6 +27,7 @@ public class IngredientExtractionService {
     public record Result(List<String> ingredientKeys, List<String> stepIngredientKeys,
                          List<Evidence> ingredientEvidence, List<StepEvidence> stepIngredientEvidence) { }
 
+    /** 재료표에 없는 문구를 인용하면 추출을 거절한다. 조리 단계에서 찾지 못한 문구는 그 항목만 제외한다. */
     public Result extract(String ingredientsText, List<String> steps) {
         var input = JSON.valueToTree(Map.of("ingredientsText", ingredientsText, "steps", steps));
         var prompt = IngredientPrompts.recipeInstructions() + "\n" + input;
@@ -34,10 +36,11 @@ public class IngredientExtractionService {
         if (response.ingredients() == null || response.steps() == null) {
             throw new IllegalArgumentException("재료 추출 결과가 누락되었습니다.");
         }
-        var ingredients = verifyIngredients(ingredientsText, response.ingredients());
-        var instructions = verifySteps(steps, response.steps());
-        return new Result(ingredients.stream().map(Evidence::key).distinct().sorted().toList(),
-            instructions.stream().map(StepEvidence::key).distinct().sorted().toList(), ingredients, instructions);
+        var ingredientEvidence = verifyIngredients(ingredientsText, response.ingredients());
+        var stepEvidence = verifySteps(steps, response.steps());
+        var ingredientKeys = ingredientEvidence.stream().map(Evidence::key).distinct().sorted().toList();
+        var stepKeys = stepEvidence.stream().map(StepEvidence::key).distinct().sorted().toList();
+        return new Result(ingredientKeys, stepKeys, ingredientEvidence, stepEvidence);
     }
 
     private List<Evidence> verifyIngredients(String text, List<IngredientExtraction.Item> items) {
@@ -49,9 +52,10 @@ public class IngredientExtractionService {
             }
             checkConflict(quoted, item.quote(), item.key());
             String key = IngredientNames.name(item.key());
-            if (completeQuote(text, item.quote(), true) && matchesForm(key, item.quote())) {
-                evidence.add(new Evidence(key, item.quote(), IngredientNames.form(key)));
+            if (!completeQuote(text, item.quote(), true) || !matchesForm(key, item.quote())) {
+                continue;
             }
+            evidence.add(new Evidence(key, item.quote(), IngredientNames.form(key)));
         }
         if (evidence.isEmpty()) {
             throw new IllegalArgumentException("확인된 재료가 없습니다.");
@@ -68,12 +72,13 @@ public class IngredientExtractionService {
                 continue;
             }
             String key = IngredientNames.name(item.key());
-            if (completeQuote(steps.get(item.stepNumber() - 1), item.quote(), false)
-                && matchesForm(key, item.quote())) {
-                var quoted = quotesByStep.computeIfAbsent(item.stepNumber(), number -> new HashMap<>());
-                checkConflict(quoted, item.quote(), item.key());
-                evidence.add(new StepEvidence(item.stepNumber(), key, item.quote()));
+            String stepText = steps.get(item.stepNumber() - 1);
+            if (!completeQuote(stepText, item.quote(), false) || !matchesForm(key, item.quote())) {
+                continue;
             }
+            var quoted = quotesByStep.computeIfAbsent(item.stepNumber(), number -> new HashMap<>());
+            checkConflict(quoted, item.quote(), item.key());
+            evidence.add(new StepEvidence(item.stepNumber(), key, item.quote()));
         }
         return List.copyOf(evidence);
     }
@@ -89,19 +94,23 @@ public class IngredientExtractionService {
         return key != null && !key.isBlank() && key.equals(key.strip()) && quote != null && !quote.isBlank();
     }
 
+    /** ‘옥수수전분 1큰술’처럼 수량이 붙은 문구는 재료 부분에서만 가공품 종류를 확인한다. */
     private boolean matchesForm(String key, String quote) {
         String name = quote.split("[0-9(（,·]", 2)[0].strip();
         return IngredientNames.accepts(key, name, "");
     }
 
-    /** 같은 단어가 여러 번 나오면 '토마토 케첩'의 일부가 아닌 인용이 하나라도 있는지 확인한다. */
+    /** ‘감자 전분’ 뒤에 ‘감자 1개’도 있다면 두 번째 감자는 별도 재료로 인정한다. */
     private boolean completeQuote(String source, String quote, boolean ingredientList) {
         char last = quote.charAt(quote.length() - 1);
         boolean checkEnding = ingredientList && last >= '가' && last <= '힣';
         for (int start = source.indexOf(quote); start >= 0; start = source.indexOf(quote, start + quote.length())) {
             String suffix = source.substring(start + quote.length());
-            if ((!checkEnding || QUOTE_END.matcher(suffix).lookingAt())
-                && !IngredientNames.startsWithFormLabel(suffix.replaceFirst("^[ \\t]+", ""))) {
+            if (checkEnding && !QUOTE_END.matcher(suffix).lookingAt()) {
+                continue;
+            }
+            String followingText = suffix.replaceFirst("^[ \\t]+", "");
+            if (!IngredientNames.startsWithFormLabel(followingText)) {
                 return true;
             }
         }
