@@ -10,7 +10,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-/** 식재료 사전 갱신을 요청하고 관리자의 별칭 검토 결정을 저장한다. */
+/** 식재료 사전 갱신을 요청하고 관리자의 별칭 검토 결정을 처리 대기열에 저장한다. */
 @Service
 public class IngredientAdminService {
     private final IngredientAliasRepository store;
@@ -24,47 +24,61 @@ public class IngredientAdminService {
         this.enabled = enabled;
     }
 
+    /** 사전과 대기열의 저장 공간을 준비한다. 실제 사전 갱신은 별도 작업에서 진행한다. */
     public void initialize() {
         requireEnabled();
         store.enableCapture();
         signal.changed();
     }
 
-    public void resume(String cluster) {
+    /** 상품을 저장한 곳과 다른 Elasticsearch 클러스터에서 사전 갱신을 재개하지 않도록 한다. */
+    public void resume(String productClusterId) {
         requireEnabled();
-        if (!store.request("GET", "/", null).required("cluster_uuid").asText().equals(cluster)) {
+        String dictionaryClusterId = store.request("GET", "/", null).required("cluster_uuid").asText();
+        if (!dictionaryClusterId.equals(productClusterId)) {
             throw new IllegalArgumentException("Product writer uses another catalog");
         }
         signal.changed();
     }
 
+    /** 아직 검토하지 않은 두 재료명과 이미 검토한 건의 처리 상태를 함께 조회한다. */
     public JsonNode reviews() {
         requireEnabled();
         var pairs = reviewPairs();
         return pairs.isObject() ? pairs : store.json().createObjectNode();
     }
 
+    /** 두 재료명을 같은 뜻으로 등록할지에 대한 결정을 접수한다. 사전에는 다음 갱신 때 반영한다. */
     public void review(String id, Review review) {
         requireEnabled();
-        if (!"APPROVE".equals(review.decision()) && !"REJECT".equals(review.decision())) {
+        String decision = review.decision();
+        if (!"APPROVE".equals(decision) && !"REJECT".equals(decision)) {
             throw new IllegalArgumentException("Expected APPROVE or REJECT");
         }
-        var pair = reviewPairs().path(id);
-        if (!"PENDING".equals(pair.path("status").asText())
-            || !pair.path("revision").asText().equals(review.revision())) {
-            throw new CustomException(SearchErrorCode.INGREDIENT_REVIEW_CONFLICT);
-        }
-        boolean reserved = store.reserveReview(id, review.revision(), review.decision());
-        if (!reserved) {
+
+        requirePendingReview(id, review.revision());
+
+        // 두 관리자가 동시에 제출해도 같은 검토 건과 버전으로는 대기열에 한 건만 저장할 수 있다.
+        if (!store.reserveReview(id, review.revision(), decision)) {
             throw new CustomException(SearchErrorCode.INGREDIENT_REVIEW_CONFLICT);
         }
         signal.changed();
     }
 
+    /** 검토 화면을 연 뒤 상품이나 레시피의 근거가 바뀌었다면 새 내용을 보고 다시 결정해야 한다. */
+    private void requirePendingReview(String id, String reviewedRevision) {
+        var current = reviewPairs().path(id);
+        boolean awaitingDecision = "PENDING".equals(current.path("status").asText());
+        boolean sameRevision = current.path("revision").asText().equals(reviewedRevision);
+        if (!awaitingDecision || !sameRevision) {
+            throw new CustomException(SearchErrorCode.INGREDIENT_REVIEW_CONFLICT);
+        }
+    }
+
+    /** 두 이름을 더 이상 같은 재료로 취급하지 않도록 요청한다. 다음 사전 갱신 때 반영한다. */
     public void withdraw(List<String> pair) {
         requireEnabled();
-        if (pair.size() != 2 || pair.stream().anyMatch(s -> s == null || s.isBlank())
-            || pair.get(0).equals(pair.get(1))) {
+        if (!hasTwoDifferentNames(pair)) {
             throw new IllegalArgumentException("Expected two different ingredient names");
         }
         if (store.request("GET", IngredientAliasRepository.HEAD + "?_source=false", null).isMissingNode()) {
@@ -72,6 +86,17 @@ public class IngredientAdminService {
         }
         store.request("POST", IngredientAliasRepository.QUEUE + "/_doc?refresh=true", Map.of("withdraw", pair));
         signal.changed();
+    }
+
+    private static boolean hasTwoDifferentNames(List<String> pair) {
+        if (pair.size() != 2) {
+            return false;
+        }
+        String first = pair.get(0);
+        String second = pair.get(1);
+        return first != null && !first.isBlank()
+            && second != null && !second.isBlank()
+            && !first.equals(second);
     }
 
     private JsonNode reviewPairs() {

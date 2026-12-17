@@ -125,6 +125,16 @@ class IngredientExtractionServiceTest {
             .isInstanceOf(IllegalArgumentException.class);
     }
 
+    @Test
+    @DisplayName("감자 전분 뒤에 감자가 따로 있으면 두 번째 문구로 감자를 인정한다")
+    void acceptsStandaloneIngredientAfterProcessedFood() {
+        var service = serviceReturning(List.of(new Item("감자", "감자")), List.of());
+
+        var result = service.extract("감자 전분 1큰술, 감자 1개", List.of());
+
+        assertThat(result.ingredientKeys()).containsExactly("감자");
+    }
+
     private static IngredientExtractionService serviceReturning(List<Item> ingredients, List<Step> steps) {
         var model = mock(LlmGateway.class);
         when(model.call(any(), anyString(), eq(IngredientExtraction.class)))
