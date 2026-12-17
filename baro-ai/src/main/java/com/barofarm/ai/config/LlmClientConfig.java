@@ -33,24 +33,19 @@ public class LlmClientConfig {
 
     static final String RECIPE_MODEL = "gpt-6-luna";
 
-    /** 배치 경로의 타임아웃 */
+    /** 배치 요청에서 응답을 읽을 때 기다리는 시간 */
     private static final Duration BATCH_CALL_TIMEOUT = Duration.ofSeconds(30);
 
-    /** 배치 경로에서 일시적 오류(429·5xx)에 대응하는 총 시도 횟수 */
+    /** 배치 호출에서 첫 요청을 포함해 시도할 수 있는 횟수 */
     private static final int BATCH_RETRY_ATTEMPTS = 3;
 
     /** 첫 번째 재시도 전 초기 대기 시간 (1.0초) */
     private static final double RETRY_INITIAL_DELAY_SECONDS = 1.0;
 
-    /** 지수 백오프로 증가하는 재시도 대기 시간의 상한 (10.0초) */
+    /** 재시도할 때마다 두 배로 늘어나는 대기 시간의 상한 */
     private static final double RETRY_MAX_DELAY_SECONDS = 10.0;
 
-    /**
-     * 요청 경로(레시피 추천) 호출 1회의 상한.
-     *
-     * 게이트웨이 응답 상한(5초)보다 짧게 둔다 — 그보다 오래 붙잡아 봐야 사용자는 이미 끊긴 뒤다.
-     * 장바구니 조회(최대 3초)와 부족 재료 검색이 같은 요청 안에서 앞뒤로 붙으므로 3초로 맞췄다.
-     */
+    /** 모델의 응답을 읽을 때 적용한다. 장바구니 조회나 상품 검색 시간은 포함하지 않는다. */
     private static final Duration INTERACTIVE_CALL_TIMEOUT = Duration.ofSeconds(3);
 
     /** 사용자가 기다리는 레시피 호출용 빈. 짧은 읽기 제한을 적용하고 한 번만 시도한다. */
@@ -62,7 +57,7 @@ public class LlmClientConfig {
             INTERACTIVE_CALL_TIMEOUT, RetryTemplate.builder().maxAttempts(1).build());
     }
 
-    /** 리뷰 요약과 추천 평가용 OpenAI 배치 빈. 요청 경로와 별도로 긴 읽기 제한과 재시도 정책을 사용한다. */
+    /** 상품 재료 판정과 리뷰 요약에 사용한다. 클라이언트를 따로 지정하지 않으면 이 설정을 사용한다. */
     @Bean({"recommendationBatchChatClient", "chatClient"})
     @Primary
     ChatClient openAiBatchChatClient(
