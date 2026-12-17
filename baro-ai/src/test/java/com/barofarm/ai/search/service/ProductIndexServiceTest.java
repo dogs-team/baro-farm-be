@@ -21,12 +21,7 @@ import org.springframework.data.elasticsearch.core.convert.MappingElasticsearchC
 import org.springframework.data.elasticsearch.core.document.Document;
 import org.springframework.data.elasticsearch.core.mapping.SimpleElasticsearchMappingContext;
 
-/**
- * 묶음 색인이 임베딩 1회 · 저장 1회로 끝나는지, 벡터를 못 만든 상품도 색인에서 빠지지 않는지,
- * 그리고 **상품명이 그대로면 외부 AI를 다시 부르지 않는지**를 고정한다.
- *
- * 가격만 바뀐 도매 상품은 같은 원상품명의 벡터와 원본 수집 출처을 이어받는다.
- */
+/** 상품 정보를 다시 저장할 때 기존 벡터와 도매 자료의 출처, 재료명을 유지하는 조건을 확인한다. */
 class ProductIndexServiceTest {
 
     private ProductSearchRepository repository;
@@ -70,6 +65,16 @@ class ProductIndexServiceTest {
     }
 
     @Test
+    @DisplayName("같은 상품의 판매명이 두 번 바뀌면 변경 순서대로 두 문서를 모두 저장한다")
+    void keepsBothUpdatesInRequestOrder() {
+        UUID id = UUID.randomUUID();
+
+        var saved = service.indexProducts(List.of(named(id, "사과"), named(id, "햇사과")));
+
+        assertThat(saved).extracting(ProductDocument::getProductName).containsExactly("사과", "햇사과");
+    }
+
+    @Test
     @DisplayName("도매 상품의 기존 색인을 못 읽으면 출처를 덮어쓰기 전에 실패한다")
     void indexProducts_doesNotOverwriteUnknownProvenance() {
         when(repository.findAllById(anyList())).thenThrow(new IllegalStateException("ES 조회 실패"));
@@ -99,7 +104,7 @@ class ProductIndexServiceTest {
     }
 
     @Test
-    @DisplayName("판매 가격 변경 후 수집 출처만 이어받고 서버가 만들던 재료명은 색인에서 제외한다")
+    @DisplayName("구형 도매 상품 문서의 출처는 판매명이 같을 때만 이어받는다")
     void keepsOnlySourceProvenanceForTheSameListing() {
         UUID id = UUID.randomUUID();
         Document imported = Document.create();
@@ -156,7 +161,7 @@ class ProductIndexServiceTest {
         UUID id = UUID.randomUUID();
         var input = new ProductIndexRequest(id, "강원도 찰옥수수 5개입", null, "CORN", "옥수수",
             2000L, "ON_SALE", Instant.now(), null);
-        var renamed = new ProductIndexRequest(id, "옥수수전분 1kg", null, "STARCH", "전분",
+        var renamed = new ProductIndexRequest(id, "초당옥수수 5개입", null, "CORN", "옥수수",
             2000L, "ON_SALE", Instant.now(), null);
         var converter = documentConverter();
         var previous = Document.create();
@@ -176,7 +181,35 @@ class ProductIndexServiceTest {
 
         var afterRename = Document.create();
         converter.write(service.indexProducts(List.of(renamed)).getFirst(), afterRename);
-        assertThat(afterRename.get("ingredientNormalization")).isNotEqualTo(normalization);
+        assertThat(afterRename.get("ingredientNormalization")).isNull();
+    }
+
+    @Test
+    @DisplayName("판매명이 같아도 분류 이름이 바뀌면 도매 출처만 유지하고 재료명과 근거는 버린다")
+    void categoryNameChangeInvalidatesOnlyIngredientExtraction() {
+        UUID id = UUID.randomUUID();
+        var previous = Document.create();
+        previous.put("productId", id.toString());
+        previous.put("productName", "감자 1kg");
+        previous.put("productCategoryCode", "POTATO");
+        previous.put("productCategoryName", "감자");
+        previous.put("sourceHash", "catalog-revision");
+        previous.put("sourceRow", 17);
+        previous.put("normalizedIngredientName", "감자");
+        previous.put("ingredientNormalization", java.util.Map.of(
+            "version", ProductDocument.IngredientNormalization.VERSION,
+            "key", "감자", "evidence", "감자", "form", "INGREDIENT"));
+        when(repository.findAllById(anyList()))
+            .thenReturn(List.of(documentConverter().read(ProductDocument.class, previous)));
+
+        var request = new ProductIndexRequest(
+            id, "감자 1kg", null, "POTATO", "감자류", 2400L, "ON_SALE", Instant.now(), null);
+        var saved = service.indexProducts(List.of(request)).getFirst();
+
+        assertThat(saved.getSourceHash()).isEqualTo("catalog-revision");
+        assertThat(saved.getSourceRow()).isEqualTo(17);
+        assertThat(saved.getNormalizedIngredientName()).isNull();
+        assertThat(saved.getIngredientNormalization()).isNull();
     }
 
     private static ProductIndexRequest request(String name) {

@@ -7,11 +7,12 @@ import com.barofarm.ai.ingredient.service.IngredientNames;
 import com.barofarm.ai.search.document.ProductDocument;
 import com.barofarm.ai.search.document.ProductDocument.IngredientNormalization;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,10 +21,12 @@ import org.springframework.data.elasticsearch.core.query.ScriptType;
 import org.springframework.data.elasticsearch.core.query.UpdateQuery;
 import org.springframework.stereotype.Service;
 
-/** 상품을 먼저 게시하고, 같은 판매명과 분류를 가리키는 문서에만 추출 결과를 붙인다. */
+/** 상품명과 카테고리에서 레시피 재료명을 추출해 검색 문서에 추가한다. */
 @Service
 public class ProductIngredientIndexer {
     private static final Logger LOG = LoggerFactory.getLogger(ProductIngredientIndexer.class);
+    private static final int MODEL_BATCH_SIZE = 16;
+
     private final ElasticsearchOperations operations;
     private final LlmGateway gateway;
     private final ObjectMapper json;
@@ -37,56 +40,100 @@ public class ProductIngredientIndexer {
     public record Extracted(String id, String key, String evidence) { }
     public record Batch(List<Extracted> items) { }
 
+    /** 같은 상품을 여러 번 저장했다면 마지막에 저장한 판매명과 분류로만 재료명을 추출한다. */
     public void enrich(List<ProductDocument> products) {
-        var pending = new LinkedHashMap<UUID, ProductDocument>();
+        var latestById = new LinkedHashMap<UUID, ProductDocument>();
         for (var product : products) {
-            pending.put(product.getProductId(), product);
+            latestById.put(product.getProductId(), product);
         }
-        var inputs = pending.values().stream().filter(p -> p.getIngredientNormalization() == null)
-            .filter(p -> p.getProductName() != null && !p.getProductName().isBlank()
-                && p.getProductCategoryName() != null && !p.getProductCategoryName().isBlank()).toList();
-        for (int i = 0; i < inputs.size(); i += 16) {
-            enrichBatch(inputs.subList(i, Math.min(i + 16, inputs.size())));
+
+        var pending = latestById.values().stream().filter(this::needsExtraction).toList();
+        for (int start = 0; start < pending.size(); start += MODEL_BATCH_SIZE) {
+            int end = Math.min(start + MODEL_BATCH_SIZE, pending.size());
+            enrichBatch(pending.subList(start, end));
         }
+    }
+
+    private boolean needsExtraction(ProductDocument product) {
+        String name = product.getProductName();
+        String category = product.getProductCategoryName();
+        return product.getIngredientNormalization() == null
+            && name != null && !name.isBlank()
+            && category != null && !category.isBlank();
     }
 
     private void enrichBatch(List<ProductDocument> products) {
-        // 모델에는 묶음 안의 순번만 보내고 상품 ID는 로컬에서 대조한다.
-        var batch = new LinkedHashMap<String, ProductDocument>();
+        // 모델이 답변 순서를 바꿔도 원래 상품을 찾을 수 있도록 요청마다 상품에 순번을 붙인다.
+        var productsByNumber = new LinkedHashMap<String, ProductDocument>();
+        var inputs = new ArrayList<Map<String, String>>();
         for (int i = 0; i < products.size(); i++) {
-            batch.put(Integer.toString(i), products.get(i));
+            String number = Integer.toString(i);
+            var product = products.get(i);
+            productsByNumber.put(number, product);
+            inputs.add(Map.of("id", number, "판매명", product.getProductName(), "분류", product.getProductCategoryName()));
         }
-        var inputs = batch.entrySet().stream().map(row -> Map.of("id", row.getKey(),
-            "판매명", row.getValue().getProductName(), "분류", row.getValue().getProductCategoryName())).toList();
+
         String prompt = IngredientPrompts.EXTRACT_NAMES + "\n" + IngredientPrompts.EXTRACT_PRODUCT
             + json.valueToTree(inputs);
-        gateway.call(LlmCallKind.BATCH, prompt, Batch.class).ifPresent(answer -> {
-            if (answer.items() == null || answer.items().size() != batch.size()
-                || answer.items().stream()
-                .filter(Objects::nonNull).map(Extracted::id).distinct()
-                    .filter(batch::containsKey).count() != batch.size()) {
-                return;
-            }
-            for (var value : answer.items()) {
-                var product = batch.get(value.id());
-                if (value.key() != null && value.evidence() != null
-                    && value.key().equals(value.key().strip())
-                    && (value.key().isEmpty() ? value.evidence().isEmpty()
-                    : !value.evidence().isBlank() && product.getProductName().contains(value.evidence()))) {
-                    try {
-                        String key = IngredientNames.name(value.key());
-                        boolean usable = !key.isEmpty() && IngredientNames.accepts(key, product.getProductName(),
-                            product.getProductCategoryName());
-                        saveIfCurrent(product, new Extracted(value.id(), usable ? key : "",
-                            usable ? value.evidence() : ""));
-                    } catch (RuntimeException failure) {
-                        LOG.warn("상품 재료 색인 보류 productId={}", product.getProductId(), failure);
-                    }
-                }
-            }
-        });
+        var answer = gateway.call(LlmCallKind.BATCH, prompt, Batch.class);
+        if (answer.isEmpty()) {
+            return;
+        }
+        List<Extracted> items = answer.get().items();
+        if (!hasOneAnswerPerProduct(productsByNumber, items)) {
+            return;
+        }
+        for (Extracted item : items) {
+            saveAnswer(productsByNumber.get(item.id()), item);
+        }
     }
 
+    /** 순번이 빠지거나 겹치면 상품과 답변을 잘못 연결할 수 있어 이번 요청의 답변을 모두 버린다. */
+    private boolean hasOneAnswerPerProduct(Map<String, ProductDocument> productsByNumber, List<Extracted> items) {
+        if (items == null || items.size() != productsByNumber.size()) {
+            return false;
+        }
+        var unanswered = new HashSet<>(productsByNumber.keySet());
+        for (Extracted item : items) {
+            if (item == null || !unanswered.remove(item.id())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void saveAnswer(ProductDocument product, Extracted item) {
+        if (!hasValidEvidence(item, product.getProductName())) {
+            return;
+        }
+        try {
+            String name = IngredientNames.name(item.key());
+            if (!name.isEmpty()
+                && IngredientNames.accepts(name, product.getProductName(), product.getProductCategoryName())) {
+                saveIfCurrent(product, new Extracted(item.id(), name, item.evidence()));
+            } else {
+                // 재료명을 찾지 못한 경우도 기록해 가격만 바뀔 때 모델에 다시 묻지 않는다.
+                saveIfCurrent(product, new Extracted(item.id(), "", ""));
+            }
+        } catch (RuntimeException failure) {
+            // 한 상품의 저장 실패로 나머지 상품의 답변까지 잃지 않도록 계속 처리한다.
+            LOG.warn("상품 재료 색인 보류 productId={}", product.getProductId(), failure);
+        }
+    }
+
+    private boolean hasValidEvidence(Extracted item, String productName) {
+        String name = item.key();
+        String quote = item.evidence();
+        if (name == null || quote == null || !name.equals(name.strip())) {
+            return false;
+        }
+        if (name.isEmpty()) {
+            return quote.isEmpty();
+        }
+        return !quote.isBlank() && productName.contains(quote);
+    }
+
+    /** 모델 응답을 기다리는 사이 상품명이나 분류가 바뀌면 이전 상품 정보로 추출한 재료명을 저장하지 않는다. */
     private void saveIfCurrent(ProductDocument product, Extracted result) {
         var fields = new HashMap<String, Object>();
         fields.put("name", product.getProductName());

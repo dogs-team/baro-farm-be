@@ -18,13 +18,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
-/**
- * 재색인 API의 토큰 검사를 고정한다.
- *
- * 이 경로는 부를 때마다 상품 수만큼 외부 AI 호출이 나간다. baro-ai는 인증을 직접 하지 않으므로
- * 이 검사가 유일한 방어선이고, 특히 **토큰을 설정하지 않은 서버에서 열려 있으면 안 된다** —
- * 열어 두는 쪽이 기본값이 되는 실수는 이 저장소에 이미 한 번 있었다(무인증 리뷰 배치 엔드포인트).
- */
+/** 관리 토큰을 설정하지 않았거나 요청의 토큰이 일치하지 않으면 재색인을 거절하는지 확인한다. */
 class ProductReindexControllerTest {
 
     private ProductReindexService reindexService;

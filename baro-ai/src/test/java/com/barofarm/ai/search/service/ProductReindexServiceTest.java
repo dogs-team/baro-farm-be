@@ -24,12 +24,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
-/**
- * 재색인이 상류 응답을 어떻게 다루는지, 그리고 잘못 부르면 어디서 끊는지를 고정한다.
- *
- * 이 경로는 한 번 부를 때마다 상품 수만큼 외부 AI 호출이 나가므로, 입력 검증과 중복 실행 차단이
- * 곧 비용 방어다. 실제 상류 호출과 OpenAI 호출은 이 테스트가 다루지 않는다.
- */
+/** 상품 재색인 요청의 페이지 범위와 중복 실행 제한, 쇼핑 서비스의 응답 처리 결과를 확인한다. */
 class ProductReindexServiceTest {
 
     private ProductCatalogClient catalogClient;
@@ -44,7 +39,7 @@ class ProductReindexServiceTest {
     }
 
     @Test
-    @DisplayName("상류에서 읽은 상품을 색인 요청으로 바꿔 넘기고, 다음 페이지 여부를 그대로 알린다")
+    @DisplayName("쇼핑 서비스의 상품 정보와 다음 페이지 여부를 유지한다")
     void reindexPage_passesProductsToIndexService() {
         UUID productId = UUID.randomUUID();
         LocalDateTime changedAt = LocalDateTime.of(2026, 9, 1, 12, 0);
@@ -54,10 +49,7 @@ class ProductReindexServiceTest {
 
         var result = service.reindexPage(0, 20);
 
-        @SuppressWarnings("unchecked")
-        ArgumentCaptor<List<ProductIndexRequest>> captor = ArgumentCaptor.forClass(List.class);
-        verify(indexService).indexProducts(captor.capture());
-        ProductIndexRequest request = captor.getValue().get(0);
+        ProductIndexRequest request = indexedProducts().getFirst();
         assertThat(request.productId()).isEqualTo(productId);
         assertThat(request.productName()).isEqualTo("제주 감귤 3kg");
         assertThat(request.description()).isEqualTo("제주에서 재배한 감귤입니다.");
@@ -65,7 +57,7 @@ class ProductReindexServiceTest {
         assertThat(request.productCategoryPathCodes()).containsExactly("FRUIT", "CITRUS", "AGRI_FRUIT");
         assertThat(request.productShelfCode()).isEqualTo("CITRUS");
         assertThat(request.categoryResolved()).isTrue();
-        // 상류는 시간대 없는 시각을 주므로 서버 시간대를 붙여 절대 시각으로 바꾼다
+        // 쇼핑 서비스의 수정 시각에 시간대가 없어 서버 시간대를 적용한다.
         assertThat(request.updatedAt()).isEqualTo(changedAt.atZone(java.time.ZoneId.systemDefault()).toInstant());
 
         assertThat(result.indexed()).isEqualTo(1);
@@ -73,16 +65,17 @@ class ProductReindexServiceTest {
     }
 
     @Test
-    @DisplayName("상품 식별자가 없는 항목은 색인하지 않는다 — 덮어쓸 대상을 특정할 수 없다")
+    @DisplayName("상품 ID가 없는 항목은 색인에서 제외한다")
     void reindexPage_skipsProductsWithoutId() {
         stubCatalog(new CatalogProduct(
             null, "식별자 없음", null, "AGRI_X", "과일", 1000L, "ON_SALE", LocalDateTime.now(), null));
 
         assertThat(service.reindexPage(0, 20).indexed()).isZero();
+        assertThat(indexedProducts()).isEmpty();
     }
 
     @Test
-    @DisplayName("상류 응답이 비어 있어도 예외 없이 0건으로 끝난다")
+    @DisplayName("쇼핑 서비스가 상품 목록을 보내지 않으면 색인을 건너뛴다")
     void reindexPage_handlesEmptyResponse() {
         when(catalogClient.getProducts(anyInt(), anyInt())).thenReturn(ResponseDto.ok(null));
 
@@ -94,7 +87,7 @@ class ProductReindexServiceTest {
     }
 
     @Test
-    @DisplayName("페이지 번호·크기가 범위를 벗어나면 상류를 부르기 전에 끊는다")
+    @DisplayName("페이지 번호나 크기가 유효하지 않으면 쇼핑 서비스를 호출하지 않는다")
     void reindexPage_rejectsInvalidPaging() {
         for (int[] bad : new int[][] {{-1, 20}, {0, 0}, {0, 101}}) {
             assertThatThrownBy(() -> service.reindexPage(bad[0], bad[1]))
@@ -105,13 +98,13 @@ class ProductReindexServiceTest {
     }
 
     @Test
-    @DisplayName("이미 돌고 있으면 두 번째 요청은 409 — 겹치면 같은 상품에 외부 AI 호출이 두 배로 나간다")
+    @DisplayName("한 페이지를 재색인하는 동안에는 다른 페이지의 재색인도 거절한다")
     void reindexPage_rejectsConcurrentRun() {
         UUID productId = UUID.randomUUID();
         stubCatalog(new CatalogProduct(
             productId, "사과", null, "AGRI_X", "과일", 1000L, "ON_SALE", LocalDateTime.now(), null));
 
-        // 색인이 도는 도중에 같은 서비스를 다시 부르는 상황을 만든다
+        // 첫 페이지를 처리하는 중에 다른 재색인 요청이 들어온 상황이다.
         when(indexService.indexProducts(anyList())).thenAnswer(invocation -> {
             assertThatThrownBy(() -> service.reindexPage(1, 20))
                 .isInstanceOf(CustomException.class)
@@ -120,6 +113,7 @@ class ProductReindexServiceTest {
         });
 
         service.reindexPage(0, 20);
+        verify(indexService).indexProducts(anyList());
     }
 
     @Test
@@ -131,6 +125,41 @@ class ProductReindexServiceTest {
         service.reindexPage(0, 20);
 
         assertThat(service.reindexPage(1, 20).indexed()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("도매 자료의 등록 행 번호만 적힌 설명은 지우고 뒤에 상품 설명이 더 있으면 유지한다")
+    void excludesOnlyTheImportMarker() {
+        String marker = "로컬 개발용 도매 자료 등록 행 42";
+        String description = marker + " 사과 1kg";
+        stubCatalog(
+            new CatalogProduct(UUID.randomUUID(), "배", null, null, null, 1000L, "ON_SALE", null, marker),
+            new CatalogProduct(UUID.randomUUID(), "사과", null, null, null, 2000L, "ON_SALE", null, description));
+
+        service.reindexPage(2, 10);
+
+        verify(catalogClient).getProducts(2, 10);
+        var requests = indexedProducts();
+        assertThat(requests).extracting(ProductIndexRequest::description).containsExactly(null, description);
+        assertThat(requests.getFirst().updatedAt()).isNull();
+    }
+
+    @Test
+    @DisplayName("색인에 실패해도 같은 페이지를 다시 요청할 수 있다")
+    void releasesLockAfterIndexFailure() {
+        stubCatalog(new CatalogProduct(UUID.randomUUID(), "사과", null, null, null, 1000L, "ON_SALE", null, null));
+        var failure = new IllegalStateException("색인 실패");
+        when(indexService.indexProducts(anyList())).thenThrow(failure).thenReturn(List.of());
+
+        assertThatThrownBy(() -> service.reindexPage(0, 20)).isSameAs(failure);
+        assertThat(service.reindexPage(0, 20).indexed()).isEqualTo(1);
+    }
+
+    private List<ProductIndexRequest> indexedProducts() {
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<ProductIndexRequest>> captor = ArgumentCaptor.forClass(List.class);
+        verify(indexService).indexProducts(captor.capture());
+        return captor.getValue();
     }
 
     private void stubCatalog(CatalogProduct... products) {

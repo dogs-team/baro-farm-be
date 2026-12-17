@@ -8,11 +8,7 @@ import org.springframework.cache.caffeine.CaffeineCacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/**
- * 캐시 설정.
- * Spring Boot 기본 폴백(ConcurrentMapCacheManager)은 TTL·최대 크기 제한이 없어
- * 무제한으로 쌓이므로 쓰지 않고, Caffeine으로 명시적으로 크기·TTL을 제한한다.
- */
+/** 검색어가 계속 늘어나도 자동완성 결과가 메모리에 무한히 쌓이지 않도록 저장 개수와 시간을 제한한다. */
 @Configuration
 @EnableCaching
 public class CacheConfig {

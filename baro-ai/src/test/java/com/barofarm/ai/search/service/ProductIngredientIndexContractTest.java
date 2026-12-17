@@ -1,25 +1,39 @@
 package com.barofarm.ai.search.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.barofarm.ai.common.llm.LlmGateway;
 import com.barofarm.ai.search.document.ProductDocument;
 import com.barofarm.ai.search.dto.ProductIndexRequest;
 import com.barofarm.ai.search.repository.ProductSearchRepository;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.model.Generation;
+import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
 import org.springframework.data.elasticsearch.core.convert.ElasticsearchCustomConversions;
 import org.springframework.data.elasticsearch.core.convert.MappingElasticsearchConverter;
 import org.springframework.data.elasticsearch.core.document.Document;
+import org.springframework.data.elasticsearch.core.mapping.IndexCoordinates;
 import org.springframework.data.elasticsearch.core.mapping.SimpleElasticsearchMappingContext;
+import org.springframework.data.elasticsearch.core.query.UpdateQuery;
 
+/** 재색인 후 상품 문서에 재료명과 판매명에서 찾은 근거가 함께 남는 조건을 확인한다. */
 class ProductIngredientIndexContractTest {
     private static final String LISTING = "손질 꽁치 3마리";
     private static final Map<String, String> EVIDENCE = Map.of(
@@ -77,6 +91,52 @@ class ProductIngredientIndexContractTest {
         Document stored = update(LISTING, "PROCESSED", "가공식품");
         assertThat(stored.get("normalizedIngredientName")).isNull();
         assertThat(stored.get("ingredientNormalization")).isNull();
+    }
+
+    @Test
+    @DisplayName("모델이 같은 순번에 두 번 답하면 두 상품 모두 재료명을 저장하지 않는다")
+    void duplicateNumberRejectsWholeBatch() {
+        var updates = extractIngredients("""
+            {"items":[{"id":"0","key":"꽁치","evidence":"꽁치"},
+                      {"id":"0","key":"","evidence":""}]}
+            """);
+
+        assertThat(updates).isEmpty();
+    }
+
+    @Test
+    @DisplayName("모델이 순서를 바꿔 답해도 판매명에 없는 문구를 인용한 상품만 건너뛴다")
+    void invalidQuoteSkipsOnlyItsProduct() {
+        var updates = extractIngredients("""
+            {"items":[{"id":"1","key":"꽁치","evidence":"꽁치"},
+                      {"id":"0","key":"","evidence":""}]}
+            """);
+
+        assertThat(updates).containsOnlyKeys(sku.toString());
+        assertThat(updates.get(sku.toString())).isEqualTo(Map.of(
+            "version", ProductDocument.IngredientNormalization.VERSION, "key", "", "evidence", "", "form", "UNKNOWN"));
+    }
+
+    private Map<String, Object> extractIngredients(String answer) {
+        var response = new ChatResponse(List.of(new Generation(new AssistantMessage(answer))));
+        var client = ChatClient.create(prompt -> response);
+        var gateway = new LlmGateway(client, mock(ChatClient.class), new SimpleMeterRegistry());
+        var operations = mock(ElasticsearchOperations.class);
+        var coordinates = IndexCoordinates.of("products");
+        when(operations.getIndexCoordinatesFor(ProductDocument.class)).thenReturn(coordinates);
+        var updates = new HashMap<String, Object>();
+        when(operations.update(any(UpdateQuery.class), eq(coordinates))).thenAnswer(invocation -> {
+            UpdateQuery query = invocation.getArgument(0);
+            updates.put(query.getId(), query.getParams().get("value"));
+            return null;
+        });
+
+        var indexer = new ProductIngredientIndexer(operations, gateway, new ObjectMapper());
+        var saury = new ProductDocument(sku, LISTING, null, "FISH", "생선", 1000L, "ON_SALE", Instant.now(), null, null);
+        var mackerel = new ProductDocument(UUID.randomUUID(), "고등어 2마리", null, "FISH", "생선",
+            1000L, "ON_SALE", Instant.now(), null, null);
+        indexer.enrich(List.of(saury, mackerel));
+        return updates;
     }
 
     private Document update(String name, String shelf, String category) {
