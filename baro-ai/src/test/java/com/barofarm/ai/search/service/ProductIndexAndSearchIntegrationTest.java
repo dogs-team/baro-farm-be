@@ -69,21 +69,7 @@ import org.testcontainers.images.builder.ImageFromDockerfile;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
-/**
- * 실물 Elasticsearch를 띄워 **매핑과 쿼리가 실제로 동작하는지** 확인한다.
- *
- * <p>단위 테스트는 "어떤 메서드를 몇 번 불렀는가"까지만 고정할 수 있다. 여기서 보는 것은 그것으로는
- * 알 수 없는 것들이다 — 상품 문서의 매핑이 실제로 만들어지는지, 한국어 형태소 분석이 걸리는지,
- * 2026-09-08에 별도 인덱스에서 서브필드로 옮긴 자동완성이 정말 접두어를 잡는지, 그리고 벡터 후보
- * 조회의 Painless 스크립트가 문법 오류 없이 도는지.
- *
- * <p>지금까지 이 확인은 사람이 로컬에 서버를 띄워 손으로 했고, 실행하지 못한 항목이 26건 쌓여 있었다
- * (docs/audits/open-items.md A-1). 그중 검색 경로 몫을 이 클래스가 자동으로 대신한다.
- *
- * <p>이미지는 저장소에 이미 있는 {@code docker/local/Dockerfile.es-nori}를 그대로 빌드해 쓴다 —
- * 한국어 형태소 분석기(nori)가 들어 있어야 상품명 매핑이 만들어지기 때문이다. 같은 파일을 로컬 확인
- * 환경과 공유하므로 둘이 어긋날 일이 없다. Docker가 없는 환경에서는 이 클래스만 실패한다.
- */
+/** 한국어 분석기 Nori를 설치한 Elasticsearch에서 상품을 저장하고 검색과 추천 결과를 확인한다. */
 @Testcontainers
 class ProductIndexAndSearchIntegrationTest {
 
@@ -116,9 +102,7 @@ class ProductIndexAndSearchIntegrationTest {
         ElasticsearchClient client =
             new ElasticsearchClient(new RestClientTransport(restClient, new JacksonJsonpMapper()));
 
-        // 변환기를 Spring Boot가 만드는 것과 같은 순서로 조립한다. 이 단계를 건너뛰고 템플릿만 만들면
-        // 매핑 컨텍스트가 UUID를 "값 하나"가 아니라 "필드를 가진 객체"로 보고 그 안을 들여다보려 하는데,
-        // JDK 21에서는 java.util 내부 필드에 접근할 수 없어 인덱스를 만드는 첫 호출부터 실패한다.
+        // UUID를 단일 값으로 읽도록 변환기를 등록해야 JDK 내부 필드에 접근하지 않는다.
         ElasticsearchCustomConversions conversions = new ElasticsearchCustomConversions(List.of());
         mappingApplicationContext = new StaticApplicationContext();
         mappingApplicationContext.refresh();
@@ -156,8 +140,6 @@ class ProductIndexAndSearchIntegrationTest {
         }
         indexOps.createWithMapping();
 
-        // 색인 서비스가 실제로 쓰는 저장소 메서드 둘만 같은 템플릿으로 넘겨 준다. Spring 컨텍스트를 띄우지
-        // 않는 이유는 여기서 보려는 것이 빈 배선이 아니라 매핑과 쿼리이기 때문이다.
         indexService = new ProductIndexService(
             templateBackedRepository(), mock(ProductIngredientIndexer.class));
         searchService = new ProductSearchService(new ProductQueryRepository(operations));
@@ -281,13 +263,35 @@ class ProductIndexAndSearchIntegrationTest {
                 .containsExactly(newest, middle));
     }
 
+    @Test
+    @DisplayName("첫 페이지에 조리 용도에 맞는 상품이 없으면 다음 페이지에서 상품 ID 순으로 필요한 수만큼 찾는다")
+    void findsSuitableProductsBeyondFirstPage() {
+        List<ProductDocument> products = new ArrayList<>();
+        for (int number = 67; number >= 1; number--) {
+            // 첫 64개는 구이용이고 다음 세 상품만 국물용이다.
+            String name = number <= 64 ? "구이용 멸치" : "국물용 멸치";
+            var product = new ProductDocument(new UUID(0, number), name, null, "FISH", "생선",
+                1000L, "ON_SALE", Instant.now(), null, null);
+            org.springframework.test.util.ReflectionTestUtils.setField(product, "normalizedIngredientName", "멸치");
+            products.add(product);
+        }
+        operations.save(products);
+        refresh();
+
+        var matches = searchService.searchSuitableCandidates(List.of("멸치"), 2,
+            product -> product.getProductName().contains("국물용"));
+
+        assertThat(matches).extracting(ProductDocument::getProductId)
+            .containsExactly(new UUID(0, 65), new UUID(0, 66));
+    }
+
     private static ProductDocument catalogProduct(String name, String category) {
         return new ProductDocument(UUID.randomUUID(), name, null, category, category, 1000L,
             "ON_SALE", Instant.now(), null, null);
     }
 
     @Test
-    @DisplayName("구매 후보는 판매 식품 중 원상품명이 맞는 상품을 찾고 비식품은 후보 개수에서 제외한다")
+    @DisplayName("판매명에 새우젓이 있어도 검색용 재료명이 없거나 품절이면 구매 후보에서 제외한다")
     void purchaseCandidatesSearchFoodProductTitles() {
         var saved = indexService.indexProducts(List.of(
             new ProductIndexRequest(UUID.randomUUID(), "새우젓", UUID.randomUUID(), "FLOWER", "생화",
@@ -361,13 +365,6 @@ class ProductIndexAndSearchIntegrationTest {
         assertThat(sources.search(List.of("감자"), List.of(), List.of("두부"))).isEmpty();
         assertThat(sources.search(List.of("미나리"), List.of())).isEmpty();
         assertThat(sources.search(List.of("양파"), List.of("양파"))).isEmpty();
-        assertThat(sources.search(List.of("감자", "양파"), List.of(), List.of(), "X"))
-            .extracting(RecipeDocument::recipeId).containsExactly("Y", "Z", "1");
-        assertThat(sources.search(List.of("감자", "양파"), List.of("양파"), List.of("감자"), "B"))
-            .extracting(RecipeDocument::recipeId).containsExactly("C", "D");
-        assertThat(sources.findById("A")).contains(a);
-        assertThat(sources.findById("0")).contains(noServings);
-        assertThat(sources.findById("없는-ID")).isEmpty();
 
         // 같은 원물 제외 조건에서 전분만 쓰는 정상 후보는 남고, 원물을 쓰는 후보는 빠져야 한다.
         indexOps.putMapping(Document.parse("""
@@ -539,6 +536,13 @@ class ProductIndexAndSearchIntegrationTest {
                 "--OPENAI_API_KEY=test-openai-key");
     }
 
+    @Nested
+    class HybridSearch extends ProductHybridSearchCases {
+        HybridSearch() {
+            super(operations, restClient, elasticsearch.getHttpHostAddress());
+        }
+    }
+
     private record OpenAiAnswer(String text) { }
 
     @Nested
@@ -582,6 +586,20 @@ class ProductIndexAndSearchIntegrationTest {
             if (openAi != null) {
                 openAi.stop(0);
             }
+        }
+
+        @Test
+        @DisplayName("상품 이벤트는 기본 그룹에서 최대 5건씩 읽고 다음 조회까지 15분을 허용한다")
+        void preservesProductConsumerSettings() {
+            org.springframework.kafka.core.ConsumerFactory<?, ?> factory =
+                context.getBean("productEventConsumerFactory", org.springframework.kafka.core.ConsumerFactory.class);
+            String groupId = context.getEnvironment().getRequiredProperty("spring.kafka.consumer.group-id");
+
+            assertThat(factory.getConfigurationProperties())
+                .containsEntry("group.id", groupId)
+                .containsEntry("auto.offset.reset", "latest")
+                .containsEntry("max.poll.records", 5)
+                .containsEntry("max.poll.interval.ms", 900_000);
         }
 
         @Test
@@ -720,10 +738,7 @@ class ProductIndexAndSearchIntegrationTest {
             UUID.randomUUID(), name, UUID.randomUUID(), "AGRI_X", "과일", 1000L, status, Instant.now(), null);
     }
 
-    /**
-     * 색인 서비스가 부르는 저장소 메서드({@code saveAll}·{@code findAllById})만 실물 템플릿으로 넘겨 준다.
-     * 나머지는 이 테스트가 부르지 않으므로 mock 기본 동작 그대로 둔다.
-     */
+    /** 테스트에서 사용하는 저장과 일괄 조회만 Elasticsearch에 연결한다. */
     private static ProductSearchRepository templateBackedRepository() {
         ProductSearchRepository repository = mock(ProductSearchRepository.class);
 

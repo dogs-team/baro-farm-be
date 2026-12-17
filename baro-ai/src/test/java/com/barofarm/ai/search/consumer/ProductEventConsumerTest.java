@@ -1,7 +1,7 @@
 package com.barofarm.ai.search.consumer;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
@@ -23,10 +23,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.springframework.kafka.listener.BatchListenerFailedException;
 
-/**
- * 묶음 소비의 순서 규칙을 고정한다 — 색인은 모아서 한 번, 삭제를 만나면 모인 색인을 먼저 내보낸 뒤 삭제한다.
- * 실패는 레코드 위치를 담아 던져 컨테이너가 그 자리부터 재시도하게 한다.
- */
+/** 상품 변경을 저장하는 순서와 실패 시 리스너가 보고하는 이벤트 위치를 확인한다. */
 class ProductEventConsumerTest {
 
     private ProductIndexService indexService;
@@ -46,10 +43,7 @@ class ProductEventConsumerTest {
             event(ProductEvent.ProductEventType.PRODUCT_UPDATED, "배"),
             event(ProductEvent.ProductEventType.PRODUCT_CREATED, "감귤")));
 
-        @SuppressWarnings("unchecked")
-        ArgumentCaptor<List<ProductIndexRequest>> captor = ArgumentCaptor.forClass(List.class);
-        verify(indexService, times(1)).indexProducts(captor.capture());
-        assertThat(captor.getValue()).extracting(ProductIndexRequest::productName).containsExactly("사과", "배", "감귤");
+        assertThat(onlySavedBatch()).extracting(ProductIndexRequest::productName).containsExactly("사과", "배", "감귤");
     }
 
     @Test
@@ -58,10 +52,7 @@ class ProductEventConsumerTest {
             "KETCHUP", "양념", 1000L, "ON_SALE", null, List.of("FOOD", "SAUCE", "KETCHUP"),
             "SAUCE", true);
         consumer.onMessages(List.of(new ProductEvent(ProductEvent.ProductEventType.PRODUCT_UPDATED, data)));
-        @SuppressWarnings("unchecked")
-        ArgumentCaptor<List<ProductIndexRequest>> captor = ArgumentCaptor.forClass(List.class);
-        verify(indexService).indexProducts(captor.capture());
-        var value = captor.getValue().getFirst();
+        var value = onlySavedBatch().getFirst();
         assertThat(value.productCategoryPathCodes()).isEqualTo(data.productCategoryPathCodes());
         assertThat(value.productShelfCode()).isEqualTo(data.productShelfCode());
         assertThat(value.categoryResolved()).isTrue();
@@ -83,7 +74,7 @@ class ProductEventConsumerTest {
     }
 
     @Test
-    @DisplayName("본문이 없는 이벤트(tombstone)는 건너뛰고 나머지는 처리한다")
+    @DisplayName("본문이 없는 이벤트는 건너뛰고 나머지는 처리한다")
     void nullEvents_areSkipped() {
         consumer.onMessages(Arrays.asList(null, event(ProductEvent.ProductEventType.PRODUCT_CREATED, "사과")));
 
@@ -92,36 +83,58 @@ class ProductEventConsumerTest {
     }
 
     @Test
-    @DisplayName("색인이 실패하면 실패한 묶음의 첫 레코드 위치를 담은 예외를 던진다 — 그 앞은 커밋되고 거기서부터 재시도")
+    @DisplayName("마지막 묶음 저장에 실패하면 그 묶음의 첫 이벤트 위치를 알린다")
     void indexFailure_carriesFirstPendingIndex() {
         UUID deleted = UUID.randomUUID();
-        // [DELETED(0), CREATED(1), CREATED(2)] — 색인 묶음은 1번부터 시작한다
         doThrow(new RuntimeException("es down")).when(indexService).indexProducts(anyList());
 
-        assertThatThrownBy(() -> consumer.onMessages(List.of(
-                event(ProductEvent.ProductEventType.PRODUCT_DELETED, "무", deleted),
-                event(ProductEvent.ProductEventType.PRODUCT_CREATED, "사과"),
-                event(ProductEvent.ProductEventType.PRODUCT_CREATED, "배"))))
-            .isInstanceOf(BatchListenerFailedException.class)
-            .satisfies(e -> assertThat(((BatchListenerFailedException) e).getIndex()).isEqualTo(1))
-            .hasCauseInstanceOf(RuntimeException.class);
+        var thrown = assertThrows(BatchListenerFailedException.class, () -> consumer.onMessages(List.of(
+            event(ProductEvent.ProductEventType.PRODUCT_DELETED, "무", deleted),
+            event(ProductEvent.ProductEventType.PRODUCT_CREATED, "사과"),
+            event(ProductEvent.ProductEventType.PRODUCT_CREATED, "배"))));
+        assertThat(thrown.getIndex()).isEqualTo(1);
+        assertThat(thrown).hasCauseInstanceOf(RuntimeException.class);
         verify(indexService).deleteProduct(deleted);
     }
 
     @Test
-    @DisplayName("삭제가 실패하면 그 레코드 위치를 담은 예외를 던진다 — 앞서 모아 둔 색인은 이미 내보낸 뒤다")
+    @DisplayName("삭제 직전 저장에 실패하면 빈 이벤트를 포함한 원래 목록에서 묶음의 시작 위치를 알린다")
+    void reportsFirstPendingIndexAndStopsBeforeDelete() {
+        var failure = new IllegalStateException("es down");
+        doThrow(failure).when(indexService).indexProducts(anyList());
+        var events = Arrays.asList(
+            new ProductEvent(ProductEvent.ProductEventType.PRODUCT_CREATED, null),
+            event(ProductEvent.ProductEventType.PRODUCT_UPDATED, "사과"),
+            null,
+            event(ProductEvent.ProductEventType.PRODUCT_CREATED, "배"),
+            event(ProductEvent.ProductEventType.PRODUCT_DELETED, "무"));
+
+        var thrown = assertThrows(BatchListenerFailedException.class, () -> consumer.onMessages(events));
+
+        assertThat(thrown.getCause()).isSameAs(failure);
+        assertThat(thrown.getIndex()).isEqualTo(1);
+        verify(indexService, never()).deleteProduct(org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test
+    @DisplayName("삭제에 실패하면 삭제 이벤트의 위치를 알리고 이후 상품은 저장하지 않는다")
     void deleteFailure_carriesRecordIndex() {
         UUID broken = UUID.randomUUID();
         doThrow(new RuntimeException("es down")).when(indexService).deleteProduct(broken);
 
-        assertThatThrownBy(() -> consumer.onMessages(List.of(
-                event(ProductEvent.ProductEventType.PRODUCT_CREATED, "사과"),
-                event(ProductEvent.ProductEventType.PRODUCT_DELETED, "무", broken),
-                event(ProductEvent.ProductEventType.PRODUCT_CREATED, "배"))))
-            .isInstanceOf(BatchListenerFailedException.class)
-            .satisfies(e -> assertThat(((BatchListenerFailedException) e).getIndex()).isEqualTo(1));
-        // 0번(사과)은 삭제 전에 색인됐고, 2번(배)은 컨테이너가 1번부터 다시 넘기므로 이번 시도에서는 색인하지 않는다
-        verify(indexService, times(1)).indexProducts(anyList());
+        var thrown = assertThrows(BatchListenerFailedException.class, () -> consumer.onMessages(List.of(
+            event(ProductEvent.ProductEventType.PRODUCT_CREATED, "사과"),
+            event(ProductEvent.ProductEventType.PRODUCT_DELETED, "무", broken),
+            event(ProductEvent.ProductEventType.PRODUCT_CREATED, "배"))));
+        assertThat(thrown.getIndex()).isEqualTo(1);
+        assertThat(onlySavedBatch()).extracting(ProductIndexRequest::productName).containsExactly("사과");
+    }
+
+    private List<ProductIndexRequest> onlySavedBatch() {
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<ProductIndexRequest>> captor = ArgumentCaptor.forClass(List.class);
+        verify(indexService, times(1)).indexProducts(captor.capture());
+        return captor.getValue();
     }
 
     private static ProductEvent event(ProductEvent.ProductEventType type, String name) {

@@ -9,42 +9,35 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
-/** 자동완성 검색어의 길이와 결과 개수를 확인하고 같은 요청은 캐시에서 읽는다. */
+/** 검색창에 입력한 단어의 앞부분으로 자동완성할 상품명을 찾는다. */
 @Service
 @RequiredArgsConstructor
 public class ProductAutocompleteService {
 
-    /** 자동완성 후보 최대 개수 */
-    private static final int MAX_AUTOCOMPLETE_SIZE = 20;
+    private static final int MAX_SUGGESTIONS = 20;
+    private static final int MIN_QUERY_LENGTH = 2;
 
-    /** 자동완성을 시작할 최소 입력 길이 */
-    private static final int MIN_AUTOCOMPLETE_QUERY_LENGTH = 2;
-
-    private final ProductQueryRepository repository;
+    private final ProductQueryRepository productRepository;
 
     /**
-     * 입력 중인 접두어로 상품명 후보를 찾습니다.
-     *
-     * 흔한 접두어는 여러 사용자가 반복해서 보내므로 결과를 인스턴스 안에 잠시 기억합니다(크기·유지 시간은
-     * {@code CacheConfig}). 상품 상태가 바뀌면 그 시간만큼 지연 반영될 수 있으나, 자동완성은 후보를
-     * 보여 주는 용도라 허용 가능한 수준으로 판단했습니다 — 근거: docs/decisions/001-autocomplete-caching.md
-     *
-     * @param query 사용자가 입력 중인 검색어 접두어 (2글자 미만이면 빈 목록)
-     * @param size 반환할 최대 개수 (1~20)
+     * 입력한 검색어와 후보 개수가 같으면 반복 조회를 줄이기 위해 이전 결과를 재사용한다.
+     * 캐시가 만료될 때까지 판매가 끝난 상품도 후보에 남을 수 있다.
      */
     @Cacheable(value = "autocomplete", key = "#query + '-' + #size")
     public List<ProductAutoCompleteResponse> autocomplete(String query, int size) {
-        if (size < 1 || size > MAX_AUTOCOMPLETE_SIZE) {
+        // 짧은 검색어라도 후보 개수가 잘못된 요청은 거절해야 한다.
+        if (size < 1 || size > MAX_SUGGESTIONS) {
             throw new CustomException(SearchErrorCode.INVALID_AUTOCOMPLETE_SIZE);
         }
 
-        // 2글자 미만 입력은 후보가 너무 넓어 의미가 없다 — ES를 부르지 않고 즉시 빈 목록이다.
-        if (query == null || query.length() < MIN_AUTOCOMPLETE_QUERY_LENGTH) {
+        // 한 글자로는 후보가 너무 많아 상품을 좁히기 어렵다.
+        if (query == null || query.length() < MIN_QUERY_LENGTH) {
             return List.of();
         }
 
-        return repository.autocomplete(query, size).stream()
-            .map(document -> new ProductAutoCompleteResponse(document.getProductId(), document.getProductName()))
+        var products = productRepository.autocomplete(query, size);
+        return products.stream()
+            .map(product -> new ProductAutoCompleteResponse(product.getProductId(), product.getProductName()))
             .toList();
     }
 }

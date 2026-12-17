@@ -4,8 +4,7 @@ server:
 api:
   v1: /api/v1
 
-# 상품 재색인 같은 운영 작업을 허용할 토큰. 비워 두면 그 경로는 항상 거절한다 —
-# 부를 때마다 상품 수만큼 외부 AI 호출이 나가므로 열어 두는 쪽이 기본값이 되지 않게 한다.
+# 토큰을 설정하지 않으면 상품 재색인과 재료 사전 관리 요청을 모두 거절한다.
 baro:
   ai:
     admin-token: ${BARO_AI_ADMIN_TOKEN:}
@@ -22,30 +21,18 @@ spring:
     import:
       - classpath:review-sentiment.yml
       - classpath:review-negative-keywords.yml
-  # baro-common이 JPA 스타터를 끌어오므로, baro-ai에 엔티티가 없어도 자동설정이 DataSource를 찾다 기동에 실패한다.
-  # baro-ai는 Elasticsearch만 쓰므로 두 자동설정을 끈다.
+  # baro-common이 JPA를 포함하지만 이 모듈은 관계형 데이터베이스 연결 없이 시작해야 한다.
   autoconfigure:
     exclude:
       - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
       - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
 
-  # Elasticsearch 설정
-  # 타임아웃은 RestClient 기본값과 같은 값을 명시한 것이다 — 값을 바꾸려면 여기만 고치면 된다.
   elasticsearch:
     uris: ${ELASTICSEARCH_URIS:http://elasticsearch:9200}
     connection-timeout: 1s
-    # 응답 상한 3초. 2026-09-09에 30초에서 낮췄다 — 30초는 RestClient 기본값을 그대로 적어 둔 것이었고,
-    # 실제 조회는 상품 1만 건에서도 p95 8ms 미만이다(decisions/004). 게이트웨이 응답 상한(5초) 안에서
-    # 장바구니 호출(최대 3초)과 이어 붙는 경로가 있어 그보다 짧게 잡는다. 색인 bulk도 5건 단위라 여유가 있다.
+    # 장바구니 조회 뒤에도 상품 검색이 이어질 수 있어 한 번의 검색이 요청 시간을 모두 쓰지 않도록 한다.
     socket-timeout: 3s
-    # 동시 연결 수는 설정하지 않는다 — Apache HttpClient 기본값(호스트당 10 · 전체 30)을 쓴다.
-    # Spring Boot가 프로퍼티로 노출하지 않아 바꾸려면 RestClientBuilderCustomizer 빈이 필요한데,
-    # 지금 규모에서 이 한도에 닿는다는 근거가 없어 아무 일도 하지 않는 빈을 만들지 않는다.
 
-  # 다른 모듈 호출(Feign) 설정
-  # Eureka가 꺼져 있어 서비스 이름만으로는 주소를 찾지 못한다 — k8s Service 주소를 직접 준다.
-  # 타임아웃은 게이트웨이 응답 상한(5초)보다 짧게 둔다. 그보다 오래 붙잡고 있어 봐야
-  # 사용자는 이미 게이트웨이에서 끊긴 뒤라 의미가 없다.
   cloud:
     openfeign:
       client:
@@ -54,9 +41,7 @@ spring:
             url: ${SHOPPING_SERVICE_URL:http://baro-shopping:8080}
             connectTimeout: 1000
             readTimeout: 3000
-          # 재색인용 상품 목록 클라이언트(ProductCatalogClient). Feign은 이 설정을 서비스 이름이 아니라
-          # contextId로 찾으므로 같은 서비스를 불러도 키가 따로 있어야 한다. 값은 위와 같게 유지한다.
-          # 이 키가 없으면 주소를 못 찾아 로드밸런서를 찾다가 앱이 기동하지 못한다(2026-09-22 로컬 재현).
+          # 재색인 요청은 Feign이 contextId로 주소를 찾으므로 장바구니와 같은 주소를 별도로 지정한다.
           productCatalogClient:
             url: ${SHOPPING_SERVICE_URL:http://baro-shopping:8080}
             connectTimeout: 1000
@@ -65,12 +50,9 @@ spring:
   # Kafka 설정
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:29092}
-    # 아래 두 값만 KafkaConsumerConfig가 @Value로 읽는다.
-    # 역직렬화기·offset 정책은 리스너마다 지정한 커스텀 팩토리가 정하므로 여기 두지 않는다.
+    # 상품은 이 그룹 이름을 그대로 사용하고 리뷰는 뒤에 -review를 붙인다.
     consumer:
       group-id: ai-service
-    # producer 설정은 여기 두지 않는다 — 발행하는 곳마다 전용 팩토리(KafkaProducerConfig·
-    # KafkaDeadLetterConfig)가 직렬화기와 확인 정책을 직접 정하므로 이 자리의 값은 읽히지 않는다.
 
 # 로깅 설정
 logging:
@@ -78,12 +60,7 @@ logging:
     root: INFO
     com.barofarm.ai: DEBUG
     org.springframework.kafka: INFO
-    # 프레임워크 패키지는 INFO(root)를 따른다. 요청 1건마다 로그가 4줄 이상 붙고
-    # 응답 본문 일부가 로그에 남기 때문이다.
-    # LLM 요청 본문을 봐야 할 때는 재배포 없이 런타임에 켠다:
-    #   curl -X POST .../actuator/loggers/org.springframework.ai \
-    #     -H 'Content-Type: application/json' -d '{"configuredLevel":"DEBUG"}'
-    # 확인이 끝나면 {"configuredLevel":null}로 되돌린다.
+    # 모델 요청과 응답 본문이 로그에 남지 않도록 Spring AI는 기본 로그 수준을 유지한다.
 
 # Swagger/OpenAPI 설정
 springdoc:
@@ -103,9 +80,7 @@ management:
   endpoints:
     web:
       exposure:
-        # prometheus: ServiceMonitor가 30초마다 /actuator/prometheus를 긁어 간다
-        # loggers: 특정 패키지 로그 레벨을 재배포 없이 켰다 끄기 위한 손잡이
-        # 게이트웨이 라우트 밖(클러스터 내부)이라 외부에는 열리지 않는다 — 배포 설정에서 확인
+        # loggers는 서버를 재시작하지 않고 특정 패키지의 로그 수준을 조정할 때 사용한다.
         include: health,metrics,prometheus,loggers
   endpoint:
     health:

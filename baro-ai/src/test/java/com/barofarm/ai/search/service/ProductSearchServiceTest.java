@@ -22,6 +22,8 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.data.elasticsearch.client.elc.NativeQuery;
 import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
@@ -29,15 +31,7 @@ import org.springframework.data.elasticsearch.core.SearchHit;
 import org.springframework.data.elasticsearch.core.SearchHits;
 import org.springframework.data.elasticsearch.core.query.Query;
 
-/**
- * 검색 서비스의 ES 앞단 계약을 고정한다 — 페이징 입력 검증(ES를 부르기 전에 400으로 끊는다)과
- * 키워드 여러 개 조회가 `multiSearch` 한 번으로 끝나는 것. ES는 mock이다.
- *
- * 자동완성은 2026-09-09에 별도 서비스로 나가 `ProductAutocompleteServiceTest`가 맡는다.
- *
- * 검색 로그 적재·프로필 갱신 테스트는 2026-09-07에 지웠다 — 검색을 취향 신호에서 빼면서 그 경로 자체가
- * 없어졌다(docs/archive/taste-vector/005-signal-and-weight-simplification.md).
- */
+/** 상품 검색의 페이지 한도와 재료별 구매 후보의 순서를 확인한다. */
 class ProductSearchServiceTest {
 
     private ElasticsearchOperations operations;
@@ -48,8 +42,6 @@ class ProductSearchServiceTest {
         operations = mock(ElasticsearchOperations.class);
         service = new ProductSearchService(new ProductQueryRepository(operations));
     }
-
-    // ---- 페이징 검증 (keyword-search/001 A-4 계약) ----
 
     @Test
     @DisplayName("search — page가 음수면 INVALID_PAGE, ES는 부르지 않는다")
@@ -72,11 +64,11 @@ class ProductSearchServiceTest {
         verifyNoInteractions(operations);
     }
 
-    @Test
-    @DisplayName("search — (page+1)×size가 10,000을 넘으면 PAGE_RANGE_EXCEEDED (ES max_result_window)")
-    void search_beyondResultWindow_rejected() {
-        // page 99 × size 101은 size에서 먼저 걸리므로, size 100 · page 100 → 10,100
-        assertThatThrownBy(() -> service.search(keyword("사과"), 100, 100))
+    @ParameterizedTest
+    @CsvSource({"100, 100", "10000, 1", "2147483647, 100"})
+    @DisplayName("페이지 끝이 10,000번째 상품을 넘으면 PAGE_RANGE_EXCEEDED로 거절한다")
+    void search_beyondResultWindow_rejected(int page, int size) {
+        assertThatThrownBy(() -> service.search(keyword("사과"), page, size))
             .isInstanceOf(CustomException.class)
             .extracting("errorCode").isEqualTo(SearchErrorCode.PAGE_RANGE_EXCEEDED);
         verifyNoInteractions(operations);
@@ -88,17 +80,16 @@ class ProductSearchServiceTest {
         SearchHits<ProductDocument> empty = hits();
         when(operations.search(any(Query.class), eq(ProductDocument.class))).thenReturn(empty);
 
-        service.search(keyword("사과"), 99, 100);
+        var result = service.search(keyword("사과"), 99, 100);
 
+        assertThat(result.page()).isEqualTo(99);
+        assertThat(result.size()).isEqualTo(100);
         verify(operations, times(1)).search(any(Query.class), eq(ProductDocument.class));
     }
-
-    // ---- multi-search (cart-recipe/005 A-2) ----
 
     @Test
     @DisplayName("searchPurchaseCandidates — 키워드 3개면 쿼리 3개를 multiSearch 한 번으로 보내고 search는 부르지 않는다")
     void searchPurchaseCandidates_usesSingleMultiSearch() {
-        // hits()가 안에서 mock을 stub하므로 when(...) 인자 안에서 만들면 Mockito가 중첩 stubbing으로 본다 — 먼저 만든다
         List<SearchHits<ProductDocument>> perKeyword =
             List.of(hits(document("대파 1단")), hits(), hits(document("새우젓 500g")));
         when(operations.multiSearch(anyList(), eq(ProductDocument.class))).thenReturn(perKeyword);
@@ -115,6 +106,21 @@ class ProductSearchServiceTest {
         assertThat(result.get(0)).extracting(ProductDocument::getProductName).containsExactly("대파 1단");
         assertThat(result.get(1)).isEmpty();
         assertThat(result.get(2)).extracting(ProductDocument::getProductName).containsExactly("새우젓 500g");
+    }
+
+    @Test
+    @DisplayName("첫 재료의 상품을 구매할 수 없어도 다음 재료의 상품은 원래 순서대로 남는다")
+    void searchPurchaseCandidates_keepsPositionsAfterFiltering() {
+        var soldOut = new ProductDocument(UUID.randomUUID(), "대파", null, "CAT", "채소", 1000L, "SOLD_OUT",
+            null, "", null);
+        var first = document("새우젓 500g");
+        var second = document("새우젓 1kg");
+        var perKeyword = List.of(hits(soldOut), hits(first, second));
+        when(operations.multiSearch(anyList(), eq(ProductDocument.class))).thenReturn(perKeyword);
+
+        var result = service.searchPurchaseCandidates(List.of("대파", "새우젓"), 2);
+
+        assertThat(result).containsExactly(List.of(), List.of(first, second));
     }
 
     @Test
@@ -138,7 +144,6 @@ class ProductSearchServiceTest {
     @Test
     @DisplayName("searchPurchaseCandidates — 결과 수가 키워드 수와 다르면(배치 내 부분 실패) 전부 빈 목록으로 맞춘다")
     void searchPurchaseCandidates_partialFailure_returnsEmptyPerKeyword() {
-        // Spring Data ES는 실패한 항목을 빼고 자리를 당기므로 2개만 돌아온 상황
         List<SearchHits<ProductDocument>> shorter = List.of(hits(document("대파 1단")), hits(document("새우젓 500g")));
         when(operations.multiSearch(anyList(), eq(ProductDocument.class))).thenReturn(shorter);
 
@@ -155,7 +160,21 @@ class ProductSearchServiceTest {
         verify(operations, never()).multiSearch(anyList(), eq(ProductDocument.class));
     }
 
-    // ---- helpers ----
+    @Test
+    @DisplayName("다시 검색할 때 품절 상품과 구이용 연어를 제외하고 횟감용 연어를 검색 순서대로 두 개까지 반환한다")
+    void searchSuitableCandidates_countsOnlyPurchasableMatches() {
+        var soldOut = new ProductDocument(UUID.randomUUID(), "연어 횟감용", null, "CAT", "생선", 1000L,
+            "SOLD_OUT", null, "", null);
+        var first = document("연어 횟감용 200g");
+        var second = document("연어 횟감용 300g");
+        var results = hits(soldOut, first, document("연어 구이용"), second, document("연어 횟감용 500g"));
+        when(operations.search(any(Query.class), eq(ProductDocument.class))).thenReturn(results);
+
+        var candidates = service.searchSuitableCandidates(List.of("연어"), 2,
+            product -> product.getProductName().contains("횟감용"));
+
+        assertThat(candidates).containsExactly(first, second);
+    }
 
     private static ProductSearchRequest keyword(String keyword) {
         return new ProductSearchRequest(keyword, null, null, null);
