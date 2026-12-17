@@ -117,20 +117,18 @@ docker start baro-ai-recipe-http
 
 현재 추천 앱의 API 명세는 [18098의 Swagger UI](http://127.0.0.1:18098/swagger-ui/index.html)에서 확인한다. 저장소 루트에서 `python3 baro-ai/scripts/local/response_viewer.py`를 실행하면 [응답 확인 화면](http://127.0.0.1:18107/)이 이 앱으로 요청을 보낸다. 이전 측정에 사용한 18092·18095·18096·18097의 응답은 당시 빌드의 기록이다.
 
+화면 서버가 실행되는 동안 임시 장바구니 하나를 공유한다. 감자·대란·한우·양파를 확인하고 원하는 요리를 입력한다. 추천 버튼을 누르면 연결한 모델의 호출 비용이 발생할 수 있다. **조건 수정**은 방금 보낸 입력을 유지하고 **새 요청**은 입력을 비운다. 담기는 이 장바구니에만 적용한다. 서버를 정상 종료하면 임시 장바구니를 정리한다.
+
+직접 호출하려면 쇼핑 장바구니에서 확인한 소유자 UUID를 `BUYER_ID`에 설정한다.
+
+```bash
+curl -H "X-User-Id: $BUYER_ID" -H 'Content-Type: application/json' \
+  --data '{"query":"양파 없이 따뜻한 국물 요리"}' \
+  "http://127.0.0.1:18098/api/v1/recommendations/recipes/$BUYER_ID"
+```
+
+## 이전 빌드의 측정 기록
+
 가공 상태와 일부 미조회 장바구니의 구매 카드 보류 기준을 반영한 최종 빌드에서 API 명세와 응답 화면이 모두 200을 반환했다. 실제 고사리 장바구니의 첫 추천은 3.9초 뒤 ‘고사리나물’이었으며 보유 재료는 ‘고사리’였다.
 
 직전 빌드에서 ‘고사리/건고사리’를 담아 첫 추천 ‘고사리나물’을 받고, ‘양파 없는 다른 요리’를 보내 ‘마른 나물 찹쌀전’을 받았다. 갈치를 담은 별도 장바구니에서는 ‘갈치생강구이’의 ‘생강 1톨’에 ‘생강/깐생강’과 ‘생강/생강(일반)’ 두 상품이 연결됐다. 두 상세 페이지의 ID·판매명·가격·판매 상태를 응답과 대조했다. 다른 호출에서는 모델 제공처가 503을 반환해 구매 카드만 비었고, 원문 선택 단계에서 같은 오류가 나면 `GENERATION_FAILED`를 반환했다. 설명이 없는 ‘골든에그 4kg’만 담았을 때는 보유 재료가 비어 있고 이유는 `NO_IDENTIFIED_INGREDIENT`였다. ‘깐양파 10kg’은 도매 원본의 잘못된 품목 ‘사과’와 관계없이 보유 재료 ‘양파’와 돼지양념볶음을 반환했다. 이 기록은 해당 시점의 호출 결과다.
-
-아래 `BUYER_ID`에는 테스트할 장바구니 소유자의 UUID를 넣는다. 예제는 사용자 발화 없이 첫 추천을 한 번 조회하고, 원문 ID를 받으면 사용자가 다른 요리를 요청하는 후속 채팅을 재현한다.
-
-```bash
-recipe_url="http://127.0.0.1:18098/api/v1/recommendations/recipes/$BUYER_ID"
-first_recipe=$(curl -fsS -H "X-User-Id: $BUYER_ID" "$recipe_url")
-if current_id=$(jq -er '.data.source.recipeId // empty' <<< "$first_recipe"); then
-  jq -n --arg id "$current_id" '{messages:["양파 없는 다른 요리를 추천해줘"], currentRecipeId:$id}' |
-    curl -fsS -H "X-User-Id: $BUYER_ID" -H 'Content-Type: application/json' \
-      --data @- "$recipe_url/chat"
-fi
-```
-
-직전 요리에 대한 질문이면 첫 응답의 `source.recipeId`를 `currentRecipeId`에 넣고, 같은 대화에서 누적한 발화를 `messages`에 전달한다. 18096에서 빈 장바구니는 GET·POST 모두 `EMPTY_CART`를 반환했다. 채팅이 받는 사용자 헤더가 비면 400, URL의 소유자와 다르면 403이었다. 모델을 호출하는 평가에서는 시작한 셸의 무료 키를 이름으로 전달하고 검색 후보·토큰 수·지연·제한된 실패 유형만 별도의 비공개 측정 파일에 남겼다.

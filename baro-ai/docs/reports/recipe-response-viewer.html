@@ -1,438 +1,143 @@
-<!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>바로팜 · 장바구니 추천 확인</title>
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>바로팜 장바구니 키친</title><style>body{margin:0 auto;max-width:700px;font-family:system-ui;overflow-wrap:anywhere}pre{white-space:pre-wrap;font:inherit}select{padding:8px;max-width:100%}</style>
+<div id="bkf17" lang="ko">
 <style>
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:#1c2d27;background:#f5f5ef;font:16px/1.65 'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all}header{background:#173e34;color:#fff;padding:32px max(6vw,calc((100vw - 1010px)/2)) 36px}header p{color:#daeadd;margin:4px 0}h1{font-size:clamp(28px,4vw,46px);line-height:1.15;margin:.3em 0}main{max-width:1050px;margin:26px auto;padding:0 20px 64px}nav{display:flex;flex-wrap:wrap;gap:16px;margin:0 0 24px}a{color:#126048;text-underline-offset:4px}section{scroll-margin-top:16px}h2{font-size:24px;margin:24px 0 8px}h3{font-size:20px;margin:4px 0}.live,article{background:#fff;border:1px solid #d3ddd4;border-radius:14px;padding:clamp(16px,3vw,28px);margin:12px 0}.meta,.cart{font-size:14px;color:#4d6158}.meta{font-weight:650}button,input{font:inherit;border-radius:8px;padding:9px 15px}button{background:#185747;color:white;border:0;cursor:pointer}button:disabled{opacity:.5;cursor:default}input{border:1px solid #a7b8ae;flex:1;min-width:150px}.formrow,.cards{display:flex;gap:10px;flex-wrap:wrap}.cards a{background:#edf4ed;border-radius:6px;padding:6px 10px}blockquote,#answer:not(:empty){background:#eef5ed;border-left:4px solid #4d825e;padding:12px 18px;margin:12px 0}pre{background:#f4f5f3;padding:14px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 ui-monospace,monospace}summary{cursor:pointer;color:#175a47;font-weight:650}details{margin:10px 0}.wrap,#answer{white-space:pre-wrap}button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ae7118;outline-offset:3px}#status{min-height:1.6em;color:#4d6158}p{margin:.55em 0}code{font-size:.9em} [hidden]{display:none!important}
-</style></head><body><header><p>바로팜 / 장바구니 레시피</p><h1>추천 응답 확인</h1><p>고사리 한 상품으로 첫 추천을 받고, 조건을 바꿔 답을 비교해 보세요.</p></header>
-<main><nav><a href="#live">직접 요청</a><a href="#archive">저장된 실제 응답</a><a href="#infra">서버와 데이터</a></nav>
-<section id="live" class="live"><h2>직접 요청</h2><p>로컬 쇼핑 DB에 ‘고사리/건고사리’ 한 건을 담은 임시 장바구니를 만들고, 요청이 끝나면 정리합니다. 버튼을 누르면 로컬 추천 앱에서 OpenAI를 호출합니다.</p>
-<div id="offline"><a href="http://127.0.0.1:18107/">로컬 실행 화면 열기 ↗</a></div>
-<div id="interactive" hidden><button id="start" type="button">첫 추천 받기</button><div id="answer" aria-live="polite"></div><div id="purchases"></div><form id="form" hidden><label for="message">같은 대화에서 조건 추가</label><div class="formrow"><input id="message" required placeholder="예: 양파 없이 다른 요리로 추천해 줘"><button id="send">보내기</button></div></form><p id="status" role="status"></p><details id="last" hidden><summary>방금 받은 원문·근거·구매 카드와 전체 JSON</summary><pre id="json"></pre></details></div>
-<details><summary>확인 화면 다시 켜기</summary><p>로컬 Docker의 쇼핑·AI·DB·검색 서버를 실행한 상태에서, 저장소 루트에서 아래 명령을 실행하고 이 화면을 엽니다.</p><pre>python3 baro-ai/scripts/local/response_viewer.py</pre></details></section>
-<section class="live" aria-labelledby="example-title"><h2 id="example-title">다진 마늘이 부족할 때</h2><p>아래는 구매 카드의 표시 예시입니다. 판매 상품과 대화 조건을 바꾸어 결과를 비교할 수 있습니다.</p>
-<label for="sample">검색 결과와 요청</label>
-<select id="sample"><option value="both">다진마늘과 깐마늘이 모두 있음</option><option value="whole">깐마늘만 있음 · 직접 다져도 됨</option><option value="excluded">깐마늘만 있음 · “다진 상품만 보여줘”</option></select>
-<div id="sampleCards" aria-live="polite"></div></section>
-<section id="archive"><h2>저장된 실제 응답</h2><p>2026년 11월 30일 상품 통합 전에 받은 응답입니다. 첫 두 건은 18097에서 이어진 대화이고, 나머지는 18096의 평가 기록입니다. 응답 JSON에는 당시 상품 ID가 들어 있습니다. 파일만 열어도 읽을 수 있습니다.</p>
-<nav><a href="#case-0">첫 추천</a><a href="#case-1">양파 없이 다른 요리</a><a href="#case-2">구매 카드</a><a href="#case-3">맞는 원문 없음</a><a href="#case-4">생성 실패</a></nav><article id="case-0"><div class="meta">이전 빌드 · 18097　/　4.87초</div>
-<h3>첫 추천 · 고사리나물</h3><p class="cart">장바구니　고사리/건고사리</p>
-<p>장바구니 첫 추천 요청</p>
-<blockquote>고사리를 활용하여 간단하게 만들 수 있는 고사리나물 레시피를 추천합니다.</blockquote>
-
-<p><a href="https://www.data.go.kr/data/15050910/fileData.do" target="_blank" rel="noreferrer">원문 제공처 ↗</a>　푸드조아</p>
-
-<details><summary>원문 재료와 조리 순서</summary><p class="wrap">말린 고사리 100g,  다시마 우려낸 물 ⅓컵, 국간장 1작은술, 올리브유1큰술, 깨소금1큰술, 참기름1큰술</p><p class="wrap">1. 마른 고사리를 하룻밤 정도 미리 물에 불려두세요~
-2. 어느정도 부드러워진 고사리는 남비에 넣고 알맞게 무를때까지 삶아주세요.
-3. 질긴 부분은 손질을 하고 알맞은 크기로 잘라 올리브유에 볶다가 다시마 우려낸 물을 자작하게 붓고 중간불에 한번 조려줍니다.
-4. 수분이 어느 정도 졸아들면 국간장으로 간을 하고 깨소금과 참기름을 넣어 한번 뒤적거려주면 됩니다. 다진마늘을 넣어도 좋지만 안넣어도 맛나답니다~^^</p></details>
-<details><summary>보낸 요청과 실제 응답 JSON</summary><p>GET /api/v1/recommendations/recipes/{userId} · HTTP 200</p><pre>{
-  &quot;status&quot;: 200,
-  &quot;data&quot;: {
-    &quot;reason&quot;: &quot;OK&quot;,
-    &quot;recipeName&quot;: &quot;고사리나물&quot;,
-    &quot;ownedIngredients&quot;: [
-      &quot;고사리&quot;
-    ],
-    &quot;missingCoreIngredients&quot;: [],
-    &quot;missingRecommendations&quot;: [],
-    &quot;instructions&quot;: &quot;1. 마른 고사리를 하룻밤 정도 미리 물에 불려두세요~\n2. 어느정도 부드러워진 고사리는 남비에 넣고 알맞게 무를때까지 삶아주세요.\n3. 질긴 부분은 손질을 하고 알맞은 크기로 잘라 올리브유에 볶다가 다시마 우려낸 물을 자작하게 붓고 중간불에 한번 조려줍니다.\n4. 수분이 어느 정도 졸아들면 국간장으로 간을 하고 깨소금과 참기름을 넣어 한번 뒤적거려주면 됩니다. 다진마늘을 넣어도 좋지만 안넣어도 맛나답니다~^^&quot;,
-    &quot;source&quot;: {
-      &quot;recipeId&quot;: &quot;EXPERT:29b6a3e5caca7d0e9e4c724fc6f38d90ed2927ceb840e46a068cc770d2008874&quot;,
-      &quot;sourceKind&quot;: &quot;expert&quot;,
-      &quot;url&quot;: &quot;https://www.data.go.kr/data/15050910/fileData.do&quot;,
-      &quot;credit&quot;: &quot;푸드조아&quot;,
-      &quot;servingCount&quot;: null
-    },
-    &quot;ingredients&quot;: &quot;말린 고사리 100g,  다시마 우려낸 물 ⅓컵, 국간장 1작은술, 올리브유1큰술, 깨소금1큰술, 참기름1큰술&quot;,
-    &quot;ingredientMatches&quot;: [
-      {
-        &quot;sourceText&quot;: &quot;말린 고사리 100g&quot;,
-        &quot;cartId&quot;: &quot;4da83018-aaec-524c-8ebd-10fa7bd6c84a&quot;,
-        &quot;state&quot;: &quot;IN_CART&quot;,
-        &quot;searchTerm&quot;: &quot;&quot;
-      },
-      {
-        &quot;sourceText&quot;: &quot;국간장 1작은술&quot;,
-        &quot;cartId&quot;: &quot;&quot;,
-        &quot;state&quot;: &quot;UNCERTAIN&quot;,
-        &quot;searchTerm&quot;: &quot;&quot;
-      },
-      {
-        &quot;sourceText&quot;: &quot;올리브유1큰술&quot;,
-        &quot;cartId&quot;: &quot;&quot;,
-        &quot;state&quot;: &quot;UNCERTAIN&quot;,
-        &quot;searchTerm&quot;: &quot;&quot;
-      },
-      {
-        &quot;sourceText&quot;: &quot;깨소금1큰술&quot;,
-        &quot;cartId&quot;: &quot;&quot;,
-        &quot;state&quot;: &quot;UNCERTAIN&quot;,
-        &quot;searchTerm&quot;: &quot;&quot;
-      },
-      {
-        &quot;sourceText&quot;: &quot;참기름1큰술&quot;,
-        &quot;cartId&quot;: &quot;&quot;,
-        &quot;state&quot;: &quot;UNCERTAIN&quot;,
-        &quot;searchTerm&quot;: &quot;&quot;
-      }
-    ],
-    &quot;evidenceSteps&quot;: [
-      {
-        &quot;number&quot;: 1,
-        &quot;text&quot;: &quot;마른 고사리를 하룻밤 정도 미리 물에 불려두세요~&quot;
-      },
-      {
-        &quot;number&quot;: 2,
-        &quot;text&quot;: &quot;어느정도 부드러워진 고사리는 남비에 넣고 알맞게 무를때까지 삶아주세요.&quot;
-      },
-      {
-        &quot;number&quot;: 3,
-        &quot;text&quot;: &quot;질긴 부분은 손질을 하고 알맞은 크기로 잘라 올리브유에 볶다가 다시마 우려낸 물을 자작하게 붓고 중간불에 한번 조려줍니다.&quot;
-      },
-      {
-        &quot;number&quot;: 4,
-        &quot;text&quot;: &quot;수분이 어느 정도 졸아들면 국간장으로 간을 하고 깨소금과 참기름을 넣어 한번 뒤적거려주면 됩니다. 다진마늘을 넣어도 좋지만 안넣어도 맛나답니다~^^&quot;
-      }
-    ],
-    &quot;answer&quot;: &quot;고사리를 활용하여 간단하게 만들 수 있는 고사리나물 레시피를 추천합니다.&quot;
-  },
-  &quot;message&quot;: null
-}</pre></details></article>
-<article id="case-1"><div class="meta">이전 빌드 · 18097　/　2.81초</div>
-<h3>양파 없이 다른 요리 · 콩나물잡채</h3><p class="cart">장바구니　고사리/건고사리</p>
-<p>“양파 없이 다른 요리로 추천해 줘”</p>
-<blockquote>양파가 들어가지 않는 콩나물잡채를 추천합니다.</blockquote>
-
-<p><a href="https://www.data.go.kr/data/15050910/fileData.do" target="_blank" rel="noreferrer">원문 제공처 ↗</a>　푸드인코리아</p>
-
-<details><summary>원문 재료와 조리 순서</summary><p class="wrap">콩나물 2 00g, 무 100g, 당근 ½개, 고사리 50g, 도라지 50g, 배 ½개 , 잣가루 1큰술, 실고추 약간</p><p class="wrap">1. 콩나물을 머리와 꼬리를 잘라내고 끓는 물에 소금을 약간 넣어 삶는다.
-2. 도라지는 잘게 찢어 소금을 약간 넣고 주물러 씻은 다음 물기를 꼭 짜 놓는다.
-3. 고사리는 줄기의 딱딱한 부분은 떼어내고 길이 5㎝ 정도로 잘라 삶아 놓는다.
-4. 배는 껍질을 벗기고 납작납작하게 썰어 놓는다.
-5. 파는 채 썰고, 마늘은 다져 놓는다.
-6. 무와 당근은 채 썰어 놓는다.
-7. 준비해 놓은 재료에 양념을 넣고 잘 버무려서 소금으로 간을 맞춘다.
-8. 그릇에 담아 실고추를 얹고 잣가루를 뿌려서 낸다.</p></details>
-<details><summary>보낸 요청과 실제 응답 JSON</summary><p>POST /api/v1/recommendations/recipes/{userId}/chat · HTTP 200</p><pre>{
-  &quot;messages&quot;: [
-    &quot;양파 없이 다른 요리로 추천해 줘&quot;
-  ],
-  &quot;currentRecipeId&quot;: &quot;EXPERT:29b6a3e5caca7d0e9e4c724fc6f38d90ed2927ceb840e46a068cc770d2008874&quot;
-}</pre><pre>{
-  &quot;status&quot;: 200,
-  &quot;data&quot;: {
-    &quot;reason&quot;: &quot;OK&quot;,
-    &quot;recipeName&quot;: &quot;콩나물잡채&quot;,
-    &quot;ownedIngredients&quot;: [
-      &quot;고사리&quot;
-    ],
-    &quot;missingCoreIngredients&quot;: [],
-    &quot;missingRecommendations&quot;: [],
-    &quot;instructions&quot;: &quot;1. 콩나물을 머리와 꼬리를 잘라내고 끓는 물에 소금을 약간 넣어 삶는다.\n2. 도라지는 잘게 찢어 소금을 약간 넣고 주물러 씻은 다음 물기를 꼭 짜 놓는다.\n3. 고사리는 줄기의 딱딱한 부분은 떼어내고 길이 5㎝ 정도로 잘라 삶아 놓는다.\n4. 배는 껍질을 벗기고 납작납작하게 썰어 놓는다.\n5. 파는 채 썰고, 마늘은 다져 놓는다.\n6. 무와 당근은 채 썰어 놓는다.\n7. 준비해 놓은 재료에 양념을 넣고 잘 버무려서 소금으로 간을 맞춘다.\n8. 그릇에 담아 실고추를 얹고 잣가루를 뿌려서 낸다.&quot;,
-    &quot;source&quot;: {
-      &quot;recipeId&quot;: &quot;EXPERT:489444b21b79ed7718ec6c84169881d7b639155dc36fa608d5af03ab120bbbfd&quot;,
-      &quot;sourceKind&quot;: &quot;expert&quot;,
-      &quot;url&quot;: &quot;https://www.data.go.kr/data/15050910/fileData.do&quot;,
-      &quot;credit&quot;: &quot;푸드인코리아&quot;,
-      &quot;servingCount&quot;: null
-    },
-    &quot;ingredients&quot;: &quot;콩나물 2 00g, 무 100g, 당근 ½개, 고사리 50g, 도라지 50g, 배 ½개 , 잣가루 1큰술, 실고추 약간&quot;,
-    &quot;ingredientMatches&quot;: [
-      {
-        &quot;sourceText&quot;: &quot;고사리 50g&quot;,
-        &quot;cartId&quot;: &quot;4da83018-aaec-524c-8ebd-10fa7bd6c84a&quot;,
-        &quot;state&quot;: &quot;IN_CART&quot;,
-        &quot;searchTerm&quot;: &quot;&quot;
-      },
-      {
-        &quot;sourceText&quot;: &quot;무 100g&quot;,
-        &quot;cartId&quot;: &quot;&quot;,
-        &quot;state&quot;: &quot;UNCERTAIN&quot;,
-        &quot;searchTerm&quot;: &quot;&quot;
-      },
-      {
-        &quot;sourceText&quot;: &quot;도라지 50g&quot;,
-        &quot;cartId&quot;: &quot;&quot;,
-        &quot;state&quot;: &quot;UNCERTAIN&quot;,
-        &quot;searchTerm&quot;: &quot;&quot;
-      },
-      {
-        &quot;sourceText&quot;: &quot;잣가루 1큰술&quot;,
-        &quot;cartId&quot;: &quot;&quot;,
-        &quot;state&quot;: &quot;UNCERTAIN&quot;,
-        &quot;searchTerm&quot;: &quot;&quot;
-      },
-      {
-        &quot;sourceText&quot;: &quot;실고추 약간&quot;,
-        &quot;cartId&quot;: &quot;&quot;,
-        &quot;state&quot;: &quot;UNCERTAIN&quot;,
-        &quot;searchTerm&quot;: &quot;&quot;
-      }
-    ],
-    &quot;evidenceSteps&quot;: [
-      {
-        &quot;number&quot;: 1,
-        &quot;text&quot;: &quot;콩나물을 머리와 꼬리를 잘라내고 끓는 물에 소금을 약간 넣어 삶는다.&quot;
-      },
-      {
-        &quot;number&quot;: 2,
-        &quot;text&quot;: &quot;도라지는 잘게 찢어 소금을 약간 넣고 주물러 씻은 다음 물기를 꼭 짜 놓는다.&quot;
-      },
-      {
-        &quot;number&quot;: 3,
-        &quot;text&quot;: &quot;고사리는 줄기의 딱딱한 부분은 떼어내고 길이 5㎝ 정도로 잘라 삶아 놓는다.&quot;
-      },
-      {
-        &quot;number&quot;: 4,
-        &quot;text&quot;: &quot;배는 껍질을 벗기고 납작납작하게 썰어 놓는다.&quot;
-      },
-      {
-        &quot;number&quot;: 5,
-        &quot;text&quot;: &quot;파는 채 썰고, 마늘은 다져 놓는다.&quot;
-      },
-      {
-        &quot;number&quot;: 6,
-        &quot;text&quot;: &quot;무와 당근은 채 썰어 놓는다.&quot;
-      },
-      {
-        &quot;number&quot;: 7,
-        &quot;text&quot;: &quot;준비해 놓은 재료에 양념을 넣고 잘 버무려서 소금으로 간을 맞춘다.&quot;
-      },
-      {
-        &quot;number&quot;: 8,
-        &quot;text&quot;: &quot;그릇에 담아 실고추를 얹고 잣가루를 뿌려서 낸다.&quot;
-      }
-    ],
-    &quot;answer&quot;: &quot;양파가 들어가지 않는 콩나물잡채를 추천합니다.&quot;
-  },
-  &quot;message&quot;: null
-}</pre></details></article>
-<article id="case-2"><div class="meta">이전 평가 서버 · 18096　/　2.96초</div>
-<h3>구매 카드 · 갈치생강구이</h3><p class="cart">장바구니　고등어/망치고등어 / 제주어가 은갈치 특대(1마리당 400g이상) 4마리</p>
-<p>“양파 없이 다른 요리로 추천해 줘”</p>
-<blockquote>양파가 들어가지 않는 갈치생강구이를 추천해 드립니다.</blockquote>
-
-<p><a href="https://www.data.go.kr/data/15050910/fileData.do" target="_blank" rel="noreferrer">원문 제공처 ↗</a>　</p>
-<p>당시에는 ‘생강/생강(일반)’이 두 판매 건으로 조회됐습니다. 현재 쇼핑 DB에는 같은 판매명의 대표 상품 한 건이 있습니다.</p><div class="cards"><a href="http://127.0.0.1:18083/api/v1/products/18d993b7-a35d-5160-b410-a433ea06d33a" target="_blank" rel="noreferrer">현재 대표 상품 · 생강/생강(일반) 상세 ↗</a></div>
-<details><summary>원문 재료와 조리 순서</summary><p class="wrap">갈치 1마리, 생강 1톨, 레몬즙 1큰술, 소금？후춧가루 약간씩, 포도씨유 1큰술</p><p class="wrap">1. 갈치는 비늘을 긁어내고 머리와고리, 지느러미를 정리한 후 배를약간 갈라 내장을 빼고     옅은 소금물에 흔들어 씻어 4cm 길이로 토막 낸다.
-2. 생강은 얄팍하게 슬라이스하고 갈치에 레몬과 소금, 후춧가루를 뿌려 잠시 재운다.
-3. 팬에 포도씨유을 두르고 달군 후에 생강을 올려 구워 향이 나면 갈치를 넣고 굽는다.
-4. 생각의 향이 밴 갈치는 앞뒤로 노릇하게 구워낸다.</p></details>
-<details><summary>보낸 요청과 실제 응답 JSON</summary><p>POST /api/v1/recommendations/recipes/{userId}/chat · HTTP 200</p><pre>{
-  &quot;messages&quot;: [
-    &quot;양파 없이 다른 요리로 추천해 줘&quot;
-  ],
-  &quot;currentRecipeId&quot;: &quot;EXPERT:653a6e5d182183678f666ece41dc5009b95b4db2b17073cea998ab431f9bb9c4&quot;
-}</pre><pre>{
-  &quot;status&quot;: 200,
-  &quot;data&quot;: {
-    &quot;reason&quot;: &quot;OK&quot;,
-    &quot;recipeName&quot;: &quot;갈치생강구이&quot;,
-    &quot;ownedIngredients&quot;: [
-      &quot;갈치&quot;
-    ],
-    &quot;missingCoreIngredients&quot;: [],
-    &quot;missingRecommendations&quot;: [
-      {
-        &quot;ingredientName&quot;: &quot;생강 1톨&quot;,
-        &quot;products&quot;: [
-          {
-            &quot;productId&quot;: &quot;049cf53e-c13b-5463-9dd0-90cd8c879b59&quot;,
-            &quot;productName&quot;: &quot;생강/생강(일반)&quot;,
-            &quot;productCategoryName&quot;: &quot;생강&quot;,
-            &quot;price&quot;: 65000
-          },
-          {
-            &quot;productId&quot;: &quot;05f7f3eb-362a-59b9-b940-a7598f558e36&quot;,
-            &quot;productName&quot;: &quot;생강/생강(일반)&quot;,
-            &quot;productCategoryName&quot;: &quot;생강&quot;,
-            &quot;price&quot;: 171491600
-          }
-        ]
-      }
-    ],
-    &quot;instructions&quot;: &quot;1. 갈치는 비늘을 긁어내고 머리와고리, 지느러미를 정리한 후 배를약간 갈라 내장을 빼고     옅은 소금물에 흔들어 씻어 4cm 길이로 토막 낸다.\n2. 생강은 얄팍하게 슬라이스하고 갈치에 레몬과 소금, 후춧가루를 뿌려 잠시 재운다.\n3. 팬에 포도씨유을 두르고 달군 후에 생강을 올려 구워 향이 나면 갈치를 넣고 굽는다.\n4. 생각의 향이 밴 갈치는 앞뒤로 노릇하게 구워낸다.&quot;,
-    &quot;source&quot;: {
-      &quot;recipeId&quot;: &quot;EXPERT:1cba09b91a5b0491e13bff37fac44c6eb6d1d3f0145a7d7433d4011cd6707af2&quot;,
-      &quot;sourceKind&quot;: &quot;expert&quot;,
-      &quot;url&quot;: &quot;https://www.data.go.kr/data/15050910/fileData.do&quot;,
-      &quot;credit&quot;: &quot;&quot;,
-      &quot;servingCount&quot;: null
-    },
-    &quot;ingredients&quot;: &quot;갈치 1마리, 생강 1톨, 레몬즙 1큰술, 소금？후춧가루 약간씩, 포도씨유 1큰술&quot;,
-    &quot;ingredientMatches&quot;: [
-      {
-        &quot;sourceText&quot;: &quot;갈치 1마리&quot;,
-        &quot;cartId&quot;: &quot;58681a08-59ab-52e9-ae06-6c7ddda2ac2a&quot;,
-        &quot;state&quot;: &quot;IN_CART&quot;,
-        &quot;searchTerm&quot;: &quot;&quot;
-      },
-      {
-        &quot;sourceText&quot;: &quot;생강 1톨&quot;,
-        &quot;cartId&quot;: &quot;&quot;,
-        &quot;state&quot;: &quot;NOT_FOUND_IN_CART&quot;,
-        &quot;searchTerm&quot;: &quot;생강&quot;
-      },
-      {
-        &quot;sourceText&quot;: &quot;레몬즙 1큰술&quot;,
-        &quot;cartId&quot;: &quot;&quot;,
-        &quot;state&quot;: &quot;NOT_FOUND_IN_CART&quot;,
-        &quot;searchTerm&quot;: &quot;레몬즙&quot;
-      },
-      {
-        &quot;sourceText&quot;: &quot;소금？후춧가루 약간씩&quot;,
-        &quot;cartId&quot;: &quot;&quot;,
-        &quot;state&quot;: &quot;NOT_FOUND_IN_CART&quot;,
-        &quot;searchTerm&quot;: &quot;&quot;
-      },
-      {
-        &quot;sourceText&quot;: &quot;포도씨유 1큰술&quot;,
-        &quot;cartId&quot;: &quot;&quot;,
-        &quot;state&quot;: &quot;NOT_FOUND_IN_CART&quot;,
-        &quot;searchTerm&quot;: &quot;포도씨유&quot;
-      }
-    ],
-    &quot;evidenceSteps&quot;: [
-      {
-        &quot;number&quot;: 1,
-        &quot;text&quot;: &quot;갈치는 비늘을 긁어내고 머리와고리, 지느러미를 정리한 후 배를약간 갈라 내장을 빼고     옅은 소금물에 흔들어 씻어 4cm 길이로 토막 낸다.&quot;
-      },
-      {
-        &quot;number&quot;: 2,
-        &quot;text&quot;: &quot;생강은 얄팍하게 슬라이스하고 갈치에 레몬과 소금, 후춧가루를 뿌려 잠시 재운다.&quot;
-      },
-      {
-        &quot;number&quot;: 3,
-        &quot;text&quot;: &quot;팬에 포도씨유을 두르고 달군 후에 생강을 올려 구워 향이 나면 갈치를 넣고 굽는다.&quot;
-      },
-      {
-        &quot;number&quot;: 4,
-        &quot;text&quot;: &quot;생각의 향이 밴 갈치는 앞뒤로 노릇하게 구워낸다.&quot;
-      }
-    ],
-    &quot;answer&quot;: &quot;양파가 들어가지 않는 갈치생강구이를 추천해 드립니다.&quot;
-  },
-  &quot;message&quot;: null
-}</pre></details></article>
-<article id="case-3"><div class="meta">이전 평가 서버 · 18096　/　1.27초</div>
-<h3>맞는 원문 없음</h3><p class="cart">장바구니　멜론/네트계</p>
-<p>장바구니 첫 추천 요청</p>
-<blockquote>장바구니 재료와 겹치는 레시피를 찾지 못했어요.</blockquote>
-
-
-
-
-<details><summary>보낸 요청과 실제 응답 JSON</summary><p>GET /api/v1/recommendations/recipes/{userId} · HTTP 200</p><pre>{
-  &quot;status&quot;: 200,
-  &quot;data&quot;: {
-    &quot;reason&quot;: &quot;NO_RECIPE_MATCH&quot;,
-    &quot;recipeName&quot;: &quot;&quot;,
-    &quot;ownedIngredients&quot;: [],
-    &quot;missingCoreIngredients&quot;: [],
-    &quot;missingRecommendations&quot;: [],
-    &quot;instructions&quot;: &quot;&quot;,
-    &quot;source&quot;: null,
-    &quot;ingredients&quot;: &quot;&quot;,
-    &quot;ingredientMatches&quot;: [],
-    &quot;evidenceSteps&quot;: [],
-    &quot;answer&quot;: &quot;장바구니 재료와 겹치는 레시피를 찾지 못했어요.&quot;
-  },
-  &quot;message&quot;: null
-}</pre></details></article>
-<article id="case-4"><div class="meta">이전 평가 서버 · 18096　/　3.88초</div>
-<h3>생성 실패</h3><p class="cart">장바구니　고사리/건고사리</p>
-<p>“양파 없이 다른 요리로 추천해 줘”</p>
-<blockquote>이번에는 원문에 근거한 답변을 만들지 못했어요.</blockquote>
-<p>두 번째 모델 호출에서 제공자가 503을 반환한 사례야.</p>
-
-
-
-<details><summary>보낸 요청과 실제 응답 JSON</summary><p>POST /api/v1/recommendations/recipes/{userId}/chat · HTTP 200</p><pre>{
-  &quot;messages&quot;: [
-    &quot;양파 없이 다른 요리로 추천해 줘&quot;
-  ],
-  &quot;currentRecipeId&quot;: &quot;EXPERT:29b6a3e5caca7d0e9e4c724fc6f38d90ed2927ceb840e46a068cc770d2008874&quot;
-}</pre><pre>{
-  &quot;status&quot;: 200,
-  &quot;data&quot;: {
-    &quot;reason&quot;: &quot;GENERATION_FAILED&quot;,
-    &quot;recipeName&quot;: &quot;&quot;,
-    &quot;ownedIngredients&quot;: [],
-    &quot;missingCoreIngredients&quot;: [],
-    &quot;missingRecommendations&quot;: [],
-    &quot;instructions&quot;: &quot;&quot;,
-    &quot;source&quot;: null,
-    &quot;ingredients&quot;: &quot;&quot;,
-    &quot;ingredientMatches&quot;: [],
-    &quot;evidenceSteps&quot;: [],
-    &quot;answer&quot;: &quot;이번에는 원문에 근거한 답변을 만들지 못했어요.&quot;
-  },
-  &quot;message&quot;: null
-}</pre></details></article></section>
-<section id="infra" class="live"><h2>서버와 데이터</h2><p>원본 MySQL에 상품·레시피를 보존하고, 상품은 쇼핑 MySQL에 재고·카테고리와 함께 등록합니다. Elasticsearch는 같은 상품 ID로 검색 문서를 보관하며 레시피 원문은 별도 인덱스에서 찾습니다.</p><p>도매 파일에는 같은 한라봉도 ‘감귤’ 또는 ‘만감’으로 기록돼 있습니다. 상품별 쇼핑 분류에서는 고객이 두 품목의 생과를 같은 매대에서 찾아볼 수 있습니다. 쇼핑 DB와 검색 문서는 상품 ID와 하위 카테고리 ID를 공유합니다.</p><p><a href="http://127.0.0.1:18098/swagger-ui/index.html">18098 로컬 추천 서버의 API 문서 열기 ↗</a></p></section></main>
+#bkf17{color-scheme:light dark;--paper:light-dark(#fffefa,#17221d);--ink:light-dark(#1c3028,#edf5ed);--quiet:light-dark(#59685f,#b0c2b5);--line:light-dark(#dde5da,#374b41);--green:light-dark(#116044,#80d4a6);--mint:light-dark(#edf6eb,#203c30);--tile:light-dark(#f8f3e7,#3d3529);color:var(--ink);background:var(--paper);font:14px/1.55 Pretendard,"Apple SD Gothic Neo",sans-serif;letter-spacing:-.025em;word-break:keep-all;border:1px solid var(--line);border-radius:20px;container-type:inline-size;overflow-wrap:anywhere}
+#bkf17 *{box-sizing:border-box}
+#bkf17 header,#bkf17 .row{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+#bkf17 header{padding:15px 5%;border-bottom:1px solid var(--line);justify-content:flex-start}
+#bkf17 header b{color:var(--green);font-size:20px;letter-spacing:-1px;display:flex;align-items:center;gap:6px}
+#bkf17 main{padding:22px 5%}
+#bkf17 h2{font-size:clamp(21px,4cqw,27px);line-height:1.35;margin:0 0 5px;font-weight:750;letter-spacing:-.05em}
+#bkf17 h3{font-size:16px;margin:0;font-weight:700}
+#bkf17 small,#bkf17 .dim{font-size:13px;color:var(--quiet)}
+#bkf17 button,#bkf17 textarea{font:inherit;letter-spacing:inherit;color:inherit;border-radius:12px;border:1px solid var(--line);background:var(--paper);padding:8px 12px}
+#bkf17 button,#bkf17 summary{cursor:pointer}
+#bkf17 button:hover{border-color:var(--green)}
+#bkf17 button:disabled{cursor:default;opacity:.55}
+#bkf17 .items{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:13px 0 22px}
+#bkf17 .item{border:1px solid var(--line);border-radius:12px;display:flex;gap:10px;align-items:center;text-align:left;padding:10px}
+#bkf17 .item svg,#bkf17 .buy svg{background:var(--tile);border-radius:12px;width:52px;height:52px;flex:none}
+#bkf17 .item span{flex:1}
+#bkf17 textarea{width:100%;resize:vertical;margin:8px 0 4px;display:block;padding:12px;min-height:78px}
+#bkf17 textarea::placeholder{color:var(--quiet)}
+#bkf17 .tags{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+#bkf17 .tags button,#bkf17 .tag{font-size:13px;padding:6px 11px;border-radius:30px;color:var(--green);background:var(--mint);border:1px solid transparent}
+#bkf17 .primary{width:100%;background:var(--green);color:var(--paper);font-size:16px;font-weight:700;padding:13px;margin-top:18px;border:0}
+#bkf17 .plain{border:0;padding:5px 0;color:var(--green);font-size:13px}
+#bkf17 .hero{display:flex;align-items:center;gap:16px;background:var(--mint);border-radius:16px;padding:15px;margin:12px 0 16px}
+#bkf17 .hero svg{width:30%;max-width:150px;flex:none}
+#bkf17 .hero h2{margin:4px 0}
+#bkf17 .split{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}
+#bkf17 .split b{display:block;color:var(--green);margin-bottom:3px}
+#bkf17 .buy{display:flex;gap:10px;align-items:center;margin:10px 0}
+#bkf17 .buy div{flex:1}
+#bkf17 .buy button{color:var(--green);font-weight:600}
+#bkf17 details{border-top:1px solid var(--line);padding:12px 0}
+#bkf17 summary{font-weight:650}
+#bkf17 ol{margin:10px 0 0;padding-left:22px}
+#bkf17 .warn{color:light-dark(#98431b,#ffc484);font-size:13px;margin-top:8px}
+#bkf17 footer{text-align:center;color:var(--quiet);font-size:12px;margin-top:12px}
+@container (max-width:510px){#bkf17 .items{grid-template-columns:1fr}#bkf17 .item{padding:6px 10px}#bkf17 .item svg{width:40px;height:40px}#bkf17 .hero{gap:9px;padding:12px}#bkf17 .hero svg{width:26%}#bkf17 .buy svg{width:40px;height:40px}}
+</style>
+<header><b><svg width="29" height="29" viewBox="0 0 30 30" aria-hidden="true"><path fill="currentColor" d="M14 15Q2 16 2 4Q15 4 14 15M16 13Q15 1 29 1Q28 13 16 13M2 17Q15 13 28 17Q26 29 15 29Q4 29 2 17"/></svg>바로팜</b><small>장바구니 키친</small><span class="tag">로컬 장바구니</span></header>
+<main></main>
+</div>
 <script>
-const el=id=>document.getElementById(id);
-if(location.origin==="http://127.0.0.1:18107"){
-  el("offline").hidden=true; el("interactive").hidden=false;
+(()=>{
+const root=document.getElementById('bkf17'), app=root.querySelector('main');
+const icons=[
+'<g transform="rotate(-28 32 32)"><rect x="8" y="16" width="48" height="33" rx="16" fill="#cd913e"/><rect x="9" y="15" width="45" height="30" rx="15" fill="#edbc67"/><path d="M20 23h2m14 3h2M25 38h2m16-3h2" stroke="#ae722d" stroke-width="3" stroke-linecap="round"/></g>',
+'<path fill="#cc7642" d="M36 10C23 10 9 49 35 50S49 10 36 10"/><path fill="#eeae74" d="M22 14C9 14 0 54 23 54S34 14 22 14"/><ellipse cx="41" cy="40" rx="16" ry="13" fill="#fffdfa"/><circle cx="42" cy="40" r="8" fill="#ffaf18"/>',
+'<path d="M9 28Q11 13 31 14L52 22Q62 30 52 44L26 54Q4 55 9 28" fill="#993e35"/><path d="M9 25Q18 6 41 15L53 21Q63 34 43 39L24 46Q4 48 9 25" fill="#f1bc9f"/><path d="M13 26Q22 10 40 19L50 23Q57 31 42 35L23 42Q10 42 13 26" fill="#d45b4d"/><path d="M20 19Q32 23 33 39M29 29L44 20M19 33l9 1" fill="none" stroke="#ffd6bf" stroke-width="2.5"/>',
+'<path d="M30 14L25 5L34 10L39 6L35 16" fill="#7e9138"/><path d="M32 11C23 23 9 20 10 39C11 62 53 62 54 39C55 21 40 22 32 11" fill="#d89842"/><path d="M32 13C15 25 10 49 32 54C50 52 49 30 32 13" fill="#f0c374"/><path d="M32 16Q19 38 31 53" stroke="#fff1be" fill="none" stroke-width="4"/>',
+'<g transform="rotate(34 32 32)" stroke-linecap="round"><path d="M32 52V12M32 35L20 9M32 30L44 7" stroke="#479055" stroke-width="8"/><path d="M32 55V32" stroke="#fcf8d6" stroke-width="10"/><path d="M32 40V27" stroke="#9ecf75" stroke-width="9"/></g>',
+'<g fill="#fff9e6" stroke="#d2bca2" stroke-width="1.4"><path d="M28 10Q36 22 46 23C65 29 51 58 32 51C8 57 1 29 20 23Q29 20 28 10Z"/><path d="M28 13C29 25 10 40 29 52M33 18Q52 44 34 52" fill="none"/></g>'];
+const icon=i=>'<svg viewBox="0 0 64 64" aria-hidden="true">'+icons[i]+'</svg>';
+let cart=[], query='', busy=false;
+const safe=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const list=a=>a.map(safe).join(' · ')||'없음';
+const status=document.createElement('footer');
+status.setAttribute('role','status');
+root.append(status);
+async function post(path,payload={}){
+  const r=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  if(!r.ok)throw new Error(r.status);
+  return r.json();
 }
-function drawPurchases(target,ingredients,groups){
-  const block=document.createDocumentFragment();
-  for(const ingredient of ingredients.filter(item=>item.state==="NOT_FOUND_IN_CART")){
-    const title=document.createElement("h3");
-    title.textContent="부족한 재료 · "+ingredient.sourceText;
-    block.append(title);
-    const group=groups.find(item=>item.ingredientName===ingredient.sourceText);
-    const products=group?.products||[];
-    if(products.length){
-      const list=document.createElement("ul");
-      for(const product of products){
-        const row=document.createElement("li");
-        if(product.productId){
-          const link=document.createElement("a");
-          link.href="http://127.0.0.1:18083/api/v1/products/"+encodeURIComponent(product.productId);
-          link.target="_blank"; link.rel="noreferrer"; link.textContent=product.productName;
-          row.append(link);
-        }else{
-          row.append(product.productName);
-        }
-        list.append(row);
-      }
-      block.append(list);
+async function run(label, action){
+  if(busy)return;
+  busy=true;
+  app.inert=true;
+  status.textContent=label;
+  try{status.textContent=await action()||''}
+  catch(e){
+    status.textContent='요청을 완료하지 못했어요. 장바구니와 가격을 확인하고 다시 시도해 주세요.';
+  }finally{busy=false;app.inert=false}
+}
+function edit(){
+  app.innerHTML=`<h2>오늘은 뭘 만들어 볼까요?</h2>
+    <p class="dim">장바구니 재료를 하나 이상 쓰는 요리를 찾아요. 꼭 넣거나 뺄 재료는 요청에 적어 주세요.</p>
+    <h3>내 장바구니 · ${cart.length}개</h3>
+    <div class="items">${cart.map(p=>{
+      const n=[/감자/,/계란|대란|달걀/,/한우|소고기/,/양파/,/대파/,/마늘/].findIndex(re=>re.test(p.productName));
+      return `<div class="item">${n<0?'':icon(n)}<span>${safe(p.productName)}<br><small>${safe(p.quantity)}개</small></span></div>`
+    }).join('')||'장바구니가 비어 있어요.'}</div>
+    <label for="query">어떤 요리를 원하세요? <small>필수</small></label>
+    <textarea id="query" required placeholder="예) 계란 없이 따뜻한 국물 요리">${safe(query)}</textarea>
+    <div class="tags"><button>따뜻한 국물 요리</button><button>감자를 넣고 달걀 없이 볶음 요리</button></div>
+    <button id="submit" class="primary" disabled>레시피 추천받기</button>`;
+  const field=app.querySelector('#query'), submit=app.querySelector('#submit');
+  function sync(){query=field.value;submit.disabled=!cart.length||!query.trim()}
+  field.oninput=sync;
+  app.querySelectorAll('.tags button').forEach(b=>b.onclick=()=>{field.value=b.textContent;sync();field.focus()});
+  sync();
+  submit.onclick=()=>run('원문과 보유 재료를 확인하고 있어요…',async()=>{
+    show(await post('recommend',{query:query.trim()}));
+  });
+}
+function show(r){
+  const labels={IN_CART:'장바구니',AT_HOME:'집에 있음',UNCERTAIN:'미확인',NOT_FOUND_IN_CART:'부족'};
+  const unknown=r.unknownItemIds.map(id=>cart.find(p=>p.itemId===id)?.productName||id);
+  app.innerHTML=`<div class="row"><button id="edit">조건 수정</button><button id="reset" class="plain">새 요청</button></div>
+    <div class="hero"><div><small>${safe(query)}</small><h2>${safe(r.recipeName)||'추천을 보류했어요'}</h2>${safe(r.answer)}</div></div>
+    ${unknown.length?`<p class="warn">식별하지 못한 상품 · ${list(unknown)}</p>`:''}`;
+  if(r.reason==='OK'){
+    app.insertAdjacentHTML('beforeend',`<div class="split"><div><b>사용한 장바구니 재료</b>${list(r.cartUsed)}</div><div><b>사용하지 않은 재료</b>${list(r.cartUnused)}</div></div>
+      <details open><summary>추천 근거 · 원문</summary>
+      ${r.evidenceSteps.map(s=>`<p><b>${safe(s.number)}단계</b> ${safe(s.text)}</p>`).join('')}</details>
+      <p>확인한 조건 · ${list(r.verifiedConditions)}</p>
+      <details open><summary>재료와 보유 상태</summary><p>${safe(r.ingredients)}</p>
+      ${r.ingredientMatches.map(m=>`<div class="row">${safe(m.sourceText)}<small>${labels[m.state]||'미확인'}</small></div>`).join('')}</details>
+      <details open><summary>만드는 법</summary><pre>${safe(r.instructions)}</pre><small>출처 · ${safe(r.source.credit||r.source.sourceKind)} · ${safe(r.source.recipeId)}</small></details>`);
+    for(const g of r.missingRecommendations){
+      app.insertAdjacentHTML('beforeend',`<h3>${safe(g.ingredientName)} 구매 후보</h3>`);
+      for(const p of g.products)offer(p);
     }
   }
-  target.replaceChildren(block);
+  app.querySelector('#edit').onclick=edit;
+  app.querySelector('#reset').onclick=()=>{query='';edit()};
 }
-function showExample(){
-  const name="다진 마늘 1큰술";
-  const group={ingredientName:name,products:[]};
-  const sample=el("sample").value;
-  if(sample==="both")group.products.push({productName:"다진마늘"});
-  if(sample==="both" || sample==="whole")group.products.push({productName:"깐마늘"});
-  drawPurchases(el("sampleCards"),[{sourceText:name,state:"NOT_FOUND_IN_CART"}],[group]);
+function offer(p){
+  const row=document.createElement('div');
+  row.className='buy';
+  row.innerHTML=`<div>${safe(p.productName)}<br><small>${Number(p.price).toLocaleString()}원</small></div><button>옵션 확인</button>`;
+  app.append(row);
+  const button=row.querySelector('button'),productId=p.productId;
+  button.onclick=()=>run('가격과 재고 확인 중…',async()=>{
+    const options=await post('options',{productId});
+    if(!options.length){button.disabled=true;return '선택할 수 있는 옵션이 없어요.'}
+    const select=document.createElement('select');
+    select.setAttribute('aria-label','재고 옵션');
+    options.forEach(o=>select.add(new Option(`${o.unit??o.inventoryId} · 재고 ${o.quantity}`,o.inventoryId)));
+    row.firstChild.append(document.createElement('br'),select);
+    button.textContent='1개 담기';
+    button.onclick=()=>run('담는 중…',async()=>{
+      cart=await post('add',{productId,inventoryId:select.value});
+      edit();
+      return p.productName+' 담기 완료 · 장바구니를 갱신했어요.';
+    });
+  });
 }
-el("sample").onchange=showExample;
-showExample();
-let messages=[], currentRecipeId=null;
-async function ask(message){
-  const next=message?[...messages,message]:[];
-  const request={messages:next,currentRecipeId:message?currentRecipeId:null};
-  el("start").disabled=el("send").disabled=el("message").disabled=true;
-  el("status").textContent="쇼핑 장바구니를 확인하고 레시피를 찾고 있습니다…";
-  try{
-    const res=await fetch("/demo",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(request)});
-    if(!res.ok)throw Error("로컬 서비스 연결을 확인해 주세요. HTTP "+res.status);
-    const wire=await res.json(), data=wire.data;
-    messages=next;
-    currentRecipeId=data.source?.recipeId || request.currentRecipeId;
-    const reasons={GENERATION_FAILED:"모델 답을 만들거나 검증하지 못했습니다.",NO_RECIPE_MATCH:"이번 조건에 맞는 원문 후보를 찾지 못했습니다.",NO_CONDITION_MATCH:"후보 원문에서 요청 조건을 확인할 수 없었습니다."};
-    el("answer").textContent=[message?"요청 · "+message:"첫 추천",data.recipeName,data.answer||reasons[data.reason]||data.reason].filter(Boolean).join("\n");
-    drawPurchases(el("purchases"),data.ingredientMatches||[],data.missingRecommendations||[]);
-    el("status").textContent="HTTP "+res.status+" · "+data.reason;
-    el("json").textContent=JSON.stringify(wire,null,2); el("last").hidden=false;
-    el("form").hidden=false;el("start").textContent="새 대화로 첫 추천 받기";el("message").value="";
-  }catch(err){el("status").textContent=err.message;}
-  finally{el("start").disabled=el("send").disabled=el("message").disabled=false;}
-}
-el("start").onclick=()=>ask(null);
-el("form").onsubmit=event=>{event.preventDefault();const text=el("message").value.trim();if(text)ask(text);};
-</script></body></html>
+run('장바구니를 불러오고 있어요…',async()=>{cart=await post('cart');edit()});
+})();
+</script></html>

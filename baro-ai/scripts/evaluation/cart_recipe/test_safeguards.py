@@ -1,11 +1,13 @@
 import json
 import os
 import unittest
+from hashlib import sha256
 from pathlib import Path
 from contextlib import contextmanager
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from . import evidence
 from .evidence import digest
 from .integrity import validate, check_repeats
 from .paid import authorize
@@ -32,6 +34,33 @@ def sample(name):
         return [dict(caseId=c['caseId'], inputHash=digest(c), comparisons=[dict(proposedGrade=1)])
                 for c in cases]
     return cases
+
+
+class EvidenceTest(unittest.TestCase):
+    def test_load_rejects_changed_bytes_even_if_json_is_equivalent(self):
+        with TemporaryDirectory() as folder, patch.object(evidence, 'SET', Path(folder)):
+            original = b'{"a":1}'
+            lock = {'sha256': {'dev.json': sha256(original).hexdigest()}}
+            (Path(folder) / 'lock.json').write_text(json.dumps(lock))
+            path = Path(folder) / 'dev.json'
+            path.write_bytes(original)
+            self.assertEqual(evidence.load('dev'), {'a': 1})
+
+            path.write_bytes(b'{"a": 1}')
+            with self.assertRaisesRegex(ValueError, 'digest mismatch'):
+                evidence.load('dev')
+
+    def test_shared_group_or_case_id_rejects_final_sample(self):
+        dev = dict(group='국', caseId='D1', cart=[], body={})
+        final = dict(group='찜', caseId='F1', cart=[], body={})
+        for field in ('group', 'caseId'):
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, 'split leakage'):
+                evidence.check_split([dev], [final | {field: dev[field]}])
+
+    def test_same_value_in_different_fields_is_allowed(self):
+        dev = dict(group='A', caseId='D1', cart=[], body={})
+        final = dict(group='B', caseId='F1', cart=[dict(productId='A')], body={})
+        evidence.check_split([dev], [final])
 
 
 class IntegrityTest(unittest.TestCase):
@@ -67,6 +96,8 @@ class IntegrityTest(unittest.TestCase):
 
 
 class BudgetTest(unittest.TestCase):
+    """임시 승인 파일과 장부로 유료 호출 전후의 한도를 확인한다."""
+
     def setUp(self):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -85,10 +116,14 @@ class BudgetTest(unittest.TestCase):
     def test_absent_or_wrong_scope_or_invalid_limits_fail_closed(self):
         with self.assertRaises(ValueError):
             authorize('example', self.plan, self.folder)
-        for change in [dict(inputs='wrong'), dict(scope='other'),dict(maxCalls=True),
-                       dict(stopUSD=float('nan')),dict(stopUSD=0),dict(id='../old')]:
-            with self.assertRaises(ValueError):
+        invalid_approvals = [
+            dict(inputs='wrong'), dict(scope='other'), dict(maxCalls=True),
+            dict(stopUSD=float('nan')), dict(stopUSD=0), dict(id='../old'),
+        ]
+        for change in invalid_approvals:
+            with self.subTest(change=change), self.assertRaises(ValueError):
                 self.start(**change)
+        self.assertEqual(list(self.folder.glob('*.jsonl')), [])
 
     def test_reserve_before_sending_and_no_restart(self):
         guard = self.start()
@@ -97,6 +132,45 @@ class BudgetTest(unittest.TestCase):
             guard.reserve(1)
         with self.assertRaises(ValueError):
             self.start()
+
+    def test_rejected_reservation_leaves_the_full_allowance_available(self):
+        guard = self.start(maxCalls=2)
+        for size in (True, 0, -1, 3):
+            with self.subTest(size=size), self.assertRaisesRegex(ValueError, 'budget'):
+                guard.reserve(size)
+
+        guard.reserve(2)
+        self.assertEqual(guard.pending, 2)
+
+    def test_invalid_results_keep_the_reservation_and_block_new_calls(self):
+        guard = self.start()
+        guard.reserve(2)
+        for costs, error in [
+            ([], 'missing or unexpected model calls'),
+            ([.01, .01, .01], 'missing or unexpected model calls'),
+            ([.01, -.01], 'invalid cost'),
+            ([.01, float('inf')], 'invalid cost'),
+        ]:
+            with self.subTest(costs=costs), self.assertRaisesRegex(ValueError, error):
+                guard.record(costs)
+        with self.assertRaisesRegex(ValueError, 'pending requests'):
+            guard.reserve(1)
+
+        ledger = [json.loads(line) for line in guard.file.read_text().splitlines()]
+        self.assertEqual(ledger[1:], [dict(calls=0, pending=2, unknown=0, knownUSD='0')])
+
+    def test_unused_reservations_are_released_but_unknown_costs_still_count(self):
+        guard = self.start(maxCalls=3)
+        # 모델을 두 번 호출할 수 있도록 예약해도 요청 해석에서 끝나면 한 번만 사용한다.
+        guard.reserve(2)
+        guard.record([None])
+        guard.reserve(2)
+        guard.record([.005, .005])
+
+        with self.assertRaisesRegex(ValueError, 'budget'):
+            guard.reserve(1)
+        last_entry = json.loads(guard.file.read_text().splitlines()[-1])
+        self.assertEqual(last_entry, dict(calls=3, pending=0, unknown=1, knownUSD='0.010'))
 
     def test_usage_missing_and_stop_before_next_batch(self):
         guard = self.start()
