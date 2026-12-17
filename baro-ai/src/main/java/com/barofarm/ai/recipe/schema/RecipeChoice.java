@@ -3,7 +3,8 @@ package com.barofarm.ai.recipe.schema;
 import java.util.List;
 
 /**
- * 검색한 원문 중 모델이 고른 요리와 선택 근거. NO_MATCH에서는 식별자·목록·답변을 비운다.
+ * 모델이 선택한 원문과 서버가 계산한 재료 상태를 함께 담는다.
+ * NO_MATCH에서는 식별자·목록·답변을 비운다.
  *
  * @param status 원문 선택 성공 또는 조건에 맞는 후보 없음
  * @param recipeId 선택한 원문의 ID
@@ -17,7 +18,7 @@ public record RecipeChoice(Status status, String recipeId, List<Integer> stepNum
     /** 검색한 원문 중 조건에 맞는 요리가 있는지 나타낸다. NO_MATCH도 유효한 모델 응답이다. */
     public enum Status { MATCH, NO_MATCH }
 
-    /** 원문 재료의 보유 상태. 장바구니에서 확인, 집에 보유, 장바구니에 없음, 판단 보류로 구분한다. */
+    /** 구매 후보는 NOT_FOUND_IN_CART일 때만 찾는다. 보유 여부가 불확실한 UNCERTAIN은 제외한다. */
     public enum IngredientState { IN_CART, AT_HOME, NOT_FOUND_IN_CART, UNCERTAIN }
 
     /**
@@ -27,13 +28,6 @@ public record RecipeChoice(Status status, String recipeId, List<Integer> stepNum
      * @param cartId IN_CART로 확인한 장바구니 상품 ID. 다른 상태에서는 빈 문자열
      * @param state 장바구니와 집 재료를 고려한 보유 상태
      * @param searchTerm 부족 재료의 구매 후보를 찾는 검색어. 검색을 보류하면 빈 문자열
-     * @param purchaseFormQuote 구매 시 손질 상태를 지정한 사용자 발화의 인용
      */
-    public record Ingredient(String sourceText, String cartId, IngredientState state, String searchTerm,
-                             String purchaseFormQuote) {
-        /** 검증을 마친 재료를 만든다. 구매 형태 인용은 검증 후 비운다. */
-        public Ingredient(String sourceText, String cartId, IngredientState state, String searchTerm) {
-            this(sourceText, cartId, state, searchTerm, "");
-        }
-    }
+    public record Ingredient(String sourceText, String cartId, IngredientState state, String searchTerm) { }
 }

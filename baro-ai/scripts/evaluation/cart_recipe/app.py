@@ -16,7 +16,9 @@ PORT = 18198
 def fingerprint(jar):
     with ZipFile(jar) as z:
         hashes = {}
-        for cls, symbol in (("RecipeRecommendService", b"PurchaseTarget"), ("RecipeChoiceValidator", b"singleQuoteIn"),
+        for cls, symbol in (("RecipeRecommendService", b"RecipePurchaseService"),
+                            ("RecipePurchaseService", b"PurchaseTarget"),
+                            ("RecipeChoiceValidator", b"singleQuoteIn"),
                             ("RecipePrompts", b""), ("IngredientPrompts", b""), ("LlmClientConfig", b"gpt-6-luna")):
             name, = [f for f in z.namelist() if f.endswith("/" + cls + ".class")]
             content = z.read(name)

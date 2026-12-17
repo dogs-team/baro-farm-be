@@ -1,4 +1,4 @@
 package com.barofarm.ai.recipe.schema;
 
-/** INDEX는 저장된 검색용 재료명, NAME은 구매 후보 판매명 인용, NONE은 미확인이다. */
+/** 재료명을 어디에서 확인했는지 나타낸다. INDEX는 상품 색인, NAME은 판매명, NONE은 근거가 없다는 뜻이다. */
 public enum EvidenceField { NAME, NONE, INDEX }
