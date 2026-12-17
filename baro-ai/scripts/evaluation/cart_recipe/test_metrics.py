@@ -50,6 +50,30 @@ class ReportTest(unittest.TestCase):
         self.assertIn('50.0%', table)
         compare(table, render(export(self.root)))
 
+    def test_partial_cost_counts_calls_but_excludes_the_request_from_pairs(self):
+        data = export(self.root)
+        data['dev'][2]['usage'].append(None)
+        data['calls'] += 1
+
+        table = render(data)
+        self.assertIn('| 2/121 | $0.1190000 |', table)
+        self.assertIn('**117쌍**에서는 $0.2340000에서 $0.1170000', table)
+
+    def test_no_model_calls_cannot_be_compared_as_free_successes(self):
+        data = export(self.root)
+        for row in data['baseline']:
+            row['usage'] = []
+        with self.assertRaisesRegex(ValueError, 'no comparable successful requests'):
+            render(data)
+
+    def test_integrated_totals_must_match_development_and_final_runs(self):
+        for field, incorrect in [('calls', 120), ('knownUSD', .119)]:
+            with self.subTest(field=field):
+                data = export(self.root)
+                data[field] = incorrect
+                with self.assertRaisesRegex(ValueError, 'integrated call count or cost mismatch'):
+                    render(data)
+
     def test_reject_modified_number_scope_or_window(self):
         table = render(export(self.root))
         for old, new in [('119/120', '120/120'), ('118쌍', '120쌍'), ('HTTP', '검색'), ('50.4%', '50.0%')]:

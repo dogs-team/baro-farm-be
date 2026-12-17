@@ -1,4 +1,4 @@
-"""Recompute the portfolio table from the two immutable local HTTP captures."""
+"""저장된 로컬 HTTP 응답을 기준으로 레시피 추천 성과표를 검산한다."""
 import argparse
 import json
 import re
@@ -21,11 +21,15 @@ def extract(path, expected):
     raw = read(path)
     if digest(raw) != expected:
         raise ValueError(f'{path.name} differs from the recorded run')
-    return [dict(caseId=r['caseId'], repeat=r['repeat'], inputHash=digest([r['cart'], r['request']]),
-                 success=r['http'] == 200 and r['response']['reason'] == 'OK',
-                 cards=bool(r['response']['missingRecommendations']), elapsedMs=r['elapsedMs'],
-                 usage=[m.get('costUSD') for m in r['trace']['models'] if m['attempted']])
-            for r in raw]
+    return [metric_row(r) for r in raw]
+
+
+def metric_row(row):
+    return dict(caseId=row['caseId'], repeat=row['repeat'],
+                inputHash=digest([row['cart'], row['request']]),
+                success=row['http'] == 200 and row['response']['reason'] == 'OK',
+                cards=bool(row['response']['missingRecommendations']), elapsedMs=row['elapsedMs'],
+                usage=[m.get('costUSD') for m in row['trace']['models'] if m['attempted']])
 
 
 def export(runs=RUNS):
@@ -39,46 +43,71 @@ def export(runs=RUNS):
                 final=extract(live / 'final.json', hashes['final']))
 
 
-def capture(rows, cases):
+def index_rows(rows):
+    indexed = {}
     for row in rows:
         if (type(row['repeat']) is not int or not re.fullmatch('[a-f0-9]{64}', row['inputHash'])
                 or type(row['success']) is not bool or type(row['cards']) is not bool
                 or not isinstance(row['usage'], list)):
             raise ValueError('invalid metric row')
-    keys = Counter((r['caseId'], r['repeat']) for r in rows)
+        key = row['caseId'], row['repeat']
+        if key in indexed:
+            raise ValueError('duplicate request')
+        indexed[key] = row
+    return indexed
+
+
+def capture(rows, cases):
+    indexed = index_rows(rows)
+    keys = Counter(indexed.keys())
     ids = {k[0] for k in keys}
     if len(ids) != cases or keys != Counter((cid, i) for cid in ids for i in (1, 2)):
         raise ValueError('missing, duplicate or unexpected requests')
-    indexed = {(r['caseId'], r['repeat']): r for r in rows}
     if any(indexed[cid, 1]['inputHash'] != indexed[cid, 2]['inputHash'] for cid in ids):
         raise ValueError('changed input between repeats')
     return indexed
 
 
+def _successful_with_known_cost(row):
+    # 호출 내역이 없으면 비용이 0달러였다고 볼 수 없다.
+    return row['success'] and bool(row['usage']) and None not in row['usage']
+
+
 def matched(before, after):
+    """입력이 같은지 검사하고, 양쪽 모두 추천에 성공해 비용을 확인한 요청 쌍을 반환한다."""
     if before.keys() != after.keys():
         raise ValueError('different request samples')
     pairs = []
-    for key, left in before.items():
-        right = after[key]
-        if left['inputHash'] != right['inputHash']:
+    for key, baseline in before.items():
+        current = after[key]
+        if baseline['inputHash'] != current['inputHash']:
             raise ValueError(f'changed input for {key}')
-        if all(r['success'] and r['usage'] and None not in r['usage'] for r in (left, right)):
+        if _successful_with_known_cost(baseline) and _successful_with_known_cost(current):
             pairs.append(key)
     return pairs
 
 
 def totals(rows):
-    calls = [cost for r in rows for cost in r['usage']]
-    times = sorted(r['elapsedMs'] for r in rows)
-    for value in times + [c for c in calls if c is not None]:
+    """추천 실패도 요청 수와 응답 시간에 포함하고, 비용이 누락된 호출도 호출 수에 포함한다."""
+    calls = [cost for row in rows for cost in row['usage']]
+    known_costs = [cost for cost in calls if cost is not None]
+    times = sorted(row['elapsedMs'] for row in rows)
+    for value in times + known_costs:
         if type(value) not in (int, float) or not isfinite(value) or value < 0:
             raise ValueError('invalid HTTP duration or cost')
-    return dict(n=len(rows), ok=sum(r['success'] for r in rows),
-                cards=sum(r['success'] and r['cards'] for r in rows),
-                calls=len(calls), unknown=calls.count(None),
-                usd=sum((Decimal(str(c)) for c in calls if c is not None), Decimal(0)),
-                median=median(times), p95=times[ceil(.95 * len(times)) - 1])
+
+    # P95는 응답 시간 순으로 전체의 95%를 처음 채우는 요청의 시간이다.
+    p95_rank = ceil(.95 * len(times))
+    return dict(
+        n=len(rows),
+        ok=sum(row['success'] for row in rows),
+        cards=sum(row['success'] and row['cards'] for row in rows),
+        calls=len(calls),
+        unknown=calls.count(None),
+        usd=sum((Decimal(str(cost)) for cost in known_costs), Decimal(0)),
+        median=median(times),
+        p95=times[p95_rank - 1],
+    )
 
 
 def change(old, new):
@@ -91,23 +120,55 @@ def change(old, new):
     return f'**{abs(rate):.1f}%** {direction}'
 
 
-def render(data):
-    hashes = data['hashes']
-    original = hashes[BASE]
-    old = capture(data['baseline'], 60)
+def _summarize(data):
+    """전체 요청과 비용 비교가 가능한 요청 쌍을 각각 집계한다."""
+    baseline = capture(data['baseline'], 60)
     dev = capture(data['dev'], 60)
     final = capture(data['final'], 30)
     if dev.keys() & final.keys():
         raise ValueError('overlapping samples')
-    pairs = matched(old, dev)
+    pairs = matched(baseline, dev)
     if not pairs:
         raise ValueError('no comparable successful requests')
-    groups = [totals(list(group.values())) for group in (old, dev, final)]
-    prior, current, last = groups
-    if (current['calls'] + last['calls'] != data['calls'] or
-            round(current['usd'] + last['usd'], 7) != Decimal(str(data['knownUSD']))):
+
+    baseline_totals = totals(list(baseline.values()))
+    dev_totals = totals(list(dev.values()))
+    final_totals = totals(list(final.values()))
+
+    # 통합 실행의 호출 수와 비용에는 기준 실행이 포함되지 않는다.
+    integrated_calls = dev_totals['calls'] + final_totals['calls']
+    integrated_usd = round(dev_totals['usd'] + final_totals['usd'], 7)
+    if integrated_calls != data['calls'] or integrated_usd != Decimal(str(data['knownUSD'])):
         raise ValueError('integrated call count or cost mismatch')
-    a, b = [totals([group[key] for key in pairs]) for group in (old, dev)]
+
+    return dict(
+        baseline=baseline_totals,
+        dev=dev_totals,
+        final=final_totals,
+        pairs=pairs,
+        paired_baseline_usd=totals([baseline[key] for key in pairs])['usd'],
+        paired_dev_usd=totals([dev[key] for key in pairs])['usd'],
+    )
+
+
+def _format_row(name, group):
+    return (f"| {name} | {group['ok']}/{group['n']} | {group['cards']}/{group['n']} | "
+            f"{group['median']/1000:.2f}초 | {group['p95']/1000:.2f}초 | "
+            f"{group['unknown']}/{group['calls']} | ${group['usd']:.7f} |")
+
+
+def render(data):
+    """요청 기록을 검산하고 마크다운 성과표를 만든다."""
+    hashes = data['hashes']
+    baseline_hash = hashes[BASE]
+    summary = _summarize(data)
+    baseline = summary['baseline']
+    dev = summary['dev']
+    pairs = summary['pairs']
+    paired_baseline_usd = summary['paired_baseline_usd']
+    paired_dev_usd = summary['paired_dev_usd']
+    overall_change = change(baseline['usd'], dev['usd'])
+    paired_change = change(paired_baseline_usd, paired_dev_usd)
     lines = [
         '# 레시피 추천 성과표',
         '',
@@ -116,28 +177,24 @@ def render(data):
         '',
         '| 실행과 표본 | 추천 반환 | 구매 카드 포함 | 중앙값 | P95 | 비용 미확인 호출 | 확인 비용 |',
         '|---|---:|---:|---:|---:|---:|---:|',
-    ]
-    names = [f'{BASE} 개발 60문장', f'{LIVE} 개발 60문장', f'{LIVE} 최종 30문장']
-    for name, g in zip(names, groups, strict=True):
-        lines.append(f"| {name} | {g['ok']}/{g['n']} | {g['cards']}/{g['n']} | "
-                     f"{g['median']/1000:.2f}초 | {g['p95']/1000:.2f}초 | "
-                     f"{g['unknown']}/{g['calls']} | ${g['usd']:.7f} |")
-    lines.extend([
+        _format_row(f'{BASE} 개발 60문장', baseline),
+        _format_row(f'{LIVE} 개발 60문장', dev),
+        _format_row(f'{LIVE} 최종 30문장', summary['final']),
         '',
-        f"개발 요청 전체 {prior['n']}회 기준으로 확인 비용이 {change(prior['usd'], current['usd'])}.",
+        f"개발 요청 전체 {baseline['n']}회 기준으로 확인 비용이 {overall_change}.",
         f"두 실행 모두 추천에 성공하고 모든 호출의 비용을 확인한 **{len(pairs)}쌍**에서는 "
-        f"${a['usd']:.7f}에서 ${b['usd']:.7f}으로 {change(a['usd'], b['usd'])}.",
+        f"${paired_baseline_usd:.7f}에서 ${paired_dev_usd:.7f}으로 {paired_change}.",
         '요청 번호와 반복 회차별로 장바구니와 문장이 일치하는지 확인했다. 성공 쌍의 변화율은 전체에 적용할 수 없다.',
         '',
         '## 원자료 SHA-256',
         '',
         f'- [검산 자료](../../data/cart-recipe/results/http-metrics.json) `{digest(data)}`',
         '',
-        f'- {BASE} 개발 `{original}`',
+        f'- {BASE} 개발 `{baseline_hash}`',
         f"- {LIVE} 개발 `{hashes['dev']}`",
         f"- {LIVE} 최종 `{hashes['final']}`",
         f'- 비교한 요청 번호·회차 목록 `{digest(sorted(pairs))}`',
-    ])
+    ]
     return '\n'.join(lines) + '\n'
 
 
