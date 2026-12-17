@@ -53,16 +53,8 @@ class RetiredRecommendationRoutesTest {
     @Test
     @DisplayName("장바구니 레시피를 조회하면 등록된 컨트롤러가 요청을 받는다")
     void recipeLookupIsMapped() throws Exception {
-        mvc.perform(get(BASE + "/recipes/{id}", ID))
+        mvc.perform(post(BASE + "/recipes/{id}", ID).contentType(MediaType.APPLICATION_JSON).content("{}"))
             .andExpect(result -> assertThat(result.getHandler()).isInstanceOf(HandlerMethod.class));
     }
 
-    @Test
-    @DisplayName("레시피 대화를 보내면 등록된 컨트롤러가 요청을 받는다")
-    void recipeChatIsMapped() throws Exception {
-        mvc.perform(post(BASE + "/recipes/{id}/chat", ID)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"messages\":[\"레시피 추천\"]}"))
-            .andExpect(result -> assertThat(result.getHandler()).isInstanceOf(HandlerMethod.class));
-    }
 }

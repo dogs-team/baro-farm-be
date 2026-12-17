@@ -1,8 +1,8 @@
 package com.barofarm.ai.recipe.service;
 
-import static com.barofarm.ai.recipe.service.RecipeAiService.blank;
-import static com.barofarm.ai.recipe.service.RecipeAiService.mentions;
-import static com.barofarm.ai.recipe.service.RecipeAiService.text;
+import static com.barofarm.ai.recipe.service.RecipeConditionText.blank;
+import static com.barofarm.ai.recipe.service.RecipeConditionText.mentions;
+import static com.barofarm.ai.recipe.service.RecipeConditionText.text;
 
 import com.barofarm.ai.ingredient.service.IngredientAliases;
 import com.barofarm.ai.recipe.document.RecipeDocument;
@@ -12,33 +12,93 @@ import com.barofarm.ai.recipe.schema.RecipeChoice.IngredientState;
 import com.barofarm.ai.recipe.schema.RecipeChoice.Status;
 import com.barofarm.ai.recipe.schema.RecipeInterpretation;
 import com.barofarm.ai.recipe.schema.RecipeInterpretation.CartProduct;
-import com.barofarm.ai.recipe.schema.RecipeInterpretation.Item;
-import com.barofarm.ai.recipe.schema.RecipeInterpretation.ItemState;
+import com.barofarm.ai.recipe.schema.SourceSelection;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** 모델이 반환한 요리와 재료별 보유 판정을 검색 원문과 대조한다. */
+/** 모델이 고른 레시피와 인용한 조리 단계가 실제 검색 결과에 있는지 확인한다. */
 public final class RecipeChoiceValidator {
 
     private static final Logger LOG = LoggerFactory.getLogger(RecipeAiService.class);
 
-    /** 유효한 후보가 없을 때의 구조화된 응답. 모델 오류는 Optional.empty()로 구분한다. */
+    /** 조건을 만족하는 요리가 없다는 뜻이다. 모델 응답이 잘못된 경우에는 빈 Optional을 반환한다. */
     static final RecipeChoice NO_MATCH = new RecipeChoice(Status.NO_MATCH, "", List.of(), "", List.of());
+
+    /**
+     * 재료표에서 장바구니 상품 하나와만 일치하는 재료와, 따로 사야 할 필수 재료를 먼저 담는다.
+     * 나머지 재료는 검증할 때 뒤에 덧붙인다. 이 순서대로 구매할 상품도 표시한다.
+     *
+     * @param fullyClassifiedCart 모든 상품을 조회하고 재료명까지 식별했을 때만 true
+     */
+    static Optional<RecipeChoice> fromSource(SourceSelection selection, RecipeInterpretation intent,
+            List<RecipeDocument> candidates, List<String> messages, List<CartProduct> cart,
+            boolean fullyClassifiedCart, IngredientAliases aliases) {
+        List<Ingredient> initialMatches = List.of();
+        Optional<RecipeDocument> source = candidates.stream()
+            .filter(candidate -> candidate.recipeId().equals(selection.recipeId())).findFirst();
+        if (selection.status() == Status.MATCH && source.isPresent()) {
+            RecipeDocument recipe = source.get();
+            if (recipe.ingredientEvidence() == null) {
+                return rejectChoice("INGREDIENT_QUOTE");
+            }
+            initialMatches = initialIngredients(recipe, intent, cart, fullyClassifiedCart, aliases);
+        }
+        RecipeChoice raw = new RecipeChoice(selection.status(), selection.recipeId(), selection.stepNumbers(),
+            selection.answer(), initialMatches);
+        return validate(raw, intent, candidates, messages, cart, fullyClassifiedCart, aliases);
+    }
+
+    /** 원문 순서대로 먼저 연결할 수 있는 재료만 담는다. 상품을 하나로 좁힐 수 없는 경우는 뒤에서 다시 판정한다. */
+    private static List<Ingredient> initialIngredients(RecipeDocument source, RecipeInterpretation intent,
+            List<CartProduct> cart, boolean fullyClassifiedCart, IngredientAliases aliases) {
+        List<Ingredient> initialMatches = new ArrayList<>();
+        Set<String> seenIngredientNames = new HashSet<>();
+        for (RecipeDocument.Evidence entry : source.ingredientEvidence()) {
+            String key = entry.key();
+            String quote = entry.quote();
+            if (blank(key) || !source.hasIndexedQuote(quote)) {
+                continue;
+            }
+            // '감자 1개'와 '감자 2개'가 모두 있으면 먼저 나온 구절을 쓴다.
+            if (!seenIngredientNames.add(nameBeforeAmount(quote))) {
+                continue;
+            }
+            List<CartProduct> matches = cart.stream()
+                .filter(product -> aliases.matches(key, product.normalizedIngredientName())).toList();
+            if (matches.size() == 1) {
+                initialMatches.add(new Ingredient(quote, matches.getFirst().productId(), IngredientState.IN_CART, ""));
+            } else if (fullyClassifiedCart && matches.isEmpty() && needsRequiredIngredient(key, intent, aliases)) {
+                initialMatches.add(new Ingredient(quote, "", IngredientState.NOT_FOUND_IN_CART, key));
+            }
+        }
+        return initialMatches;
+    }
+
+    /** '꼭 넣어 줘'라고 한 재료도 집에 있거나 제외 요청과 겹치면 부족 목록에 넣지 않는다. */
+    private static boolean needsRequiredIngredient(String key, RecipeInterpretation intent, IngredientAliases aliases) {
+        boolean required = intent.requiredIngredients().stream().anyMatch(term -> aliases.matches(key, term));
+        if (!required || intent.homeIngredients().stream().anyMatch(term -> aliases.matches(key, term))) {
+            return false;
+        }
+        return intent.excludedIngredients().stream().noneMatch(term -> aliases.matches(key, term));
+    }
 
     private RecipeChoiceValidator() {
     }
 
     /**
-     * 모델이 선택한 원문과 근거를 대조한다.
+     * 모델이 고른 레시피 ID와 조리 단계 번호를 원문과 대조한 뒤 재료별 보유 상태를 확정한다.
+     *
+     * @param raw 모델의 선택 결과에 서버가 먼저 연결한 재료를 더한 값
+     * @param candidates 모델에 보여 준 원문 목록. 이 안에 있는 ID만 선택할 수 있다.
+     * @param fullyClassifiedCart 모든 장바구니 상품을 조회하고 재료명까지 식별했는지 여부
      *
      * @return 검증된 선택, 요청 조건과 충돌하면 NO_MATCH, 원문 참조나 응답 형식이 잘못되면 빈 Optional
      */
@@ -46,15 +106,20 @@ public final class RecipeChoiceValidator {
                                            List<RecipeDocument> candidates, List<String> messages,
                                            List<CartProduct> cart, boolean fullyClassifiedCart,
                                            IngredientAliases aliases) {
-        // 1. 모델이 선택 결과를 보냈는지 확인하고, 조건에 맞는 후보가 없다는 응답은 따로 검증한다.
         if (raw == null || raw.status() == null) {
             return rejectChoice("STATUS");
         }
         if (raw.status() == Status.NO_MATCH) {
-            return NO_MATCH.equals(raw) ? Optional.of(NO_MATCH) : rejectChoice("NO_MATCH_FIELDS");
+            // 요리를 고르지 않았다면 원문 ID, 답변, 단계 번호와 재료가 모두 비어 있어야 한다.
+            if (!NO_MATCH.equals(raw)) {
+                return rejectChoice("NO_MATCH_FIELDS");
+            }
+            return Optional.of(NO_MATCH);
         }
-        // 2. 선택한 ID가 검색 후보에 있고 인용한 단계 번호가 실제 원문 범위에 있는지 확인한다.
-        RecipeDocument source = candidates.stream().filter(c -> c.recipeId().equals(raw.recipeId())).findFirst()
+
+        RecipeDocument source = candidates.stream()
+            .filter(candidate -> candidate.recipeId().equals(raw.recipeId()))
+            .findFirst()
             .orElse(null);
         if (source == null) {
             return rejectChoice("SOURCE_ID");
@@ -62,124 +127,124 @@ public final class RecipeChoiceValidator {
         if (blank(raw.answer()) || raw.ingredients() == null) {
             return rejectChoice("MISSING_ANSWER_OR_INGREDIENTS");
         }
-        if (raw.stepNumbers() == null || raw.stepNumbers().isEmpty()
-            || new HashSet<>(raw.stepNumbers()).size() != raw.stepNumbers().size()
-            || raw.stepNumbers().stream().anyMatch(n -> n == null || n < 1 || n > source.steps().size())) {
+        if (!validStepNumbers(raw.stepNumbers(), source)) {
             return rejectChoice("STEP_NUMBERS");
         }
         if (mentionsUnselectedCandidateTitle(raw.answer(), source, candidates)) {
             return rejectChoice("OTHER_TITLE");
         }
-        // 3. 원문에서 제외 재료·도구 또는 필수 재료 조건과 충돌하는 내용이 있으면 NO_MATCH로 돌려준다.
+
+        // 원문은 유효해도 사용자 조건에 맞지 않으면 추천할 수 없다.
         if (conflictsWithConditions(source, intent, aliases)) {
             return Optional.of(NO_MATCH);
         }
-        // 4. 재료마다 원문 인용을 확인하고, 보유 판정은 해당 장바구니 상품 또는 집 재료와 대조한다.
-        Set<String> seen = new HashSet<>();
-        List<Ingredient> result = new ArrayList<>();
-        var resolveUnknown = unknownResolver(fullyClassifiedCart, source, cart, intent, messages, aliases);
+        CartIngredientMatcher matcher = new CartIngredientMatcher(source, intent, cart, messages,
+            fullyClassifiedCart, aliases);
+        return verifyIngredients(raw, source, matcher, aliases);
+    }
+
+    /** 먼저 판정한 재료가 재료표에 실제로 있는지 확인하고 남은 재료를 원문 순서대로 덧붙인다. */
+    private static Optional<RecipeChoice> verifyIngredients(RecipeChoice raw, RecipeDocument source,
+            CartIngredientMatcher matcher, IngredientAliases aliases) {
+        Set<String> seenIngredientNames = new HashSet<>();
+        List<Ingredient> verifiedIngredients = new ArrayList<>();
         for (Ingredient item : raw.ingredients()) {
-            if (item == null || item.state() == null || blank(item.sourceText()) || item.cartId() == null
-                || item.searchTerm() == null || nameBeforeAmount(item.sourceText()).isBlank()
-                || (!source.hasIndexedQuote(item.sourceText()) && (ingredientFields(item.sourceText()).size() != 1
-                    || !quoteIn(source.ingredientsText(), item.sourceText())))
-                || !seen.add(nameBeforeAmount(item.sourceText()))) {
+            if (!hasIngredientFields(item)) {
                 return rejectChoice("INGREDIENT_QUOTE");
             }
-            List<Item> matchingCart = intent.items().stream().filter(i -> i.state() == ItemState.KNOWN
-                && intent.excludedIngredients().stream().noneMatch(term -> aliases.matches(term, i.term()))
-                && source.ingredientKey(item.sourceText())
-                    .filter(key -> aliases.matches(key, i.term())).isPresent()).toList();
-            boolean atHome = intent.homeIngredients().stream()
-                .anyMatch(term -> source.ingredientKey(item.sourceText())
-                    .filter(key -> aliases.matches(key, term)).isPresent());
-            if (item.state() == IngredientState.IN_CART) {
-                if (matchingCart.stream().noneMatch(i -> i.productId().equals(item.cartId()))) {
+            String quote = item.sourceText();
+            String name = nameBeforeAmount(quote);
+            if (name.isBlank()) {
+                return rejectChoice("INGREDIENT_QUOTE");
+            }
+            Optional<String> key = source.ingredientKey(quote);
+            if (key.isEmpty() && !singleQuoteIn(source.ingredientsText(), quote)) {
+                return rejectChoice("INGREDIENT_QUOTE");
+            }
+            if (!seenIngredientNames.add(name)) {
+                return rejectChoice("INGREDIENT_QUOTE");
+            }
+            Optional<Ingredient> verified = matcher.verify(item, key);
+            if (verified.isEmpty()) {
+                if (item.state() == IngredientState.IN_CART) {
                     return rejectChoice("CART_ANCHOR");
                 }
-                var eligible = cart.stream().filter(p -> matchingCart.stream()
-                    .anyMatch(i -> i.productId().equals(p.productId())))
-                    .filter(p -> p.confirmedFor(source.ingredientKey(item.sourceText()).orElse(""), aliases))
-                    .filter(p -> source.usableCartProduct(item.sourceText(), p.rawName(), aliases)).toList();
-                if (eligible.stream().noneMatch(p -> p.productId().equals(item.cartId()))
-                    || aliases.version() > 0 && eligible.size() > 1) {
-                    result.add(new Ingredient(item.sourceText(), "", IngredientState.UNCERTAIN, ""));
-                    continue;
-                }
-            } else if (aliases.version() > 0 && item.cartId().isEmpty() && atHome) {
-                result.add(new Ingredient(item.sourceText(), "", IngredientState.AT_HOME, ""));
-                continue;
-            } else if (aliases.version() > 0 && item.cartId().isEmpty() && !matchingCart.isEmpty()
-                && item.state() == IngredientState.NOT_FOUND_IN_CART) {
-                result.add(resolveUnknown.apply(new Ingredient(item.sourceText(), "", IngredientState.UNCERTAIN, "")));
-                continue;
-            } else if (!item.cartId().isEmpty() || item.state() == IngredientState.AT_HOME && !atHome
-                || item.state() == IngredientState.NOT_FOUND_IN_CART && (atHome || !matchingCart.isEmpty())) {
                 return rejectChoice("INGREDIENT_STATE");
             }
-            if (item.state() == IngredientState.NOT_FOUND_IN_CART) {
-                String key = source.ingredientKey(item.sourceText()).orElse("");
-                String term = purchaseTerm(key, item, messages, source);
-                result.add(new Ingredient(item.sourceText(), "", item.state(), term));
-            } else {
-                var verified = new Ingredient(item.sourceText(), item.cartId(), item.state(), "");
-                result.add(item.state() == IngredientState.UNCERTAIN && blank(item.purchaseFormQuote())
-                    ? resolveUnknown.apply(verified) : verified);
-            }
+            verifiedIngredients.add(verified.get());
         }
-        if (aliases.version() == 0 && result.stream().noneMatch(i -> i.state() == IngredientState.IN_CART)) {
+
+        // 사전이 없으면 이미 확인한 재료 중 하나는 장바구니 상품과 일치해야 한다.
+        // 사전이 있으면 남은 재료에서 다른 이름으로 담긴 상품을 찾을 수 있다.
+        if (aliases.version() == 0 && !hasCartIngredient(verifiedIngredients)) {
             return rejectChoice("NO_CART_ANCHOR");
         }
-        // 5. 모델이 빠뜨린 재료에는 색인 때 확보한 근거를 적용한다.
-        for (var entry : source.ingredientEvidence()) {
+        for (RecipeDocument.Evidence entry : source.ingredientEvidence()) {
             String quote = entry.quote();
-            if (source.hasIndexedQuote(quote) && seen.add(nameBeforeAmount(quote))) {
-                result.add(resolveUnknown.apply(new Ingredient(quote, "", IngredientState.UNCERTAIN, "")));
+            if (source.hasIndexedQuote(quote) && seenIngredientNames.add(nameBeforeAmount(quote))) {
+                verifiedIngredients.add(matcher.resolveUnknown(quote));
             }
         }
-        if (result.stream().noneMatch(i -> i.state() == IngredientState.IN_CART)) {
-            return missingCartAnchor(source, cart, aliases);
+        if (!hasCartIngredient(verifiedIngredients)) {
+            // 구이용 연어만 담았는데 회를 고른 경우에는 추천할 요리가 없는 것으로 처리한다.
+            if (matcher.hasUnusableProduct()) {
+                return Optional.of(NO_MATCH);
+            }
+            return rejectChoice("NO_CART_ANCHOR");
         }
         return Optional.of(new RecipeChoice(Status.MATCH, source.recipeId(), List.copyOf(raw.stepNumbers()),
-            raw.answer(), List.copyOf(result)));
+            raw.answer(), List.copyOf(verifiedIngredients)));
     }
 
-    private static Optional<RecipeChoice> missingCartAnchor(RecipeDocument source, List<CartProduct> cart,
-                                                       IngredientAliases aliases) {
-        boolean uncertainForm = source.ingredientEvidence() != null && source.ingredientEvidence().stream()
-                .anyMatch(e -> cart.stream().anyMatch(p -> aliases.matches(e.key(), p.normalizedIngredientName())
-                        && (!p.confirmedFor(e.key(), aliases)
-                            || !source.usableCartProduct(e.quote(), p.rawName(), aliases))));
-        return uncertainForm ? Optional.of(NO_MATCH) : rejectChoice("NO_CART_ANCHOR");
+    private static boolean hasIngredientFields(Ingredient item) {
+        return item != null && item.state() != null && !blank(item.sourceText())
+            && item.cartId() != null && item.searchTerm() != null;
     }
 
+    private static boolean hasCartIngredient(List<Ingredient> ingredients) {
+        return ingredients.stream().anyMatch(item -> item.state() == IngredientState.IN_CART);
+    }
+
+    /** 추천 이유를 뒷받침하는 조리 단계가 하나 이상 필요하다. 번호는 순서가 달라도 되지만 중복될 수 없다. */
+    private static boolean validStepNumbers(List<Integer> numbers, RecipeDocument source) {
+        if (numbers == null || numbers.isEmpty()) {
+            return false;
+        }
+        Set<Integer> seen = new HashSet<>();
+        for (Integer number : numbers) {
+            if (number == null || number < 1 || number > source.steps().size()) {
+                return false;
+            }
+            if (!seen.add(number)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * 검색 후보를 좁힐 때와 모델이 고른 원문을 검증할 때 같은 기준을 적용한다.
+     * 제외 재료는 조리 단계에서만 발견해도 거른다. 필수 재료는 재료표에 있어야 한다.
+     */
     public static boolean conflictsWithConditions(RecipeDocument source, RecipeInterpretation intent,
                                                   IngredientAliases aliases) {
         String whole = source.ingredientsText() + "\n" + String.join("\n", source.steps());
-        return intent.excludedIngredients().stream()
-            .flatMap(term -> aliases.names(term).stream()).anyMatch(source::usesIngredient)
-            || intent.excludedTools().stream().anyMatch(term -> usesTool(whole, term))
-            || intent.requiredIngredients().stream()
-                .anyMatch(term -> aliases.names(term).stream().noneMatch(source::hasIngredient));
-    }
-
-    /** 같은 재료명을 가진 여러 상품이 있거나 사용자가 대상 재료에 조건을 붙였으면 미확인을 유지한다. */
-    private static UnaryOperator<Ingredient> unknownResolver(boolean complete, RecipeDocument source,
-            List<CartProduct> cart, RecipeInterpretation intent, List<String> messages, IngredientAliases aliases) {
-        if (!complete) {
-            return UnaryOperator.identity();
-        }
-        return item -> {
-            if (aliases.version() > 0 && source.ingredientKey(item.sourceText())
-                .filter(key -> intent.homeIngredients().stream().anyMatch(term -> aliases.matches(key, term)))
-                .isPresent()) {
-                return new Ingredient(item.sourceText(), "", IngredientState.AT_HOME, "");
+        for (String excluded : intent.excludedIngredients()) {
+            if (aliases.names(excluded).stream().anyMatch(source::usesIngredient)) {
+                return true;
             }
-            return CartIngredientMatcher.resolve(item, source, cart, messages.isEmpty(),
-                entry -> intent.homeIngredients().stream().anyMatch(term -> aliases.matches(term, entry.key()))
-                    || messages.stream().anyMatch(message -> aliases.names(entry.key()).stream()
-                        .anyMatch(n -> mentions(message, n))), aliases);
-        };
+        }
+        for (String tool : intent.excludedTools()) {
+            if (usesTool(whole, tool)) {
+                return true;
+            }
+        }
+        for (String required : intent.requiredIngredients()) {
+            if (aliases.names(required).stream().noneMatch(source::hasIngredient)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static Optional<RecipeChoice> rejectChoice(String reason) {
@@ -187,33 +252,39 @@ public final class RecipeChoiceValidator {
         return Optional.empty();
     }
 
-    /**
-     * 답변에만 등장한 다른 후보의 전체 제목이면 true다. 저장된 응답도 같은 함수로 다시 확인할 수 있다.
-     * 선택한 원문의 제목·재료·단계에 나오는 표현은 그 요리를 설명할 때 자연스럽게 다시 쓸 수 있다.
-     */
+    /** 답변에서 다른 후보의 제목을 찾되, 선택한 원문에도 있는 표현은 허용한다. */
     private static boolean mentionsUnselectedCandidateTitle(String answer, RecipeDocument selected,
                                                     List<RecipeDocument> candidates) {
         String answerText = titleText(answer);
-        List<String> original = Stream.concat(Stream.of(selected.title(), selected.ingredientsText(),
-                selected.ingredientsText().replaceAll("(?<=\\p{L})(?=\\d)", " ")), selected.steps().stream())
-            .map(RecipeChoiceValidator::titleText).toList();
+        List<String> original = new ArrayList<>();
+        original.add(titleText(selected.title()));
+        original.add(titleText(selected.ingredientsText()));
+        // '감자1개'처럼 분량이 붙어 있어도 '감자'가 원문에 나온 표현임을 확인한다.
+        String spaced = selected.ingredientsText().replaceAll("(?<=\\p{L})(?=\\d)", " ");
+        original.add(titleText(spaced));
+        for (String step : selected.steps()) {
+            original.add(titleText(step));
+        }
         for (RecipeDocument candidate : candidates) {
             String name = titleText(candidate.title());
             if (selected.recipeId().equals(candidate.recipeId()) || name.isEmpty()) {
                 continue;
             }
+            // 후보가 '감자전'이면 '감자전보다'는 다른 요리를 언급한 것이지만 '감자전분'은 재료명이다.
             Pattern title = Pattern.compile("(?<![\\p{L}\\p{N}])" + Pattern.quote(name)
                 + "(?:이라는|라는|이라고|라고|입니다|이에요|예요|이며|이고|이나|나|이랑|랑|보다|처럼|까지"
                 + "|으로는|에서는|으로|에서|에는|에도|만|를|을|이|가|은|는|와|과|로|에|도|의)?(?![\\p{L}\\p{N}])",
                 Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
-            if (title.matcher(answerText).find() && original.stream().noneMatch(s -> title.matcher(s).find())) {
+            if (!title.matcher(answerText).find()) {
+                continue;
+            }
+            if (original.stream().noneMatch(line -> title.matcher(line).find())) {
                 return true;
             }
         }
         return false;
     }
 
-    /** 원문과 답변에서 제목을 같은 기준으로 찾도록 줄바꿈과 연속 공백을 한 칸으로 맞춘다. */
     private static String titleText(String value) {
         return text(value).strip().replaceAll("(?U)\\s+", " ");
     }
@@ -227,8 +298,12 @@ public final class RecipeChoiceValidator {
         };
     }
 
-    /** 양옆의 글자가 붙어 있는 재료명 일부를 원문에서 잘라 인용하지 못하게 한다. */
-    private static boolean quoteIn(String list, String quote) {
+    /** '모시조개'에서 '조개'만 잘라 인용하거나 두 재료를 한꺼번에 인용하면 거절한다. */
+    private static boolean singleQuoteIn(String list, String quote) {
+        if (!isSingleIngredientField(quote)) {
+            return false;
+        }
+        // 앞에 글자가 있거나 뒤에 글자·숫자가 이어지면 더 긴 단어의 일부일 수 있다.
         return Pattern.compile("(?<![\\p{L}])" + Pattern.quote(quote) + "(?![\\p{L}\\p{N}])").matcher(list).find();
     }
 
@@ -237,47 +312,32 @@ public final class RecipeChoiceValidator {
         return quote.replaceFirst("\\s*(?:\\d|\\s+(?:약간|적당량|조금)\\s*$).*", "").strip();
     }
 
-    /** 사용자가 이 재료의 구매 형태를 지정한 경우만 검색용 일반명에 손질 표기를 붙인다. */
-    private static String purchaseTerm(String key, Ingredient item, List<String> messages, RecipeDocument source) {
-        String term = item.searchTerm();
-        String quote = item.purchaseFormQuote();
-        if (key.isEmpty() || blank(quote) || !term.endsWith(" " + key)) {
-            return key;
-        }
-        var otherNames = source.ingredientKeys().stream().filter(name -> !name.equals(key)).toList();
-        boolean requested = messages.stream().filter(message -> message.contains(quote))
-            .anyMatch(message -> mentions(quote, key) || Stream.of(message.split("[,，;.!?\\n]"))
-                .anyMatch(clause -> clause.contains(quote) && otherNames.stream().noneMatch(n -> mentions(clause, n))));
-        return requested ? term : key;
-    }
-
-    /** 괄호 안의 예시·세부 분량과 숫자 사이 쉼표를 원문 항목의 일부로 유지한다. */
-    private static List<String> ingredientFields(String text) {
-        List<String> fields = new ArrayList<>();
-        int start = 0;
-        int depth = 0;
-        for (int pos = 0; pos < text.length(); pos++) {
-            char ch = text.charAt(pos);
+    /** '감자, 양파'는 두 항목이다. '물 1,000ml'나 '채소(감자, 양파)' 안의 쉼표는 항목을 나누지 않는다. */
+    private static boolean isSingleIngredientField(String text) {
+        int openBrackets = 0;
+        for (int index = 0; index < text.length(); index++) {
+            char ch = text.charAt(index);
             if ("([（［".indexOf(ch) >= 0) {
-                depth++;
-            } else if (")]）］".indexOf(ch) >= 0) {
-                if (depth == 0) {
-                    return Collections.emptyList();
+                openBrackets++;
+                continue;
+            }
+            if (")]）］".indexOf(ch) >= 0) {
+                if (openBrackets == 0) {
+                    return false;
                 }
-                depth--;
-            } else if (depth == 0 && ",，;\n".indexOf(ch) >= 0) {
-                if (ch == ',' && pos > 0 && pos + 1 < text.length()
-                    && Character.isDigit(text.charAt(pos - 1)) && Character.isDigit(text.charAt(pos + 1))) {
-                    continue;
-                }
-                fields.add(text.substring(start, pos).strip());
-                start = pos + 1;
+                openBrackets--;
+                continue;
+            }
+            boolean separator = ",，;\n".indexOf(ch) >= 0;
+            if (openBrackets == 0 && separator && !isCommaBetweenDigits(text, index)) {
+                return false;
             }
         }
-        if (depth != 0) {
-            return Collections.emptyList();
-        }
-        fields.add(text.substring(start).strip());
-        return fields;
+        return openBrackets == 0;
+    }
+
+    private static boolean isCommaBetweenDigits(String text, int index) {
+        return text.charAt(index) == ',' && index > 0 && index + 1 < text.length()
+            && Character.isDigit(text.charAt(index - 1)) && Character.isDigit(text.charAt(index + 1));
     }
 }

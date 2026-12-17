@@ -13,13 +13,12 @@ import com.barofarm.ai.recipe.document.RecipeDocument;
 import com.barofarm.ai.recipe.dto.CartInfo;
 import com.barofarm.ai.recipe.dto.CartItemInfo;
 import com.barofarm.ai.recipe.dto.RecipeRecommendReason;
+import com.barofarm.ai.recipe.dto.RecipeRequest;
 import com.barofarm.ai.recipe.repository.RecipeRepository;
-import com.barofarm.ai.recipe.schema.RecipeChoice;
-import com.barofarm.ai.recipe.schema.RecipeChoice.Ingredient;
-import com.barofarm.ai.recipe.schema.RecipeChoice.IngredientState;
 import com.barofarm.ai.recipe.schema.RecipeChoice.Status;
 import com.barofarm.ai.recipe.schema.RecipeInterpretation;
 import com.barofarm.ai.recipe.schema.RecipeInterpretation.Intent;
+import com.barofarm.ai.recipe.schema.SourceSelection;
 import com.barofarm.ai.recipe.service.RecipeAiService;
 import com.barofarm.ai.recipe.service.RecipeRecommendService;
 import com.barofarm.ai.recipe.service.RecommendationMetrics;
@@ -69,7 +68,7 @@ abstract class IngredientAliasRecommendationCases {
         basket(productInIndex(cartKey, cartKey, "식품"));
         publish("different", "준비한다.", "", evidence(recipeKey, recipeKey + " 1개"));
 
-        var result = recommender.recommendFromCartWithMissing(user);
+        var result = recommender.recommend(user, request);
 
         assertThat(result.reason()).isEqualTo(RecipeRecommendReason.NO_RECIPE_MATCH);
         assertThat(result.ingredientMatches()).isEmpty();
@@ -82,9 +81,9 @@ abstract class IngredientAliasRecommendationCases {
         var egg = productInIndex("계란 10구", "계란", "달걀·알류");
         basket(egg);
         var soup = publish("soup", "달걀을 풀어 끓인다.", "달걀", evidence("달걀", "달걀 1개"));
-        choose(soup, owned("달걀 1개", egg));
+        choose(soup);
 
-        var result = recommender.recommendFromCartWithMissing(user);
+        var result = recommender.recommend(user, request);
 
         assertThat(result.reason()).isEqualTo(RecipeRecommendReason.OK);
         assertThat(result.source().recipeId()).isEqualTo("soup");
@@ -109,9 +108,9 @@ abstract class IngredientAliasRecommendationCases {
         }
         var twoGroups = publish("Z", "마늘과 감자를 익힌다.", "마늘",
             evidence("마늘", "마늘 1쪽"), evidence("감자", "감자 1개"));
-        choose(twoGroups, owned("마늘 1쪽", garlic), owned("감자 1개", potato));
+        choose(twoGroups);
 
-        var result = recommender.recommendFromCartWithMissing(user);
+        var result = recommender.recommend(user, request);
 
         assertThat(result.reason()).isEqualTo(RecipeRecommendReason.OK);
         assertThat(result.source().recipeId()).isEqualTo("Z");
@@ -127,10 +126,9 @@ abstract class IngredientAliasRecommendationCases {
         basket(garlic);
         var soup = publish("soup", "마늘과 달걀을 끓인다.", "달걀",
             evidence("마늘", "마늘 1쪽"), evidence("달걀", "달걀 1개"));
-        choose(soup, owned("마늘 1쪽", garlic),
-            new Ingredient("달걀 1개", "", IngredientState.NOT_FOUND_IN_CART, "달걀"));
+        choose(soup);
 
-        var result = recommender.recommendFromCartWithMissing(user);
+        var result = recommender.recommend(user, request);
 
         assertThat(result.reason()).isEqualTo(RecipeRecommendReason.OK);
         assertThat(result.missingRecommendations()).singleElement().satisfies(card -> {
@@ -143,24 +141,62 @@ abstract class IngredientAliasRecommendationCases {
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     @DisplayName("현재 원문의 재료표나 단계에만 달걀이 있어도 계란을 빼 달라면 그 원문을 반환하지 않는다")
-    void currentRecipeChecksExcludedGroupInTableAndSteps(boolean eggInTable) {
+    void recommendationChecksExcludedGroupInTableAndSteps(boolean eggInTable) {
         var garlic = productInIndex("마늘 1망", "마늘", "채소·버섯");
         basket(garlic);
         var source = eggInTable
             ? publish("soup", "마늘을 끓인다.", "마늘", evidence("마늘", "마늘 1쪽"), evidence("달걀", "달걀 1개"))
             : publish("soup", "달걀을 풀어 넣는다.", "달걀", evidence("마늘", "마늘 1쪽"));
-        choose(source, owned("마늘 1쪽", garlic));
-        conditions(Intent.CURRENT_RECIPE, List.of(), List.of(), List.of());
-        assertThat(recommender.recommend(user, List.of("이 요리는 어떻게 만들어?"), "soup").reason())
+        choose(source);
+        assertThat(recommender.recommend(user, request).reason())
             .isEqualTo(RecipeRecommendReason.OK);
-        conditions(Intent.CURRENT_RECIPE, List.of("계란"), List.of(), List.of());
+        conditions(Intent.RECOMMEND, List.of("계란"), List.of(), List.of());
 
-        var excluded = recommender.recommend(user, List.of("이 요리에서 계란은 빼줘"), "soup");
+        var excluded = recommender.recommend(user, new RecipeRequest("계란은 빼줘"));
 
-        assertThat(excluded.reason()).isIn(RecipeRecommendReason.NO_RECIPE_MATCH,
-            RecipeRecommendReason.NO_CONDITION_MATCH);
+        assertThat(excluded.reason()).isEqualTo(RecipeRecommendReason.NO_RECIPE_MATCH);
         assertThat(excluded.source()).isNull();
         assertThat(excluded.missingRecommendations()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("필수 계란과 제외 달걀이 같은 그룹이면 다른 보유 재료가 있어도 추천을 보류한다")
+    void conflictingAliases() {
+        basket(productInIndex("마늘 1망", "마늘", "채소·버섯"));
+        conditions(Intent.RECOMMEND, List.of("달걀"), List.of(), List.of("계란"));
+
+        var result = recommender.recommend(user, new RecipeRequest("계란은 꼭 넣고 달걀은 빼줘"));
+
+        assertThat(result.reason()).isEqualTo(RecipeRecommendReason.NO_CONDITION_MATCH);
+        assertThat(result.source()).isNull();
+        assertThat(result.missingRecommendations()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("어묵을 필수로 지정하고 양파를 추가로 제외하면 양파를 미사용으로 표시한다")
+    void requiredFishCakeAndOptionalOnion() {
+        var potato = productInIndex("감자 1개", "감자", "채소·버섯");
+        var onion = productInIndex("양파 1개", "양파", "채소·버섯");
+        basket(potato, onion);
+        publish("a", "감자를 찐다.", "", evidence("감자", "감자 1개"));
+        var both = publish("b", "재료를 끓인다.", "", evidence("감자", "감자 1개"),
+            evidence("양파", "양파 1개"), evidence("어묵", "어묵 1장"));
+        var soup = publish("c", "재료를 끓인다.", "", evidence("감자", "감자 1개"), evidence("어묵", "어묵 1장"));
+        conditions(Intent.RECOMMEND, List.of(), List.of(), List.of("어묵"));
+        choose(both);
+        var first = recommender.recommend(user, new RecipeRequest("어묵을 꼭 넣어줘"));
+        assertThat(first.reason()).isEqualTo(RecipeRecommendReason.OK);
+        assertThat(first.source().recipeId()).isEqualTo("b");
+        assertThat(first.cartUsed()).containsExactlyInAnyOrder("감자", "양파");
+
+        conditions(Intent.RECOMMEND, List.of("양파"), List.of(), List.of("어묵"));
+        choose(soup);
+        var next = recommender.recommend(user, new RecipeRequest("어묵을 꼭 넣고 양파는 빼줘"));
+        assertThat(next.reason()).isEqualTo(RecipeRecommendReason.OK);
+        assertThat(next.source().recipeId()).isEqualTo("c");
+        assertThat(next.cartUsed()).containsExactly("감자");
+        assertThat(next.cartUnused()).containsExactly("양파");
+        assertThat(next.missingRecommendations()).isEmpty();
     }
 
     @Test
@@ -172,9 +208,9 @@ abstract class IngredientAliasRecommendationCases {
         var soup = publish("soup", "마늘과 달걀을 끓인다.", "달걀",
             evidence("마늘", "마늘 1쪽"), evidence("달걀", "달걀 1개"));
         conditions(Intent.RECOMMEND, List.of(), List.of("계란"), List.of("계란"));
-        choose(soup, owned("마늘 1쪽", garlic), new Ingredient("달걀 1개", "", IngredientState.AT_HOME, ""));
+        choose(soup);
 
-        var result = recommender.recommend(user, List.of("계란은 집에 있어. 계란을 꼭 넣어줘"), null);
+        var result = recommender.recommend(user, new RecipeRequest("계란은 집에 있어. 계란을 꼭 넣어줘"));
 
         assertThat(result.reason()).isEqualTo(RecipeRecommendReason.OK);
         assertThat(result.source().recipeId()).isEqualTo("soup");
@@ -192,9 +228,9 @@ abstract class IngredientAliasRecommendationCases {
         basket(garlic, eggA, eggB);
         var soup = publish("soup", "마늘과 달걀을 끓인다.", "달걀",
             evidence("마늘", "마늘 1쪽"), evidence("달걀", "달걀 1개"));
-        choose(soup, owned("마늘 1쪽", garlic));
+        choose(soup);
 
-        var result = recommender.recommendFromCartWithMissing(user);
+        var result = recommender.recommend(user, request);
 
         assertThat(result.reason()).isEqualTo(RecipeRecommendReason.OK);
         assertThat(result.ingredientMatches()).filteredOn(match -> match.sourceText().equals("달걀 1개"))
@@ -205,20 +241,15 @@ abstract class IngredientAliasRecommendationCases {
         assertThat(result.missingRecommendations()).isEmpty();
     }
 
-    @ParameterizedTest
-    @ValueSource(booleans = {true, false})
+    @Test
     @DisplayName("용도 표기가 없는 넙치도 광어 원문의 보유 재료로 연결한다")
-    void fishWithoutUseLabelAnchorsRecipe(boolean reportsOwned) {
+    void fishWithoutUseLabelAnchorsRecipe() {
         var fish = productInIndex("넙치/기타", "넙치", "생선");
         basket(fish);
         var carpaccio = publish("carpaccio", "광어회를 얇게 썬다.", "광어", evidence("광어", "횟감용 광어 100g"));
-        if (reportsOwned) {
-            choose(carpaccio, owned("횟감용 광어 100g", fish));
-        } else {
-            choose(carpaccio);
-        }
+        choose(carpaccio);
 
-        var result = recommender.recommendFromCartWithMissing(user);
+        var result = recommender.recommend(user, request);
 
         assertThat(result.reason()).isEqualTo(RecipeRecommendReason.OK);
         assertThat(result.ingredientMatches()).singleElement().satisfies(m -> {
@@ -234,9 +265,9 @@ abstract class IngredientAliasRecommendationCases {
         var fish = productInIndex("횟감용 넙치 필렛", "넙치", "생선");
         basket(fish);
         var carpaccio = publish("carpaccio", "광어회를 얇게 썬다.", "광어", evidence("광어", "횟감용 광어 100g"));
-        choose(carpaccio, owned("횟감용 광어 100g", fish));
+        choose(carpaccio);
 
-        var result = recommender.recommendFromCartWithMissing(user);
+        var result = recommender.recommend(user, request);
 
         assertThat(result.reason()).isEqualTo(RecipeRecommendReason.OK);
         assertThat(result.ingredientMatches()).singleElement().satisfies(match -> {
@@ -256,10 +287,9 @@ abstract class IngredientAliasRecommendationCases {
         basket(garlic);
         var carpaccio = publish("carpaccio", "광어를 얇게 썬다.", "광어",
             evidence("마늘", "마늘 1쪽"), evidence("광어", "횟감용 광어 100g"));
-        choose(carpaccio, owned("마늘 1쪽", garlic),
-            new Ingredient("횟감용 광어 100g", "", IngredientState.NOT_FOUND_IN_CART, "광어"));
+        choose(carpaccio);
 
-        var result = recommender.recommendFromCartWithMissing(user);
+        var result = recommender.recommend(user, request);
 
         assertThat(result.reason()).isEqualTo(RecipeRecommendReason.OK);
         assertThat(result.missingRecommendations()).singleElement().satisfies(card ->
@@ -273,9 +303,9 @@ abstract class IngredientAliasRecommendationCases {
         var fish = productInIndex("넙치/기타", "넙치", "생선");
         basket(fish);
         var carpaccio = publish("carpaccio", "넙치는 횟감용을 사용해 얇게 썬다.", "넙치", evidence("광어", "광어 100g"));
-        choose(carpaccio, owned("광어 100g", fish));
+        choose(carpaccio);
 
-        var result = recommender.recommendFromCartWithMissing(user);
+        var result = recommender.recommend(user, request);
 
         assertThat(result.reason()).isEqualTo(RecipeRecommendReason.OK);
         assertThat(result.ingredientMatches()).singleElement().satisfies(m -> {
@@ -292,30 +322,25 @@ abstract class IngredientAliasRecommendationCases {
         var fish = productInIndex(title, "넙치", "생선");
         basket(fish);
         var carpaccio = publish("carpaccio", "광어를 얇게 썬다.", "광어", evidence("광어", "횟감용 광어 100g"));
-        choose(carpaccio, owned("횟감용 광어 100g", fish));
+        choose(carpaccio);
 
-        var result = recommender.recommendFromCartWithMissing(user);
+        var result = recommender.recommend(user, request);
 
         assertThat(result.reason()).isEqualTo(RecipeRecommendReason.NO_CONDITION_MATCH);
         assertThat(result.source()).isNull();
         assertThat(result.missingRecommendations()).isEmpty();
     }
 
-    @ParameterizedTest
-    @ValueSource(booleans = {true, false})
+    @Test
     @DisplayName("같은 그룹의 두 SKU 중 하나만 횟감용이면 그 상품의 ID를 보유 근거로 반환한다")
-    void onlySuitableFishSkuIsIdentified(boolean modelNamesEligibleSku) {
+    void onlySuitableFishSkuIsIdentified() {
         var cookingFish = productInIndex("넙치 매운탕용", "넙치", "생선");
         var eligible = productInIndex("횟감용 넙치 필렛", "넙치", "생선");
         basket(cookingFish, eligible);
         var carpaccio = publish("carpaccio", "광어를 얇게 썬다.", "광어", evidence("광어", "횟감용 광어 100g"));
-        if (modelNamesEligibleSku) {
-            choose(carpaccio, owned("횟감용 광어 100g", eligible));
-        } else {
-            choose(carpaccio);
-        }
+        choose(carpaccio);
 
-        var result = recommender.recommendFromCartWithMissing(user);
+        var result = recommender.recommend(user, request);
 
         assertThat(result.reason()).isEqualTo(RecipeRecommendReason.OK);
         assertThat(result.ingredientMatches()).singleElement().satisfies(match -> {
@@ -334,8 +359,8 @@ abstract class IngredientAliasRecommendationCases {
         var garlic = productInIndex("마늘", "마늘", "채소·버섯");
         basket(egg, garlic);
         var soup = publish("soup", "끓인다.", "", evidence("달걀", "달걀 1개"), evidence("마늘", "마늘 1쪽"));
-        choose(soup, owned("달걀 1개", egg), owned("마늘 1쪽", garlic));
-        var result = recommender.recommendFromCartWithMissing(user);
+        choose(soup);
+        var result = recommender.recommend(user, request);
         assertThat(result.reason()).isEqualTo(RecipeRecommendReason.OK);
         assertThat(result.ingredientMatches()).filteredOn(m -> m.sourceText().equals("달걀 1개"))
             .singleElement().satisfies(match -> {
@@ -354,9 +379,9 @@ abstract class IngredientAliasRecommendationCases {
         var garlic = productInIndex("마늘", "마늘", "채소·버섯");
         basket(garlic);
         var soup = publish("soup", "끓인다.", "", evidence("달걀", "달걀 1개"), evidence("마늘", "마늘 1쪽"));
-        choose(soup, owned("마늘 1쪽", garlic), new Ingredient("달걀 1개", "", IngredientState.NOT_FOUND_IN_CART, "달걀"));
+        choose(soup);
 
-        var result = recommender.recommendFromCartWithMissing(user);
+        var result = recommender.recommend(user, request);
 
         assertThat(result.reason()).isEqualTo(RecipeRecommendReason.OK);
         assertThat(result.missingRecommendations()).singleElement().satisfies(card -> {
@@ -391,9 +416,14 @@ abstract class IngredientAliasRecommendationCases {
         return operations.save(product);
     }
 
+    private RecipeRequest request;
+
     private void basket(ProductDocument... products) {
         operations.indexOps(ProductDocument.class).refresh();
-        var items = Arrays.stream(products).map(p -> new CartItemInfo(p.getProductId(), p.getProductName())).toList();
+        var items = Arrays.stream(products)
+            .map(p -> new CartItemInfo(UUID.randomUUID(), p.getProductId(), p.getProductName())).toList();
+        request = new RecipeRequest("요리 추천해 줘");
+        conditions(Intent.RECOMMEND, List.of(), List.of(), List.of());
         when(cart.getCart(user)).thenReturn(ResponseDto.ok(new CartInfo(items)));
     }
 
@@ -414,15 +444,12 @@ abstract class IngredientAliasRecommendationCases {
         return source;
     }
 
-    private Ingredient owned(String quote, ProductDocument sku) {
-        return new Ingredient(quote, sku.getProductId().toString(), IngredientState.IN_CART, "");
-    }
-
-    private void choose(RecipeDocument source, Ingredient... ingredients) {
-        var choice = new RecipeChoice(Status.MATCH, source.recipeId(), List.of(1), source.steps().getFirst(),
-            List.of(ingredients));
+    private void choose(RecipeDocument source) {
+        var choice = new SourceSelection(Status.MATCH, source.recipeId(), List.of(1),
+            source.steps().getFirst());
         org.mockito.Mockito.doReturn(Optional.of(choice)).when(gateway)
-            .callInteractive(org.mockito.ArgumentMatchers.anyString(), eq(RecipeChoice.class), eq("test"));
+            .callInteractive(org.mockito.ArgumentMatchers.anyString(),
+                eq(SourceSelection.class), eq("test"));
     }
 
     private void conditions(Intent intent, List<String> excluded, List<String> home, List<String> required) {
