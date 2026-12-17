@@ -1,11 +1,16 @@
 package com.barofarm.ai.common.llm;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
+import java.io.InterruptedIOException;
+import java.net.http.HttpTimeoutException;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Semaphore;
+import java.util.concurrent.TimeoutException;
+import java.util.regex.Pattern;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.AssistantMessage;
@@ -15,30 +20,28 @@ import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.converter.BeanOutputConverter;
 import org.springframework.ai.openai.OpenAiChatOptions;
+import org.springframework.ai.retry.NonTransientAiException;
+import org.springframework.ai.retry.TransientAiException;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 
-/** 레시피와 재료 해석의 모델 호출 예산, 동시 요청 수, 응답 스키마와 실패 지표를 관리한다. */
+/** 레시피 추천과 상품 재료 판정에 필요한 모델을 호출하고 응답을 자바 객체로 변환한다. */
 @Slf4j
 @Component
 public class LlmGateway {
 
-    /**
-     * 요청 경로에서 동시에 나갈 수 있는 LLM 호출 수.
-     *
-     * 5로 정한 근거: 이 값이 곧 "모델 제공자가 완전히 멈췄을 때 묶이는 Tomcat 요청 스레드 수"의 상한이다.
-     * 요청 경로 상한이 3초이므로 최악에도 5개 스레드가 3초씩 잡히고, 기본 스레드 수(200)의 2.5%다.
-     * 나머지 195개는 검색·추천처럼 LLM을 거치지 않는 요청을 계속 받는다.
-     */
+    /** 모델 응답이 늦어져도 다른 요청을 처리할 서버 스레드를 남겨 둔다. */
     private static final int INTERACTIVE_MAX_CONCURRENT = 5;
 
-    /** 호출 수·지연·결과를 남기는 타이머 이름 */
+    /** LlmClientConfig가 응답 본문을 빼고 남긴 HTTP 상태 코드만 읽는다. */
+    private static final Pattern PROVIDER_ERROR = Pattern.compile("OpenAI returned HTTP ([0-9]{3})");
+
     private static final String CALL_TIMER = "llm.call";
 
-    /** 응답 타입마다 한 번만 만들어 두는 변환기 — 스키마 생성이 매 호출 반복될 이유가 없다 */
+    /** 모델에 전달할 JSON 형식을 매번 생성하지 않도록 응답 타입별로 변환기를 재사용한다. */
     private final Map<Class<?>, BeanOutputConverter<?>> converters = new ConcurrentHashMap<>();
 
-    /** 상품 색인과 배치 평가에 사용하는 채팅 클라이언트. 일시적인 실패는 설정에 따라 재시도한다. */
+    /** 상품 색인과 재료 별칭 검토에 사용한다. 일시적인 실패는 설정에 따라 재시도한다. */
     private final ChatClient batchChatClient;
 
     /** 사용자가 응답을 기다리는 레시피 요청용 클라이언트. 호출 한 번의 읽기 제한이 짧다. */
@@ -47,10 +50,9 @@ public class LlmGateway {
     /** 호출 경로와 결과별로 횟수와 소요 시간을 집계한다. */
     private final MeterRegistry meterRegistry;
 
-    /** 요청 경로 격벽 — 자리가 없으면 기다리지 않고 거절한다 */
+    /** 요청 해석과 레시피 선택이 서로 다른 모델을 사용해도 동시 호출 수는 합산한다. */
     private final Semaphore interactivePermits = new Semaphore(INTERACTIVE_MAX_CONCURRENT);
 
-    /** 호출 성격에 맞게 서로 다른 정책의 클라이언트를 주입받는다. */
     public LlmGateway(
         @Qualifier("recommendationBatchChatClient") ChatClient batchChatClient,
         @Qualifier("interactiveChatClient") ChatClient interactiveChatClient,
@@ -62,40 +64,49 @@ public class LlmGateway {
     }
 
     /**
-     * 프롬프트를 보내고 응답을 {@code responseType}으로 받는다.
-     *
-     * @param kind         호출 경로 — 예산과 격벽이 여기서 갈린다
-     * @param prompt       호출자가 입력 데이터를 포함해 완성한 사용자 메시지
-     * @param responseType 받을 타입. 이 타입의 JSON 스키마가 모델에 전달된다
-      * @return 파싱된 응답. 격벽 거절·호출 실패·파싱 실패는 전부 {@link Optional#empty()}
+     * 호출 목적에 맞는 클라이언트로 요청하고 응답을 지정한 타입으로 변환한다.
+     * 동시 요청 한도 초과, 호출 실패, 응답 변환 실패는 모두 빈 결과로 반환한다.
      */
     public <T> Optional<T> call(LlmCallKind kind, String prompt, Class<T> responseType) {
-        if (kind != LlmCallKind.INTERACTIVE) {
-            return timed(kind, responseType, () -> invoke(batchChatClient, prompt, responseType, null));
+        if (kind == LlmCallKind.INTERACTIVE) {
+            return callInteractive(prompt, responseType, null);
         }
-        return callInteractive(prompt, responseType, null);
+        return invokeAndRecord(kind, batchChatClient, prompt, responseType, null);
     }
 
-    /** 요청 클라이언트의 예산과 격벽을 공유한다. 모델을 지정하지 않으면 클라이언트 기본값을 사용한다. */
+    /** 추천용 모델을 호출한다. 동시 호출 한도에 도달하면 기다리지 않고 빈 결과를 돌려준다. */
     public <T> Optional<T> callInteractive(String prompt, Class<T> responseType, String model) {
-        LlmCallKind kind = LlmCallKind.INTERACTIVE;
-        // 격벽: 자리가 없으면 호출하지 않고 즉시 돌아간다. 기다리면 요청 스레드가 쌓여 격벽이 무의미해진다.
         if (!interactivePermits.tryAcquire()) {
-            record(kind, "rejected", 0L);
+            record(LlmCallKind.INTERACTIVE, "rejected", 0L);
             log.warn("LLM 요청 경로 격벽이 가득 차 이번 호출을 건너뜁니다. (동시 상한 {})", INTERACTIVE_MAX_CONCURRENT);
             return Optional.empty();
         }
         try {
-            return timed(kind, responseType, () -> invoke(interactiveChatClient, prompt, responseType, model));
+            return invokeAndRecord(LlmCallKind.INTERACTIVE, interactiveChatClient, prompt, responseType, model);
         } finally {
+            // 실패한 호출도 한도에서 빼야 다음 요청을 받을 수 있다.
             interactivePermits.release();
         }
     }
 
-    /**
-     * 실제 호출·파싱. 예외는 여기서 삼키지 않고 {@link #timed}로 올린다 — 거기서 {@code failed}로 기록한 뒤
-     * 빈 결과로 바꾼다. 2026-09-09까지는 여기서 잡아 버려 타임아웃·429·파싱 실패가 전부 {@code empty}로만 남았다.
-     */
+    /** 호출자는 빈 결과를 받더라도 지표에서는 응답이 비어 있던 경우와 예외를 구분한다. */
+    private <T> Optional<T> invokeAndRecord(
+        LlmCallKind kind, ChatClient client, String prompt, Class<T> responseType, String model
+    ) {
+        long startedAt = System.nanoTime();
+        try {
+            Optional<T> result = invoke(client, prompt, responseType, model);
+            record(kind, result.isPresent() ? "success" : "empty", System.nanoTime() - startedAt);
+            return result;
+        } catch (RuntimeException e) {
+            record(kind, "failed", System.nanoTime() - startedAt);
+            log.warn("LLM 호출 실패 ({}) category={} elapsedMs={}", responseType.getSimpleName(),
+                    failureCategory(e), (System.nanoTime() - startedAt) / 1_000_000);
+            return Optional.empty();
+        }
+    }
+
+    /** 모델 이름이 없거나 공백이면 클라이언트에 설정된 기본 모델을 사용한다. */
     private <T> Optional<T> invoke(ChatClient client, String prompt, Class<T> responseType, String model) {
         BeanOutputConverter<T> converter = converterFor(responseType);
         var options = OpenAiChatOptions.builder().outputSchema(converter.getJsonSchema());
@@ -112,65 +123,73 @@ public class LlmGateway {
             .chatResponse();
 
         if (log.isDebugEnabled() && client == interactiveChatClient && response != null) {
-            var metadata = response.getMetadata();
-            var usage = metadata == null ? null : metadata.getUsage();
-            boolean provided = usage != null && !(usage instanceof EmptyUsage);
-            log.debug("recipe.model type={} model={} promptTokens={} completionTokens={} totalTokens={} elapsedMs={}",
-                responseType.getSimpleName(), metadata == null ? null : metadata.getModel(),
-                provided ? usage.getPromptTokens() : null, provided ? usage.getCompletionTokens() : null,
-                provided ? usage.getTotalTokens() : null, (System.nanoTime() - started) / 1_000_000);
+            logInteractiveUsage(response, responseType, started);
         }
-        return Optional.ofNullable(response).map(ChatResponse::getResult).map(Generation::getOutput)
-            .map(AssistantMessage::getText).map(converter::convert);
+        return convertResponse(response, converter);
     }
 
-    /** 응답 타입으로 JSON 스키마와 변환기를 찾아 재사용한다. 캐시의 키와 변환 대상 타입은 같다. */
+    /** 평가 도구가 이 로그에서 모델별 사용량을 읽는다. 제공되지 않은 사용량은 0과 구분한다. */
+    private void logInteractiveUsage(ChatResponse response, Class<?> responseType, long started) {
+        var metadata = response.getMetadata();
+        var usage = metadata == null ? null : metadata.getUsage();
+        boolean hasUsage = usage != null && !(usage instanceof EmptyUsage);
+        log.debug("recipe.model type={} model={} promptTokens={} completionTokens={} totalTokens={} elapsedMs={}",
+            responseType.getSimpleName(), metadata == null ? null : metadata.getModel(),
+            hasUsage ? usage.getPromptTokens() : null, hasUsage ? usage.getCompletionTokens() : null,
+            hasUsage ? usage.getTotalTokens() : null, (System.nanoTime() - started) / 1_000_000);
+    }
+
+    /** 변환 오류는 호출 실패로 기록해야 하므로 여기서 빈 결과로 바꾸지 않는다. */
+    private <T> Optional<T> convertResponse(ChatResponse response, BeanOutputConverter<T> converter) {
+        Optional<String> text = Optional.ofNullable(response)
+            .map(ChatResponse::getResult)
+            .map(Generation::getOutput)
+            .map(AssistantMessage::getText);
+        return text.map(converter::convert);
+    }
+
     @SuppressWarnings("unchecked")
     private <T> BeanOutputConverter<T> converterFor(Class<T> responseType) {
         return (BeanOutputConverter<T>) converters.computeIfAbsent(responseType, BeanOutputConverter::new);
     }
 
-    /**
-     * 호출을 재고 결과 태그와 함께 남긴다. 실패는 {@code failed}로 기록한 뒤 빈 결과로 바꾼다 —
-     * 호출자들이 전부 "못 만들었다"로 다루므로 예외를 올리지 않는다.
-     */
-    private <T> Optional<T> timed(
-        LlmCallKind kind, Class<T> responseType, java.util.function.Supplier<Optional<T>> call
-    ) {
-        long startedAt = System.nanoTime();
-        try {
-            Optional<T> result = call.get();
-            record(kind, result.isPresent() ? "success" : "empty", System.nanoTime() - startedAt);
-            return result;
-        } catch (RuntimeException e) {
-            record(kind, "failed", System.nanoTime() - startedAt);
-            log.warn("LLM 호출 실패 ({}) category={} elapsedMs={}", responseType.getSimpleName(),
-                    failureCategory(e), (System.nanoTime() - startedAt) / 1_000_000);
-            return Optional.empty();
-        }
-    }
-
-    /** 공급자의 원문 오류에는 요청 내용이 포함될 수 있어 측정용 분류만 기록한다. */
+    /** 평가 도구가 실패 원인을 구분할 수 있도록 바깥 예외부터 확인해 처음 알아낸 원인을 기록한다. */
     private static String failureCategory(Throwable error) {
         for (Throwable cause = error; cause != null; cause = cause.getCause()) {
-            if ((cause instanceof org.springframework.ai.retry.TransientAiException
-                || cause instanceof org.springframework.ai.retry.NonTransientAiException)
-                && cause.getMessage() != null && cause.getMessage().matches("OpenAI returned HTTP [0-9]{3}")) {
-                return "provider_" + cause.getMessage().substring("OpenAI returned HTTP ".length());
+            String statusCode = providerStatusCode(cause);
+            if (statusCode != null) {
+                return "provider_" + statusCode;
             }
-            if (cause instanceof java.io.InterruptedIOException
-                || cause instanceof java.net.http.HttpTimeoutException
-                || cause instanceof java.util.concurrent.TimeoutException) {
+            if (isTimeout(cause)) {
                 return "timeout";
             }
-            if (cause instanceof com.fasterxml.jackson.core.JsonProcessingException) {
+            if (cause instanceof JsonProcessingException) {
                 return "jsonprocessingexception";
             }
         }
+        // 예외 메시지에는 사용자의 요청이 포함될 수 있어 예외 이름만 남긴다.
         return error.getClass().getSimpleName();
     }
 
-    /** 호출 경로·결과별 타이머에 경과 시간을 기록한다. 동시 호출 제한으로 즉시 거절한 경우에는 0ns를 기록한다. */
+    private static String providerStatusCode(Throwable cause) {
+        if (!(cause instanceof TransientAiException || cause instanceof NonTransientAiException)) {
+            return null;
+        }
+        String message = cause.getMessage();
+        if (message == null) {
+            return null;
+        }
+        var status = PROVIDER_ERROR.matcher(message);
+        return status.matches() ? status.group(1) : null;
+    }
+
+    private static boolean isTimeout(Throwable cause) {
+        return cause instanceof InterruptedIOException
+            || cause instanceof HttpTimeoutException
+            || cause instanceof TimeoutException;
+    }
+
+    /** 동시 호출 한도를 넘어 거절한 요청은 모델을 호출하지 않았으므로 소요 시간을 0으로 기록한다. */
     private void record(LlmCallKind kind, String outcome, long elapsedNanos) {
         Timer.builder(CALL_TIMER)
             .tag("kind", kind.name().toLowerCase(java.util.Locale.ROOT))

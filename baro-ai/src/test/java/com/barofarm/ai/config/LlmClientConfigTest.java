@@ -16,16 +16,11 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.mock.env.MockEnvironment;
 
-/**
- * 요청 경로 전용 채팅 클라이언트가 실제로 조립되는지 확인한다.
- *
- * <p>이 확인이 필요한 이유는 이 빈만 자동설정을 거치지 않기 때문이다. 배치 경로 클라이언트는 Spring AI가
- * 만들어 주지만, 요청 경로는 짧은 타임아웃을 가진 클라이언트로 모델을 직접 조립한다. 조립에 필요한 것을
- * 하나라도 빠뜨리면 애플리케이션이 뜨는 순간에야 드러나고, 이 저장소에는 기동을 확인하는 테스트가 없어
- * 그때까지 아무도 모른다. 그래서 조립만 따로 떼어 여기서 확인한다. 실제 호출은 하지 않는다.
- */
+/** 사용자 요청용과 일괄 처리용 모델 클라이언트의 선택 기준과 호출 옵션을 확인한다. */
 class LlmClientConfigTest {
 
     private record Answer(String text) { }
@@ -63,7 +58,22 @@ class LlmClientConfigTest {
         }
     }
 
-    /** 추천용 클라이언트를 구성할 때 필요한 OpenAI 키 설정을 확인한다. */
+    @Test
+    @DisplayName("이름을 지정하지 않거나 chatClient로 요청하면 일괄 처리용 클라이언트를 받는다")
+    void batchClientIsTheDefault() {
+        try (var context = new AnnotationConfigApplicationContext()) {
+            context.setEnvironment(new MockEnvironment().withProperty("OPENAI_API_KEY", "test-key"));
+            context.registerBean(ObservationRegistry.class, () -> ObservationRegistry.NOOP);
+            context.register(LlmClientConfig.class);
+            context.refresh();
+
+            var batch = context.getBean("recommendationBatchChatClient", ChatClient.class);
+            assertThat(context.getBean(ChatClient.class)).isSameAs(batch);
+            assertThat(context.getBean("chatClient")).isSameAs(batch);
+            assertThat(context.getBean("interactiveChatClient")).isNotSameAs(batch);
+        }
+    }
+
     @Test
     void recommendationClientsRequireOpenAiKey() {
         var config = new LlmClientConfig();
@@ -76,7 +86,7 @@ class LlmClientConfigTest {
     }
 
     @Test
-    @DisplayName("요청 경로 옵션은 429에도 딱 한 번만 요청한다 — SDK 기본 재시도가 붙지 않았다")
+    @DisplayName("사용자 요청 중 모델이 HTTP 429를 반환해도 재시도하지 않는다")
     void interactiveOptions_doNotRetry() throws Exception {
         AtomicInteger requests = new AtomicInteger();
         HttpServer stub = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
@@ -98,7 +108,7 @@ class LlmClientConfigTest {
             var client = new LlmClientConfig().openAiInteractiveChatClient(env, ObservationRegistry.NOOP);
             assertThatThrownBy(() -> client.prompt().user("hi").call().content())
                 .isInstanceOf(RuntimeException.class);
-            assertThat(requests.get()).as("우리 옵션은 정확히 한 번 요청한다").isEqualTo(1);
+            assertThat(requests.get()).isEqualTo(1);
         } finally {
             stub.stop(0);
         }

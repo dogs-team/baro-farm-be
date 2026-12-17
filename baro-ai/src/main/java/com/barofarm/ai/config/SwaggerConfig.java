@@ -9,17 +9,11 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class SwaggerConfig {
 
-    /** 이 모듈의 제목과 설명을 담은 OpenAPI 빈을 등록한다. */
     @Bean
     public OpenAPI openAPI() {
-        return new OpenAPI()
-            .info(apiInfo());
-    }
-
-    /** Swagger 화면에 표시할 API 이름과 설명을 만든다. */
-    private Info apiInfo() {
-        return new Info()
+        var info = new Info()
             .title("baro-farm-ai")
             .description("This is baro-farm-ai api");
+        return new OpenAPI().info(info);
     }
 }
