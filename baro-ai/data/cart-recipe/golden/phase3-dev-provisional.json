@@ -1,0 +1,599 @@
+{
+  "status": "AI_PROVISIONAL",
+  "reviews": [
+    {
+      "caseId": "D01",
+      "recipeId": "EXPERT:f24c5f062a2bac117140cc64a1acc940368344d5426f3b1acc6f01c7ef041f12",
+      "title": "감자고르켓",
+      "grade": 0,
+      "why": "국물 없이 감자에 빵가루를 입혀 튀긴다",
+      "sensitive": false,
+      "sourceHash": "1ad90e11f57535c591e4ce40d76303df32b32ac3a6f72a3d4e8b55450eaab31d"
+    },
+    {
+      "caseId": "D03",
+      "recipeId": "EXPERT:2097a9ddebed0cfc4da5f454cc0f11a380228957c1cc307a350b244d95acb2d4",
+      "title": "마늘종 오므라이스",
+      "grade": 0,
+      "why": "어묵 없이 지단으로 볶음밥을 싼다",
+      "sensitive": false,
+      "sourceHash": "b9465dddafbed637d64cd2c7ffbd9ed5b8ca352972d0e13b7eb25417beaa22e5"
+    },
+    {
+      "caseId": "D03",
+      "recipeId": "EXPERT:7be8a42c68bafc8f15520ec18d60576e1cd8a61068650da4d4daaad1f1cdaace",
+      "title": "닭고기채소전골",
+      "grade": 0,
+      "why": "닭고기와 채소를 끓이며 어묵이 없다",
+      "sensitive": false,
+      "sourceHash": "69e3cf3cb2b612977a120d9a3a94f53addee2e716401699dda50961e33dd7288"
+    },
+    {
+      "caseId": "D03",
+      "recipeId": "EXPERT:acf3b0458391d2fe36d5723d6fe456969ca10911b3f7dfce32ae9a0a85eb20ba",
+      "title": "된장 소스 햄버거스테이크",
+      "grade": 0,
+      "why": "햄버거스테이크와 된장소스에 어묵이 없다",
+      "sensitive": false,
+      "sourceHash": "b7c401db5ec1284bc4602e6486fbfd407ab7ca420ba18f74d132625a8d610047"
+    },
+    {
+      "caseId": "D03",
+      "recipeId": "EXPERT:f24c5f062a2bac117140cc64a1acc940368344d5426f3b1acc6f01c7ef041f12",
+      "title": "감자고르켓",
+      "grade": 0,
+      "why": "감자 튀김에 어묵이 없다",
+      "sensitive": false,
+      "sourceHash": "7be81bd4ea09e4512512a6ffddeeabe3462c0582b6e426fbbc6ed682ef1aabd0"
+    },
+    {
+      "caseId": "D05",
+      "recipeId": "EXPERT:4918a6190c05fde27c44335709e600c451c9ec79ebe6ba9c5f05b82fd9fccfb6",
+      "title": "영양만점. 초간단 ~야채볶음밥",
+      "grade": 0,
+      "why": "감자는 쓰지만 국물이 없는 볶음밥이다",
+      "sensitive": false,
+      "sourceHash": "80e7e30309649e18c8db6995cf021dc94bbe89cd2c463594cd0f0ff69101a741"
+    },
+    {
+      "caseId": "D05",
+      "recipeId": "EXPERT:4b3a167359e05ce7f2e236b488965062c9f949f02f0c25d9aacf6b1371927c04",
+      "title": "우리 쇠고기 육우로 만든 육포감자볶음",
+      "grade": 0,
+      "why": "감자와 육포를 볶고 깨소금으로 마무리한다",
+      "sensitive": false,
+      "sourceHash": "15dc404b18f877ac9d081d429e18e9680641b5ba42457c04ded55b52d514ed43"
+    },
+    {
+      "caseId": "D05",
+      "recipeId": "EXPERT:be299ec6bd98278585af9d30c6f245f0430ca771ecd7ee81d7611ae23235c409",
+      "title": "감자어묵볶음",
+      "grade": 0,
+      "why": "감자와 어묵을 볶으며 국물을 내지 않는다",
+      "sensitive": false,
+      "sourceHash": "3919e8f9279de72d2983829ce5e4dd0ec0c842dbddb44f9c3cd1bdbf29615145"
+    },
+    {
+      "caseId": "D06",
+      "recipeId": "EXPERT:4918a6190c05fde27c44335709e600c451c9ec79ebe6ba9c5f05b82fd9fccfb6",
+      "title": "영양만점. 초간단 ~야채볶음밥",
+      "grade": 1,
+      "why": "감자와 밥을 볶는다. 기존 해물카레볶음밥과 같이 부분 적합으로 보았다",
+      "sensitive": true,
+      "sourceHash": "9e1c78a9d2cf49cb3c03b357b61fea5192d3501dc6fd80c0df31ad64e4f846e8"
+    },
+    {
+      "caseId": "D06",
+      "recipeId": "EXPERT:4b3a167359e05ce7f2e236b488965062c9f949f02f0c25d9aacf6b1371927c04",
+      "title": "우리 쇠고기 육우로 만든 육포감자볶음",
+      "grade": 2,
+      "why": "달걀 없이 감자와 육포를 함께 볶는다",
+      "sensitive": false,
+      "sourceHash": "0625d309e2efd8e48f09c70028c129d2a8ac858d8a6621481118e5515a3387f6"
+    },
+    {
+      "caseId": "D06",
+      "recipeId": "EXPERT:be299ec6bd98278585af9d30c6f245f0430ca771ecd7ee81d7611ae23235c409",
+      "title": "감자어묵볶음",
+      "grade": 2,
+      "why": "감자와 어묵을 달걀 없이 볶는다",
+      "sensitive": false,
+      "sourceHash": "10143152773ae2bcc20d1198edc1370cee932c30658dd12c9a576e219195e1a5"
+    },
+    {
+      "caseId": "D09",
+      "recipeId": "EXPERT:058b2c5dc414716bede2a6ede7b7aa42947289d861a036fd11579ed3618c0c3a",
+      "title": "김치 두부 라이스버거",
+      "grade": 2,
+      "why": "밥을 구워 빵처럼 쓰고 달걀을 패티에 넣는다",
+      "sensitive": true,
+      "sourceHash": "25e5f42b6bc84f0dfa092af5a4bdb4f4052471f198eef98b37a37f4906aeef42"
+    },
+    {
+      "caseId": "D09",
+      "recipeId": "EXPERT:655285403c5783e486622b8c3e76cf3e8ecee31699c7ea22ef3685cff11a47cd",
+      "title": "감자 옹심이 굴 넣은 오색 떡국",
+      "grade": 0,
+      "why": "달걀은 있지만 밥이 아닌 떡이 주재료다",
+      "sensitive": false,
+      "sourceHash": "1704b33fe20964ba5f0b64d15452f37be050fd9e5f12f7a5d9664125ae3b312b"
+    },
+    {
+      "caseId": "D09",
+      "recipeId": "EXPERT:a011db6360fad135219156b9bfe9344b9adef228912cf4a4f03af11353b0d00d",
+      "title": "달걀죽",
+      "grade": 2,
+      "why": "육수에 밥을 넣고 달걀을 저어 끓인다",
+      "sensitive": true,
+      "sourceHash": "1dd7ee7ccbe762c808faaa1dcf3f48e28c3d98ea992ba2323debb207c1a88647"
+    },
+    {
+      "caseId": "D09",
+      "recipeId": "EXPERT:eec9ea3fc6903dc3294b47a41626528aa421e57f2ac0d5e30911a5a34c5f9c53",
+      "title": "달걀해장국",
+      "grade": 0,
+      "why": "달걀을 풀어 끓이지만 밥은 쓰지 않는다",
+      "sensitive": false,
+      "sourceHash": "0512bbc39539d8c85f7a32cc303386e0e893dfc00747c68469494d15dbfa30d0"
+    },
+    {
+      "caseId": "D09",
+      "recipeId": "FOREST:62",
+      "title": "향기 가득 '표란치니'와 복분자 크림소스",
+      "grade": 2,
+      "why": "밥에 표고와 고추장을 섞고 달걀물을 입혀 튀긴다",
+      "sensitive": true,
+      "sourceHash": "6df177db8dc2ddb87f0dec344b2326472dfe0670f97b6d601cc1cf1806abe196"
+    },
+    {
+      "caseId": "D17",
+      "recipeId": "EXPERT:09ff0a96fbc3d72225143f07a1efed78bb9dec37ad436639a9e6bc6c9ae011e3",
+      "title": "순두부된장국",
+      "grade": 0,
+      "why": "된장국에 수제비 반죽이 없다",
+      "sensitive": false,
+      "sourceHash": "6ed503c65ea9efeef41f8a4ed27073b6fe7f2f15bfc39f36fe62e94ee9bd158f"
+    },
+    {
+      "caseId": "D17",
+      "recipeId": "EXPERT:7d0d577842f30ce3f316ce1c3afc2c6ec4e263542100737252db722bc9b30f51",
+      "title": "애호박죽",
+      "grade": 0,
+      "why": "호박죽으로 끓이며 수제비가 없다",
+      "sensitive": false,
+      "sourceHash": "c11c80f70865cf31fc5a15ce7105927b7500d51c1286c5c5dc7ff72586400451"
+    },
+    {
+      "caseId": "D18",
+      "recipeId": "EXPERT:6da0a82771ba06d2184f85ba140b12705a9c767f255d9bfe80562977e533781c",
+      "title": "시금치 조개장국",
+      "grade": 1,
+      "why": "바지락국이지만 된장을 풀어 맑은 국과 차이가 있다",
+      "sensitive": true,
+      "sourceHash": "0a58aaec93c6aecd72502a687ffae0ca45fced1b8b550c7fa180ca7634c8e70d"
+    },
+    {
+      "caseId": "D18",
+      "recipeId": "EXPERT:b9cf7a7dc2275fcbc54d51b699fddef9f4be850a3762ae3c6f8078b8f8c17937",
+      "title": "냉이 바지락국",
+      "grade": 1,
+      "why": "바지락에 된장 두 큰술을 넣어 맑은 국과 차이가 있다",
+      "sensitive": true,
+      "sourceHash": "b974e829183facd701b6e6586220e70ed472cd3210fcb04dd7db18fe2a2fa252"
+    },
+    {
+      "caseId": "D20",
+      "recipeId": "EXPERT:2f120bd92fe179c9f3717e1afa361726931e0ee293945dcd726891619b8135e8",
+      "title": "보쌈김치",
+      "grade": 0,
+      "why": "전복을 넣은 김치로 죽이 아니다",
+      "sensitive": false,
+      "sourceHash": "771cda51fc8396b63ae9842fd4faa29a2a86ea4f11badeafb67f8162ff185ebc"
+    },
+    {
+      "caseId": "D20",
+      "recipeId": "EXPERT:44f26becd050db33c61e63fbbdaafaa30b699622b77956270241180fa71d4188",
+      "title": "전복삼계탕",
+      "grade": 0,
+      "why": "전복을 닭과 끓이는 삼계탕이며 죽을 만들지 않는다",
+      "sensitive": false,
+      "sourceHash": "0c3ada33a2988ec8ab6e42ba42546c32b95eb1d0f05ba53b8ef5a483268952e8"
+    },
+    {
+      "caseId": "D20",
+      "recipeId": "EXPERT:b0405540f4635a8ff75fa7b00f875c17456ee43e9702740133bf7ebf27c7217a",
+      "title": "전복볶음밥",
+      "grade": 0,
+      "why": "전복에 밥을 넣고 볶는다",
+      "sensitive": false,
+      "sourceHash": "219d8611a6864fc621ac83b22fdb777171e66873149a7b2117a282582d44e74d"
+    },
+    {
+      "caseId": "D21",
+      "recipeId": "EXPERT:9ffdde0aff98926d3a57cc2e4cfe5a67465f072c6b964cc58c8f0f02e55e9e04",
+      "title": "감자샐러드",
+      "grade": 0,
+      "why": "오이를 마요네즈와 버무리는 샐러드다",
+      "sensitive": false,
+      "sourceHash": "3017dc9391e2e2ddf1abd34f7182794412ac0556895fe84d9c6d392eebdf4dac"
+    },
+    {
+      "caseId": "D21",
+      "recipeId": "MFDS:32",
+      "title": "순두부 사과 소스 오이무침",
+      "grade": 0,
+      "why": "순두부사과 소스에 버무리며 소금물에 담그지 않는다",
+      "sensitive": false,
+      "sourceHash": "5084ad3d03d644a2dfa135c606d6c64f8d165e376a910c22346e0f300dfc6fa8"
+    },
+    {
+      "caseId": "D22",
+      "recipeId": "EXPERT:17ae7e0d2b202de06b9816edd4ef79a67a54ad6aa0287e541a72e8c73e13eceb",
+      "title": "부추무침",
+      "grade": 0,
+      "why": "간장물에 절이는 장아찌가 아니라 바로 무친다",
+      "sensitive": false,
+      "sourceHash": "900c0b1e1cb22e4e8c3107703980625ff765222d54e57872bed8437a131fd0e5"
+    },
+    {
+      "caseId": "D22",
+      "recipeId": "EXPERT:69336ebec8c0b338891bfc01ca45bb77c0e3a7b1ab6f04b749f7cceefe9e63f5",
+      "title": "부추생채",
+      "grade": 0,
+      "why": "오이와 배를 양념장에 가볍게 버무린다",
+      "sensitive": false,
+      "sourceHash": "5c1affffd62cc3e82688b60d58792660b2edc5f2246232e2d6dabc4008b6e0d8"
+    },
+    {
+      "caseId": "D23",
+      "recipeId": "EXPERT:815181b0e70b3745993216e1fc36cd33b99300b3606570d40d3e06a39c454e51",
+      "title": "오이소박이",
+      "grade": 0,
+      "why": "속을 넣고 항아리에 담그는 김치로 새콤한 무침과 다르다",
+      "sensitive": false,
+      "sourceHash": "163a035b042228162245c7c4e833d73164cb767102009f5c465f7ca2a4a1f635"
+    },
+    {
+      "caseId": "D24",
+      "recipeId": "EXPERT:ef392e5f5294f938d15ae0a06c4bc47e8e9f62726ab2b4abb0080a48497106c1",
+      "title": "부추장떡",
+      "grade": 0,
+      "why": "양파와 부추를 반죽해 부친다",
+      "sensitive": false,
+      "sourceHash": "19af25d7dcba133ed6955709fa55229153af198a4a11f9768b4a159c930140a5"
+    },
+    {
+      "caseId": "D24",
+      "recipeId": "MFDS:31",
+      "title": "방울토마토 소박이",
+      "grade": 1,
+      "why": "양파와 부추는 속에 들어가지만 속을 채우는 대상은 토마토다",
+      "sensitive": true,
+      "sourceHash": "79e1c2de515bba661c83afaac0c230bd37d240f0469f71ea7a89ea3a9ace6ef4"
+    },
+    {
+      "caseId": "D26",
+      "recipeId": "EXPERT:83dddf1504bc29ff91ca4effd230f196e7810c59596b55e2c1ec8b0f72858c62",
+      "title": "매운 당근 오징어무침",
+      "grade": 0,
+      "why": "오징어와 채소를 무치며 면을 쓰지 않는다",
+      "sensitive": false,
+      "sourceHash": "bcda137b01d8b794f2631c1d1737435ac1f9db7f78aa20a28883e8ef8160b9f6"
+    },
+    {
+      "caseId": "D26",
+      "recipeId": "EXPERT:9c9b4c08b4a04d12a549a0a0616e26c4dc4c995050daec663a87ab86df269754",
+      "title": "오징어오이냉국",
+      "grade": 0,
+      "why": "찬 국물을 부어 먹으며 면이 없다",
+      "sensitive": false,
+      "sourceHash": "880071c1e07ff296aee0115e7ecdc31bf2ef9c0e6ba82995bf4636f4e0bf91b0"
+    },
+    {
+      "caseId": "D28",
+      "recipeId": "FOREST:32",
+      "title": "더덕 오코노미 야끼",
+      "grade": 0,
+      "why": "반죽을 굽고 마요네즈를 뿌리는 방식이다",
+      "sensitive": false,
+      "sourceHash": "936a5a7ada0697227eb3f783556a9e25f11d31a64c7519e36cc6d4bb2c332f23"
+    },
+    {
+      "caseId": "D30",
+      "recipeId": "EXPERT:d02c8d89239d429ce060edd8b76ad023884c43500b126cf5f326810d40e13d2c",
+      "title": "꽃게채소된장국",
+      "grade": 0,
+      "why": "배추와 쪽파를 국물에 넣어 끓인다",
+      "sensitive": false,
+      "sourceHash": "661799b892df17cad360173e3ebb6de9a44f8a994d9ee3390a4f56dd834421aa"
+    },
+    {
+      "caseId": "D31",
+      "recipeId": "EXPERT:133abfabcbd960ef8014c8521e7b5042dc44ac58d66b883cd290d928a252bbb1",
+      "title": "바지락호박수제비",
+      "grade": 0,
+      "why": "바지락을 넣지만 순두부가 없다",
+      "sensitive": false,
+      "sourceHash": "ca900aaf8329cccb46ea222e43dac9a0095a13e04d820c16b19d427fa71f75b3"
+    },
+    {
+      "caseId": "D31",
+      "recipeId": "EXPERT:1d3b6f87b6c9c6bb71826e14d3a33b059b09e86457a500f56870436ee03b0326",
+      "title": "바지락 연두부탕",
+      "grade": 0,
+      "why": "순두부를 지정했는데 연두부를 쓴다",
+      "sensitive": false,
+      "sourceHash": "2cb85afa88f5a1d3209535bddde3b5ccfec579f6c9a84a9cda50e8cc5ed593a6"
+    },
+    {
+      "caseId": "D31",
+      "recipeId": "EXPERT:7a22a07f8799a041b0ba93c1d1523e326023ec3a0e8f628acac98c75c71b0c57",
+      "title": "쑥된장국",
+      "grade": 0,
+      "why": "된장국이지만 순두부가 없다",
+      "sensitive": false,
+      "sourceHash": "6a0e0387085f4fcaa79750667ca1581832cc5a96064ea684096cfdf2a7a9806a"
+    },
+    {
+      "caseId": "D37",
+      "recipeId": "EXPERT:02fc669b37a344b9acdb3b72d3bac6a8af4512b0d663b7d929ba6aeeb71d559a",
+      "title": "깔끔한 뼈 없는 카레 깐풍기",
+      "grade": 0,
+      "why": "닭을 튀겨 소스에 버무린다",
+      "sensitive": false,
+      "sourceHash": "a5e23ca3f6f4e33954d110ca3ac72af6a5a0b59728df112199a80c69331b8df4"
+    },
+    {
+      "caseId": "D37",
+      "recipeId": "EXPERT:265d11b74dc882c62d42bfb226cb1c02496b53d4c4b2c0ccad513c4e5f8b4306",
+      "title": "연근 오이선",
+      "grade": 0,
+      "why": "연근과 오이를 단촛물과 차게 낸다",
+      "sensitive": false,
+      "sourceHash": "8d96bbb38b55046adab8da17710df2fe37801bc08a118846623b1b8a0c6e664d"
+    },
+    {
+      "caseId": "D37",
+      "recipeId": "EXPERT:29c2e2c6a6f3918a0522d48158d04f1ca1d0199d78f6204f31d9c59c912ba455",
+      "title": "찹쌀김밥",
+      "grade": 0,
+      "why": "찹쌀밥을 김에 만다",
+      "sensitive": false,
+      "sourceHash": "acba5d50799a6f3a13628212170691043c07370b560f387411dcfc1bbf30662b"
+    },
+    {
+      "caseId": "D37",
+      "recipeId": "FOREST:34",
+      "title": "표고 스낵랩",
+      "grade": 0,
+      "why": "또띠아로 감싼다",
+      "sensitive": false,
+      "sourceHash": "7d8b3903f509448d15d698c7fa561f7ad815575a0e3aaa9c0605deaf8c62608e"
+    },
+    {
+      "caseId": "D38",
+      "recipeId": "EXPERT:6921c6c9b03a0629b9b63424a36d966576d7ff2b6cbe57d7fed7b8e49a83d243",
+      "title": "쌀가루 팬케이크",
+      "grade": 0,
+      "why": "쌀가루 반죽을 굽고 달걀밥을 만들지 않는다",
+      "sensitive": false,
+      "sourceHash": "3e782426c4b851056cccd69088bf61b7d619b35568be4833918b79b6152858de"
+    },
+    {
+      "caseId": "D38",
+      "recipeId": "EXPERT:dc39e17e877ffcb5eeda45d6063c8a92456eb7f785027320ff076e1e8db2b94b",
+      "title": "골드 코스트 코코넛",
+      "grade": 0,
+      "why": "계란은 새우튀김 옷에만 들어가고 밥이 없다",
+      "sensitive": false,
+      "sourceHash": "8b416cf4a0747cbc2fc7152cd497d2e0ec88ced23c79a2d8c6f39876270eaf90"
+    },
+    {
+      "caseId": "D41",
+      "recipeId": "EXPERT:705f8cac8efd8b01bbbf586594d1423899f365f964c0d9455cb156885b82e50b",
+      "title": "고등어소금구이",
+      "grade": 0,
+      "why": "오븐에서 굽고 양념에 졸이지 않는다",
+      "sensitive": false,
+      "sourceHash": "167a9914bc5090cf375f9ad658329cc8aac205e7d9926ab6d53f3b9bc9d055e5"
+    },
+    {
+      "caseId": "D44",
+      "recipeId": "EXPERT:24091f3ec42e521b15fa9b7baec23e0fb72baded2d4332754c23b6351be2789f",
+      "title": "굴순두부국",
+      "grade": 1,
+      "why": "애호박을 넣은 순두부국으로 비슷하나 국으로 완성한다",
+      "sensitive": true,
+      "sourceHash": "d9d256e055132cfb5c2cbb3947be4d03c187557d04c6e3663598e88140833aa5"
+    },
+    {
+      "caseId": "D44",
+      "recipeId": "EXPERT:43d6b0142479cde2a012a16c04826d77eee72dd00629f6d2adaa2c5664767784",
+      "title": "모둠 버섯찌개",
+      "grade": 2,
+      "why": "봄동 없이 애호박을 넣어 버섯찌개를 끓인다",
+      "sensitive": false,
+      "sourceHash": "9c32562372ba0df4eac3c3d47516f2ca765251709462e0c7bab4f8a8d6353887"
+    },
+    {
+      "caseId": "D45",
+      "recipeId": "EXPERT:02fc669b37a344b9acdb3b72d3bac6a8af4512b0d663b7d929ba6aeeb71d559a",
+      "title": "깔끔한 뼈 없는 카레 깐풍기",
+      "grade": 0,
+      "why": "콩나물이 없고 닭을 튀긴다",
+      "sensitive": false,
+      "sourceHash": "09a2cbbd5a8d8b4afd38cbb12c060b86d960a0d24c0faf256b524033a6c5688c"
+    },
+    {
+      "caseId": "D45",
+      "recipeId": "EXPERT:24091f3ec42e521b15fa9b7baec23e0fb72baded2d4332754c23b6351be2789f",
+      "title": "굴순두부국",
+      "grade": 0,
+      "why": "국물이 있지만 콩나물이 없다",
+      "sensitive": false,
+      "sourceHash": "4dd8d28ee3d55653172a232b53a6f0f93cef90a66dd34b79056f28018a8e743e"
+    },
+    {
+      "caseId": "D45",
+      "recipeId": "EXPERT:f8a1ee7c8181a60d6844f889300f39634f7219327428a834a059d027c5ef7f51",
+      "title": "옥수수 쇠고기 탕수육",
+      "grade": 0,
+      "why": "콩나물이 없는 탕수육이다",
+      "sensitive": false,
+      "sourceHash": "7f17ec9886ee52a526bcbebe439f10ac1f41d1b4e56af9b6110cbaab2dc1b83f"
+    },
+    {
+      "caseId": "D45",
+      "recipeId": "FOREST:84",
+      "title": "버섯 잣즙 말이",
+      "grade": 0,
+      "why": "콩나물이 없고 지단으로 감싼다",
+      "sensitive": false,
+      "sourceHash": "2cedeb141c4babbdaadd5d4537a3d5c8b2e3408ec4a920005e2df684e047c53f"
+    },
+    {
+      "caseId": "D46",
+      "recipeId": "EXPERT:d30b226cd7137d071f8643ee714040cbda6bbfa29e4b16f6504b849aa001509e",
+      "title": "황태콩나물국",
+      "grade": 0,
+      "why": "북어채와 콩나물을 끓이는 국이다",
+      "sensitive": false,
+      "sourceHash": "b4bb1acf668d183e9ffbd95c948c9ed093a507c9901ba139668c536c359019bc"
+    },
+    {
+      "caseId": "D49",
+      "recipeId": "FOREST:14",
+      "title": "리틀 포(Four) 레스팅",
+      "grade": 0,
+      "why": "곤드레밥을 구워 올리며 느타리 장아찌를 담그지 않는다",
+      "sensitive": false,
+      "sourceHash": "fee75263f454df7d2251deb33079202d9adc644d8f0eeaf00974d5e71a95a1ab"
+    },
+    {
+      "caseId": "D51",
+      "recipeId": "EXPERT:8bb18549de363bb263dcefcca82fc5b02d246afc455661095461394d1a77434b",
+      "title": "굴국",
+      "grade": 0,
+      "why": "다시마를 국물 내는 데 쓰고 조리지 않는다",
+      "sensitive": false,
+      "sourceHash": "2941d86d83770f19f8ca2bceb8fc13627780e2c23464ae742183b20898cdea78"
+    },
+    {
+      "caseId": "D55",
+      "recipeId": "EXPERT:f827e3657b936a5cc81a2ec724317a53846b1a656c516405cb268dcff48f6f5d",
+      "title": "단호박 수프",
+      "grade": 0,
+      "why": "단호박을 수프로 조리한다",
+      "sensitive": false,
+      "sourceHash": "8eb4447a07da53a72e006defa7f5c219ddc2372e2111ab907f173525e96e590e"
+    },
+    {
+      "caseId": "D56",
+      "recipeId": "EXPERT:2a2d2ffb0a6381fec112aea4e0633c215c5235fc9cd357c4f34f4a41e609794c",
+      "title": "떡카레라이스",
+      "grade": 0,
+      "why": "튀긴 떡에 카레를 부어 낸다",
+      "sensitive": false,
+      "sourceHash": "b95eabcf7e6b7fcc0439a5d8ffe866f892bbcaacb1b4e6e50ba738a85f110d32"
+    },
+    {
+      "caseId": "D56",
+      "recipeId": "EXPERT:516f262b7c4c48c97e6ecd58adf81387330f5dd01071f1fe29f1981da565f2e6",
+      "title": "만들기 쉽고 영양많은 단호박베이컨 허브볶음",
+      "grade": 0,
+      "why": "베이컨과 단호박을 볶고 허브를 뿌리며 조리지 않는다",
+      "sensitive": false,
+      "sourceHash": "5ea639fa85290f3a81831878ed9a67d6e7b4d9cd68d6a48a7729b8ac3f2e6c2d"
+    },
+    {
+      "caseId": "D56",
+      "recipeId": "EXPERT:f827e3657b936a5cc81a2ec724317a53846b1a656c516405cb268dcff48f6f5d",
+      "title": "단호박 수프",
+      "grade": 0,
+      "why": "볶은 단호박과 양파로 수프를 완성한다",
+      "sensitive": false,
+      "sourceHash": "5bc854327c342b2bce06f2db2b80f6c289fe605772b36bb23d5d2453508b4f25"
+    },
+    {
+      "caseId": "D58",
+      "recipeId": "FOREST:16",
+      "title": "밤에 만난 석류와 호두양갱",
+      "grade": 0,
+      "why": "한천으로 굳히는 양갱이다",
+      "sensitive": false,
+      "sourceHash": "81213bf1d6e638e705cacaaaf2e2e044740c42c6b4e05a30a88526ee208c90ec"
+    },
+    {
+      "caseId": "D58",
+      "recipeId": "FOREST:19",
+      "title": "임산물 마카롱",
+      "grade": 0,
+      "why": "밤페이스트로 필링을 만드는 디저트다",
+      "sensitive": false,
+      "sourceHash": "437f54b5ff4d88671db92a9f44fe4ebd2231fdcd56142b3375c5afe743a1c833"
+    },
+    {
+      "caseId": "D58",
+      "recipeId": "FOREST:40",
+      "title": "영양 임산물 떡꼬치",
+      "grade": 1,
+      "why": "밤을 넣어 구운 꼬치로 반찬으로도 먹을 여지는 있지만 떡 중심이다",
+      "sensitive": true,
+      "sourceHash": "f80d381a41fc62d1f73395d43ab6bc1655e68f80fa03840fd5105255c875fe87"
+    },
+    {
+      "caseId": "D59",
+      "recipeId": "EXPERT:c5203cee8a3abc7fd79cbda1e9d8b38aec153d0794007030d2663989a92a917e",
+      "title": "쭈꾸미마늘구이",
+      "grade": 0,
+      "why": "꼬치를 팬에 구우며 볶음밥을 만들지 않는다",
+      "sensitive": false,
+      "sourceHash": "868d0aa83f20966d6385adc8ec8d273de650e5d41e49bd89a572db5899caeac1"
+    },
+    {
+      "caseId": "D59",
+      "recipeId": "EXPERT:e6d2f85d7632cbe4572b563664b216cb6fc8f2e76a65fd47ca8066cca3da9c37",
+      "title": "오징어 파프리카볶음",
+      "grade": 0,
+      "why": "파프리카는 볶지만 밥을 넣지 않는다",
+      "sensitive": false,
+      "sourceHash": "ee4fc3cf97cebe1985d037e9a626569586becfc9c7af5e35b6c97463f7d86974"
+    },
+    {
+      "caseId": "D59",
+      "recipeId": "FOREST:52",
+      "title": "불고기 더덕 부리또",
+      "grade": 0,
+      "why": "또띠아에 싸는 방식이며 볶음밥을 만들지 않는다",
+      "sensitive": false,
+      "sourceHash": "df8f2e5761a439443b319294fef4896b10998d940822e5a29a656ccef3605b8d"
+    },
+    {
+      "caseId": "D60",
+      "recipeId": "EXPERT:72ee67ce4935f31c87cb10fbf76b01d4b4d6b52679787742c216330de98fcb30",
+      "title": "신선한 생토마토로 만든 스파게띠",
+      "grade": 0,
+      "why": "토마토 소스에 삶은 면을 섞는 파스타다",
+      "sensitive": false,
+      "sourceHash": "793f022b125d7ca71613cf33346d1e62bc0f34dc524182576508998c43ff7e27"
+    },
+    {
+      "caseId": "D60",
+      "recipeId": "EXPERT:cfc62a1f533e8a574c14b3b6c53feb9072938378cde4ac061f6e74e3c7502c16",
+      "title": "토마토 밀크파스타",
+      "grade": 0,
+      "why": "면에 우유 소스와 생토마토를 올린다",
+      "sensitive": false,
+      "sourceHash": "3cca9589460f0336132d26d24c7bbdcafb9d695217fa742a5d18f284bd515638"
+    },
+    {
+      "caseId": "D60",
+      "recipeId": "FOREST:43",
+      "title": "포레스토랑 고사리 버거",
+      "grade": 0,
+      "why": "버거 위에 토마토를 얹는다",
+      "sensitive": false,
+      "sourceHash": "576c13a1b7b705ace9d861ef0fbeb5ced32a6b1e21208a1cf411429c670c0ffd"
+    }
+  ]
+}

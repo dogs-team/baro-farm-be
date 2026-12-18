@@ -1,0 +1,5 @@
+numpy==2.4.6
+onnxruntime==1.32.0
+tokenizers==0.22.2
+kiwipiepy==0.26.0
+kiwipiepy_model==0.26.0

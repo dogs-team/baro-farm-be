@@ -1,0 +1,608 @@
+{
+  "source": "2b61e8a373529961cd5d9ceab7eba2d5327ecd44f76c6a029d721613fe3eca40",
+  "status": "AI_PROVISIONAL",
+  "reviews": [
+    {
+      "case": "D01",
+      "id": "EXPERT:15ea55b786f17729308e564784b03312832732332448fc5f6e84c037504471b1",
+      "title": "장어 달걀 덮밥",
+      "grade": 0,
+      "reason": "따뜻한 국물을 주로 먹는 요리가 아니다"
+    },
+    {
+      "case": "D01",
+      "id": "EXPERT:192d2e067d748960bbd58618576e90c4cacf2d2d0289de2a7170d72c70594037",
+      "title": "죽순 들깨탕",
+      "grade": 2,
+      "reason": "탕·떡국·수제비로 국물을 끓여 먹는다"
+    },
+    {
+      "case": "D01",
+      "id": "EXPERT:1afa9d2ef5f028a150e037a7a9ed5a17a334287dbc64bc239a192952fc8a2591",
+      "title": "해물볶음쌀국수",
+      "grade": 0,
+      "reason": "따뜻한 국물을 주로 먹는 요리가 아니다"
+    },
+    {
+      "case": "D01",
+      "id": "EXPERT:2a06998ad7d29da276673062b49f18e3e6bac8da813390fa3474f3473b85bbab",
+      "title": "호박선",
+      "grade": 0,
+      "reason": "따뜻한 국물을 주로 먹는 요리가 아니다"
+    },
+    {
+      "case": "D01",
+      "id": "EXPERT:655285403c5783e486622b8c3e76cf3e8ecee31699c7ea22ef3685cff11a47cd",
+      "title": "감자 옹심이 굴 넣은 오색 떡국",
+      "grade": 2,
+      "reason": "탕·떡국·수제비로 국물을 끓여 먹는다"
+    },
+    {
+      "case": "D01",
+      "id": "EXPERT:d3be53664f26115e278f1a000fa603060f99937b35cd25f11980e713322ec8c5",
+      "title": "파슬리 수제비",
+      "grade": 2,
+      "reason": "탕·떡국·수제비로 국물을 끓여 먹는다"
+    },
+    {
+      "case": "D01",
+      "id": "EXPERT:e19aeade70ba225e89d0175d7bfa81c43635eaa763ecff9034df0ed9f5047c2b",
+      "title": "동글동글 알록달록 식탁위에 예쁜 쇠고기 미트볼",
+      "grade": 0,
+      "reason": "따뜻한 국물을 주로 먹는 요리가 아니다"
+    },
+    {
+      "case": "D01",
+      "id": "FOREST:44",
+      "title": "참나물 그린커리와 버섯새우 고로케 도시락",
+      "grade": 0,
+      "reason": "따뜻한 국물을 주로 먹는 요리가 아니다"
+    },
+    {
+      "case": "D01",
+      "id": "FOREST:46",
+      "title": "수라상 대령이요!",
+      "grade": 0,
+      "reason": "따뜻한 국물을 주로 먹는 요리가 아니다"
+    },
+    {
+      "case": "D03",
+      "id": "EXPERT:0ec2563ac28fa358f71f94866f2208a703b3dc903e499cd879fd2ebd41500533",
+      "title": "함박스테이크를 올린 토마토소스 스파게티",
+      "grade": 0,
+      "reason": "사서 넣을 어묵이 재료표에 없다. 직접 어묵을 만드는 경우도 제외한다"
+    },
+    {
+      "case": "D03",
+      "id": "EXPERT:1afa9d2ef5f028a150e037a7a9ed5a17a334287dbc64bc239a192952fc8a2591",
+      "title": "해물볶음쌀국수",
+      "grade": 0,
+      "reason": "사서 넣을 어묵이 재료표에 없다. 직접 어묵을 만드는 경우도 제외한다"
+    },
+    {
+      "case": "D03",
+      "id": "EXPERT:578e0484f75afa10f4f48aeb10b1a05e51372d87f5c875fe2617476f004179ff",
+      "title": "옛날식 감자조림",
+      "grade": 0,
+      "reason": "사서 넣을 어묵이 재료표에 없다. 직접 어묵을 만드는 경우도 제외한다"
+    },
+    {
+      "case": "D03",
+      "id": "EXPERT:cb0d05de6bdc7a31182e878e454b732b0d155f2a0fc447e58ea765dda38441ff",
+      "title": "양배추가 들어간 생선 커틀릿",
+      "grade": 0,
+      "reason": "사서 넣을 어묵이 재료표에 없다. 직접 어묵을 만드는 경우도 제외한다"
+    },
+    {
+      "case": "D03",
+      "id": "FOREST:20",
+      "title": "산더덕 어묵",
+      "grade": 0,
+      "reason": "사서 넣을 어묵이 재료표에 없다. 직접 어묵을 만드는 경우도 제외한다"
+    },
+    {
+      "case": "D03",
+      "id": "FOREST:44",
+      "title": "참나물 그린커리와 버섯새우 고로케 도시락",
+      "grade": 0,
+      "reason": "사서 넣을 어묵이 재료표에 없다. 직접 어묵을 만드는 경우도 제외한다"
+    },
+    {
+      "case": "D03",
+      "id": "FOREST:46",
+      "title": "수라상 대령이요!",
+      "grade": 0,
+      "reason": "사서 넣을 어묵이 재료표에 없다. 직접 어묵을 만드는 경우도 제외한다"
+    },
+    {
+      "case": "D03",
+      "id": "FOREST:98",
+      "title": "숲을 품은 도토리어묵 (with 오미자 고추장,  참나물 마요네즈)",
+      "grade": 0,
+      "reason": "사서 넣을 어묵이 재료표에 없다. 직접 어묵을 만드는 경우도 제외한다"
+    },
+    {
+      "case": "D05",
+      "id": "EXPERT:5391ecb9dfb969c4811f0104ff125e333948a90453f6ea937fe12e8a677e0f42",
+      "title": "제철 채소구이",
+      "grade": 0,
+      "reason": "감자를 쓰지만 국물 요리가 아니다"
+    },
+    {
+      "case": "D05",
+      "id": "EXPERT:578e0484f75afa10f4f48aeb10b1a05e51372d87f5c875fe2617476f004179ff",
+      "title": "옛날식 감자조림",
+      "grade": 0,
+      "reason": "감자를 쓰지만 국물 요리가 아니다"
+    },
+    {
+      "case": "D05",
+      "id": "EXPERT:6bc25172f4998de409d91f3df9cf2a2e09451a2c94938e8d425a8c700632ab14",
+      "title": "닭고기 전골",
+      "grade": 2,
+      "reason": "감자를 넣고 전골 국물을 낸다"
+    },
+    {
+      "case": "D05",
+      "id": "EXPERT:99d620a93ed77c082dfd330e886d58fad4b3fbdb9e849b806b47cd657fcc2d84",
+      "title": "옥수수콕-감자떡",
+      "grade": 0,
+      "reason": "감자를 쓰지만 국물 요리가 아니다"
+    },
+    {
+      "case": "D05",
+      "id": "EXPERT:e940247f00f6e7b772a2972a6ad85eaf0bfc8408a7452594a2d2a812f86a5fb4",
+      "title": "간단한 요리 잔 멸치 감자 조림 밥 반찬",
+      "grade": 0,
+      "reason": "감자를 쓰지만 국물 요리가 아니다"
+    },
+    {
+      "case": "D06",
+      "id": "EXPERT:2cfef0a2e246df8b55fec829f6d1b6f0d4d3488bb001e6b420a7a34da5a979b8",
+      "title": "감자 풋고추볶음",
+      "grade": 2,
+      "reason": "감자를 풋고추와 볶는다"
+    },
+    {
+      "case": "D06",
+      "id": "EXPERT:5391ecb9dfb969c4811f0104ff125e333948a90453f6ea937fe12e8a677e0f42",
+      "title": "제철 채소구이",
+      "grade": 0,
+      "reason": "드레싱을 끼얹는 구이다"
+    },
+    {
+      "case": "D06",
+      "id": "EXPERT:e940247f00f6e7b772a2972a6ad85eaf0bfc8408a7452594a2d2a812f86a5fb4",
+      "title": "간단한 요리 잔 멸치 감자 조림 밥 반찬",
+      "grade": 1,
+      "reason": "감자를 볶는 단계가 있지만 조림장을 쓴다"
+    },
+    {
+      "case": "D09",
+      "id": "EXPERT:15ea55b786f17729308e564784b03312832732332448fc5f6e84c037504471b1",
+      "title": "장어 달걀 덮밥",
+      "grade": 2,
+      "reason": "밥과 달걀을 함께 쓴 밥 요리다"
+    },
+    {
+      "case": "D09",
+      "id": "EXPERT:1afa9d2ef5f028a150e037a7a9ed5a17a334287dbc64bc239a192952fc8a2591",
+      "title": "해물볶음쌀국수",
+      "grade": 0,
+      "reason": "밥 요리가 아니다"
+    },
+    {
+      "case": "D09",
+      "id": "EXPERT:2220c6bc6571c5d72f24955f83cb9e7e2be1c0f793a6b6a837fbb9df8ed9fb09",
+      "title": "두부버섯덮밥",
+      "grade": 2,
+      "reason": "밥과 달걀을 함께 쓴 밥 요리다"
+    },
+    {
+      "case": "D09",
+      "id": "EXPERT:24091f3ec42e521b15fa9b7baec23e0fb72baded2d4332754c23b6351be2789f",
+      "title": "굴순두부국",
+      "grade": 0,
+      "reason": "밥 요리가 아니다"
+    },
+    {
+      "case": "D09",
+      "id": "EXPERT:2ffa2e2ac9d8ef24f526e2cec38c3394631fb37f23375d5b94312e0289bf821b",
+      "title": "탕수육",
+      "grade": 0,
+      "reason": "밥 요리가 아니다"
+    },
+    {
+      "case": "D09",
+      "id": "EXPERT:4fce6a096559fddb0473a9cf181bfd5a408be6cf96dc087a412cf9ad07d122c4",
+      "title": "나물밥전",
+      "grade": 2,
+      "reason": "밥과 달걀을 함께 쓴 밥 요리다"
+    },
+    {
+      "case": "D09",
+      "id": "EXPERT:5058ea452aa2c54ddec3ba385663caa72e5de220fe413062b9d2b1dd280844ca",
+      "title": "오므라이스",
+      "grade": 2,
+      "reason": "밥과 달걀을 함께 쓴 밥 요리다"
+    },
+    {
+      "case": "D09",
+      "id": "FOREST:63",
+      "title": "도토리, 떼구르르 밥을 품다",
+      "grade": 2,
+      "reason": "밥과 달걀을 함께 쓴 밥 요리다"
+    },
+    {
+      "case": "D18",
+      "id": "EXPERT:7a22a07f8799a041b0ba93c1d1523e326023ec3a0e8f628acac98c75c71b0c57",
+      "title": "쑥된장국",
+      "grade": 1,
+      "reason": "바지락을 넣지만 된장을 풀어 맑은 국과 차이가 있다"
+    },
+    {
+      "case": "D20",
+      "id": "EXPERT:8d947d699ab4651210cc12a0d70933f875afac04f7c0ab89551984e8f8c79f00",
+      "title": "전복조림",
+      "grade": 0,
+      "reason": "조림이며 죽이 아니다"
+    },
+    {
+      "case": "D21",
+      "id": "EXPERT:29c2e2c6a6f3918a0522d48158d04f1ca1d0199d78f6204f31d9c59c912ba455",
+      "title": "찹쌀김밥",
+      "grade": 0,
+      "reason": "오이지를 담그지 않는다"
+    },
+    {
+      "case": "D21",
+      "id": "EXPERT:38727d776df0fd5fbfb2ce93d7093fb85bfe8757aa00df9244650387ed333e39",
+      "title": "게살 오이말이",
+      "grade": 0,
+      "reason": "오이지를 담그지 않는다"
+    },
+    {
+      "case": "D21",
+      "id": "EXPERT:39c1370b79fad516fb91961b7e963f8c135634cba3e2f0b9954946d2cd068a74",
+      "title": "그린샐러드",
+      "grade": 0,
+      "reason": "오이지를 담그지 않는다"
+    },
+    {
+      "case": "D21",
+      "id": "EXPERT:d7dbdd2dc4ac028f6afeddf38e79b02cf537c82f6b06a109ce6441d748329c60",
+      "title": "야채감자 샐러드",
+      "grade": 0,
+      "reason": "오이지를 담그지 않는다"
+    },
+    {
+      "case": "D21",
+      "id": "EXPERT:fc76dcaad8c4d89d155ec9f597cda85f4a243619ea329f4d23c708250c2f4e50",
+      "title": "쇠고기샐러드",
+      "grade": 0,
+      "reason": "오이지를 담그지 않는다"
+    },
+    {
+      "case": "D22",
+      "id": "EXPERT:012fa55a02a11b2d66fae2b013c7a59dc63b4065533926a0e83068d548fa0762",
+      "title": "애호박새우젓찌개",
+      "grade": 0,
+      "reason": "오이를 마늘과 장아찌로 담그지 않는다"
+    },
+    {
+      "case": "D22",
+      "id": "EXPERT:12ea9f8b381668bca79b721b81cbffaa94228ac8f51e927556d8a71bbe842b69",
+      "title": "장떡",
+      "grade": 0,
+      "reason": "오이를 마늘과 장아찌로 담그지 않는다"
+    },
+    {
+      "case": "D22",
+      "id": "EXPERT:227b41db1581dfdf8d251adfa70845f48aaa65c50ee3788f1aee40e5b1aef2d9",
+      "title": "오이북어포무침",
+      "grade": 0,
+      "reason": "오이를 마늘과 장아찌로 담그지 않는다"
+    },
+    {
+      "case": "D22",
+      "id": "EXPERT:3e11b14a348d9f7e29d38e6fb261f6a57640b5e20378d6b4efb3a1c9d4cf2c8d",
+      "title": "표고버섯장아찌",
+      "grade": 0,
+      "reason": "오이를 마늘과 장아찌로 담그지 않는다"
+    },
+    {
+      "case": "D22",
+      "id": "EXPERT:44881f06172ee5e22394be7105947bed8ddb2a2f982131d494238984b1f2f629",
+      "title": "황태포장아찌",
+      "grade": 0,
+      "reason": "오이를 마늘과 장아찌로 담그지 않는다"
+    },
+    {
+      "case": "D22",
+      "id": "EXPERT:bcb4fc116cc26a14165a32da8b6eb7832f5bf6a0fdb48507627ede130cda5d19",
+      "title": "시원한 춘천막국수",
+      "grade": 0,
+      "reason": "오이를 마늘과 장아찌로 담그지 않는다"
+    },
+    {
+      "case": "D24",
+      "id": "EXPERT:c9e99709684a84300f60d3c97a16bfde03b963da155d07daf4d3b6bbd2c61a55",
+      "title": "애호박 오징어철판볶음",
+      "grade": 0,
+      "reason": "소박이를 담그지 않고 볶는다"
+    },
+    {
+      "case": "D27",
+      "id": "EXPERT:a570e648ae2465f49848ebda62d9c7f823f0814e4610ea7f5a7c06980d1a20c3",
+      "title": "양배추 버섯무침",
+      "grade": 2,
+      "reason": "양배추와 표고버섯을 양념에 버무린다"
+    },
+    {
+      "case": "D28",
+      "id": "EXPERT:ba17073cb97d10656c4b073338ed19af9250198de06d1f0827eb1680da825f69",
+      "title": "궁중떡볶이",
+      "grade": 0,
+      "reason": "간장과 조청으로 조리하며 매콤한 양배추 볶음이 아니다"
+    },
+    {
+      "case": "D36",
+      "id": "EXPERT:71aed41663257da4a00ebc6852ae966ff47666d49178adf4020d8b3f203fa29b",
+      "title": "아주아주 평범한 두부전",
+      "grade": 0,
+      "reason": "두부와 달걀을 밥 위에 얹은 덮밥이 아니다"
+    },
+    {
+      "case": "D36",
+      "id": "EXPERT:99a50174d2a86c57a0c31b3bf6fc41988b0e334688389e8e939369df2659cc3d",
+      "title": "굴떡국",
+      "grade": 0,
+      "reason": "두부와 달걀을 밥 위에 얹은 덮밥이 아니다"
+    },
+    {
+      "case": "D36",
+      "id": "EXPERT:bcdb7d234c8550e5c93019d68e5e2d8199d98d762358e921251a2d40ae26b39d",
+      "title": "두부전골",
+      "grade": 0,
+      "reason": "두부와 달걀을 밥 위에 얹은 덮밥이 아니다"
+    },
+    {
+      "case": "D36",
+      "id": "FOREST:46",
+      "title": "수라상 대령이요!",
+      "grade": 0,
+      "reason": "두부와 달걀을 밥 위에 얹은 덮밥이 아니다"
+    },
+    {
+      "case": "D36",
+      "id": "FOREST:65",
+      "title": "The 부드러운 치유밥상",
+      "grade": 0,
+      "reason": "두부와 달걀을 밥 위에 얹은 덮밥이 아니다"
+    },
+    {
+      "case": "D38",
+      "id": "EXPERT:058b2c5dc414716bede2a6ede7b7aa42947289d861a036fd11579ed3618c0c3a",
+      "title": "김치 두부 라이스버거",
+      "grade": 1,
+      "reason": "밥과 달걀이 들어가나 패티나 장어 조리도 필요하다"
+    },
+    {
+      "case": "D38",
+      "id": "EXPERT:15ea55b786f17729308e564784b03312832732332448fc5f6e84c037504471b1",
+      "title": "장어 달걀 덮밥",
+      "grade": 1,
+      "reason": "밥과 달걀이 들어가나 패티나 장어 조리도 필요하다"
+    },
+    {
+      "case": "D38",
+      "id": "EXPERT:1afa9d2ef5f028a150e037a7a9ed5a17a334287dbc64bc239a192952fc8a2591",
+      "title": "해물볶음쌀국수",
+      "grade": 0,
+      "reason": "밥 요리가 아니다"
+    },
+    {
+      "case": "D38",
+      "id": "EXPERT:2c792ee276d22274d5ee4349cf7a8bcb3dd4b2754af9a4b16079aca17aa445df",
+      "title": "포춘 쿠키",
+      "grade": 0,
+      "reason": "밥 요리가 아니다"
+    },
+    {
+      "case": "D39",
+      "id": "EXPERT:2f7fb780d332b5d0c2fc20f6de3aed59f117f47215c564755cc3f9a9affe1816",
+      "title": "부추 닭곰탕",
+      "grade": 2,
+      "reason": "닭살과 닭 육수를 쓰는 곰탕이다"
+    },
+    {
+      "case": "D44",
+      "id": "EXPERT:0daff0affd198ef6e788ff5c988ce45080d415322e397b66d596da7461cd35c3",
+      "title": "애호박 토마토소스찜",
+      "grade": 0,
+      "reason": "소스에 찌는 방식이다"
+    },
+    {
+      "case": "D44",
+      "id": "EXPERT:0f8bbfd7219c2ee6f70b83ac1a7a90804b9855bfa3b8ef0a45aacf3db57529f9",
+      "title": "고사리조기찌개",
+      "grade": 2,
+      "reason": "애호박을 넣고 팔팔 끓이는 찌개다"
+    },
+    {
+      "case": "D45",
+      "id": "EXPERT:09ff0a96fbc3d72225143f07a1efed78bb9dec37ad436639a9e6bc6c9ae011e3",
+      "title": "순두부된장국",
+      "grade": 0,
+      "reason": "콩나물 해장국이 아니다"
+    },
+    {
+      "case": "D45",
+      "id": "EXPERT:81f904207785f4795ad72e1604ed7e542f2e0e22d04d20f0ef61b99a0582aa86",
+      "title": "콩나물 국밥",
+      "grade": 2,
+      "reason": "콩나물과 김치를 넣어 뜨겁게 끓이는 국물 요리다"
+    },
+    {
+      "case": "D45",
+      "id": "EXPERT:eec9ea3fc6903dc3294b47a41626528aa421e57f2ac0d5e30911a5a34c5f9c53",
+      "title": "달걀해장국",
+      "grade": 2,
+      "reason": "콩나물과 김치를 넣어 뜨겁게 끓이는 국물 요리다"
+    },
+    {
+      "case": "D45",
+      "id": "FOREST:65",
+      "title": "The 부드러운 치유밥상",
+      "grade": 0,
+      "reason": "콩나물 해장국이 아니다"
+    },
+    {
+      "case": "D45",
+      "id": "FOREST:98",
+      "title": "숲을 품은 도토리어묵 (with 오미자 고추장,  참나물 마요네즈)",
+      "grade": 0,
+      "reason": "콩나물 해장국이 아니다"
+    },
+    {
+      "case": "D45",
+      "id": "FOREST:99",
+      "title": "산나물 아란치니와  들깨 버섯소스",
+      "grade": 0,
+      "reason": "콩나물 해장국이 아니다"
+    },
+    {
+      "case": "D46",
+      "id": "EXPERT:1a0a89f02453701586de2c373c18ba916be6fea3a9df16ff37d4d688a457a651",
+      "title": "명태콩나물찜",
+      "grade": 0,
+      "reason": "찜 또는 국밥으로 콩나물 볶음이 아니다"
+    },
+    {
+      "case": "D46",
+      "id": "EXPERT:7e41ffc7e2f161ef5e4b78f24012d1e349f0259f870871b29fa751a46b4a63d4",
+      "title": "콩나물국밥",
+      "grade": 0,
+      "reason": "찜 또는 국밥으로 콩나물 볶음이 아니다"
+    },
+    {
+      "case": "D46",
+      "id": "EXPERT:ce6dedca6dd7c3250dadf420d014a4fd9c944da9a9f81161b170eac7787f793f",
+      "title": "아구찜",
+      "grade": 0,
+      "reason": "찜 또는 국밥으로 콩나물 볶음이 아니다"
+    },
+    {
+      "case": "D49",
+      "id": "EXPERT:43d6b0142479cde2a012a16c04826d77eee72dd00629f6d2adaa2c5664767784",
+      "title": "모둠 버섯찌개",
+      "grade": 0,
+      "reason": "장아찌를 담그지 않는다"
+    },
+    {
+      "case": "D49",
+      "id": "EXPERT:c234f0da805d713d3f675c3fa75c857f463e69070ee20c6a199b249c37f8a9ad",
+      "title": "순두부 뚝배기",
+      "grade": 0,
+      "reason": "장아찌를 담그지 않는다"
+    },
+    {
+      "case": "D51",
+      "id": "EXPERT:324a4ee81ea238bb098db767dec4ebe7cced2c814aaebc0b2325efeea0368cb9",
+      "title": "우엉떡조림",
+      "grade": 0,
+      "reason": "육수를 낸 다시마 자체를 조리는 근거가 없다"
+    },
+    {
+      "case": "D51",
+      "id": "EXPERT:43306e857d2901290f60995f924e7a37dedf5f6ff80c63c927400d38753723ef",
+      "title": "우엉 유부초밥",
+      "grade": 0,
+      "reason": "육수를 낸 다시마 자체를 조리는 근거가 없다"
+    },
+    {
+      "case": "D51",
+      "id": "EXPERT:53c86ee7e82cc4e3d328717350f053042083d739b2ed8a94980db2c5da2f173c",
+      "title": "싹난 마늘 땅콩조림",
+      "grade": 0,
+      "reason": "육수를 낸 다시마 자체를 조리는 근거가 없다"
+    },
+    {
+      "case": "D56",
+      "id": "EXPERT:5391ecb9dfb969c4811f0104ff125e333948a90453f6ea937fe12e8a677e0f42",
+      "title": "제철 채소구이",
+      "grade": 0,
+      "reason": "구이 또는 카레로 조림이 아니다"
+    },
+    {
+      "case": "D56",
+      "id": "EXPERT:54c53c313884300bc1d4d188afe1514a360bc5b39c42313c88cbc3eeef70ee1a",
+      "title": "단호박카레밥",
+      "grade": 0,
+      "reason": "구이 또는 카레로 조림이 아니다"
+    },
+    {
+      "case": "D58",
+      "id": "EXPERT:6881533e09eccdfbccd7c89b86d23f918503861fe69996c9dc202966a7f8102c",
+      "title": "갈비찜",
+      "grade": 2,
+      "reason": "밤을 넣은 찜 또는 겉절이 반찬이다"
+    },
+    {
+      "case": "D58",
+      "id": "EXPERT:6c682f7946ff5d530eb08cf7adaf36f663440e1d83c78bccdc35c18c3328e019",
+      "title": "다진 미나리 양념장과 단호박 견과류밥",
+      "grade": 0,
+      "reason": "반찬이 아니라 밥이다"
+    },
+    {
+      "case": "D58",
+      "id": "EXPERT:8ad692aa753addef80cd6a0e466a7dbba6904500cbf9e55db0694bd1e5a71b21",
+      "title": "봄동 겉절이",
+      "grade": 2,
+      "reason": "밤을 넣은 찜 또는 겉절이 반찬이다"
+    },
+    {
+      "case": "D58",
+      "id": "FOREST:27",
+      "title": "삼삼 숲과 함께 행복한 차림 나들이",
+      "grade": 1,
+      "reason": "밤이 포함된 도시락으로 밤 반찬 여부가 불명확하다"
+    },
+    {
+      "case": "D59",
+      "id": "EXPERT:29c2e2c6a6f3918a0522d48158d04f1ca1d0199d78f6204f31d9c59c912ba455",
+      "title": "찹쌀김밥",
+      "grade": 0,
+      "reason": "볶음밥이 아니라 김밥이다"
+    },
+    {
+      "case": "D59",
+      "id": "EXPERT:49ceb7c794ad3086b851ab1f9f0afe190233520b98e98cd14c195097f0db688f",
+      "title": "연근볶음밥",
+      "grade": 2,
+      "reason": "파프리카를 넣은 볶음밥이다"
+    },
+    {
+      "case": "D59",
+      "id": "EXPERT:5058ea452aa2c54ddec3ba385663caa72e5de220fe413062b9d2b1dd280844ca",
+      "title": "오므라이스",
+      "grade": 1,
+      "reason": "파프리카를 볶지만 밥과 함께 볶는 근거가 약하다"
+    },
+    {
+      "case": "D60",
+      "id": "EXPERT:756a6956875bbd9392888748cc363df24781bfc42b6792c0c74e90100a134f4e",
+      "title": "해물리조또",
+      "grade": 0,
+      "reason": "리조또 또는 스테이크로 토마토 볶음이 아니다"
+    },
+    {
+      "case": "D60",
+      "id": "EXPERT:acf3b0458391d2fe36d5723d6fe456969ca10911b3f7dfce32ae9a0a85eb20ba",
+      "title": "된장 소스 햄버거스테이크",
+      "grade": 0,
+      "reason": "리조또 또는 스테이크로 토마토 볶음이 아니다"
+    }
+  ]
+}
