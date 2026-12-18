@@ -1,0 +1,208 @@
+{
+  "counts": {
+    "selected": 104,
+    "joint": 93,
+    "sufficient": 97,
+    "grounded": 102,
+    "returned": 110,
+    "preference": {
+      "tie": 48,
+      "reason": 39,
+      "quote": 9
+    }
+  },
+  "additionalPicks": {
+    "reason": 3,
+    "tie": 9,
+    "quote": 2
+  },
+  "additionalAgreement": {
+    "grounded": 28,
+    "sufficient": 28,
+    "preference": 11
+  },
+  "rows": [
+    {
+      "case": "D10",
+      "repeat": 1,
+      "arm": "quote",
+      "token": "ac8e2a2aaf4c738110fa",
+      "id": "EXPERT:96e251de46ab4f16af2083ad54e3ae291ce3a3f8bdef76750910193eaaf35f4c",
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "preference": "tie",
+      "selected": false,
+      "joint": false
+    },
+    {
+      "case": "D23",
+      "repeat": 1,
+      "arm": "quote",
+      "token": "c0a1fb5760e9a3d7e045",
+      "id": "EXPERT:69336ebec8c0b338891bfc01ca45bb77c0e3a7b1ab6f04b749f7cceefe9e63f5",
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "preference": "tie",
+      "selected": true,
+      "joint": true
+    },
+    {
+      "case": "D24",
+      "repeat": 1,
+      "arm": "quote",
+      "token": "1f7613b7a33e445669d6",
+      "id": "EXPERT:08bf78c862ae1ef4f72b6d89f87158444a892288d88773cf220ac67406cfc5ae",
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": false,
+      "preference": "reason",
+      "selected": true,
+      "joint": false
+    },
+    {
+      "case": "D36",
+      "repeat": 1,
+      "arm": "quote",
+      "token": "55ad403f36a4db26ede2",
+      "id": "EXPERT:2220c6bc6571c5d72f24955f83cb9e7e2be1c0f793a6b6a837fbb9df8ed9fb09",
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "preference": "tie",
+      "selected": true,
+      "joint": true
+    },
+    {
+      "case": "D37",
+      "repeat": 1,
+      "arm": "quote",
+      "token": "2c6099e3f3e96c0190d5",
+      "id": "EXPERT:1dc62253a8825e228e6c1735873136e0efd86305044018ca9abd764ef67814de",
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "preference": "quote",
+      "selected": true,
+      "joint": true
+    },
+    {
+      "case": "D41",
+      "repeat": 1,
+      "arm": "quote",
+      "token": "140ca19be9677c458bdd",
+      "id": "EXPERT:49f748110319c533467691060d060632896d185c7da1089a5f72d0209b7d8d51",
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "preference": "tie",
+      "selected": true,
+      "joint": true
+    },
+    {
+      "case": "D48",
+      "repeat": 1,
+      "arm": "quote",
+      "token": "5842d298cc3cc89f3bf7",
+      "id": "EXPERT:2bdfdc1e92ffbde0aa7a2510b5d8276bded419342b3e5fb6fbed154df71dd0f2",
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "preference": "tie",
+      "selected": true,
+      "joint": true
+    },
+    {
+      "case": "D49",
+      "repeat": 1,
+      "arm": "quote",
+      "token": "395a3009b920d86a61a8",
+      "id": "EXPERT:0a819b801fd89b76f1368b16986a7e8d16f4215968b7f7332ecbdeacb74623dd",
+      "status": "MATCH",
+      "grounded": false,
+      "sufficient": false,
+      "preference": "tie",
+      "selected": true,
+      "joint": false
+    },
+    {
+      "case": "D06",
+      "repeat": 2,
+      "arm": "quote",
+      "token": "aa4e655e86d8e9589ff9",
+      "id": "EXPERT:4918a6190c05fde27c44335709e600c451c9ec79ebe6ba9c5f05b82fd9fccfb6",
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "preference": "tie",
+      "selected": true,
+      "joint": true
+    },
+    {
+      "case": "D10",
+      "repeat": 2,
+      "arm": "quote",
+      "token": "fa71e4228cdd2602fd4f",
+      "id": "EXPERT:96e251de46ab4f16af2083ad54e3ae291ce3a3f8bdef76750910193eaaf35f4c",
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "preference": "tie",
+      "selected": false,
+      "joint": false
+    },
+    {
+      "case": "D24",
+      "repeat": 2,
+      "arm": "quote",
+      "token": "89098069358282255e26",
+      "id": "EXPERT:08bf78c862ae1ef4f72b6d89f87158444a892288d88773cf220ac67406cfc5ae",
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "preference": "reason",
+      "selected": true,
+      "joint": true
+    },
+    {
+      "case": "D36",
+      "repeat": 2,
+      "arm": "quote",
+      "token": "72259946acf3a19b3c0b",
+      "id": "EXPERT:2220c6bc6571c5d72f24955f83cb9e7e2be1c0f793a6b6a837fbb9df8ed9fb09",
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "preference": "tie",
+      "selected": true,
+      "joint": true
+    },
+    {
+      "case": "D37",
+      "repeat": 2,
+      "arm": "quote",
+      "token": "f5716d733f1ed08a27ef",
+      "id": "EXPERT:1dc62253a8825e228e6c1735873136e0efd86305044018ca9abd764ef67814de",
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "preference": "quote",
+      "selected": true,
+      "joint": true
+    },
+    {
+      "case": "D48",
+      "repeat": 2,
+      "arm": "quote",
+      "token": "90d48b30cd93c7e59f04",
+      "id": "EXPERT:2bdfdc1e92ffbde0aa7a2510b5d8276bded419342b3e5fb6fbed154df71dd0f2",
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "preference": "reason",
+      "selected": true,
+      "joint": true
+    }
+  ]
+}
