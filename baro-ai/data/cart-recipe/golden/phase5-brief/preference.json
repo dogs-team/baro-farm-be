@@ -1,0 +1,482 @@
+{
+  "mapping": {
+    "f18c41808d24c5f2": {
+      "A": "D",
+      "B": "reason",
+      "C": "brief"
+    },
+    "e0fc183ae12ca8fe": {
+      "A": "reason",
+      "B": "D",
+      "C": "brief"
+    },
+    "cea30d4ff4571e21": {
+      "A": "D",
+      "B": "reason",
+      "C": "brief"
+    },
+    "f99c2cddc477256d": {
+      "A": "reason",
+      "B": "D",
+      "C": "brief"
+    },
+    "56d04f3f65d9d9f1": {
+      "A": "D",
+      "B": "reason",
+      "C": "brief"
+    },
+    "148bcb7e592e8122": {
+      "A": "D",
+      "B": "reason",
+      "C": "brief"
+    },
+    "ae678e9de609e3d6": {
+      "A": "D",
+      "B": "reason",
+      "C": "brief"
+    },
+    "0f4341d8c4c73ac0": {
+      "A": "D",
+      "B": "reason",
+      "C": "brief"
+    },
+    "a18d4a9b0f5d8d0f": {
+      "A": "brief",
+      "B": "D",
+      "C": "reason"
+    },
+    "c8f26d66fcb73406": {
+      "A": "reason",
+      "B": "brief",
+      "C": "D"
+    },
+    "9d74424edaa2b511": {
+      "A": "brief",
+      "B": "reason",
+      "C": "D"
+    },
+    "d4782fb1576917a5": {
+      "A": "reason",
+      "B": "D",
+      "C": "brief"
+    },
+    "cd9accdd335b60f6": {
+      "A": "brief",
+      "B": "D",
+      "C": "reason"
+    },
+    "1ce40fcedb2b830a": {
+      "A": "reason",
+      "B": "brief",
+      "C": "D"
+    },
+    "ceb692647c2d5dd9": {
+      "A": "D",
+      "B": "brief",
+      "C": "reason"
+    },
+    "83f457532b936532": {
+      "A": "D",
+      "B": "reason",
+      "C": "brief"
+    },
+    "a69038c2be22ecb0": {
+      "A": "brief",
+      "B": "reason",
+      "C": "D"
+    },
+    "5c65d06e03df6fe9": {
+      "A": "reason",
+      "B": "D",
+      "C": "brief"
+    },
+    "ed1d8c84f4fc6ed2": {
+      "A": "D",
+      "B": "brief",
+      "C": "reason"
+    },
+    "57c8ef836bacde8d": {
+      "A": "D",
+      "B": "brief",
+      "C": "reason"
+    },
+    "e468f2c9bfc929e4": {
+      "A": "brief",
+      "B": "D",
+      "C": "reason"
+    },
+    "21dcf3e182d5094b": {
+      "A": "reason",
+      "B": "D",
+      "C": "brief"
+    },
+    "95982bae346ec8c1": {
+      "A": "D",
+      "B": "brief",
+      "C": "reason"
+    },
+    "6bbd3e930175b85e": {
+      "A": "brief",
+      "B": "D",
+      "C": "reason"
+    },
+    "bf803ee5a07d3b7c": {
+      "A": "brief",
+      "B": "D",
+      "C": "reason"
+    },
+    "95d05cd9ddc291fc": {
+      "A": "brief",
+      "B": "D",
+      "C": "reason"
+    },
+    "def533a3cb4a79f9": {
+      "A": "reason",
+      "B": "D",
+      "C": "brief"
+    },
+    "6e82f4747356dfa1": {
+      "A": "brief",
+      "B": "D",
+      "C": "reason"
+    },
+    "e535fbda6aaec064": {
+      "A": "reason",
+      "B": "brief",
+      "C": "D"
+    },
+    "1983d38de76f6080": {
+      "A": "reason",
+      "B": "brief",
+      "C": "D"
+    },
+    "eb7c5296ae8d6adc": {
+      "A": "brief",
+      "B": "D",
+      "C": "reason"
+    },
+    "d24138e9e0fbef66": {
+      "A": "reason",
+      "B": "D",
+      "C": "brief"
+    },
+    "a789d0d62a58b626": {
+      "A": "brief",
+      "B": "D",
+      "C": "reason"
+    },
+    "42967c325580bc26": {
+      "A": "reason",
+      "B": "D",
+      "C": "brief"
+    },
+    "041d418fc7aebee1": {
+      "A": "reason",
+      "B": "brief",
+      "C": "D"
+    },
+    "31d38009d4c02688": {
+      "A": "reason",
+      "B": "brief",
+      "C": "D"
+    },
+    "3c6d7912febd692b": {
+      "A": "reason",
+      "B": "D",
+      "C": "brief"
+    },
+    "78db77012b58bb5e": {
+      "A": "D",
+      "B": "reason",
+      "C": "brief"
+    },
+    "f39608d05713e61b": {
+      "A": "reason",
+      "B": "D",
+      "C": "brief"
+    },
+    "2fff131be2e0d1f4": {
+      "A": "reason",
+      "B": "brief",
+      "C": "D"
+    },
+    "cdc1c0814dab3616": {
+      "A": "brief",
+      "B": "reason",
+      "C": "D"
+    },
+    "5a9ff005fd698fbd": {
+      "A": "brief",
+      "B": "D",
+      "C": "reason"
+    },
+    "9490f71e794f4725": {
+      "A": "brief",
+      "B": "D",
+      "C": "reason"
+    },
+    "36ec7782e367f6cb": {
+      "A": "reason",
+      "B": "D",
+      "C": "brief"
+    },
+    "8b457edc1f754675": {
+      "A": "brief",
+      "B": "D",
+      "C": "reason"
+    },
+    "be0209b638961cc1": {
+      "A": "reason",
+      "B": "brief",
+      "C": "D"
+    },
+    "c61a00ea96e9a3ae": {
+      "A": "reason",
+      "B": "D",
+      "C": "brief"
+    },
+    "4e6d008aa0ea41ed": {
+      "A": "brief",
+      "B": "D",
+      "C": "reason"
+    },
+    "cfdcd24fc1a22e8c": {
+      "A": "brief",
+      "B": "reason",
+      "C": "D"
+    },
+    "3d7839e9c7d385f7": {
+      "A": "D",
+      "B": "brief",
+      "C": "reason"
+    },
+    "5526cc2d916ef1ec": {
+      "A": "brief",
+      "B": "reason",
+      "C": "D"
+    },
+    "b5751d32f9f2c683": {
+      "A": "brief",
+      "B": "D",
+      "C": "reason"
+    },
+    "aaa562bc5607b180": {
+      "A": "reason",
+      "B": "D",
+      "C": "brief"
+    },
+    "aee6ae9bfc973873": {
+      "A": "brief",
+      "B": "D",
+      "C": "reason"
+    },
+    "2020bf14ef8a9a47": {
+      "A": "reason",
+      "B": "D",
+      "C": "brief"
+    },
+    "74cb4ad740f1dcb2": {
+      "A": "brief",
+      "B": "D",
+      "C": "reason"
+    },
+    "f1bb86869f5b4238": {
+      "A": "D",
+      "B": "reason",
+      "C": "brief"
+    },
+    "40d578b7a018008c": {
+      "A": "brief",
+      "B": "reason",
+      "C": "D"
+    },
+    "03217c9d7c9d0c1a": {
+      "A": "D",
+      "B": "brief",
+      "C": "reason"
+    },
+    "d0a3936893154d81": {
+      "A": "D",
+      "B": "reason",
+      "C": "brief"
+    },
+    "8239158b4659764f": {
+      "A": "D",
+      "B": "brief",
+      "C": "reason"
+    },
+    "621288ed026a3ce4": {
+      "A": "brief",
+      "B": "D",
+      "C": "reason"
+    },
+    "a20dc95ca10f2b8b": {
+      "A": "reason",
+      "B": "brief",
+      "C": "D"
+    },
+    "ecc1671e278c3678": {
+      "A": "reason",
+      "B": "brief",
+      "C": "D"
+    },
+    "f821e53a7035bc5b": {
+      "A": "D",
+      "B": "reason",
+      "C": "brief"
+    },
+    "3d81a63d8fd071eb": {
+      "A": "brief",
+      "B": "D",
+      "C": "reason"
+    },
+    "9ea38644a5e99dc0": {
+      "A": "reason",
+      "B": "D",
+      "C": "brief"
+    },
+    "046edc3592687c4f": {
+      "A": "D",
+      "B": "reason",
+      "C": "brief"
+    },
+    "510add30b983d45c": {
+      "A": "brief",
+      "B": "D",
+      "C": "reason"
+    },
+    "263d5adeb20b4c9b": {
+      "A": "D",
+      "B": "reason",
+      "C": "brief"
+    },
+    "35c18496ba0a753b": {
+      "A": "brief",
+      "B": "D",
+      "C": "reason"
+    },
+    "fc31be8ed7c7200b": {
+      "A": "brief",
+      "B": "reason",
+      "C": "D"
+    },
+    "c4a7f80c5a500ccb": {
+      "A": "brief",
+      "B": "D",
+      "C": "reason"
+    },
+    "01e3b22ddd627905": {
+      "A": "brief",
+      "B": "D",
+      "C": "reason"
+    },
+    "dcdb3a5445f04477": {
+      "A": "D",
+      "B": "brief",
+      "C": "reason"
+    },
+    "05e41560e5286e82": {
+      "A": "D",
+      "B": "brief",
+      "C": "reason"
+    },
+    "20c66b93a6e024b3": {
+      "A": "reason",
+      "B": "D",
+      "C": "brief"
+    },
+    "fe8f3cacd5c2fb24": {
+      "A": "brief",
+      "B": "D",
+      "C": "reason"
+    },
+    "ce6593c058696a94": {
+      "A": "reason",
+      "B": "brief",
+      "C": "D"
+    },
+    "d0c06dd5c21311d7": {
+      "A": "reason",
+      "B": "brief",
+      "C": "D"
+    },
+    "44c0f05396aef801": {
+      "A": "D",
+      "B": "reason",
+      "C": "brief"
+    },
+    "f245ed7bc85087b0": {
+      "A": "reason",
+      "B": "D",
+      "C": "brief"
+    },
+    "e52ee49fe3bc6461": {
+      "A": "reason",
+      "B": "D",
+      "C": "brief"
+    },
+    "c6cada8e387c25e0": {
+      "A": "brief",
+      "B": "D",
+      "C": "reason"
+    },
+    "4d44da74a46a8a9f": {
+      "A": "brief",
+      "B": "D",
+      "C": "reason"
+    },
+    "daa436a3b71ad874": {
+      "A": "brief",
+      "B": "D",
+      "C": "reason"
+    },
+    "b1d2113a7ea779aa": {
+      "A": "brief",
+      "B": "reason",
+      "C": "D"
+    },
+    "22e3f83475b78827": {
+      "A": "D",
+      "B": "brief",
+      "C": "reason"
+    },
+    "0f39fdc8d8b46fa3": {
+      "A": "brief",
+      "B": "reason",
+      "C": "D"
+    },
+    "66beaec670631e95": {
+      "A": "brief",
+      "B": "reason",
+      "C": "D"
+    },
+    "1949fc4fb7017a4c": {
+      "A": "reason",
+      "B": "brief",
+      "C": "D"
+    },
+    "2fd07ce850d5d433": {
+      "A": "brief",
+      "B": "D",
+      "C": "reason"
+    },
+    "19eecc33bde2f5a5": {
+      "A": "reason",
+      "B": "brief",
+      "C": "D"
+    }
+  },
+  "majority": {
+    "reason": 32,
+    "tie": 18,
+    "brief": 26,
+    "split": 2,
+    "D": 15
+  },
+  "votes": {
+    "reason": 99,
+    "tie": 50,
+    "brief": 81,
+    "D": 49
+  }
+}
