@@ -6,7 +6,8 @@
 |---|---|---|
 | 원본 적재, 재료명 추출, 레시피 전체 게시 | [data_setup](data_setup/) | [원본 적재와 게시](data_setup/import_source.py) · [재료명 추출](data_setup/normalize_ingredients.py) |
 | 도매 상품 적재와 기존 쇼핑 분류 적용 | [data_setup](data_setup/) | [도매 적재](data_setup/prepare_catalog.py) · [고정 매대 대조](data_setup/shopping_taxonomy.py) · [분류 이관](data_setup/migrate_shopping_categories.py) |
-| 장바구니와 구매 카드 평가 | [evaluation](evaluation/) | [평가기](evaluation/evaluate_baskets.py) · [Java 구매 판정 확인](evaluation/PurchaseCardProbe.java) |
+| 장바구니와 구매 카드 평가 | [evaluation](evaluation/) | [단일 요청 검토와 평가](evaluation/cart_recipe/README.md) · [이전 평가기](evaluation/evaluate_baskets.py) · [Java 구매 판정 확인](evaluation/PurchaseCardProbe.java) |
+| 상품 검색 평가 | [evaluation](evaluation/) | [색인과 원본 대조](evaluation/verify_snapshot.py) · [검색 결과 비교](evaluation/evaluate_hybrid.py) |
 | 장바구니 추천 검증 | [평가 모듈](evaluation/cart_recipe/) | [설치와 검증 기준](evaluation/cart_recipe/safeguards.md) |
 | 실제 쇼핑 장바구니로 추천 요청 시연 | [local](local/) | [Docker와 로컬 도구 사용법](local/README.md) |
 
@@ -16,7 +17,7 @@
 
 [alias_events.py](data_setup/alias_events.py)는 준비된 전체 목록을 `POST /api/v1/search/admin/ingredients/recipes`로 전송한다. [관리자 컨트롤러](../src/main/java/com/barofarm/ai/ingredient/controller/IngredientAdminController.java)가 관리 토큰을 확인한다. [Java 게시 서비스](../src/main/java/com/barofarm/ai/ingredient/service/RecipePublishService.java)는 새 검색 색인에 목록을 저장하고 건수 검증까지 성공하면 추천 앱이 새 색인을 읽도록 전환한다. 이 과정에서 MySQL 원본은 그대로 남는다.
 
-**한 편씩 올릴 때는 [공개 등록 API](../docs/specs/cart-recipe/recipe-registration.md)를 사용한다.** `POST /api/v1/recipes`는 Java가 재료를 추출해 사용자 글을 추가한다. 전체 게시 API에 한 편만 보내면 공공데이터 목록이 그 한 편으로 교체된다. 사용자가 직접 등록한 글은 두 경우 모두 남는다.
+**전체 게시 API에는 공공 원문 전체를 보낸다.** 한 편만 보내면 기존 목록이 그 한 편으로 교체된다. 사용자 등록은 종료했고 기존 글은 보관한다.
 
 기존 [장바구니 평가](evaluation/evaluate_baskets.py)는 공공데이터 목록을 기준으로 채점한다. 기존 결과를 재현할 때는 사용자 글이 없는 별도 평가 환경을 사용한다. 사용자 글이 후보에 섞이면 평가기가 해당 ID의 원문을 찾지 못한다.
 
