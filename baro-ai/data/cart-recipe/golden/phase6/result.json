@@ -1,0 +1,7829 @@
+{
+  "summary": {
+    "old": {
+      "exact": 22,
+      "missRequired": 53,
+      "missExcluded": 0,
+      "required": 92,
+      "excluded": 6,
+      "opposite": 0,
+      "extra": 0,
+      "hit": 31,
+      "top": 20,
+      "ok": 27,
+      "joint": 20,
+      "grounded": 37,
+      "sufficient": 29,
+      "violation": 5,
+      "accepted": 0,
+      "candidateViolation": 18,
+      "duplicate": 0,
+      "repeatedProduct": 0,
+      "banned": 0,
+      "withCards": 35,
+      "late": 4,
+      "status": {
+        "NO_CART_ANCHOR": 3,
+        "MATCH": 43,
+        "NO_MATCH_FIELDS": 6,
+        "CART_ANCHOR": 2,
+        "NO_MATCH": 3,
+        "INGREDIENT_STATE": 1,
+        "INGREDIENT_QUOTE": 2
+      },
+      "calls": 120,
+      "usd": 0.0289106,
+      "unknown": 0,
+      "time": [
+        3245.21,
+        4621.93
+      ],
+      "search": [
+        7.57,
+        37.12
+      ],
+      "input": 221061,
+      "output": 13609,
+      "stages": {
+        "interpret": [
+          1374.65,
+          2764.32
+        ],
+        "choose": [
+          1841.03,
+          2745.41
+        ],
+        "purchase": []
+      }
+    },
+    "new": {
+      "exact": 58,
+      "missRequired": 2,
+      "missExcluded": 0,
+      "required": 92,
+      "excluded": 6,
+      "opposite": 0,
+      "extra": 0,
+      "hit": 46,
+      "top": 42,
+      "ok": 46,
+      "joint": 31,
+      "grounded": 54,
+      "sufficient": 35,
+      "violation": 0,
+      "accepted": 0,
+      "candidateViolation": 0,
+      "duplicate": 0,
+      "repeatedProduct": 4,
+      "banned": 0,
+      "withCards": 47,
+      "late": 1,
+      "status": {
+        "MATCH": 55,
+        "NO_MATCH_FIELDS": 1,
+        "NO_MATCH": 4
+      },
+      "calls": 120,
+      "usd": 0.0233153,
+      "unknown": 0,
+      "time": [
+        3070.75,
+        4339.17
+      ],
+      "search": [
+        11.49,
+        32.73
+      ],
+      "input": 178453,
+      "output": 10940,
+      "stages": {
+        "interpret": [
+          1455.75,
+          2081.69
+        ],
+        "choose": [
+          1594.58,
+          2276.92
+        ],
+        "purchase": []
+      }
+    }
+  },
+  "paired": {
+    "exact": [
+      36,
+      24,
+      0
+    ],
+    "hit": [
+      17,
+      41,
+      2
+    ],
+    "top": [
+      22,
+      38,
+      0
+    ],
+    "ok": [
+      21,
+      37,
+      2
+    ],
+    "joint": [
+      17,
+      37,
+      6
+    ]
+  },
+  "review": {
+    "gradeAgreement": 117,
+    "wholeAgreement": 96,
+    "citedAgreement": 79,
+    "preferenceAgreement": 19,
+    "new": 18,
+    "old": 3,
+    "tie": 5
+  },
+  "capture": {
+    "rows": "b5e3ebbc361546a883ffeb22317b423a508e0c3dc047fce3e6d221f126023a55",
+    "freeze": "b7a41f6121b17a08d9c43b2dd286cd111dd4cf49cca2c54e838a97a6bae75686"
+  },
+  "blind": "dbac5a146e48071ed6a2535da4f1152dd341acf83c294c2980553a2ddee40e47",
+  "votes": "3b9c5fb69fdefa09b03b3937d13b1ac9c5de4f912ae4975d89f9d7634b0b181d",
+  "files": {
+    "baro-ai-0.0.1-SNAPSHOT.jar": "2e48f1ec6db792a62d735d54043dff154a81fd1ce632a0d72fd9da9431fd9030",
+    "lock.json": "9a843bf4303f381ab752f31d8f441a73642d66d4e403ed056d6f61d9e9338b91",
+    "InterpretProbe.java": "466c16c07093eacb6627f14466789e72c6d30ebaeaa67c11b45f04ec28ec793e",
+    "ChoiceProbe.java": "4ad48e0ac4bc1e366c6a269b74e82eb3ba52906a54b45149e0039a6827564c45",
+    "phase6.py": "e2ce4b57a30be7c9544b09f16f52b5d847aa07ca95cb75e62164563cb929420f",
+    "phase4.py": "e25098337e800709df4c2f6ca3aa3531fda92a7ab85fde47cf268d1560377516",
+    "phase4_es.py": "9d46cc7401bc2dfd7d807873bdbbaa7b6fa0409a96e7e57fc900c9497df7c556",
+    "phase5.py": "25f12e8f7ab500afaea9ad7398bf7e36a41433ce7b7f3441b571c7e7d384f70d",
+    "interpret.py": "36815a6ecaa94a90361586032796370df41882b1411e0406670f11866f92e91d",
+    "interpret-v2.txt": "74639424860f9c810cf3c6ca56b5b31198673316bbe66ddd727f2d7d17f1de65"
+  },
+  "grades": {
+    "1": [
+      "F28",
+      "EXPERT:0856cf2693875ef6e8c8f5827725d79f8bfc8a79ec7497670ad6097740e04dd1",
+      0
+    ],
+    "2": [
+      "F18",
+      "EXPERT:4312c37970606cfb2bde12d2bbbae2e68a4a68d615511addbf8ace78cd0412f3",
+      1
+    ],
+    "3": [
+      "F17",
+      "EXPERT:059b6e3f0cdd2c9238a8ff92282dac0ce84e51e7ff4e8ccd48c3b4b06ab8cfd8",
+      0
+    ],
+    "4": [
+      "F23",
+      "EXPERT:4d58aa8e16caebf6c076e0930266ebf4f0cf3ffab2a950704bed087974e97702",
+      1
+    ],
+    "5": [
+      "F18",
+      "EXPERT:059b6e3f0cdd2c9238a8ff92282dac0ce84e51e7ff4e8ccd48c3b4b06ab8cfd8",
+      0
+    ],
+    "6": [
+      "F10",
+      "EXPERT:004bf2bb75bb50a2339a1b3e4bbc942118da024e93b79a2d0334d5981d706743",
+      0
+    ],
+    "7": [
+      "F30",
+      "EXPERT:3498c8001b3a1f4e212ab89d78913a1de26d5eb9402b0d9f712d8ac11030a552",
+      0
+    ],
+    "8": [
+      "F10",
+      "EXPERT:733bbf1e232c2a72db3cab7a4315316737308a68daa90c1110118bab4e5f448d",
+      0
+    ],
+    "9": [
+      "F12",
+      "EXPERT:9c3ea10a9da5387fccfdda6df284f3bcdd28bc50df4cca0e16a7cd98559b5051",
+      2
+    ],
+    "10": [
+      "F21",
+      "EXPERT:18e64f83fc0ad10a5a11e7293c07d51220efc29ee1b7b7b1249ebcdd551515bc",
+      0
+    ],
+    "11": [
+      "F25",
+      "EXPERT:06bb9ae260d5281604b2f8275db0c4f20ce8bb2d0fd5efe5cf95c1d5817f9850",
+      0
+    ],
+    "12": [
+      "F15",
+      "EXPERT:577342bd39040aafae4076980da04825be8c3ba5ceaadd1e202d9e9f118b9400",
+      0
+    ],
+    "13": [
+      "F27",
+      "EXPERT:1f9930cc2089863ddf5b19a980d4b7b405737b241732453777b1c076dfb44f5f",
+      2
+    ],
+    "14": [
+      "F11",
+      "EXPERT:0856cf2693875ef6e8c8f5827725d79f8bfc8a79ec7497670ad6097740e04dd1",
+      0
+    ],
+    "15": [
+      "F18",
+      "FOREST:81",
+      0
+    ],
+    "16": [
+      "F30",
+      "EXPERT:0295c21ef45f405b8e30b027506864d30844f2868f93b2f2cab9e54e00a3ebfb",
+      1
+    ],
+    "17": [
+      "F29",
+      "EXPERT:0daff0affd198ef6e788ff5c988ce45080d415322e397b66d596da7461cd35c3",
+      0
+    ],
+    "18": [
+      "F12",
+      "EXPERT:1f9930cc2089863ddf5b19a980d4b7b405737b241732453777b1c076dfb44f5f",
+      0
+    ],
+    "19": [
+      "F26",
+      "EXPERT:03bc7e1294b88844d42b7313ca5b45b1da06648e8ea4d516aa87d23e9cb215d4",
+      0
+    ],
+    "20": [
+      "F18",
+      "EXPERT:51112019dfaa0a64e8232fb78db23237246a90a2f760011a5b2c3c69b7e3f6ad",
+      0
+    ],
+    "21": [
+      "F30",
+      "EXPERT:7fdb8d1af4b74882e26313cc66c5cb2798570b207fc76c5ce157954aeae77a89",
+      0
+    ],
+    "22": [
+      "F24",
+      "EXPERT:29b6a3e5caca7d0e9e4c724fc6f38d90ed2927ceb840e46a068cc770d2008874",
+      0
+    ],
+    "23": [
+      "F23",
+      "EXPERT:29b6a3e5caca7d0e9e4c724fc6f38d90ed2927ceb840e46a068cc770d2008874",
+      2
+    ],
+    "24": [
+      "F02",
+      "EXPERT:2198ff874bee4e624d53a8c13e77a0f0119302f010fc317094217af40bd3cdf2",
+      0
+    ],
+    "25": [
+      "F04",
+      "EXPERT:6881533e09eccdfbccd7c89b86d23f918503861fe69996c9dc202966a7f8102c",
+      1
+    ],
+    "26": [
+      "F11",
+      "EXPERT:ff350812a60ac97f861d18c20eba0f660fb1f31cdbcbd40002436d2f4b43e77a",
+      2
+    ],
+    "27": [
+      "F29",
+      "EXPERT:18ee916a70263d57dc51a6288b6dd13230fb32758115aaf39975a7196be1880f",
+      2
+    ],
+    "28": [
+      "F25",
+      "EXPERT:59d586a8f3c7294cb1bfe39bf415ee09182196ec5aaf8aca178dfbacc41a5e16",
+      2
+    ],
+    "29": [
+      "F18",
+      "EXPERT:058b2c5dc414716bede2a6ede7b7aa42947289d861a036fd11579ed3618c0c3a",
+      0
+    ],
+    "30": [
+      "F04",
+      "EXPERT:489444b21b79ed7718ec6c84169881d7b639155dc36fa608d5af03ab120bbbfd",
+      0
+    ],
+    "31": [
+      "F11",
+      "EXPERT:1cecfeabcc1fb0a1497dda2ad8938620e4433e27e1fe187b2d11eded30c44c31",
+      0
+    ],
+    "32": [
+      "F09",
+      "EXPERT:733bbf1e232c2a72db3cab7a4315316737308a68daa90c1110118bab4e5f448d",
+      2
+    ],
+    "33": [
+      "F13",
+      "EXPERT:170f7ddeee53837c16a7b7e98127f661b796ef7f2934c6748307bc04f54cde1d",
+      2
+    ],
+    "34": [
+      "F20",
+      "EXPERT:7fdb8d1af4b74882e26313cc66c5cb2798570b207fc76c5ce157954aeae77a89",
+      2
+    ],
+    "35": [
+      "F28",
+      "EXPERT:1f9930cc2089863ddf5b19a980d4b7b405737b241732453777b1c076dfb44f5f",
+      0
+    ],
+    "36": [
+      "F28",
+      "EXPERT:1e76064ae3abf3740c0a8ed239feaf6f647d8f388dd0cd6a068c6c00d6161564",
+      2
+    ],
+    "37": [
+      "F27",
+      "EXPERT:004bf2bb75bb50a2339a1b3e4bbc942118da024e93b79a2d0334d5981d706743",
+      0
+    ],
+    "38": [
+      "F14",
+      "EXPERT:170f7ddeee53837c16a7b7e98127f661b796ef7f2934c6748307bc04f54cde1d",
+      0
+    ],
+    "39": [
+      "F24",
+      "EXPERT:2e3c3043b618f6469d21c8223ba628fc826ec789e0a9cb9976058d6841deea37",
+      0
+    ],
+    "40": [
+      "F02",
+      "EXPERT:0ec2563ac28fa358f71f94866f2208a703b3dc903e499cd879fd2ebd41500533",
+      0
+    ],
+    "41": [
+      "F23",
+      "EXPERT:0f8bbfd7219c2ee6f70b83ac1a7a90804b9855bfa3b8ef0a45aacf3db57529f9",
+      1
+    ],
+    "42": [
+      "F28",
+      "EXPERT:004bf2bb75bb50a2339a1b3e4bbc942118da024e93b79a2d0334d5981d706743",
+      0
+    ],
+    "43": [
+      "F21",
+      "EXPERT:18ee916a70263d57dc51a6288b6dd13230fb32758115aaf39975a7196be1880f",
+      0
+    ],
+    "44": [
+      "F13",
+      "EXPERT:0ec2563ac28fa358f71f94866f2208a703b3dc903e499cd879fd2ebd41500533",
+      0
+    ],
+    "45": [
+      "F09",
+      "EXPERT:1f9930cc2089863ddf5b19a980d4b7b405737b241732453777b1c076dfb44f5f",
+      0
+    ],
+    "46": [
+      "F02",
+      "EXPERT:437399fd62380253523cb53edfe39f5d4a6c9b7ece68eea25f74bfec14d61f4e",
+      0
+    ],
+    "47": [
+      "F03",
+      "EXPERT:059b6e3f0cdd2c9238a8ff92282dac0ce84e51e7ff4e8ccd48c3b4b06ab8cfd8",
+      2
+    ],
+    "48": [
+      "F21",
+      "EXPERT:61c936da018b7c96a97a2d00124b960951e1016cf0feb99011992fa778d0a408",
+      0
+    ],
+    "49": [
+      "F11",
+      "EXPERT:55fdd4f93c8664a2b0b17d2ef68bfca25993aa35e1b486888ebd8f75a1dda254",
+      2
+    ],
+    "50": [
+      "F29",
+      "EXPERT:0295c21ef45f405b8e30b027506864d30844f2868f93b2f2cab9e54e00a3ebfb",
+      0
+    ],
+    "51": [
+      "F22",
+      "EXPERT:785c2a2bb956fe16ef42b1952043be2adf3b5646881fde03269039cad8181e99",
+      2
+    ],
+    "52": [
+      "F15",
+      "EXPERT:2a2d2ffb0a6381fec112aea4e0633c215c5235fc9cd357c4f34f4a41e609794c",
+      0
+    ],
+    "53": [
+      "F23",
+      "EXPERT:53497939f91c0a1972e6aa61ba5ba466ddea2531e0b1bb0ed648eed920c9e83a",
+      1
+    ],
+    "54": [
+      "F06",
+      "EXPERT:265d11b74dc882c62d42bfb226cb1c02496b53d4c4b2c0ccad513c4e5f8b4306",
+      0
+    ],
+    "55": [
+      "F04",
+      "EXPERT:6abd47d999da071dbe258d63ee0b9741c93525b4d13c5647f0dd0b2757b32354",
+      2
+    ],
+    "56": [
+      "F18",
+      "EXPERT:0295c21ef45f405b8e30b027506864d30844f2868f93b2f2cab9e54e00a3ebfb",
+      0
+    ],
+    "57": [
+      "F22",
+      "EXPERT:18ee916a70263d57dc51a6288b6dd13230fb32758115aaf39975a7196be1880f",
+      0
+    ],
+    "58": [
+      "F10",
+      "EXPERT:1f9930cc2089863ddf5b19a980d4b7b405737b241732453777b1c076dfb44f5f",
+      0
+    ],
+    "59": [
+      "F25",
+      "EXPERT:59756e23758ca015b6d45e8843c41d4b2efb26db1037ff05b68c0396e559774a",
+      2
+    ],
+    "60": [
+      "F03",
+      "EXPERT:22ae10de7e919b1568b9fdec7230f610c1db78499568301eb7cc4896c84979f5",
+      2
+    ],
+    "61": [
+      "F14",
+      "EXPERT:08f7389bbb96b5be8c078a371b8a1f5a3abf0f0a7840162047903b423d52c8f4",
+      0
+    ],
+    "62": [
+      "F22",
+      "EXPERT:18e64f83fc0ad10a5a11e7293c07d51220efc29ee1b7b7b1249ebcdd551515bc",
+      0
+    ],
+    "63": [
+      "F14",
+      "EXPERT:a220e558bced637412f223cf2a89b1e5364c7bcfad8ea20d42d226d2774cf8d4",
+      2
+    ],
+    "64": [
+      "F21",
+      "EXPERT:1f216710a90c2f57563f2a7b8ab60d8fafec3b1adc2d92550dea1fce334d0bbe",
+      2
+    ],
+    "65": [
+      "F23",
+      "EXPERT:437399fd62380253523cb53edfe39f5d4a6c9b7ece68eea25f74bfec14d61f4e",
+      0
+    ],
+    "66": [
+      "F16",
+      "EXPERT:88f6a4cab98ca261381273930d12ed29887b7a9a9e90055192aa5d65110ed616",
+      2
+    ],
+    "67": [
+      "F01",
+      "EXPERT:71d1f3233291d1668f39bf908120975de502819baa0dd94a371d6a411fcf0027",
+      2
+    ],
+    "68": [
+      "F13",
+      "EXPERT:08f7389bbb96b5be8c078a371b8a1f5a3abf0f0a7840162047903b423d52c8f4",
+      0
+    ],
+    "69": [
+      "F01",
+      "EXPERT:437399fd62380253523cb53edfe39f5d4a6c9b7ece68eea25f74bfec14d61f4e",
+      0
+    ],
+    "70": [
+      "F06",
+      "EXPERT:49ceb7c794ad3086b851ab1f9f0afe190233520b98e98cd14c195097f0db688f",
+      0
+    ],
+    "71": [
+      "F05",
+      "EXPERT:265d11b74dc882c62d42bfb226cb1c02496b53d4c4b2c0ccad513c4e5f8b4306",
+      0
+    ],
+    "72": [
+      "F01",
+      "EXPERT:972a2611435ecdbb451772bb1082c533bbd769e344f8f86534ab88e13ea83ee7",
+      2
+    ],
+    "73": [
+      "F25",
+      "EXPERT:03bc7e1294b88844d42b7313ca5b45b1da06648e8ea4d516aa87d23e9cb215d4",
+      0
+    ],
+    "74": [
+      "F04",
+      "EXPERT:c2f959a195751b9c74e6df85f8b13584704d09e6561a652d832436cf3ac6be95",
+      2
+    ],
+    "75": [
+      "F25",
+      "EXPERT:05910c31f6191ba379c0fac48f53ec80de2c6e2f16341ab7e504b7f02ca99f55",
+      0
+    ],
+    "76": [
+      "F06",
+      "EXPERT:07be3b9211059cf016cd763125dca0cffcc4106b1003b91df489d2a3267dfdee",
+      0
+    ],
+    "77": [
+      "F05",
+      "EXPERT:8da329730a1a2bf23491073b796b1df618ebd14ccbdcbe1985001deee8788589",
+      0
+    ],
+    "78": [
+      "F03",
+      "EXPERT:7d7ec27cdb460a440bdc709f81bd2d98e77f323ad8c8141c87f67aae090f8f1f",
+      1
+    ],
+    "79": [
+      "F30",
+      "EXPERT:27c66925493f23eb9b17465f2f4c83ebdb4ddf7bf6759b5204ec3d784351e4fc",
+      2
+    ],
+    "80": [
+      "F17",
+      "EXPERT:0295c21ef45f405b8e30b027506864d30844f2868f93b2f2cab9e54e00a3ebfb",
+      0
+    ],
+    "81": [
+      "F21",
+      "EXPERT:0daff0affd198ef6e788ff5c988ce45080d415322e397b66d596da7461cd35c3",
+      0
+    ],
+    "82": [
+      "F07",
+      "EXPERT:1f18386c059de13665adf7650c5d14ba62c44a6aed01b10b374be3b5ec3db0eb",
+      2
+    ],
+    "83": [
+      "F01",
+      "EXPERT:2198ff874bee4e624d53a8c13e77a0f0119302f010fc317094217af40bd3cdf2",
+      0
+    ],
+    "84": [
+      "F26",
+      "EXPERT:1cba09b91a5b0491e13bff37fac44c6eb6d1d3f0145a7d7433d4011cd6707af2",
+      2
+    ],
+    "85": [
+      "F04",
+      "EXPERT:7d7ec27cdb460a440bdc709f81bd2d98e77f323ad8c8141c87f67aae090f8f1f",
+      0
+    ],
+    "86": [
+      "F07",
+      "EXPERT:d9c10a0294d8470da2bb7f3fdcc4176818157a5519d4fe730f5ab3de4ea3e00e",
+      0
+    ],
+    "87": [
+      "F27",
+      "EXPERT:0856cf2693875ef6e8c8f5827725d79f8bfc8a79ec7497670ad6097740e04dd1",
+      0
+    ],
+    "88": [
+      "F07",
+      "EXPERT:3a39c3f5dbdc554df422211fa03f20c3bf96a6839823be377ab3e14d843635e4",
+      0
+    ],
+    "89": [
+      "F22",
+      "EXPERT:0daff0affd198ef6e788ff5c988ce45080d415322e397b66d596da7461cd35c3",
+      0
+    ],
+    "90": [
+      "F12",
+      "EXPERT:2b925adc4a9cfe02009ae5b48cbcaef9a0e205f84b10556529cca23f2d9df28f",
+      0
+    ],
+    "91": [
+      "F17",
+      "EXPERT:058b2c5dc414716bede2a6ede7b7aa42947289d861a036fd11579ed3618c0c3a",
+      0
+    ],
+    "92": [
+      "F12",
+      "EXPERT:7782e27e266303616b2065879b35be1aed9b3a590c494b932faf183ac1892a87",
+      2
+    ],
+    "93": [
+      "F16",
+      "EXPERT:acf3b0458391d2fe36d5723d6fe456969ca10911b3f7dfce32ae9a0a85eb20ba",
+      0
+    ],
+    "94": [
+      "F24",
+      "EXPERT:0f8bbfd7219c2ee6f70b83ac1a7a90804b9855bfa3b8ef0a45aacf3db57529f9",
+      2
+    ],
+    "95": [
+      "F26",
+      "EXPERT:05910c31f6191ba379c0fac48f53ec80de2c6e2f16341ab7e504b7f02ca99f55",
+      0
+    ],
+    "96": [
+      "F11",
+      "FOREST:28",
+      0
+    ],
+    "97": [
+      "F05",
+      "EXPERT:49ceb7c794ad3086b851ab1f9f0afe190233520b98e98cd14c195097f0db688f",
+      2
+    ],
+    "98": [
+      "F14",
+      "EXPERT:0ec2563ac28fa358f71f94866f2208a703b3dc903e499cd879fd2ebd41500533",
+      0
+    ],
+    "99": [
+      "F06",
+      "EXPERT:4a31cf4ab9e9d47d176ad670862f9fa54de6095fb2e596d2de7606d0dd16595a",
+      2
+    ],
+    "100": [
+      "F09",
+      "EXPERT:004bf2bb75bb50a2339a1b3e4bbc942118da024e93b79a2d0334d5981d706743",
+      0
+    ],
+    "101": [
+      "F04",
+      "EXPERT:37480d5c04876b898cad0a443a0eb1932b8b2f71e9ee51019ff6751925569a81",
+      2
+    ],
+    "102": [
+      "F08",
+      "EXPERT:3a39c3f5dbdc554df422211fa03f20c3bf96a6839823be377ab3e14d843635e4",
+      2
+    ],
+    "103": [
+      "F28",
+      "EXPERT:1cecfeabcc1fb0a1497dda2ad8938620e4433e27e1fe187b2d11eded30c44c31",
+      0
+    ],
+    "104": [
+      "F01",
+      "EXPERT:0ec2563ac28fa358f71f94866f2208a703b3dc903e499cd879fd2ebd41500533",
+      0
+    ],
+    "105": [
+      "F12",
+      "EXPERT:c1a9e4b8bb432dfd3b96526627db3c35585178f0f81ab6358d4f930e9155f2cc",
+      1
+    ],
+    "106": [
+      "F10",
+      "EXPERT:a2fa49c525fbfc78ff99b2ab52ef2efbe8094f6346428a43283c7f9b27de78b7",
+      0
+    ],
+    "107": [
+      "F11",
+      "EXPERT:1e76064ae3abf3740c0a8ed239feaf6f647d8f388dd0cd6a068c6c00d6161564",
+      0
+    ],
+    "108": [
+      "F12",
+      "EXPERT:0856cf2693875ef6e8c8f5827725d79f8bfc8a79ec7497670ad6097740e04dd1",
+      0
+    ],
+    "109": [
+      "F03",
+      "EXPERT:489444b21b79ed7718ec6c84169881d7b639155dc36fa608d5af03ab120bbbfd",
+      0
+    ],
+    "110": [
+      "F03",
+      "EXPERT:6881533e09eccdfbccd7c89b86d23f918503861fe69996c9dc202966a7f8102c",
+      0
+    ],
+    "111": [
+      "F03",
+      "EXPERT:227caf18b42e3b1cc68d8f2159952a7206974edd916d1f1987da65a7dfbc36f3",
+      2
+    ],
+    "112": [
+      "F05",
+      "EXPERT:07be3b9211059cf016cd763125dca0cffcc4106b1003b91df489d2a3267dfdee",
+      0
+    ],
+    "113": [
+      "F23",
+      "EXPERT:2e3c3043b618f6469d21c8223ba628fc826ec789e0a9cb9976058d6841deea37",
+      1
+    ],
+    "114": [
+      "F26",
+      "EXPERT:06bb9ae260d5281604b2f8275db0c4f20ce8bb2d0fd5efe5cf95c1d5817f9850",
+      0
+    ],
+    "115": [
+      "F22",
+      "EXPERT:778ce409807e8fe2ccee84dae2327cd4529c22da83d7768401074b1b606f416f",
+      1
+    ],
+    "116": [
+      "F19",
+      "EXPERT:3498c8001b3a1f4e212ab89d78913a1de26d5eb9402b0d9f712d8ac11030a552",
+      2
+    ],
+    "117": [
+      "F15",
+      "EXPERT:2bd4f72211103b15e42c6c297b0762c2da27220a1f7c62dd6713455a773ce9f0",
+      0
+    ],
+    "118": [
+      "F05",
+      "EXPERT:7650f1d5ba8e3e2174f2a10056d210e1b47bea6a4f762beda11f779c4937335b",
+      0
+    ],
+    "119": [
+      "F17",
+      "EXPERT:75cfdcabba5b9b2695a0aeafb99361ab29ec0160e95b350330e3b69f2fc9f172",
+      1
+    ]
+  },
+  "rows": [
+    {
+      "case": "F01",
+      "repeat": 1,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [],
+        "excludedTools": [],
+        "conditionEvidence": [],
+        "semanticQuery": "나물 하나 무쳐 먹고 싶은데"
+      },
+      "searchMs": 37.0,
+      "pool": 7,
+      "status": "NO_CART_ANCHOR",
+      "exact": false,
+      "missRequired": 1,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "",
+      "ms": 4376.79,
+      "usd": 0.0006253,
+      "selections": [
+        "104",
+        "83",
+        "69"
+      ],
+      "selected": null,
+      "answer": "",
+      "steps": []
+    },
+    {
+      "case": "F01",
+      "repeat": 1,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "가지"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "가지",
+            "quote": "가지"
+          }
+        ],
+        "semanticQuery": ""
+      },
+      "searchMs": 15.59,
+      "pool": 7,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": false,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "마른 나물 찹쌀전",
+      "ms": 4458.23,
+      "usd": 0.000584,
+      "selections": [
+        "104",
+        "83",
+        "69"
+      ],
+      "selected": "EXPERT:437399fd62380253523cb53edfe39f5d4a6c9b7ece68eea25f74bfec14d61f4e",
+      "answer": "가지 나물을 넣어 부쳐 먹는 요리라 요청하신 가지 나물 요리와 가장 잘 맞습니다. 1단계에서 말린 가지를 씻어 불린 뒤 잘게 썰고, 3단계에서 반죽에 섞습니다.",
+      "steps": [
+        1,
+        3
+      ]
+    },
+    {
+      "case": "F02",
+      "repeat": 1,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [
+          "돼지고기"
+        ],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "가지"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "돼지고기",
+            "quote": "돼지고기"
+          },
+          {
+            "key": "가지",
+            "quote": "가지"
+          }
+        ],
+        "semanticQuery": ""
+      },
+      "searchMs": 17.47,
+      "pool": 6,
+      "status": "NO_MATCH_FIELDS",
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 1,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "",
+      "ms": 3889.58,
+      "usd": 0.0005671,
+      "selections": [
+        "40",
+        "24",
+        "46"
+      ],
+      "selected": null,
+      "answer": "",
+      "steps": []
+    },
+    {
+      "case": "F02",
+      "repeat": 1,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [
+          "돼지고기"
+        ],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "가지"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "돼지고기",
+            "quote": "돼지고기"
+          },
+          {
+            "key": "가지",
+            "quote": "가지"
+          }
+        ],
+        "semanticQuery": "가지 나물"
+      },
+      "searchMs": 7.53,
+      "pool": 6,
+      "status": "MATCH",
+      "grounded": false,
+      "sufficient": false,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 1,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "파인애플 볶음밥",
+      "ms": 4545.45,
+      "usd": 0.0006496,
+      "selections": [
+        "40",
+        "24",
+        "46"
+      ],
+      "selected": "EXPERT:2198ff874bee4e624d53a8c13e77a0f0119302f010fc317094217af40bd3cdf2",
+      "answer": "가지 나물 요리는 없지만, 돼지고기를 쓰지 않는 가지 요리로는 파인애플 볶음밥이 있어요. 가지를 넣어 볶는 단계가 5번입니다.",
+      "steps": [
+        5
+      ]
+    },
+    {
+      "case": "F03",
+      "repeat": 1,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [],
+        "excludedTools": [],
+        "conditionEvidence": [],
+        "semanticQuery": "볶음 반찬"
+      },
+      "searchMs": 42.1,
+      "pool": 143,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": false,
+      "missRequired": 1,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "콩나물잡채",
+      "ms": 3466.17,
+      "usd": 0.0005459,
+      "selections": [
+        "109",
+        "110",
+        "78"
+      ],
+      "selected": "EXPERT:489444b21b79ed7718ec6c84169881d7b639155dc36fa608d5af03ab120bbbfd",
+      "answer": "무와 당근을 채 썰어 준비해 양념에 버무리는 콩나물잡채예요.",
+      "steps": [
+        6,
+        7
+      ]
+    },
+    {
+      "case": "F03",
+      "repeat": 1,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "당근"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "당근",
+            "quote": "당근"
+          }
+        ],
+        "semanticQuery": "볶음 반찬"
+      },
+      "searchMs": 72.92,
+      "pool": 100,
+      "status": "MATCH",
+      "grounded": false,
+      "sufficient": false,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "콩소시지 채소볶음",
+      "ms": 3347.16,
+      "usd": 0.0004353,
+      "selections": [
+        "47",
+        "60",
+        "111"
+      ],
+      "selected": "EXPERT:22ae10de7e919b1568b9fdec7230f610c1db78499568301eb7cc4896c84979f5",
+      "answer": "당근을 넣은 볶음 반찬을 찾으신다면 콩소시지 채소볶음이 잘 맞아요. 원문에는 당근이 재료로 적혀 있고, 채소를 콩소시지와 볶은 뒤 양념장에 넣어 한 번 더 볶는다고 나와 있어요.",
+      "steps": [
+        3,
+        5
+      ]
+    },
+    {
+      "case": "F04",
+      "repeat": 1,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "당근"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "당근",
+            "quote": "당근"
+          }
+        ],
+        "semanticQuery": "조림"
+      },
+      "searchMs": 36.25,
+      "pool": 100,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "당근 무 두부조림",
+      "ms": 2862.7,
+      "usd": 0.0004314,
+      "selections": [
+        "74",
+        "101",
+        "55"
+      ],
+      "selected": "EXPERT:c2f959a195751b9c74e6df85f8b13584704d09e6561a652d832436cf3ac6be95",
+      "answer": "당근을 써서 조림을 만들고 싶다는 요청에 잘 맞아요. 제목이 ‘당근 무 두부조림’이고, 1단계에서 당근과 무, 두부를 두반장 소스와 함께 졸입니다.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F04",
+      "repeat": 1,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "당근"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [],
+        "semanticQuery": "조림"
+      },
+      "searchMs": 37.12,
+      "pool": 100,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "갈비찜",
+      "ms": 3237.61,
+      "usd": 0.0005443,
+      "selections": [
+        "30",
+        "25",
+        "85"
+      ],
+      "selected": "EXPERT:6881533e09eccdfbccd7c89b86d23f918503861fe69996c9dc202966a7f8102c",
+      "answer": "당근과 무를 넣어 양념장에 조리는 갈비찜이에요.",
+      "steps": [
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "case": "F05",
+      "repeat": 1,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "연근"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "연근",
+            "quote": "연근"
+          }
+        ],
+        "semanticQuery": "씹는 맛 나는 볶음밥"
+      },
+      "searchMs": 10.21,
+      "pool": 7,
+      "status": "MATCH",
+      "grounded": false,
+      "sufficient": false,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "연근볶음밥",
+      "ms": 2875.78,
+      "usd": 0.0005088,
+      "selections": [
+        "112",
+        "71",
+        "97"
+      ],
+      "selected": "EXPERT:49ceb7c794ad3086b851ab1f9f0afe190233520b98e98cd14c195097f0db688f",
+      "answer": "연근을 얇게 썰어 볶음밥에 넣는 요리예요. 연근이 씹는 맛을 더해요.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F05",
+      "repeat": 1,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "연근"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "연근",
+            "quote": "연근"
+          }
+        ],
+        "semanticQuery": "씹는 맛 나는 볶음밥"
+      },
+      "searchMs": 28.24,
+      "pool": 7,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "연근볶음밥",
+      "ms": 3139.24,
+      "usd": 0.0004509,
+      "selections": [
+        "97",
+        "77",
+        "118"
+      ],
+      "selected": "EXPERT:49ceb7c794ad3086b851ab1f9f0afe190233520b98e98cd14c195097f0db688f",
+      "answer": "연근볶음밥은 요청하신 볶음밥이며, 연근을 마늘과 함께 볶아 넣어 연근을 활용합니다. 얇게 썬 연근을 갈색이 되도록 볶는 단계가 원문에 나와 있습니다.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F06",
+      "repeat": 1,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "연근",
+          "콩"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "연근",
+            "quote": "연근"
+          },
+          {
+            "key": "콩",
+            "quote": "콩"
+          }
+        ],
+        "semanticQuery": ""
+      },
+      "searchMs": 5.19,
+      "pool": 1,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": false,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "연근콩조림",
+      "ms": 2875.97,
+      "usd": 0.0003144,
+      "selections": [
+        "99"
+      ],
+      "selected": "EXPERT:4a31cf4ab9e9d47d176ad670862f9fa54de6095fb2e596d2de7606d0dd16595a",
+      "answer": "연근과 콩이 모두 재료표에 있는 ‘연근콩조림’을 추천해요. 원문은 연근과 콩을 함께 조림한다고 설명하고, 두 재료가 함께 들어간다고 밝혀 요청과 잘 맞습니다.",
+      "steps": [
+        2,
+        3
+      ]
+    },
+    {
+      "case": "F06",
+      "repeat": 1,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "연근",
+            "quote": "연근"
+          },
+          {
+            "key": "콩",
+            "quote": "콩"
+          }
+        ],
+        "semanticQuery": "조림 레시피"
+      },
+      "searchMs": 5.33,
+      "pool": 7,
+      "status": "NO_MATCH_FIELDS",
+      "exact": false,
+      "missRequired": 2,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": true,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "",
+      "ms": 2975.42,
+      "usd": 0.0004659,
+      "selections": [
+        "76",
+        "54",
+        "70"
+      ],
+      "selected": null,
+      "answer": "",
+      "steps": []
+    },
+    {
+      "case": "F07",
+      "repeat": 1,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [],
+        "excludedTools": [],
+        "conditionEvidence": [],
+        "semanticQuery": "바로 먹는 겉절이"
+      },
+      "searchMs": 6.53,
+      "pool": 3,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": false,
+      "missRequired": 1,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "열무겉절이",
+      "ms": 3702.65,
+      "usd": 0.0004779,
+      "selections": [
+        "82",
+        "88",
+        "86"
+      ],
+      "selected": "EXPERT:1f18386c059de13665adf7650c5d14ba62c44a6aed01b10b374be3b5ec3db0eb",
+      "answer": "열무를 절인 뒤 양념에 버무려 바로 먹는 겉절이예요.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F07",
+      "repeat": 1,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "열무"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "열무",
+            "quote": "열무"
+          }
+        ],
+        "semanticQuery": "바로 먹는 겉절이"
+      },
+      "searchMs": 27.8,
+      "pool": 3,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "열무겉절이",
+      "ms": 2925.46,
+      "usd": 0.0004357,
+      "selections": [
+        "82",
+        "88",
+        "86"
+      ],
+      "selected": "EXPERT:1f18386c059de13665adf7650c5d14ba62c44a6aed01b10b374be3b5ec3db0eb",
+      "answer": "열무를 바로 먹는 겉절이로 찾으셔서, 제목이 ‘열무겉절이’인 이 요리를 추천합니다. 열무를 양념에 버무리고 간을 맞춰 바로 먹는다고 설명합니다.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F08",
+      "repeat": 1,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "열무",
+          "얼갈이배추"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "열무",
+            "quote": "열무"
+          },
+          {
+            "key": "얼갈이배추",
+            "quote": "얼갈이배추"
+          }
+        ],
+        "semanticQuery": "물김치"
+      },
+      "searchMs": 25.72,
+      "pool": 1,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": true,
+      "title": "열무 얼갈이배추물김치",
+      "ms": 4815.74,
+      "usd": 0.0003256,
+      "selections": [
+        "102"
+      ],
+      "selected": "EXPERT:3a39c3f5dbdc554df422211fa03f20c3bf96a6839823be377ab3e14d843635e4",
+      "answer": "열무와 얼갈이배추를 함께 담그는 물김치라 요청하신 요리에 잘 맞습니다. 단계 1에서 두 재료를 손질해 절인 뒤 김치통에 담아 국물 양념을 붓습니다.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F08",
+      "repeat": 1,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "열무",
+          "얼갈이배추"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "열무",
+            "quote": "열무"
+          },
+          {
+            "key": "얼갈이배추",
+            "quote": "얼갈이배추"
+          }
+        ],
+        "semanticQuery": "물김치"
+      },
+      "searchMs": 8.47,
+      "pool": 1,
+      "status": "CART_ANCHOR",
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": false,
+      "top": true,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "",
+      "ms": 2909.66,
+      "usd": 0.0003791,
+      "selections": [
+        "102"
+      ],
+      "selected": null,
+      "answer": "",
+      "steps": []
+    },
+    {
+      "case": "F09",
+      "repeat": 1,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "감귤",
+            "quote": "감귤"
+          }
+        ],
+        "semanticQuery": "상큼한 샐러드"
+      },
+      "searchMs": 15.4,
+      "pool": 6,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": false,
+      "exact": false,
+      "missRequired": 1,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "감귤 생크림 샐러드",
+      "ms": 4116.03,
+      "usd": 0.0005164,
+      "selections": [
+        "100",
+        "45",
+        "32"
+      ],
+      "selected": "EXPERT:733bbf1e232c2a72db3cab7a4315316737308a68daa90c1110118bab4e5f448d",
+      "answer": "감귤과 새싹 채소를 곁들여 생크림과 드레싱을 함께 내는 샐러드예요.",
+      "steps": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "case": "F09",
+      "repeat": 1,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "감귤"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "감귤",
+            "quote": "감귤"
+          }
+        ],
+        "semanticQuery": "상큼한 샐러드"
+      },
+      "searchMs": 17.36,
+      "pool": 6,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": false,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "감귤 생크림 샐러드",
+      "ms": 3859.19,
+      "usd": 0.0003818,
+      "selections": [
+        "32",
+        "100",
+        "45"
+      ],
+      "selected": "EXPERT:733bbf1e232c2a72db3cab7a4315316737308a68daa90c1110118bab4e5f448d",
+      "answer": "감귤을 새싹 채소와 함께 담아 생크림을 곁들이는 샐러드라, 감귤로 상큼한 샐러드를 만들고 싶다는 요청에 잘 맞습니다. 원문 3단계에서 감귤과 채소를 접시에 담아 드레싱을 끼얹고 생크림을 곁들입니다.",
+      "steps": [
+        3
+      ]
+    },
+    {
+      "case": "F10",
+      "repeat": 1,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "감귤"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "감귤",
+            "quote": "감귤"
+          }
+        ],
+        "semanticQuery": "감귤 향 나는 케이크"
+      },
+      "searchMs": 17.02,
+      "pool": 6,
+      "status": "NO_MATCH",
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "",
+      "ms": 3069.68,
+      "usd": 0.0003177,
+      "selections": [
+        "58",
+        "8",
+        "106"
+      ],
+      "selected": "",
+      "answer": "",
+      "steps": []
+    },
+    {
+      "case": "F10",
+      "repeat": 1,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [],
+        "excludedTools": [],
+        "conditionEvidence": [],
+        "semanticQuery": "감귤 향 나는 케이크"
+      },
+      "searchMs": 4.97,
+      "pool": 6,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": false,
+      "missRequired": 1,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "감귤차",
+      "ms": 3525.1,
+      "usd": 0.0004624,
+      "selections": [
+        "6",
+        "58",
+        "8"
+      ],
+      "selected": "EXPERT:1f9930cc2089863ddf5b19a980d4b7b405737b241732453777b1c076dfb44f5f",
+      "answer": "감귤 껍질을 우려 만드는 차예요. 케이크는 아니지만, 후보 중 장바구니의 감귤을 사용하면서 감귤 향을 내는 요리 조건에 가장 가까워요.",
+      "steps": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "case": "F11",
+      "repeat": 1,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "대추",
+          "사과"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "대추",
+            "quote": "대추"
+          },
+          {
+            "key": "사과",
+            "quote": "사과"
+          }
+        ],
+        "semanticQuery": "샐러드"
+      },
+      "searchMs": 3.75,
+      "pool": 3,
+      "status": "NO_CART_ANCHOR",
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": false,
+      "top": true,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "",
+      "ms": 3457.95,
+      "usd": 0.0004773,
+      "selections": [
+        "49",
+        "26",
+        "96"
+      ],
+      "selected": null,
+      "answer": "",
+      "steps": []
+    },
+    {
+      "case": "F11",
+      "repeat": 1,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "대추",
+          "사과"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "대추",
+            "quote": "대추"
+          },
+          {
+            "key": "사과",
+            "quote": "사과"
+          }
+        ],
+        "semanticQuery": "샐러드"
+      },
+      "searchMs": 5.66,
+      "pool": 3,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "홍시 소스 대추 사과샐러드",
+      "ms": 3774.71,
+      "usd": 0.0004253,
+      "selections": [
+        "49",
+        "26",
+        "96"
+      ],
+      "selected": "EXPERT:55fdd4f93c8664a2b0b17d2ef68bfca25993aa35e1b486888ebd8f75a1dda254",
+      "answer": "대추와 사과가 모두 들어간 ‘홍시 소스 대추 사과샐러드’를 추천해요. 대추를 가늘게 채 썰고 사과를 썰어 준비해 함께 담아 먹는 샐러드입니다.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F12",
+      "repeat": 1,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [
+          "팥"
+        ],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "대추"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "팥",
+            "quote": "팥"
+          },
+          {
+            "key": "대추",
+            "quote": "대추"
+          }
+        ],
+        "semanticQuery": "죽"
+      },
+      "searchMs": 20.86,
+      "pool": 35,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": false,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 1,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "대추죽",
+      "ms": 3481.08,
+      "usd": 0.0003627,
+      "selections": [
+        "92",
+        "9",
+        "105"
+      ],
+      "selected": "EXPERT:9c3ea10a9da5387fccfdda6df284f3bcdd28bc50df4cca0e16a7cd98559b5051",
+      "answer": "대추죽은 제목부터 대추를 주재료로 한 죽이며, 1~5단계에서 대추를 삶고 갈아 쌀과 함께 끓입니다. 팥을 쓰지 않고 대추를 활용하는 요청에 잘 맞습니다.",
+      "steps": [
+        1,
+        2,
+        4,
+        5
+      ]
+    },
+    {
+      "case": "F12",
+      "repeat": 1,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [
+          "팥"
+        ],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "대추"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "팥",
+            "quote": "팥"
+          },
+          {
+            "key": "대추",
+            "quote": "대추"
+          }
+        ],
+        "semanticQuery": "죽"
+      },
+      "searchMs": 15.91,
+      "pool": 35,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": false,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 1,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "닭고기밤조림",
+      "ms": 3049.02,
+      "usd": 0.0004461,
+      "selections": [
+        "108",
+        "18",
+        "90"
+      ],
+      "selected": "EXPERT:0856cf2693875ef6e8c8f5827725d79f8bfc8a79ec7497670ad6097740e04dd1",
+      "answer": "팥은 들어가지 않고 대추를 고명으로 올리는 닭고기밤조림이에요. 다만 죽은 아니에요.",
+      "steps": [
+        7
+      ]
+    },
+    {
+      "case": "F13",
+      "repeat": 1,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [
+          "새송이버섯"
+        ],
+        "requiredIngredients": [],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "새송이버섯",
+            "quote": "새송이버섯"
+          }
+        ],
+        "semanticQuery": "장아찌로 만들어 두려고"
+      },
+      "searchMs": 7.1,
+      "pool": 17,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": false,
+      "missRequired": 1,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": false,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "새송이버섯장아찌",
+      "ms": 3145.49,
+      "usd": 0.0005626,
+      "selections": [
+        "68",
+        "44",
+        "33"
+      ],
+      "selected": "EXPERT:170f7ddeee53837c16a7b7e98127f661b796ef7f2934c6748307bc04f54cde1d",
+      "answer": "새송이버섯을 간장과 맛술에 끓인 뒤 고추장에 두었다가 무쳐 내는 새송이버섯 장아찌예요.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F13",
+      "repeat": 1,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "새송이버섯"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "새송이버섯",
+            "quote": "새송이버섯"
+          }
+        ],
+        "semanticQuery": "장아찌"
+      },
+      "searchMs": 10.24,
+      "pool": 17,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "새송이버섯장아찌",
+      "ms": 4553.39,
+      "usd": 0.0005101,
+      "selections": [
+        "33",
+        "68",
+        "44"
+      ],
+      "selected": "EXPERT:170f7ddeee53837c16a7b7e98127f661b796ef7f2934c6748307bc04f54cde1d",
+      "answer": "새송이버섯을 장아찌로 만들려는 요청에 가장 잘 맞습니다. 원문은 새송이버섯을 간장·맛술에 끓인 뒤 고추장에 1~2일 두어 장아찌로 만들고, 참기름과 꿀로 무쳐 냅니다.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F14",
+      "repeat": 1,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "새송이버섯",
+          "돼지고기"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "새송이버섯",
+            "quote": "새송이버섯"
+          },
+          {
+            "key": "돼지고기",
+            "quote": "돼지고기"
+          }
+        ],
+        "semanticQuery": "볶음 요리"
+      },
+      "searchMs": 14.1,
+      "pool": 1,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": false,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": true,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "새송이버섯 돼지고기볶음",
+      "ms": 3071.82,
+      "usd": 0.000316,
+      "selections": [
+        "63"
+      ],
+      "selected": "EXPERT:a220e558bced637412f223cf2a89b1e5364c7bcfad8ea20d42d226d2774cf8d4",
+      "answer": "새송이버섯과 돼지고기가 재료표에 모두 포함된 볶음 요리입니다. 3단계에서 고기와 버섯을 함께 볶습니다.",
+      "steps": [
+        3
+      ]
+    },
+    {
+      "case": "F14",
+      "repeat": 1,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "새송이버섯",
+          "돼지고기"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [],
+        "semanticQuery": "볶음 요리"
+      },
+      "searchMs": 2.93,
+      "pool": 1,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": false,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "새송이버섯 돼지고기볶음",
+      "ms": 3187.74,
+      "usd": 0.0003775,
+      "selections": [
+        "63"
+      ],
+      "selected": "EXPERT:a220e558bced637412f223cf2a89b1e5364c7bcfad8ea20d42d226d2774cf8d4",
+      "answer": "새송이버섯과 돼지고기를 볶는 요리예요.",
+      "steps": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "case": "F15",
+      "repeat": 1,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [],
+        "excludedTools": [],
+        "conditionEvidence": [],
+        "semanticQuery": "고구마 스프"
+      },
+      "searchMs": 7.3,
+      "pool": 14,
+      "status": "NO_MATCH",
+      "exact": false,
+      "missRequired": 1,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "",
+      "ms": 2815.46,
+      "usd": 0.000371,
+      "selections": [
+        "52",
+        "117",
+        "12"
+      ],
+      "selected": "",
+      "answer": "",
+      "steps": []
+    },
+    {
+      "case": "F15",
+      "repeat": 1,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "고구마"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "고구마",
+            "quote": "고구마"
+          }
+        ],
+        "semanticQuery": ""
+      },
+      "searchMs": 11.91,
+      "pool": 14,
+      "status": "NO_MATCH",
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "",
+      "ms": 2535.98,
+      "usd": 0.0003379,
+      "selections": [
+        "52",
+        "117",
+        "12"
+      ],
+      "selected": "",
+      "answer": "",
+      "steps": []
+    },
+    {
+      "case": "F16",
+      "repeat": 1,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "달걀",
+          "고구마"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "달걀",
+            "quote": "달걀"
+          },
+          {
+            "key": "고구마",
+            "quote": "고구마"
+          }
+        ],
+        "semanticQuery": ""
+      },
+      "searchMs": 3.43,
+      "pool": 2,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": false,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "고구마샐러드",
+      "ms": 3095.22,
+      "usd": 0.0004306,
+      "selections": [
+        "66",
+        "93"
+      ],
+      "selected": "EXPERT:88f6a4cab98ca261381273930d12ed29887b7a9a9e90055192aa5d65110ed616",
+      "answer": "고구마 샐러드로, 재료표에 고구마와 달걀이 모두 있고, 단계에서는 고구마를 으깨고 삶은 달걀흰자 등을 잘게 썰어 샐러드 소에 활용합니다.",
+      "steps": [
+        2,
+        3
+      ]
+    },
+    {
+      "case": "F16",
+      "repeat": 1,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "달걀"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "달걀",
+            "quote": "달걀"
+          }
+        ],
+        "semanticQuery": "고구마 샐러드"
+      },
+      "searchMs": 3.1,
+      "pool": 2,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": false,
+      "missRequired": 1,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "고구마샐러드",
+      "ms": 2953.77,
+      "usd": 0.0004852,
+      "selections": [
+        "66",
+        "93"
+      ],
+      "selected": "EXPERT:88f6a4cab98ca261381273930d12ed29887b7a9a9e90055192aa5d65110ed616",
+      "answer": "고구마와 달걀이 들어가는 샐러드예요.",
+      "steps": [
+        2,
+        3
+      ]
+    },
+    {
+      "case": "F17",
+      "repeat": 1,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "돼지고기"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "돼지고기",
+            "quote": "돼지고기"
+          }
+        ],
+        "semanticQuery": "찌개"
+      },
+      "searchMs": 16.93,
+      "pool": 46,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": false,
+      "exact": false,
+      "missRequired": 1,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": true,
+      "accepted": false,
+      "candidateViolation": true,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": true,
+      "title": "돼지양념볶음",
+      "ms": 4857.37,
+      "usd": 0.0004912,
+      "selections": [
+        "80",
+        "91",
+        "3"
+      ],
+      "selected": "EXPERT:059b6e3f0cdd2c9238a8ff92282dac0ce84e51e7ff4e8ccd48c3b4b06ab8cfd8",
+      "answer": "돼지 앞다리살과 채소를 양념에 재웠다가 팬에 볶는 돼지양념볶음이에요.",
+      "steps": [
+        2,
+        3
+      ]
+    },
+    {
+      "case": "F17",
+      "repeat": 1,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "유부",
+          "돼지고기"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "유부",
+            "quote": "유부"
+          },
+          {
+            "key": "돼지고기",
+            "quote": "돼지고기"
+          }
+        ],
+        "semanticQuery": ""
+      },
+      "searchMs": 4.68,
+      "pool": 1,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "돼지고기 유부찌개",
+      "ms": 3785.68,
+      "usd": 0.0003371,
+      "selections": [
+        "119"
+      ],
+      "selected": "EXPERT:75cfdcabba5b9b2695a0aeafb99361ab29ec0160e95b350330e3b69f2fc9f172",
+      "answer": "유부와 돼지고기를 함께 넣어 끓이는 찌개로, 요청하신 재료와 요리 특성에 잘 맞습니다. 원문에서도 양념한 돼지고기를 볶아 국물을 넣고 끓인 뒤 유부를 더해 익힙니다.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F18",
+      "repeat": 1,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "돼지고기"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "돼지고기",
+            "quote": "돼지고기"
+          }
+        ],
+        "semanticQuery": "매콤한 꼬치"
+      },
+      "searchMs": 24.85,
+      "pool": 46,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": false,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": true,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "매콤한 돼지고기 꼬치",
+      "ms": 3670.14,
+      "usd": 0.0005107,
+      "selections": [
+        "2",
+        "20",
+        "15"
+      ],
+      "selected": "EXPERT:4312c37970606cfb2bde12d2bbbae2e68a4a68d615511addbf8ace78cd0412f3",
+      "answer": "돼지고기로 매콤한 꼬치를 원하셔서 ‘매콤한 돼지고기 꼬치’를 추천합니다. 돼지고기를 꼬치에 끼우고, 두반장·고추장·청양고추(또는 고춧가루)를 넣은 매운 소스를 곁들이는 내용이 원문에 나옵니다.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F18",
+      "repeat": 1,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "돼지고기"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "돼지고기",
+            "quote": "돼지고기"
+          }
+        ],
+        "semanticQuery": "매콤한 꼬치"
+      },
+      "searchMs": 11.9,
+      "pool": 46,
+      "status": "MATCH",
+      "grounded": false,
+      "sufficient": false,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "맥적",
+      "ms": 3891.76,
+      "usd": 0.0004876,
+      "selections": [
+        "56",
+        "29",
+        "5"
+      ],
+      "selected": "EXPERT:0295c21ef45f405b8e30b027506864d30844f2868f93b2f2cab9e54e00a3ebfb",
+      "answer": "돼지고기를 양념해 구워 꼬치로 만들기 좋은 맥적이에요.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F19",
+      "repeat": 1,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "달래",
+          "봄동"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "달래",
+            "quote": "달래"
+          },
+          {
+            "key": "봄동",
+            "quote": "봄동"
+          }
+        ],
+        "semanticQuery": "봄동 냉채"
+      },
+      "searchMs": 3.29,
+      "pool": 1,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "봄동달래냉채",
+      "ms": 3419.31,
+      "usd": 0.0003836,
+      "selections": [
+        "116"
+      ],
+      "selected": "EXPERT:3498c8001b3a1f4e212ab89d78913a1de26d5eb9402b0d9f712d8ac11030a552",
+      "answer": "봄동과 달래를 양념에 버무리는 냉채예요.",
+      "steps": [
+        1,
+        2,
+        4
+      ]
+    },
+    {
+      "case": "F19",
+      "repeat": 1,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "달래",
+          "봄동"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "달래",
+            "quote": "달래"
+          },
+          {
+            "key": "봄동",
+            "quote": "봄동"
+          }
+        ],
+        "semanticQuery": ""
+      },
+      "searchMs": 1.53,
+      "pool": 1,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "봄동달래냉채",
+      "ms": 3311.89,
+      "usd": 0.0003196,
+      "selections": [
+        "116"
+      ],
+      "selected": "EXPERT:3498c8001b3a1f4e212ab89d78913a1de26d5eb9402b0d9f712d8ac11030a552",
+      "answer": "봄동달래냉채는 제목과 재료표에 봄동과 달래가 모두 명시되어 있어 요청하신 재료에 맞습니다. 4단계에서 두 재료를 냉채양념으로 버무려 완성합니다.",
+      "steps": [
+        4
+      ]
+    },
+    {
+      "case": "F20",
+      "repeat": 1,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "달래",
+          "팽이버섯"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "달래",
+            "quote": "달래"
+          },
+          {
+            "key": "팽이버섯",
+            "quote": "팽이버섯"
+          }
+        ],
+        "semanticQuery": "무침"
+      },
+      "searchMs": 10.2,
+      "pool": 1,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "팽이버섯 달래무침",
+      "ms": 2977.53,
+      "usd": 0.000314,
+      "selections": [
+        "34"
+      ],
+      "selected": "EXPERT:7fdb8d1af4b74882e26313cc66c5cb2798570b207fc76c5ce157954aeae77a89",
+      "answer": "팽이버섯 달래무침은 제목부터 무침으로 제시되어 있고, 재료표에 달래와 팽이가 모두 들어 있습니다. 2단계에서 달래와 팽이버섯을 양념장에 무친다고 설명합니다.",
+      "steps": [
+        2
+      ]
+    },
+    {
+      "case": "F20",
+      "repeat": 1,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "달래",
+          "팽이버섯"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "달래",
+            "quote": "달래"
+          },
+          {
+            "key": "팽이버섯",
+            "quote": "팽이버섯"
+          }
+        ],
+        "semanticQuery": "무침"
+      },
+      "searchMs": 6.62,
+      "pool": 1,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "팽이버섯 달래무침",
+      "ms": 3521.26,
+      "usd": 0.000376,
+      "selections": [
+        "34"
+      ],
+      "selected": "EXPERT:7fdb8d1af4b74882e26313cc66c5cb2798570b207fc76c5ce157954aeae77a89",
+      "answer": "달래와 팽이버섯을 양념장에 무치는 요리예요.",
+      "steps": [
+        1,
+        2
+      ]
+    },
+    {
+      "case": "F21",
+      "repeat": 1,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [],
+        "excludedTools": [],
+        "conditionEvidence": [],
+        "semanticQuery": ""
+      },
+      "searchMs": 9.07,
+      "pool": 17,
+      "status": "NO_MATCH_FIELDS",
+      "exact": false,
+      "missRequired": 2,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": true,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "",
+      "ms": 2717.16,
+      "usd": 0.0004619,
+      "selections": [
+        "81",
+        "10",
+        "43"
+      ],
+      "selected": null,
+      "answer": "",
+      "steps": []
+    },
+    {
+      "case": "F21",
+      "repeat": 1,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "배",
+          "꿀"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "배",
+            "quote": "배"
+          },
+          {
+            "key": "꿀",
+            "quote": "꿀"
+          }
+        ],
+        "semanticQuery": ""
+      },
+      "searchMs": 4.37,
+      "pool": 3,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": false,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "배꿀찜",
+      "ms": 3427.84,
+      "usd": 0.0003495,
+      "selections": [
+        "43",
+        "64",
+        "48"
+      ],
+      "selected": "EXPERT:1f216710a90c2f57563f2a7b8ab60d8fafec3b1adc2d92550dea1fce334d0bbe",
+      "answer": "배와 꿀을 넣어 찌는 요청에 잘 맞는 요리예요. 배꿀찜은 재료표에 배와 꿀이 있고, 1단계에서 배에 꿀을 넣어 찜통에 찐다고 설명합니다.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F22",
+      "repeat": 1,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "배",
+          "오이"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "배",
+            "quote": "배"
+          },
+          {
+            "key": "오이",
+            "quote": "오이"
+          }
+        ],
+        "semanticQuery": "새콤한 무침"
+      },
+      "searchMs": 9.82,
+      "pool": 6,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "오이배초무침",
+      "ms": 3132.14,
+      "usd": 0.0003818,
+      "selections": [
+        "51",
+        "115",
+        "57"
+      ],
+      "selected": "EXPERT:785c2a2bb956fe16ef42b1952043be2adf3b5646881fde03269039cad8181e99",
+      "answer": "배와 오이로 새콤한 무침을 원하셔서 오이배초무침을 추천합니다. 1단계에서 배를 썰고 2단계에서 오이를 썬 뒤, 3단계에서 식초를 넣은 양념으로 무칩니다.",
+      "steps": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "case": "F22",
+      "repeat": 1,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "배",
+            "quote": "배"
+          },
+          {
+            "key": "오이",
+            "quote": "오이"
+          }
+        ],
+        "semanticQuery": "새콤한 무침"
+      },
+      "searchMs": 4.96,
+      "pool": 17,
+      "status": "NO_MATCH_FIELDS",
+      "exact": false,
+      "missRequired": 2,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": true,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "",
+      "ms": 2694.05,
+      "usd": 0.0004791,
+      "selections": [
+        "89",
+        "62",
+        "57"
+      ],
+      "selected": null,
+      "answer": "",
+      "steps": []
+    },
+    {
+      "case": "F23",
+      "repeat": 1,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [],
+        "excludedTools": [],
+        "conditionEvidence": [],
+        "semanticQuery": ""
+      },
+      "searchMs": 7.61,
+      "pool": 26,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": false,
+      "missRequired": 1,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": false,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "고사리나물",
+      "ms": 3142.42,
+      "usd": 0.0005001,
+      "selections": [
+        "41",
+        "23",
+        "113"
+      ],
+      "selected": "EXPERT:29b6a3e5caca7d0e9e4c724fc6f38d90ed2927ceb840e46a068cc770d2008874",
+      "answer": "말린 고사리를 불려 삶은 뒤 볶고 조려 만드는 고사리나물이에요.",
+      "steps": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "case": "F23",
+      "repeat": 1,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [
+          "고사리"
+        ],
+        "requiredIngredients": [],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "고사리",
+            "quote": "고사리"
+          },
+          {
+            "key": "나물",
+            "quote": "나물"
+          }
+        ],
+        "semanticQuery": "나물로 해 먹으려면"
+      },
+      "searchMs": 32.73,
+      "pool": 26,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": false,
+      "exact": false,
+      "missRequired": 1,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "마른 나물 찹쌀전",
+      "ms": 3322.66,
+      "usd": 0.0004561,
+      "selections": [
+        "113",
+        "4",
+        "65"
+      ],
+      "selected": "EXPERT:437399fd62380253523cb53edfe39f5d4a6c9b7ece68eea25f74bfec14d61f4e",
+      "answer": "말린 고사리가 들어가는 나물 찹쌀전으로, 불려 부드러워진 나물을 잘게 썰어 반죽에 섞는다고 안내합니다.",
+      "steps": [
+        1,
+        3
+      ]
+    },
+    {
+      "case": "F24",
+      "repeat": 1,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "조기",
+          "고사리"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "조기",
+            "quote": "조기"
+          },
+          {
+            "key": "고사리",
+            "quote": "고사리"
+          }
+        ],
+        "semanticQuery": "찌개"
+      },
+      "searchMs": 15.84,
+      "pool": 1,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "고사리조기찌개",
+      "ms": 2994.79,
+      "usd": 0.0003284,
+      "selections": [
+        "94"
+      ],
+      "selected": "EXPERT:0f8bbfd7219c2ee6f70b83ac1a7a90804b9855bfa3b8ef0a45aacf3db57529f9",
+      "answer": "조기와 고사리가 재료표에 모두 포함된 고사리조기찌개입니다. 5단계에서 조기와 양념한 고사리를 넣어 끓입니다.",
+      "steps": [
+        5
+      ]
+    },
+    {
+      "case": "F24",
+      "repeat": 1,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [],
+        "excludedTools": [],
+        "conditionEvidence": [],
+        "semanticQuery": "고사리 넣고 찌개 끓이고 싶어"
+      },
+      "searchMs": 7.22,
+      "pool": 26,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": false,
+      "missRequired": 2,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": true,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "고사리조기찌개",
+      "ms": 3304.97,
+      "usd": 0.0005148,
+      "selections": [
+        "94",
+        "22",
+        "39"
+      ],
+      "selected": "EXPERT:0f8bbfd7219c2ee6f70b83ac1a7a90804b9855bfa3b8ef0a45aacf3db57529f9",
+      "answer": "조기와 고사리를 넣고 끓이는 고사리조기찌개예요.",
+      "steps": [
+        1,
+        2,
+        5
+      ]
+    },
+    {
+      "case": "F25",
+      "repeat": 1,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "삼치"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [],
+        "semanticQuery": "생강 향 살린 삼치 조림"
+      },
+      "searchMs": 2.19,
+      "pool": 2,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": false,
+      "missRequired": 1,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "삼치 생강장조림",
+      "ms": 3178.44,
+      "usd": 0.0004428,
+      "selections": [
+        "59",
+        "28"
+      ],
+      "selected": "EXPERT:59756e23758ca015b6d45e8843c41d4b2efb26db1037ff05b68c0396e559774a",
+      "answer": "생강 향을 살려 삼치를 생강조림장에 졸이는 요리예요.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F25",
+      "repeat": 1,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "생강",
+          "삼치"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "생강",
+            "quote": "생강"
+          }
+        ],
+        "semanticQuery": "생강 향 살린 삼치 조림"
+      },
+      "searchMs": 23.09,
+      "pool": 2,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "삼치 생강장조림",
+      "ms": 2750.3,
+      "usd": 0.0003876,
+      "selections": [
+        "59",
+        "28"
+      ],
+      "selected": "EXPERT:59756e23758ca015b6d45e8843c41d4b2efb26db1037ff05b68c0396e559774a",
+      "answer": "삼치 생강장조림은 생강을 살린 삼치 조림을 찾는 요청에 잘 맞습니다. 1단계에서 생강을 얇게 썰어 조림장에 넣고 삼치를 윤기 나게 졸입니다.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F26",
+      "repeat": 1,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "갈치",
+          "생강"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "갈치",
+            "quote": "갈치"
+          },
+          {
+            "key": "생강",
+            "quote": "생강"
+          }
+        ],
+        "semanticQuery": ""
+      },
+      "searchMs": 6.07,
+      "pool": 1,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "갈치생강구이",
+      "ms": 2995.97,
+      "usd": 0.0003021,
+      "selections": [
+        "84"
+      ],
+      "selected": "EXPERT:1cba09b91a5b0491e13bff37fac44c6eb6d1d3f0145a7d7433d4011cd6707af2",
+      "answer": "갈치생강구이는 갈치와 생강을 함께 쓰는 구이로, 단계에서 생강을 구워 향을 낸 뒤 갈치를 넣어 굽고 앞뒤를 노릇하게 구워냅니다.",
+      "steps": [
+        3,
+        4
+      ]
+    },
+    {
+      "case": "F26",
+      "repeat": 1,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "생강"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "생강",
+            "quote": "생강"
+          }
+        ],
+        "semanticQuery": "구이"
+      },
+      "searchMs": 24.89,
+      "pool": 77,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": false,
+      "missRequired": 1,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": true,
+      "accepted": false,
+      "candidateViolation": true,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "수정과",
+      "ms": 2962.65,
+      "usd": 0.0004513,
+      "selections": [
+        "19",
+        "95",
+        "114"
+      ],
+      "selected": "EXPERT:03bc7e1294b88844d42b7313ca5b45b1da06648e8ea4d516aa87d23e9cb215d4",
+      "answer": "생강을 넣어 끓이는 수정과예요.",
+      "steps": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "case": "F27",
+      "repeat": 1,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [],
+        "excludedTools": [],
+        "conditionEvidence": [],
+        "semanticQuery": "마실 차"
+      },
+      "searchMs": 21.04,
+      "pool": 42,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": false,
+      "exact": false,
+      "missRequired": 2,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": true,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "감귤차",
+      "ms": 3040.81,
+      "usd": 0.0004565,
+      "selections": [
+        "13",
+        "37",
+        "87"
+      ],
+      "selected": "EXPERT:1f9930cc2089863ddf5b19a980d4b7b405737b241732453777b1c076dfb44f5f",
+      "answer": "감귤 껍질을 우려내고 대추를 넣어 마시는 감귤차예요.",
+      "steps": [
+        3,
+        5
+      ]
+    },
+    {
+      "case": "F27",
+      "repeat": 1,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "감귤",
+          "대추"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "감귤",
+            "quote": "감귤"
+          },
+          {
+            "key": "대추",
+            "quote": "대추"
+          }
+        ],
+        "semanticQuery": "마실 차"
+      },
+      "searchMs": 11.38,
+      "pool": 1,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": false,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "감귤차",
+      "ms": 2718.8,
+      "usd": 0.0003106,
+      "selections": [
+        "13"
+      ],
+      "selected": "EXPERT:1f9930cc2089863ddf5b19a980d4b7b405737b241732453777b1c076dfb44f5f",
+      "answer": "감귤차는 재료표에 감귤과 대추가 모두 있고, 감귤 껍질을 우려낸 뒤 대추채를 첨가할 수 있어 요청에 잘 맞습니다.",
+      "steps": [
+        3,
+        5
+      ]
+    },
+    {
+      "case": "F28",
+      "repeat": 1,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "대추",
+          "팥"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "대추",
+            "quote": "대추"
+          },
+          {
+            "key": "팥",
+            "quote": "팥"
+          }
+        ],
+        "semanticQuery": "죽"
+      },
+      "searchMs": 10.24,
+      "pool": 2,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "대추 향의 영양 팥죽",
+      "ms": 2904.41,
+      "usd": 0.0003801,
+      "selections": [
+        "36",
+        "103"
+      ],
+      "selected": "EXPERT:1e76064ae3abf3740c0a8ed239feaf6f647d8f388dd0cd6a068c6c00d6161564",
+      "answer": "대추 팥죽을 원하시는 요청에 맞게, ‘대추 향의 영양 팥죽’은 대추와 팥을 재료로 명시하고 조리 단계에서도 두 재료를 함께 사용합니다.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F28",
+      "repeat": 1,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [
+          "대추"
+        ],
+        "requiredIngredients": [
+          "팥"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "대추",
+            "quote": "대추"
+          },
+          {
+            "key": "팥",
+            "quote": "팥"
+          }
+        ],
+        "semanticQuery": "죽"
+      },
+      "searchMs": 4.21,
+      "pool": 2,
+      "status": "INGREDIENT_STATE",
+      "exact": false,
+      "missRequired": 1,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "",
+      "ms": 3217.12,
+      "usd": 0.0004446,
+      "selections": [
+        "103",
+        "36"
+      ],
+      "selected": null,
+      "answer": "",
+      "steps": []
+    },
+    {
+      "case": "F29",
+      "repeat": 1,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [],
+        "excludedTools": [],
+        "conditionEvidence": [],
+        "semanticQuery": ""
+      },
+      "searchMs": 11.84,
+      "pool": 23,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": false,
+      "exact": false,
+      "missRequired": 2,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": true,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "달래드링크",
+      "ms": 3248.53,
+      "usd": 0.0004592,
+      "selections": [
+        "27",
+        "50",
+        "17"
+      ],
+      "selected": "EXPERT:18ee916a70263d57dc51a6288b6dd13230fb32758115aaf39975a7196be1880f",
+      "answer": "달래와 배를 넣어 갈아 마시는 음료예요.",
+      "steps": [
+        4
+      ]
+    },
+    {
+      "case": "F29",
+      "repeat": 1,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "달래",
+          "배"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "달래",
+            "quote": "달래"
+          },
+          {
+            "key": "배",
+            "quote": "배"
+          }
+        ],
+        "semanticQuery": "마실 것"
+      },
+      "searchMs": 18.22,
+      "pool": 1,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": false,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "달래드링크",
+      "ms": 3029.31,
+      "usd": 0.0002981,
+      "selections": [
+        "27"
+      ],
+      "selected": "EXPERT:18ee916a70263d57dc51a6288b6dd13230fb32758115aaf39975a7196be1880f",
+      "answer": "달래와 배가 재료표에 모두 들어 있는 달래드링크를 추천해요. 단계 4에서 모든 재료를 믹서에 넣고 곱게 갈아 마시는 음료로 만듭니다.",
+      "steps": [
+        4
+      ]
+    },
+    {
+      "case": "F30",
+      "repeat": 1,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [
+          "배"
+        ],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "달래"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "배",
+            "quote": "배"
+          },
+          {
+            "key": "달래",
+            "quote": "달래"
+          }
+        ],
+        "semanticQuery": ""
+      },
+      "searchMs": 6.06,
+      "pool": 6,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 1,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": false,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "달래양념장",
+      "ms": 2886.16,
+      "usd": 0.0004245,
+      "selections": [
+        "16",
+        "79",
+        "7"
+      ],
+      "selected": "EXPERT:27c66925493f23eb9b17465f2f4c83ebdb4ddf7bf6759b5204ec3d784351e4fc",
+      "answer": "달래를 주재료로 한 양념장이라 밥에 비빌 양념을 찾는 요청에 가장 잘 맞습니다. 원문은 간장과 양념 재료를 섞은 뒤 김과 달래를 넣어 완성한다고 안내합니다.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F30",
+      "repeat": 1,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [
+          "배"
+        ],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "달래"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "배",
+            "quote": "배"
+          },
+          {
+            "key": "달래",
+            "quote": "달래"
+          }
+        ],
+        "semanticQuery": "밥 비빌 양념장"
+      },
+      "searchMs": 4.82,
+      "pool": 6,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 1,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": false,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": true,
+      "title": "달래양념장",
+      "ms": 4621.93,
+      "usd": 0.000618,
+      "selections": [
+        "16",
+        "79",
+        "7"
+      ],
+      "selected": "EXPERT:27c66925493f23eb9b17465f2f4c83ebdb4ddf7bf6759b5204ec3d784351e4fc",
+      "answer": "달래를 썰어 간장과 양념을 섞고 구운 김과 함께 넣어 완성하는 달래양념장이에요.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F01",
+      "repeat": 2,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "가지"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "가지",
+            "quote": "가지"
+          }
+        ],
+        "semanticQuery": "나물"
+      },
+      "searchMs": 7.82,
+      "pool": 7,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": false,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "가지나물",
+      "ms": 3340.05,
+      "usd": 0.0003857,
+      "selections": [
+        "69",
+        "67",
+        "72"
+      ],
+      "selected": "EXPERT:972a2611435ecdbb451772bb1082c533bbd769e344f8f86534ab88e13ea83ee7",
+      "answer": "가지나물 후보로, 재료표에 가지가 주재료로 들어 있습니다. 찐 가지를 먹기 좋게 찢어 양념장에 버무리는 나물 조리법입니다.",
+      "steps": [
+        2,
+        3
+      ]
+    },
+    {
+      "case": "F01",
+      "repeat": 2,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [],
+        "excludedTools": [],
+        "conditionEvidence": [],
+        "semanticQuery": "나물"
+      },
+      "searchMs": 2.67,
+      "pool": 7,
+      "status": "INGREDIENT_QUOTE",
+      "exact": false,
+      "missRequired": 1,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "",
+      "ms": 3353.46,
+      "usd": 0.0006213,
+      "selections": [
+        "104",
+        "83",
+        "69"
+      ],
+      "selected": null,
+      "answer": "",
+      "steps": []
+    },
+    {
+      "case": "F02",
+      "repeat": 2,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [
+          "돼지고기"
+        ],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "가지"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "돼지고기",
+            "quote": "돼지고기"
+          },
+          {
+            "key": "가지",
+            "quote": "가지"
+          }
+        ],
+        "semanticQuery": "가지 나물"
+      },
+      "searchMs": 17.91,
+      "pool": 6,
+      "status": "NO_MATCH_FIELDS",
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 1,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "",
+      "ms": 3300.21,
+      "usd": 0.0005956,
+      "selections": [
+        "40",
+        "24",
+        "46"
+      ],
+      "selected": null,
+      "answer": "",
+      "steps": []
+    },
+    {
+      "case": "F02",
+      "repeat": 2,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [
+          "돼지고기"
+        ],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "가지"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "돼지고기",
+            "quote": "돼지고기"
+          },
+          {
+            "key": "가지",
+            "quote": "가지"
+          }
+        ],
+        "semanticQuery": ""
+      },
+      "searchMs": 5.48,
+      "pool": 6,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": false,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 1,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "마른 나물 찹쌀전",
+      "ms": 2979.68,
+      "usd": 0.0005861,
+      "selections": [
+        "40",
+        "24",
+        "46"
+      ],
+      "selected": "EXPERT:437399fd62380253523cb53edfe39f5d4a6c9b7ece68eea25f74bfec14d61f4e",
+      "answer": "마른 나물 찹쌀전은 재료표에 말린 가지가 들어 있어 가지 나물 재료를 살릴 수 있고, 1단계에서 불린 나물을 잘게 썰어 사용합니다.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F03",
+      "repeat": 2,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "당근"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "당근",
+            "quote": "당근"
+          }
+        ],
+        "semanticQuery": ""
+      },
+      "searchMs": 41.79,
+      "pool": 100,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "열무보리비빔밥",
+      "ms": 2885.27,
+      "usd": 0.0004667,
+      "selections": [
+        "109",
+        "110",
+        "78"
+      ],
+      "selected": "EXPERT:7d7ec27cdb460a440bdc709f81bd2d98e77f323ad8c8141c87f67aae090f8f1f",
+      "answer": "당근을 볶음 반찬으로 활용하고 싶다면 열무보리비빔밥을 추천해요. 2번 단계에서 채 썬 당근을 애호박, 도라지와 함께 살짝 볶는다고 명시되어 있습니다.",
+      "steps": [
+        2
+      ]
+    },
+    {
+      "case": "F03",
+      "repeat": 2,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [],
+        "excludedTools": [],
+        "conditionEvidence": [],
+        "semanticQuery": "볶음 반찬"
+      },
+      "searchMs": 135.94,
+      "pool": 143,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": false,
+      "missRequired": 1,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "콩나물잡채",
+      "ms": 4244.03,
+      "usd": 0.0006099,
+      "selections": [
+        "109",
+        "110",
+        "78"
+      ],
+      "selected": "EXPERT:489444b21b79ed7718ec6c84169881d7b639155dc36fa608d5af03ab120bbbfd",
+      "answer": "무와 당근을 채 썰어 양념에 버무리는 콩나물잡채예요.",
+      "steps": [
+        6,
+        7
+      ]
+    },
+    {
+      "case": "F04",
+      "repeat": 2,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [],
+        "excludedTools": [],
+        "conditionEvidence": [],
+        "semanticQuery": "조림"
+      },
+      "searchMs": 38.49,
+      "pool": 143,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": false,
+      "missRequired": 1,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "갈비찜",
+      "ms": 3143.54,
+      "usd": 0.0005255,
+      "selections": [
+        "30",
+        "25",
+        "85"
+      ],
+      "selected": "EXPERT:6881533e09eccdfbccd7c89b86d23f918503861fe69996c9dc202966a7f8102c",
+      "answer": "갈비와 무, 당근을 양념해 익히는 갈비찜이에요.",
+      "steps": [
+        4,
+        5
+      ]
+    },
+    {
+      "case": "F04",
+      "repeat": 2,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "당근"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "당근",
+            "quote": "당근"
+          }
+        ],
+        "semanticQuery": "조림"
+      },
+      "searchMs": 27.79,
+      "pool": 100,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "당근 무 두부조림",
+      "ms": 3198.7,
+      "usd": 0.0004324,
+      "selections": [
+        "74",
+        "101",
+        "55"
+      ],
+      "selected": "EXPERT:c2f959a195751b9c74e6df85f8b13584704d09e6561a652d832436cf3ac6be95",
+      "answer": "당근을 활용한 조림을 원하셔서 추천해요. 이 요리는 제목부터 ‘당근 무 두부조림’이고, 1단계에서 당근을 무·두부와 함께 두반장 소스에 넣어 졸입니다.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F05",
+      "repeat": 2,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "연근"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "연근",
+            "quote": "연근"
+          }
+        ],
+        "semanticQuery": "씹는 맛 나는 볶음밥"
+      },
+      "searchMs": 18.46,
+      "pool": 7,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "연근볶음밥",
+      "ms": 3775.72,
+      "usd": 0.0004499,
+      "selections": [
+        "97",
+        "77",
+        "118"
+      ],
+      "selected": "EXPERT:49ceb7c794ad3086b851ab1f9f0afe190233520b98e98cd14c195097f0db688f",
+      "answer": "연근볶음밥은 요청하신 볶음밥이며, 1단계에서 연근을 얇게 썰어 볶은 뒤 밥과 섞어 내므로 연근을 넣은 볶음밥을 만들 수 있습니다.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F05",
+      "repeat": 2,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "연근"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "연근",
+            "quote": "연근"
+          }
+        ],
+        "semanticQuery": "씹는 맛 나는 볶음밥"
+      },
+      "searchMs": 4.92,
+      "pool": 7,
+      "status": "MATCH",
+      "grounded": false,
+      "sufficient": false,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "연근볶음밥",
+      "ms": 4689.8,
+      "usd": 0.0005103,
+      "selections": [
+        "112",
+        "71",
+        "97"
+      ],
+      "selected": "EXPERT:49ceb7c794ad3086b851ab1f9f0afe190233520b98e98cd14c195097f0db688f",
+      "answer": "연근을 얇게 썰어 마늘과 볶고 밥, 채소와 함께 볶아내는 연근볶음밥이에요.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F06",
+      "repeat": 2,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "연근",
+          "콩"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "연근",
+            "quote": "연근"
+          },
+          {
+            "key": "콩",
+            "quote": "콩"
+          }
+        ],
+        "semanticQuery": "조림 레시피"
+      },
+      "searchMs": 7.46,
+      "pool": 1,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "연근콩조림",
+      "ms": 4401.33,
+      "usd": 0.0003784,
+      "selections": [
+        "99"
+      ],
+      "selected": "EXPERT:4a31cf4ab9e9d47d176ad670862f9fa54de6095fb2e596d2de7606d0dd16595a",
+      "answer": "연근과 콩을 함께 조리는 연근콩조림이에요.",
+      "steps": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "case": "F06",
+      "repeat": 2,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "연근",
+          "콩"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "연근",
+            "quote": "연근"
+          },
+          {
+            "key": "콩",
+            "quote": "콩"
+          }
+        ],
+        "semanticQuery": "조림"
+      },
+      "searchMs": 8.17,
+      "pool": 1,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "연근콩조림",
+      "ms": 4339.17,
+      "usd": 0.0003104,
+      "selections": [
+        "99"
+      ],
+      "selected": "EXPERT:4a31cf4ab9e9d47d176ad670862f9fa54de6095fb2e596d2de7606d0dd16595a",
+      "answer": "연근콩조림은 제목과 재료표에 연근과 콩이 모두 포함되어 요청하신 재료에 맞습니다. 원문에서도 연근과 콩을 함께 조림한다고 설명합니다.",
+      "steps": [
+        1,
+        3
+      ]
+    },
+    {
+      "case": "F07",
+      "repeat": 2,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "열무"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "열무",
+            "quote": "열무"
+          }
+        ],
+        "semanticQuery": "바로 먹는 겉절이"
+      },
+      "searchMs": 11.33,
+      "pool": 3,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "열무겉절이",
+      "ms": 3297.44,
+      "usd": 0.0004367,
+      "selections": [
+        "82",
+        "88",
+        "86"
+      ],
+      "selected": "EXPERT:1f18386c059de13665adf7650c5d14ba62c44a6aed01b10b374be3b5ec3db0eb",
+      "answer": "열무를 바로 먹는 겉절이로 원하셔서 ‘열무겉절이’를 추천해요. 단계 1은 손질한 열무를 양념에 버무려 간을 맞춘 뒤 바로 먹는다고 안내합니다.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F07",
+      "repeat": 2,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [],
+        "excludedTools": [],
+        "conditionEvidence": [],
+        "semanticQuery": "바로 먹는 겉절이"
+      },
+      "searchMs": 3.26,
+      "pool": 3,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": false,
+      "missRequired": 1,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": true,
+      "title": "열무겉절이",
+      "ms": 4594.23,
+      "usd": 0.0006204,
+      "selections": [
+        "82",
+        "88",
+        "86"
+      ],
+      "selected": "EXPERT:1f18386c059de13665adf7650c5d14ba62c44a6aed01b10b374be3b5ec3db0eb",
+      "answer": "열무를 소금에 살짝 절인 뒤 양념과 버무려 바로 먹는 겉절이예요.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F08",
+      "repeat": 2,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "열무",
+          "얼갈이배추"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "열무",
+            "quote": "열무"
+          },
+          {
+            "key": "얼갈이배추",
+            "quote": "얼갈이배추"
+          }
+        ],
+        "semanticQuery": "물김치"
+      },
+      "searchMs": 3.67,
+      "pool": 1,
+      "status": "CART_ANCHOR",
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": false,
+      "top": true,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "",
+      "ms": 3580.77,
+      "usd": 0.0003941,
+      "selections": [
+        "102"
+      ],
+      "selected": null,
+      "answer": "",
+      "steps": []
+    },
+    {
+      "case": "F08",
+      "repeat": 2,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "열무",
+          "얼갈이배추"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "열무",
+            "quote": "열무"
+          },
+          {
+            "key": "얼갈이배추",
+            "quote": "얼갈이배추"
+          }
+        ],
+        "semanticQuery": "물김치"
+      },
+      "searchMs": 10.25,
+      "pool": 1,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": false,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "열무 얼갈이배추물김치",
+      "ms": 3324.31,
+      "usd": 0.0003381,
+      "selections": [
+        "102"
+      ],
+      "selected": "EXPERT:3a39c3f5dbdc554df422211fa03f20c3bf96a6839823be377ab3e14d843635e4",
+      "answer": "열무와 얼갈이배추를 함께 담그는 물김치로, 제목이 요청하신 요리와 일치합니다. 1단씩의 열무와 얼갈이배추가 재료표에 있고, 1단계에서 두 재료를 소금물에 절여 김치통에 담아 국물 양념을 붓습니다.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F09",
+      "repeat": 2,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "감귤"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "감귤",
+            "quote": "감귤"
+          }
+        ],
+        "semanticQuery": "상큼한 샐러드"
+      },
+      "searchMs": 11.6,
+      "pool": 6,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": false,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "감귤 생크림 샐러드",
+      "ms": 3373.31,
+      "usd": 0.0003698,
+      "selections": [
+        "32",
+        "100",
+        "45"
+      ],
+      "selected": "EXPERT:733bbf1e232c2a72db3cab7a4315316737308a68daa90c1110118bab4e5f448d",
+      "answer": "감귤 생크림 샐러드는 감귤과 샐러드용 새싹 채소를 함께 담아 드레싱을 곁들이고, 생크림을 찍어 먹도록 해 상큼한 샐러드 요청에 잘 어울립니다.",
+      "steps": [
+        3
+      ]
+    },
+    {
+      "case": "F09",
+      "repeat": 2,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "감귤"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "감귤",
+            "quote": "감귤"
+          }
+        ],
+        "semanticQuery": "상큼한 샐러드"
+      },
+      "searchMs": 3.39,
+      "pool": 6,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": false,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "감귤 생크림 샐러드",
+      "ms": 3201.46,
+      "usd": 0.0004198,
+      "selections": [
+        "100",
+        "45",
+        "32"
+      ],
+      "selected": "EXPERT:733bbf1e232c2a72db3cab7a4315316737308a68daa90c1110118bab4e5f448d",
+      "answer": "감귤을 새싹 채소와 곁들여 드레싱을 끼얹는 샐러드예요.",
+      "steps": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "case": "F10",
+      "repeat": 2,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [],
+        "excludedTools": [],
+        "conditionEvidence": [],
+        "semanticQuery": "감귤 향 나는 케이크"
+      },
+      "searchMs": 5.52,
+      "pool": 6,
+      "status": "NO_CART_ANCHOR",
+      "exact": false,
+      "missRequired": 1,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "",
+      "ms": 3155.12,
+      "usd": 0.0003989,
+      "selections": [
+        "6",
+        "58",
+        "8"
+      ],
+      "selected": null,
+      "answer": "",
+      "steps": []
+    },
+    {
+      "case": "F10",
+      "repeat": 2,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "감귤"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "감귤",
+            "quote": "감귤"
+          }
+        ],
+        "semanticQuery": ""
+      },
+      "searchMs": 4.36,
+      "pool": 6,
+      "status": "NO_MATCH",
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "",
+      "ms": 4268.77,
+      "usd": 0.0003158,
+      "selections": [
+        "6",
+        "58",
+        "8"
+      ],
+      "selected": "",
+      "answer": "",
+      "steps": []
+    },
+    {
+      "case": "F11",
+      "repeat": 2,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "대추",
+          "사과"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "대추",
+            "quote": "대추"
+          },
+          {
+            "key": "사과",
+            "quote": "사과"
+          }
+        ],
+        "semanticQuery": "샐러드"
+      },
+      "searchMs": 18.64,
+      "pool": 3,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "홍시 소스 대추 사과샐러드",
+      "ms": 3251.61,
+      "usd": 0.0004258,
+      "selections": [
+        "49",
+        "26",
+        "96"
+      ],
+      "selected": "EXPERT:55fdd4f93c8664a2b0b17d2ef68bfca25993aa35e1b486888ebd8f75a1dda254",
+      "answer": "대추와 사과가 모두 들어간 샐러드로, 원문에는 대추를 가늘게 채 썰고 사과에 레몬즙과 설탕을 더해 재료를 담아 홍시 소스를 곁낸다고 되어 있습니다.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F11",
+      "repeat": 2,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "대추",
+            "quote": "대추"
+          },
+          {
+            "key": "사과",
+            "quote": "사과"
+          }
+        ],
+        "semanticQuery": "샐러드"
+      },
+      "searchMs": 9.55,
+      "pool": 37,
+      "status": "MATCH",
+      "grounded": false,
+      "sufficient": false,
+      "exact": false,
+      "missRequired": 2,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": true,
+      "accepted": false,
+      "candidateViolation": true,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "닭고기밤조림",
+      "ms": 3554.58,
+      "usd": 0.0004705,
+      "selections": [
+        "14",
+        "31",
+        "107"
+      ],
+      "selected": "EXPERT:0856cf2693875ef6e8c8f5827725d79f8bfc8a79ec7497670ad6097740e04dd1",
+      "answer": "대추를 넣어 조리는 닭고기밤조림이에요. 다만 사과는 원문 재료에 없어 사과를 곁들이는 샐러드 조건은 확인할 수 없어요.",
+      "steps": [
+        7
+      ]
+    },
+    {
+      "case": "F12",
+      "repeat": 2,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [
+          "팥"
+        ],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "대추"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "팥",
+            "quote": "팥"
+          },
+          {
+            "key": "대추",
+            "quote": "대추"
+          }
+        ],
+        "semanticQuery": "죽"
+      },
+      "searchMs": 10.76,
+      "pool": 35,
+      "status": "MATCH",
+      "grounded": false,
+      "sufficient": false,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 1,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "닭고기밤조림",
+      "ms": 3245.03,
+      "usd": 0.0004436,
+      "selections": [
+        "108",
+        "18",
+        "90"
+      ],
+      "selected": "EXPERT:0856cf2693875ef6e8c8f5827725d79f8bfc8a79ec7497670ad6097740e04dd1",
+      "answer": "대추를 고명으로 올려 조리는 요리예요. 다만 후보 원문에는 팥죽이 없습니다.",
+      "steps": [
+        7
+      ]
+    },
+    {
+      "case": "F12",
+      "repeat": 2,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [
+          "팥"
+        ],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "대추"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "팥",
+            "quote": "팥"
+          },
+          {
+            "key": "대추",
+            "quote": "대추"
+          }
+        ],
+        "semanticQuery": "죽"
+      },
+      "searchMs": 15.24,
+      "pool": 35,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": false,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 1,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "대추죽",
+      "ms": 3023.78,
+      "usd": 0.0003557,
+      "selections": [
+        "92",
+        "9",
+        "105"
+      ],
+      "selected": "EXPERT:9c3ea10a9da5387fccfdda6df284f3bcdd28bc50df4cca0e16a7cd98559b5051",
+      "answer": "대추죽은 제목 그대로 대추를 활용한 죽이고, 재료표에도 대추와 쌀이 있습니다. 5단계에서는 대추 간 것을 쌀죽에 넣어 섞는다고 설명합니다.",
+      "steps": [
+        5
+      ]
+    },
+    {
+      "case": "F13",
+      "repeat": 2,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "새송이버섯"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "새송이버섯",
+            "quote": "새송이버섯"
+          }
+        ],
+        "semanticQuery": "장아찌"
+      },
+      "searchMs": 14.32,
+      "pool": 17,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "새송이버섯장아찌",
+      "ms": 3318.12,
+      "usd": 0.0005051,
+      "selections": [
+        "33",
+        "68",
+        "44"
+      ],
+      "selected": "EXPERT:170f7ddeee53837c16a7b7e98127f661b796ef7f2934c6748307bc04f54cde1d",
+      "answer": "새송이버섯을 장아찌로 만들어 두려는 요청에 잘 맞습니다. 1단계에서는 버섯을 간장과 맛술에 끓인 뒤 고추장에 1~2일 두고 냉장 보관한다고 안내합니다.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F13",
+      "repeat": 2,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [],
+        "excludedTools": [],
+        "conditionEvidence": [],
+        "semanticQuery": "장아찌"
+      },
+      "searchMs": 9.8,
+      "pool": 17,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": false,
+      "missRequired": 1,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": false,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "새송이버섯장아찌",
+      "ms": 3602.03,
+      "usd": 0.000616,
+      "selections": [
+        "68",
+        "44",
+        "33"
+      ],
+      "selected": "EXPERT:170f7ddeee53837c16a7b7e98127f661b796ef7f2934c6748307bc04f54cde1d",
+      "answer": "새송이버섯을 간장과 맛술에 끓인 뒤 고추장에 재워 만드는 장아찌예요.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F14",
+      "repeat": 2,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [],
+        "excludedTools": [],
+        "conditionEvidence": [],
+        "semanticQuery": "볶음 요리"
+      },
+      "searchMs": 5.84,
+      "pool": 17,
+      "status": "NO_MATCH_FIELDS",
+      "exact": false,
+      "missRequired": 2,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": true,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "",
+      "ms": 2770.73,
+      "usd": 0.0005111,
+      "selections": [
+        "61",
+        "98",
+        "38"
+      ],
+      "selected": null,
+      "answer": "",
+      "steps": []
+    },
+    {
+      "case": "F14",
+      "repeat": 2,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "새송이버섯",
+          "돼지고기"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "새송이버섯",
+            "quote": "새송이버섯"
+          },
+          {
+            "key": "돼지고기",
+            "quote": "돼지고기"
+          }
+        ],
+        "semanticQuery": "볶음 요리"
+      },
+      "searchMs": 7.08,
+      "pool": 1,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": false,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": true,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "새송이버섯 돼지고기볶음",
+      "ms": 2882.73,
+      "usd": 0.000324,
+      "selections": [
+        "63"
+      ],
+      "selected": "EXPERT:a220e558bced637412f223cf2a89b1e5364c7bcfad8ea20d42d226d2774cf8d4",
+      "answer": "새송이버섯과 돼지고기를 함께 볶는 요리로 요청에 잘 맞습니다. 재료표에 두 재료가 모두 있고, 3단계에서 돼지고기를 볶은 뒤 버섯을 넣어 볶습니다.",
+      "steps": [
+        3
+      ]
+    },
+    {
+      "case": "F15",
+      "repeat": 2,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "고구마"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "고구마",
+            "quote": "고구마"
+          }
+        ],
+        "semanticQuery": ""
+      },
+      "searchMs": 8.58,
+      "pool": 14,
+      "status": "NO_MATCH",
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "",
+      "ms": 2359.4,
+      "usd": 0.0003379,
+      "selections": [
+        "52",
+        "117",
+        "12"
+      ],
+      "selected": "",
+      "answer": "",
+      "steps": []
+    },
+    {
+      "case": "F15",
+      "repeat": 2,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [],
+        "excludedTools": [],
+        "conditionEvidence": [],
+        "semanticQuery": "고구마 스프"
+      },
+      "searchMs": 5.59,
+      "pool": 14,
+      "status": "NO_MATCH",
+      "exact": false,
+      "missRequired": 1,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "",
+      "ms": 2296.78,
+      "usd": 0.000371,
+      "selections": [
+        "52",
+        "117",
+        "12"
+      ],
+      "selected": "",
+      "answer": "",
+      "steps": []
+    },
+    {
+      "case": "F16",
+      "repeat": 2,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "달걀"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "달걀",
+            "quote": "달걀"
+          }
+        ],
+        "semanticQuery": "고구마 샐러드"
+      },
+      "searchMs": 2.08,
+      "pool": 2,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": false,
+      "missRequired": 1,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "고구마샐러드",
+      "ms": 3252.94,
+      "usd": 0.0004952,
+      "selections": [
+        "66",
+        "93"
+      ],
+      "selected": "EXPERT:88f6a4cab98ca261381273930d12ed29887b7a9a9e90055192aa5d65110ed616",
+      "answer": "달걀과 고구마가 들어가고, 고구마를 으깨 각종 재료와 버무리는 샐러드예요.",
+      "steps": [
+        2,
+        3,
+        6
+      ]
+    },
+    {
+      "case": "F16",
+      "repeat": 2,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "달걀",
+          "고구마"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "달걀",
+            "quote": "달걀"
+          },
+          {
+            "key": "고구마",
+            "quote": "고구마"
+          }
+        ],
+        "semanticQuery": ""
+      },
+      "searchMs": 2.18,
+      "pool": 2,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": false,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "고구마샐러드",
+      "ms": 2778.05,
+      "usd": 0.0004346,
+      "selections": [
+        "66",
+        "93"
+      ],
+      "selected": "EXPERT:88f6a4cab98ca261381273930d12ed29887b7a9a9e90055192aa5d65110ed616",
+      "answer": "달걀과 고구마가 재료표에 모두 있고, 고구마를 으깨 샐러드 소와 버무리는 고구마 샐러드입니다. 달걀흰자도 잘게 썰어 넣는다고 안내되어 있어 요청에 잘 맞습니다.",
+      "steps": [
+        3,
+        6
+      ]
+    },
+    {
+      "case": "F17",
+      "repeat": 2,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "유부",
+          "돼지고기"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "유부",
+            "quote": "유부"
+          },
+          {
+            "key": "돼지고기",
+            "quote": "돼지고기"
+          }
+        ],
+        "semanticQuery": "찌개"
+      },
+      "searchMs": 11.72,
+      "pool": 1,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "돼지고기 유부찌개",
+      "ms": 3028.59,
+      "usd": 0.0003441,
+      "selections": [
+        "119"
+      ],
+      "selected": "EXPERT:75cfdcabba5b9b2695a0aeafb99361ab29ec0160e95b350330e3b69f2fc9f172",
+      "answer": "제목이 ‘돼지고기 유부찌개’이고, 재료표에 유부와 돼지고기가 모두 들어 있어 요청하신 재료로 끓이는 찌개에 잘 맞습니다. 1단계에서 양념한 돼지고기에 국물을 넣어 끓이고 유부와 채소를 더해 익힙니다.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F17",
+      "repeat": 2,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "유부",
+          "돼지고기"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [],
+        "semanticQuery": "찌개"
+      },
+      "searchMs": 7.08,
+      "pool": 1,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "돼지고기 유부찌개",
+      "ms": 3189.74,
+      "usd": 0.0003866,
+      "selections": [
+        "119"
+      ],
+      "selected": "EXPERT:75cfdcabba5b9b2695a0aeafb99361ab29ec0160e95b350330e3b69f2fc9f172",
+      "answer": "돼지고기와 유부를 넣고 끓이는 찌개예요.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F18",
+      "repeat": 2,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "돼지고기"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [],
+        "semanticQuery": "매콤한 꼬치"
+      },
+      "searchMs": 13.85,
+      "pool": 46,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": false,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "돼지양념볶음",
+      "ms": 3502.11,
+      "usd": 0.0004866,
+      "selections": [
+        "56",
+        "29",
+        "5"
+      ],
+      "selected": "EXPERT:059b6e3f0cdd2c9238a8ff92282dac0ce84e51e7ff4e8ccd48c3b4b06ab8cfd8",
+      "answer": "돼지고기를 매콤하게 양념해 재운 뒤 볶는 돼지양념볶음이에요.",
+      "steps": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "case": "F18",
+      "repeat": 2,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "돼지고기"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "돼지고기",
+            "quote": "돼지고기"
+          }
+        ],
+        "semanticQuery": "매콤한 꼬치"
+      },
+      "searchMs": 14.22,
+      "pool": 46,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": false,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": true,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "매콤한 돼지고기 꼬치",
+      "ms": 2963.85,
+      "usd": 0.0005087,
+      "selections": [
+        "2",
+        "20",
+        "15"
+      ],
+      "selected": "EXPERT:4312c37970606cfb2bde12d2bbbae2e68a4a68d615511addbf8ace78cd0412f3",
+      "answer": "돼지고기로 매콤한 꼬치를 원하셔서 「매콤한 돼지고기 꼬치」를 추천합니다. 원문은 돼지고기를 꼬치에 끼워 굽고, 두반장·고추장·청양고추(또는 고춧가루)가 들어간 소스를 곁들입니다.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F19",
+      "repeat": 2,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "달래",
+          "봄동"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "달래",
+            "quote": "달래"
+          },
+          {
+            "key": "봄동",
+            "quote": "봄동"
+          }
+        ],
+        "semanticQuery": "봄동 냉채"
+      },
+      "searchMs": 19.21,
+      "pool": 1,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "봄동달래냉채",
+      "ms": 3461.86,
+      "usd": 0.0003221,
+      "selections": [
+        "116"
+      ],
+      "selected": "EXPERT:3498c8001b3a1f4e212ab89d78913a1de26d5eb9402b0d9f712d8ac11030a552",
+      "answer": "봄동달래냉채는 제목과 재료표에 봄동과 달래가 모두 들어 있어 요청한 요리에 잘 맞습니다. 4단계에서 봄동과 달래를 냉채양념으로 버무려 완성합니다.",
+      "steps": [
+        4
+      ]
+    },
+    {
+      "case": "F19",
+      "repeat": 2,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "달래",
+          "봄동"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "달래",
+            "quote": "달래"
+          },
+          {
+            "key": "봄동",
+            "quote": "봄동"
+          }
+        ],
+        "semanticQuery": ""
+      },
+      "searchMs": 6.58,
+      "pool": 1,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "봄동달래냉채",
+      "ms": 3142.31,
+      "usd": 0.0003851,
+      "selections": [
+        "116"
+      ],
+      "selected": "EXPERT:3498c8001b3a1f4e212ab89d78913a1de26d5eb9402b0d9f712d8ac11030a552",
+      "answer": "봄동과 달래를 냉채양념에 버무리는 봄동달래냉채예요.",
+      "steps": [
+        1,
+        2,
+        4
+      ]
+    },
+    {
+      "case": "F20",
+      "repeat": 2,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "달래",
+          "팽이버섯"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "달래",
+            "quote": "달래"
+          },
+          {
+            "key": "팽이버섯",
+            "quote": "팽이버섯"
+          }
+        ],
+        "semanticQuery": "무침"
+      },
+      "searchMs": 6.5,
+      "pool": 1,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "팽이버섯 달래무침",
+      "ms": 3821.34,
+      "usd": 0.000376,
+      "selections": [
+        "34"
+      ],
+      "selected": "EXPERT:7fdb8d1af4b74882e26313cc66c5cb2798570b207fc76c5ce157954aeae77a89",
+      "answer": "팽이버섯과 달래를 양념장에 무치는 요리예요.",
+      "steps": [
+        1,
+        2
+      ]
+    },
+    {
+      "case": "F20",
+      "repeat": 2,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "달래",
+          "팽이버섯"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "달래",
+            "quote": "달래"
+          },
+          {
+            "key": "팽이버섯",
+            "quote": "팽이버섯"
+          }
+        ],
+        "semanticQuery": "무침"
+      },
+      "searchMs": 4.28,
+      "pool": 1,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "팽이버섯 달래무침",
+      "ms": 3642.16,
+      "usd": 0.0003065,
+      "selections": [
+        "34"
+      ],
+      "selected": "EXPERT:7fdb8d1af4b74882e26313cc66c5cb2798570b207fc76c5ce157954aeae77a89",
+      "answer": "달래와 팽이버섯을 함께 무치는 요리로 요청에 잘 맞습니다. 2단계에서 두 재료에 양념장을 버무리고 통깨를 섞습니다.",
+      "steps": [
+        2
+      ]
+    },
+    {
+      "case": "F21",
+      "repeat": 2,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "배",
+          "꿀"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "배",
+            "quote": "배"
+          },
+          {
+            "key": "꿀",
+            "quote": "꿀"
+          }
+        ],
+        "semanticQuery": "찜"
+      },
+      "searchMs": 8.96,
+      "pool": 3,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "배꿀찜",
+      "ms": 2957.79,
+      "usd": 0.000351,
+      "selections": [
+        "64",
+        "43",
+        "48"
+      ],
+      "selected": "EXPERT:1f216710a90c2f57563f2a7b8ab60d8fafec3b1adc2d92550dea1fce334d0bbe",
+      "answer": "배꿀찜은 제목부터 배와 꿀을 찌는 요리이며, 재료표에도 배와 꿀이 들어 있습니다. 1단계에서 배에 꿀을 넣고 김 오른 찜통에서 무르게 익히도록 찐다고 설명합니다.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F21",
+      "repeat": 2,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [],
+        "excludedTools": [],
+        "conditionEvidence": [],
+        "semanticQuery": ""
+      },
+      "searchMs": 8.33,
+      "pool": 17,
+      "status": "NO_MATCH_FIELDS",
+      "exact": false,
+      "missRequired": 2,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": true,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "",
+      "ms": 2854.22,
+      "usd": 0.0004649,
+      "selections": [
+        "81",
+        "10",
+        "43"
+      ],
+      "selected": null,
+      "answer": "",
+      "steps": []
+    },
+    {
+      "case": "F22",
+      "repeat": 2,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [],
+        "excludedTools": [],
+        "conditionEvidence": [],
+        "semanticQuery": "새콤한 무침"
+      },
+      "searchMs": 7.76,
+      "pool": 17,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": false,
+      "missRequired": 2,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": true,
+      "accepted": false,
+      "candidateViolation": true,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "야채랑 같이 먹어서 더 좋은 불고기 냉채",
+      "ms": 3035.04,
+      "usd": 0.0005031,
+      "selections": [
+        "89",
+        "62",
+        "57"
+      ],
+      "selected": "EXPERT:18e64f83fc0ad10a5a11e7293c07d51220efc29ee1b7b7b1249ebcdd551515bc",
+      "answer": "배가 들어가는 요리예요.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F22",
+      "repeat": 2,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "배",
+          "오이"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "배",
+            "quote": "배"
+          },
+          {
+            "key": "오이",
+            "quote": "오이"
+          }
+        ],
+        "semanticQuery": "새콤한 무침"
+      },
+      "searchMs": 11.28,
+      "pool": 6,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "오이배초무침",
+      "ms": 2835.69,
+      "usd": 0.0003743,
+      "selections": [
+        "51",
+        "115",
+        "57"
+      ],
+      "selected": "EXPERT:785c2a2bb956fe16ef42b1952043be2adf3b5646881fde03269039cad8181e99",
+      "answer": "배와 오이를 함께 사용하는 오이배초무침을 추천해요. 1~2단계에서 배와 오이를 썰고, 3단계에서 식초가 들어간 양념에 무칩니다.",
+      "steps": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "case": "F23",
+      "repeat": 2,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [],
+        "excludedTools": [],
+        "conditionEvidence": [],
+        "semanticQuery": "나물"
+      },
+      "searchMs": 15.86,
+      "pool": 26,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": false,
+      "missRequired": 1,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "전주비빔밥",
+      "ms": 3004.6,
+      "usd": 0.0004769,
+      "selections": [
+        "65",
+        "53",
+        "113"
+      ],
+      "selected": "EXPERT:53497939f91c0a1972e6aa61ba5ba466ddea2531e0b1bb0ed648eed920c9e83a",
+      "answer": "전주비빔밥은 고사리를 여러 나물 재료와 함께 쓰는 요리입니다. 2단계에서 고사리를 삶아 볶고, 5단계에서는 밥 위에 여러 재료와 함께 올립니다.",
+      "steps": [
+        2,
+        5
+      ]
+    },
+    {
+      "case": "F23",
+      "repeat": 2,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [],
+        "excludedTools": [],
+        "conditionEvidence": [],
+        "semanticQuery": "나물로 해 먹으려면"
+      },
+      "searchMs": 13.45,
+      "pool": 26,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": false,
+      "missRequired": 1,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": false,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "고사리나물",
+      "ms": 2951.44,
+      "usd": 0.0004996,
+      "selections": [
+        "41",
+        "23",
+        "113"
+      ],
+      "selected": "EXPERT:29b6a3e5caca7d0e9e4c724fc6f38d90ed2927ceb840e46a068cc770d2008874",
+      "answer": "말린 고사리를 불리고 삶아 볶은 뒤 조려 만드는 고사리나물이에요.",
+      "steps": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "case": "F24",
+      "repeat": 2,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [],
+        "excludedTools": [],
+        "conditionEvidence": [],
+        "semanticQuery": ""
+      },
+      "searchMs": 10.54,
+      "pool": 26,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": false,
+      "missRequired": 2,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": true,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "고사리조기찌개",
+      "ms": 2931.1,
+      "usd": 0.0005068,
+      "selections": [
+        "94",
+        "22",
+        "39"
+      ],
+      "selected": "EXPERT:0f8bbfd7219c2ee6f70b83ac1a7a90804b9855bfa3b8ef0a45aacf3db57529f9",
+      "answer": "조기와 고사리를 넣어 끓이는 찌개예요.",
+      "steps": [
+        1,
+        2,
+        5
+      ]
+    },
+    {
+      "case": "F24",
+      "repeat": 2,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "조기",
+          "고사리"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "조기",
+            "quote": "조기"
+          },
+          {
+            "key": "고사리",
+            "quote": "고사리"
+          }
+        ],
+        "semanticQuery": "찌개"
+      },
+      "searchMs": 7.56,
+      "pool": 1,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "고사리조기찌개",
+      "ms": 2739.43,
+      "usd": 0.0003309,
+      "selections": [
+        "94"
+      ],
+      "selected": "EXPERT:0f8bbfd7219c2ee6f70b83ac1a7a90804b9855bfa3b8ef0a45aacf3db57529f9",
+      "answer": "조기와 고사리가 재료표에 모두 있고, 제목도 고사리조기찌개입니다. 5단계에서 조기와 양념한 고사리를 국물에 넣고 끓입니다.",
+      "steps": [
+        5
+      ]
+    },
+    {
+      "case": "F25",
+      "repeat": 2,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "생강",
+          "삼치"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "생강",
+            "quote": "생강"
+          },
+          {
+            "key": "삼치",
+            "quote": "삼치"
+          }
+        ],
+        "semanticQuery": "생강 향 살린 삼치 조림"
+      },
+      "searchMs": 14.79,
+      "pool": 2,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "삼치 생강장조림",
+      "ms": 3327.98,
+      "usd": 0.0003971,
+      "selections": [
+        "59",
+        "28"
+      ],
+      "selected": "EXPERT:59756e23758ca015b6d45e8843c41d4b2efb26db1037ff05b68c0396e559774a",
+      "answer": "생강 향을 살린 삼치 조림을 찾으셔서, 생강장조림을 추천합니다. 삼치와 생강이 재료표에 있고, 1단계에서 생강을 얇게 썰어 조림장에 넣어 삼치와 함께 졸입니다.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F25",
+      "repeat": 2,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [],
+        "excludedTools": [],
+        "conditionEvidence": [],
+        "semanticQuery": "생강 향 살린 삼치 조림"
+      },
+      "searchMs": 21.3,
+      "pool": 77,
+      "status": "NO_MATCH",
+      "exact": false,
+      "missRequired": 2,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": true,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "",
+      "ms": 2517.31,
+      "usd": 0.0003911,
+      "selections": [
+        "73",
+        "75",
+        "11"
+      ],
+      "selected": "",
+      "answer": "",
+      "steps": []
+    },
+    {
+      "case": "F26",
+      "repeat": 2,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "생강"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "생강",
+            "quote": "생강"
+          }
+        ],
+        "semanticQuery": "구이"
+      },
+      "searchMs": 19.51,
+      "pool": 77,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": false,
+      "missRequired": 1,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": true,
+      "accepted": false,
+      "candidateViolation": true,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "수정과",
+      "ms": 3233.75,
+      "usd": 0.0004513,
+      "selections": [
+        "19",
+        "95",
+        "114"
+      ],
+      "selected": "EXPERT:03bc7e1294b88844d42b7313ca5b45b1da06648e8ea4d516aa87d23e9cb215d4",
+      "answer": "생강을 넣어 끓이는 수정과예요.",
+      "steps": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "case": "F26",
+      "repeat": 2,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "갈치",
+          "생강"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "갈치",
+            "quote": "갈치"
+          },
+          {
+            "key": "생강",
+            "quote": "생강"
+          }
+        ],
+        "semanticQuery": "구이"
+      },
+      "searchMs": 9.12,
+      "pool": 1,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "갈치생강구이",
+      "ms": 3030.49,
+      "usd": 0.0003056,
+      "selections": [
+        "84"
+      ],
+      "selected": "EXPERT:1cba09b91a5b0491e13bff37fac44c6eb6d1d3f0145a7d7433d4011cd6707af2",
+      "answer": "갈치와 생강을 함께 구워 갈치생강구이를 만들어 볼 수 있어요. 원문에서는 생강을 구워 향을 낸 뒤 갈치를 넣고, 생강 향이 밴 갈치를 노릇하게 구워냅니다.",
+      "steps": [
+        3,
+        4
+      ]
+    },
+    {
+      "case": "F27",
+      "repeat": 2,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "감귤",
+          "대추"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "감귤",
+            "quote": "감귤"
+          },
+          {
+            "key": "대추",
+            "quote": "대추"
+          }
+        ],
+        "semanticQuery": "마실 차"
+      },
+      "searchMs": 8.84,
+      "pool": 1,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": false,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "감귤차",
+      "ms": 3031.41,
+      "usd": 0.0003076,
+      "selections": [
+        "13"
+      ],
+      "selected": "EXPERT:1f9930cc2089863ddf5b19a980d4b7b405737b241732453777b1c076dfb44f5f",
+      "answer": "감귤차는 제목 그대로 요청하신 차이며, 감귤 껍질을 우려내고 대추채를 더할 수 있어 두 재료를 모두 활용합니다.",
+      "steps": [
+        3,
+        5
+      ]
+    },
+    {
+      "case": "F27",
+      "repeat": 2,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [],
+        "excludedTools": [],
+        "conditionEvidence": [],
+        "semanticQuery": "마실 차"
+      },
+      "searchMs": 9.44,
+      "pool": 42,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": false,
+      "missRequired": 2,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": true,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": true,
+      "title": "감귤차",
+      "ms": 5169.25,
+      "usd": 0.00046,
+      "selections": [
+        "13",
+        "37",
+        "87"
+      ],
+      "selected": "EXPERT:1f9930cc2089863ddf5b19a980d4b7b405737b241732453777b1c076dfb44f5f",
+      "answer": "감귤 껍질을 달여 차로 만들고, 기호에 따라 대추채를 넣을 수 있어요.",
+      "steps": [
+        1,
+        2,
+        3,
+        5
+      ]
+    },
+    {
+      "case": "F28",
+      "repeat": 2,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [],
+        "excludedTools": [],
+        "conditionEvidence": [],
+        "semanticQuery": "죽"
+      },
+      "searchMs": 9.39,
+      "pool": 42,
+      "status": "INGREDIENT_QUOTE",
+      "exact": false,
+      "missRequired": 2,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": false,
+      "ok": false,
+      "top": false,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": true,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": false,
+      "late": false,
+      "title": "",
+      "ms": 3245.39,
+      "usd": 0.0004742,
+      "selections": [
+        "35",
+        "42",
+        "1"
+      ],
+      "selected": null,
+      "answer": "",
+      "steps": []
+    },
+    {
+      "case": "F28",
+      "repeat": 2,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "대추",
+          "팥"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "대추",
+            "quote": "대추"
+          },
+          {
+            "key": "팥",
+            "quote": "팥"
+          }
+        ],
+        "semanticQuery": "죽"
+      },
+      "searchMs": 8.01,
+      "pool": 2,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "대추 향의 영양 팥죽",
+      "ms": 2944.56,
+      "usd": 0.0003736,
+      "selections": [
+        "36",
+        "103"
+      ],
+      "selected": "EXPERT:1e76064ae3abf3740c0a8ed239feaf6f647d8f388dd0cd6a068c6c00d6161564",
+      "answer": "대추와 팥이 모두 들어가는 팥죽 후보로, 조리 단계에서도 대추와 팥을 함께 삶아 팥죽을 만듭니다.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F29",
+      "repeat": 2,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "달래",
+          "배"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "달래",
+            "quote": "달래"
+          },
+          {
+            "key": "배",
+            "quote": "배"
+          }
+        ],
+        "semanticQuery": ""
+      },
+      "searchMs": 4.57,
+      "pool": 1,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": false,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": false,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "달래드링크",
+      "ms": 2940.77,
+      "usd": 0.0002936,
+      "selections": [
+        "27"
+      ],
+      "selected": "EXPERT:18ee916a70263d57dc51a6288b6dd13230fb32758115aaf39975a7196be1880f",
+      "answer": "달래드링크는 달래와 배가 재료표에 모두 있고, 4단계에서 모든 재료를 믹서에 넣어 곱게 갈아 마시는 음료입니다.",
+      "steps": [
+        4
+      ]
+    },
+    {
+      "case": "F29",
+      "repeat": 2,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [],
+        "homeIngredients": [],
+        "requiredIngredients": [],
+        "excludedTools": [],
+        "conditionEvidence": [],
+        "semanticQuery": ""
+      },
+      "searchMs": 8.64,
+      "pool": 23,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": false,
+      "missRequired": 2,
+      "missExcluded": 0,
+      "required": 2,
+      "excluded": 0,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": true,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": true,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "달래드링크",
+      "ms": 3372.59,
+      "usd": 0.0004647,
+      "selections": [
+        "27",
+        "50",
+        "17"
+      ],
+      "selected": "EXPERT:18ee916a70263d57dc51a6288b6dd13230fb32758115aaf39975a7196be1880f",
+      "answer": "달래와 배를 넣어 믹서에 갈아 마시는 달래드링크예요.",
+      "steps": [
+        1,
+        2,
+        4
+      ]
+    },
+    {
+      "case": "F30",
+      "repeat": 2,
+      "arm": "old",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [
+          "배"
+        ],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "달래"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "배",
+            "quote": "배"
+          },
+          {
+            "key": "달래",
+            "quote": "달래"
+          }
+        ],
+        "semanticQuery": "밥 비빌 양념장"
+      },
+      "searchMs": 5.11,
+      "pool": 6,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 1,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": false,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "달래양념장",
+      "ms": 4129.3,
+      "usd": 0.000617,
+      "selections": [
+        "16",
+        "79",
+        "7"
+      ],
+      "selected": "EXPERT:27c66925493f23eb9b17465f2f4c83ebdb4ddf7bf6759b5204ec3d784351e4fc",
+      "answer": "달래와 간장 등을 섞어 밥에 비벼 먹을 수 있는 달래양념장이에요.",
+      "steps": [
+        1
+      ]
+    },
+    {
+      "case": "F30",
+      "repeat": 2,
+      "arm": "new",
+      "intent": {
+        "intent": "RECOMMEND",
+        "items": [],
+        "excludedIngredients": [
+          "배"
+        ],
+        "homeIngredients": [],
+        "requiredIngredients": [
+          "달래"
+        ],
+        "excludedTools": [],
+        "conditionEvidence": [
+          {
+            "key": "배",
+            "quote": "배"
+          },
+          {
+            "key": "달래",
+            "quote": "달래"
+          }
+        ],
+        "semanticQuery": "밥 비빌 양념장"
+      },
+      "searchMs": 19.82,
+      "pool": 6,
+      "status": "MATCH",
+      "grounded": true,
+      "sufficient": true,
+      "exact": true,
+      "missRequired": 0,
+      "missExcluded": 0,
+      "required": 1,
+      "excluded": 1,
+      "opposite": 0,
+      "extra": 0,
+      "hit": true,
+      "ok": true,
+      "top": false,
+      "joint": true,
+      "violation": false,
+      "accepted": false,
+      "candidateViolation": false,
+      "duplicate": false,
+      "repeatedProduct": false,
+      "banned": false,
+      "withCards": true,
+      "late": false,
+      "title": "달래양념장",
+      "ms": 2886.81,
+      "usd": 0.0004219,
+      "selections": [
+        "16",
+        "79",
+        "21"
+      ],
+      "selected": "EXPERT:27c66925493f23eb9b17465f2f4c83ebdb4ddf7bf6759b5204ec3d784351e4fc",
+      "answer": "달래양념장은 제목과 조리 단계에서 달래를 넣어 만드는 양념장으로, 밥에 비빌 양념장을 찾는 요청에 가장 잘 맞습니다. 1단계에서 달래와 김을 간장 양념에 섞어 완성합니다.",
+      "steps": [
+        1
+      ]
+    }
+  ]
+}
