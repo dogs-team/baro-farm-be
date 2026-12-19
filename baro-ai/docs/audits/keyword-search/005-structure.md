@@ -12,7 +12,7 @@
 
 ## B. 유지보수 개선
 
-1. ProductSearchService와 ProductAutocompleteService가 각각 Elasticsearch를 호출한다. 조회를 ProductQueryRepository에 모은다. 약 100줄에 영향이 있다. 결과 순서를 통합 테스트로 확인한다.
+1. ProductSearchService, ProductAutocompleteService, HybridProductSearch가 각각 Elasticsearch를 호출한다. 조회를 ProductQueryRepository에 모은다. 약 100줄에 영향이 있다. 결과 순서와 벡터 실패 시 대체 검색을 통합 테스트로 확인한다.
 2. search/indexing에 컨트롤러와 이벤트 수신, 색인 처리가 섞여 있다. 9개 클래스를 역할별로 옮기고 테스트도 맞춘다. 이벤트 타입과 저장된 문서 이름이 바뀌지 않는지 확인한다.
 
 ## C. 보류
@@ -21,7 +21,7 @@
 
 ## D. 유지
 
-상품 문서 타입 별칭, 실패 이벤트 헤더, 묶음 조회 횟수와 순서, 삭제 전 기록을 유지한다.
+상품 문서 타입 별칭, 실패 이벤트 헤더, 묶음 조회 횟수와 순서, 50건 후보와 동일 샤드 선택, 삭제 전 기록을 유지한다.
 
 ## 미확인 사항과 승인 범위
 
@@ -29,6 +29,6 @@
 
 ## 구현 결과 (2026-12-11)
 
-상품 검색 조건과 실행을 각각 ProductQueryFactory와 ProductQueryRepository에 모았다. 검색 서비스는 입력 검증, 구매 가능 여부, 순서 확인을 맡는다. 상품 문서 타입 별칭과 실패 이벤트 헤더의 기존 이름을 유지했다. 이전 빌드와 새 빌드로 PurchaseCardProbe를 각각 컴파일하고 감자와 대파의 구매 후보 질의가 일치하는지 확인했다.
+상품 검색 조건과 실행을 각각 ProductQueryFactory와 ProductQueryRepository에 모았다. 검색 서비스는 입력 검증, 구매 가능 여부, 순서 확인과 대체 검색을 맡는다. 상품 문서 타입 별칭과 실패 이벤트 헤더의 기존 이름을 유지했다. 이전 빌드와 새 빌드로 PurchaseCardProbe를 각각 컴파일하고 감자와 대파의 구매 후보 질의가 일치하는지 확인했다.
 
 [공통 검증 결과](../cross-cutting/004-structure.md)와 [현재 코드 위치](../../features/README.md)를 함께 확인할 수 있다.
