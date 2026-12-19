@@ -1,6 +1,6 @@
 # 키워드 검색·자동완성
 
-상품 이벤트로 생성한 `product` 문서를 상품 검색·자동완성·추천이 함께 읽는다. 장바구니 레시피에는 상품 색인 시 판매명과 매대를 참고해 추출한 재료명을 사용한다. [재료명 색인 계약](../cart-recipe/product-ingredient-search.md)
+상품 이벤트로 생성한 `product` 문서를 상품 검색·자동완성·추천이 함께 읽는다. 장바구니 레시피에는 상품 색인 시 판매명과 상품 분류명을 참고해 추출한 재료명을 사용한다. [재료명 색인 계약](../cart-recipe/product-ingredient-search.md)
 
 > 상태: Implemented (2026-09-04 코드 기준 역작성, 발행 모듈 포함)
 > MVP: In scope
@@ -25,7 +25,7 @@
 | 용어 | 뜻 | 상세 |
 |------|-----|------|
 | 색인 경로 | `product-events` 수신부터 `product` 저장까지 | `ProductEventConsumer` → `ProductIndexService.indexProducts` |
-| 정확·일반·오탈자 매칭 | `match_phrase` · `match` OR · fuzzy 세 `should` 절(boost·조건은 아래 비즈니스 규칙) | `ProductSearchService` |
+| 정확·일반·오탈자 매칭 | `match_phrase` · `match`(단어 하나 이상 일치) · fuzzy 세 `should` 절(boost·조건은 아래 비즈니스 규칙) | `ProductQueryFactory` |
 | 단어 서브필드 | 상품명을 띄어쓰기 단위로 토큰화한 `productName.word`. 오탈자 매칭 전용이며 형태소 분석기 결과에 좌우되지 않는다 | `ProductDocument` |
 | 상태 필터 | `ON_SALE`·`DISCOUNTED`만 노출 | 검색·자동완성 공통 |
 | 자동완성 접두어 | `edge_ngram`으로 색인한 상품명 조각(길이 범위는 아래 비즈니스 규칙). 조회는 확장 없이 입력한 말 그대로 찾는다 | `settings/autocomplete-analyzer.json` |
@@ -35,21 +35,21 @@
 | 단계 | 어디서 | 무엇을 | 근거 |
 |------|--------|--------|------|
 | 1. 상품 이벤트 발행 | `baro-shopping` `ProductService.createProduct`·`updateProduct`·`deleteProduct` | 트랜잭션 **커밋 후**(`AFTER_COMMIT`) `product-events`에 발행. 키 없음, 값은 `ProductEvent{type, data}` JSON(타입 헤더 없음). `updatedAt`은 트랜잭션 안에서 이벤트 스냅샷을 만든 시각 | `ProductEvent.from`, `ProductTransactionEventListener`, `ProductEventProducer.send` |
-| 2. 소비 | `ProductEventConsumer` | 그룹 `ai-service`(팩토리가 정한다 — 리스너 어노테이션에는 적지 않는다), **묶음 리스너 — poll당 최대 5건, 묶음 처리 허용 15분**(2026-09-06), 실패 시 실패 레코드 위치를 담아 던져(`BatchListenerFailedException`) 앞 레코드는 커밋, 실패 레코드부터 1초 간격 2회 재시도 후 그 레코드만 `product-events.DLT` 토픽으로 옮기고 다음으로 넘어감(2026-09-08 [`KafkaDeadLetterConfig.java`](../../../src/main/java/com/barofarm/ai/config/KafkaDeadLetterConfig.java)). 생성·수정은 모아서 한 번에 색인하고, 삭제를 만나면 모인 색인을 먼저 내보낸 뒤 삭제한다(같은 상품의 생성→삭제 순서 보존). 역직렬화 실패 레코드는 리스너에 닿기 전에 `DefaultErrorHandler`가 재시도 없이 건너뜀 | [`KafkaConsumerConfig.java`](../../../src/main/java/com/barofarm/ai/config/KafkaConsumerConfig.java), [`ProductEventConsumer.java`](../../../src/main/java/com/barofarm/ai/search/consumer/ProductEventConsumer.java) |
-| 3. 색인 | `ProductIndexService.indexProducts` | 기존 문서를 일괄 조회한다. 기존 벡터는 보존한다. 새 상품에는 벡터를 생성하지 않는다. 상품명과 분류 코드·이름이 그대로인 도매 상품은 출처 식별 정보를 보존한다. 기존 문서 조회에 실패하면 저장 전에 중단한다. | [상품 색인](../../../src/main/java/com/barofarm/ai/search/service/ProductIndexService.java) |
+| 2. 소비 | `ProductEventConsumer` | 기본 그룹 `ai-service`가 생성·수정 요청을 모아 저장한다. 삭제 이벤트를 받으면 앞선 요청을 먼저 저장한다. 일괄 저장에 실패하면 묶음의 첫 위치를, 삭제에 실패하면 삭제 이벤트의 위치를 `BatchListenerFailedException`에 담아 알린다. | [`KafkaConsumerConfig.java`](../../../src/main/java/com/barofarm/ai/config/KafkaConsumerConfig.java), [`ProductEventConsumer.java`](../../../src/main/java/com/barofarm/ai/search/consumer/ProductEventConsumer.java) |
+| 3. 색인 | `ProductIndexService.indexProducts` | 기존 문서를 일괄 조회한다. 기존 벡터는 보존한다. 새 상품에는 벡터를 생성하지 않는다. 판매명이 같으면 도매 자료의 출처를 보존한다. 이전 재료명을 재사용하려면 분류 코드와 이름도 같고 추출 규칙 버전이 현재 버전과 일치해야 한다. 기존 문서 조회에 실패하면 저장 전에 중단한다. | [상품 색인](../../../src/main/java/com/barofarm/ai/search/service/ProductIndexService.java) |
 | 4. 삭제 | `ProductIndexService.deleteProduct` | `product` 인덱스에서 삭제(2026-09-08 자동완성 인덱스 통합 후 한 곳이다) | 동일 |
-| 5. 검색 | `GET /api/v1/search` | 페이징 파라미터 검증 → `bool` 쿼리(should 3 + filter) → `_score desc, updatedAt desc` → 벡터를 뺀 `_source`만 받아 `CustomPage`. **조회만 하고 아무것도 기록하지 않는다** — 2026-09-07까지는 검색 로그를 남겼으나 검색이 취향 신호에서 빠지며 제거됐다 | [`ProductSearchService.java`](../../../src/main/java/com/barofarm/ai/search/service/ProductSearchService.java) |
+| 5. 검색 | `GET /api/v1/search` | 기본 키워드 검색은 페이징 파라미터 검증 → `bool` 쿼리(should 3 + filter) → `_score desc, updatedAt desc` → 벡터를 뺀 `_source`만 받아 `CustomPage`. **조회만 하고 아무것도 기록하지 않는다** — 2026-09-07까지는 검색 로그를 남겼으나 검색이 취향 신호에서 빠지며 제거됐다 | [`ProductSearchService.java`](../../../src/main/java/com/barofarm/ai/search/service/ProductSearchService.java) |
 | 6. 자동완성 | `GET /api/v1/search/autocomplete` (`ProductAutocompleteService`) | `size` 검증 → 2글자 미만 빈 배열 → Caffeine 캐시(키 `query-size`, 1,000개·5분) → `product` 인덱스의 `productName.ac`에 `match`(`operator=and`) + 상태 필터 | `ProductAutocompleteService.autocomplete` |
 
 ## API / 인터페이스
 
 | Method | Path | 인증 | 설명 |
 |--------|------|------|------|
-| GET | `/api/v1/search` | 없음(사용자 식별 안 함) | `q`·`categories[]`·`priceMin`·`priceMax`·`page`(0)·`size`(10). `q`가 없으면 필터만으로 검색 |
-| GET | `/api/v1/search/autocomplete` | 없음 | `q`(필수)·`size`(5) |
-| POST | `/api/v1/search/admin/reindex` | `X-Admin-Token` 헤더(`BARO_AI_ADMIN_TOKEN`). 토큰이 설정되지 않았거나 다르면 403 `ADMIN_TOKEN_INVALID` | **한 요청에 한 페이지**만 재색인한다(2026-09-09 신설, [`ProductReindexController.java`](../../../src/main/java/com/barofarm/ai/search/controller/ProductReindexController.java)). `page`(기본 0)·`size`(기본 20, 1~100) 쿼리를 받고 `ReindexPageResult{page, indexed, totalProducts, hasNext}`를 돌려준다 — 호출자가 `hasNext`가 false가 될 때까지 반복한다. 이미 진행 중이면 409 |
+| `GET` | `/api/v1/search` | 없음(사용자 식별 안 함) | `q`·`categories[]`·`priceMin`·`priceMax`·`page`(0)·`size`(10). `q`가 없으면 필터만으로 검색 |
+| `GET` | `/api/v1/search/autocomplete` | 없음 | `q`(필수)·`size`(5) |
+| `POST` | `/api/v1/search/admin/reindex` | `X-Admin-Token` 헤더(`BARO_AI_ADMIN_TOKEN`). 토큰이 설정되지 않았거나 다르면 403 `ADMIN_TOKEN_INVALID` | **한 요청에 한 페이지**만 재색인한다(2026-09-09 신설, [`ProductReindexController.java`](../../../src/main/java/com/barofarm/ai/search/controller/ProductReindexController.java)). `page`(기본 0)·`size`(기본 20, 1~100) 쿼리를 받고 `ReindexPageResult{page, indexed, totalProducts, hasNext}`를 돌려준다 — 호출자가 `hasNext`가 false가 될 때까지 반복한다. 이미 진행 중이면 409 |
 
-두 API 모두 `ResponseDto<…>`로 감싼다. 2026-09-05부터 추천 API도 같은 envelope를 쓴다.
+세 API 모두 응답을 `ResponseDto<…>`로 감싼다.
 
 ### 에러
 
@@ -57,9 +57,9 @@
 
 | 코드 | HTTP | 조건 |
 |------|------|------|
-| `INVALID_PAGE` | 400 | `page < 0` (검색·자동완성 경로. 재색인은 `page < 0`도 `INVALID_PAGE_SIZE`로 끊는다) |
-| `INVALID_PAGE_SIZE` | 400 | `size < 1` 또는 `size > 100` |
-| `PAGE_RANGE_EXCEEDED` | 400 | `(page + 1) × size > 10,000` (ES `index.max_result_window`) |
+| `INVALID_PAGE` | 400 | 상품 검색에서 `page < 0` |
+| `INVALID_PAGE_SIZE` | 400 | 상품 검색과 재색인에서 `size`가 1~100 범위를 벗어나거나 재색인에서 `page < 0` |
+| `PAGE_RANGE_EXCEEDED` | 400 | `(page + 1) × size > 10,000` (Elasticsearch `index.max_result_window`) |
 | `INVALID_AUTOCOMPLETE_SIZE` | 400 | 자동완성 `size < 1` 또는 `size > 20` |
 | `ADMIN_TOKEN_INVALID` | 403 | 재색인 요청의 `X-Admin-Token`이 없거나 다름 |
 | `REINDEX_ALREADY_RUNNING` | 409 | 재색인이 이미 진행 중 |
@@ -72,20 +72,19 @@ SSOT: `search/exception/SearchErrorCode.java`
 
 | 인덱스 | 문서 | 이 단위가 읽는 필드 | 비고 |
 |--------|------|---------------------|------|
-| `product` | `ProductDocument` | `productName`(nori) · `productName.word`(standard) · `productCategoryCode` · `price` · `status` · `updatedAt` | `vector`·`ingredientName`도 같은 문서에 있지만 검색 응답 조회는 `_source`에서 `vector`를 제외한다 |
+| `product` | `ProductDocument` | `productName`(nori) · `productName.word`(standard) · `productCategoryCode` · `productCategoryPathCodes` · `price` · `status` · `updatedAt` | `vector`·`normalizedIngredientName`도 같은 문서에 있지만 검색 응답 조회는 `_source`에서 `vector`를 제외한다 |
 
 ## 비즈니스 규칙
 
-### 발행 측 (`baro-shopping` — baro-ai가 바꿀 수 없는 전제)
+### 쇼핑 서비스의 상품 이벤트 발행
 
 | 규칙 | 값 | 근거 |
 |------|-----|------|
 | 이벤트 종류 | `PRODUCT_CREATED`·`PRODUCT_UPDATED`·`PRODUCT_DELETED` | `ProductEvent.ProductEventType` |
 | 발행 조건 | 판매자의 생성·수정·삭제 API. 수정은 필드 diff 없이 **항상** UPDATED 발행(상태만 바뀌어도, 아무것도 안 바뀌어도) | `Product.update` 전 필드 대입 |
 | 재고 변경 | 재고 수량 변경·주문에 의한 차감은 **이벤트 없음** | `InventoryService`에 발행 코드 0건 |
-| 상품 상태 | `ON_SALE`·`DISCOUNTED`·`SOLD_OUT`·`HIDDEN`·`DELETED`. 생성 시 `ON_SALE` 고정, 이후 판매자 수정으로만 변경. **재고 0 → SOLD_OUT 자동 전환 없음** | `ProductStatus`, `ProductService.java:90` |
-| 카테고리 | 쇼핑 서비스가 보내는 카테고리 코드로 상품을 필터링한다. 로컬 카탈로그의 상품별 하위 카테고리는 [쇼핑 분류표](../../product/catalog-categories.md)에서 확인한다. | [도매 상품 적재기](../../../scripts/data_setup/prepare_catalog.py) |
-| 페이로드 | productId·productName·productCategoryId·Code·Name·price·status(문자열)·updatedAt(발행 시각) | `ProductEventData` |
+| 상품 상태 | `ON_SALE`·`DISCOUNTED`·`SOLD_OUT`·`HIDDEN`·`DELETED`. 생성 시 `ON_SALE` 고정, 이후 판매자 수정으로만 변경. **재고가 0이어도 `SOLD_OUT`으로 자동 전환하지 않음** | `ProductStatus`, `ProductService.java:90` |
+| 페이로드 | `productId` · `productName` · `productCategoryId` · `productCategoryCode` · `productCategoryName` · `price` · `status` · `updatedAt` · `productCategoryPathCodes` · `productShelfCode` · `categoryResolved` | `ProductEventData` |
 | 순서 | 키 없이 발행 → 같은 상품의 이벤트 순서 미보장 | `ProductEventProducer.java:26` |
 | 토픽 생성 | 선언적 생성 없음(자동 생성 의존). 파티션 수 `[미정]` | `k8s/infra/kafka/`·`docker-compose.data.yml` |
 
@@ -93,13 +92,14 @@ SSOT: `search/exception/SearchErrorCode.java`
 
 | 규칙 | 값 | 구현 위치 |
 |------|-----|-----------|
-| poll당 건수 · 처리 허용 · 재시도 | 최대 5건(묶음) · 15분 · 실패 레코드부터 1초 간격 2회 | `KafkaConsumerConfig` product 팩토리. 5는 "상품 1건 최악 지연 × N ≤ `max.poll.interval`"에서 역산했다 — 1건일 때 지키던 "최악에도 리밸런싱 없음"을 유지하는 최대값이다([`audits/keyword-search/002`](../../audits/keyword-search/002-index-throughput-and-search-log.md) A-1). 당시 쓴 1건 최악값 180초(임베딩·재료명 각 30초×3회)는 **2026-09-09에 약 72초로 정정됐다** — SDK 타임아웃이 재시도까지 포함한 호출 전체를 감싸 1회 최악이 약 36초다([`audits/cart-recipe/010`](../../audits/cart-recipe/010-unit-wide-audit.md) A-1). 값 5는 그대로 두었다(필요보다 보수적) |
+| 카테고리 | 요청한 코드가 상품의 분류 코드나 상위 분류 경로에 포함되면 검색 대상이 된다. | [쇼핑 분류표](../../product/catalog-categories.md) · `ProductQueryFactory.applyCategoryFilter` |
+| 상품 이벤트 처리 | 한 번에 최대 5건을 읽고 다음 조회까지 15분을 허용한다. 재시도 가능한 오류는 1초 간격으로 최대 두 번 재시도하도록 설정한다. 실패 메시지는 `product-events.DLT`로 발행을 시도한다. 묶음 중간의 메시지를 객체로 변환하지 못했을 때 실제 처리 재개 위치와 발행 성공 여부는 별도 검증이 필요하다. | `KafkaConsumerConfig` · [실패 메시지 발행 설정](../../../src/main/java/com/barofarm/ai/config/KafkaDeadLetterConfig.java) · [기존 처리량 측정](../../audits/keyword-search/002-index-throughput-and-search-log.md) · [당시 시간 상한 정정](../../audits/cart-recipe/010-unit-wide-audit.md) |
 | 색인 시 원격 호출 | 상품별 재료명은 판매명·분류·추출 버전이 같은 결과를 재사용하고 입력 변경이나 미처리 시 모델로 추출한다. | `ProductIndexService`, `ProductIngredientIndexer` |
-| 구매 카드 조회 | 원문에서 확인한 부족 재료의 검색명과 상품의 `normalizedIngredientName`이 일치하고 판매 상태·가격 조건을 만족하는 후보를 찾는다. | `ProductQueryFactory.purchaseCandidates` |
+| 구매 카드 조회 | 원문에서 확인한 부족 재료의 이름 또는 사전에 등록된 동의어와 상품의 `normalizedIngredientName`이 일치하고 판매 상태·가격 조건을 만족하는 후보를 찾는다. | `ProductQueryFactory.purchaseCandidates` |
 | 정확 매칭 | `match_phrase`, `slop=1`, boost 2.0 | `applyExactMatch` |
 | 일반 매칭 | `match`, `OR`, boost 1.0 | `applyNormalMatch` |
 | 오탈자 매칭 | 검색어 2글자 이상일 때만, `productName.word`(standard text) 대상, `fuzziness=1`(단어마다 한 글자), `prefixLength=1`, boost 0.3 | `applyFuzzyMatch` |
-| 정렬 | `_score desc` → `updatedAt desc` 고정. `updatedAt`은 이벤트 **발행 시각**(발행 측이 찍어 보낸 값)이지 상품이 바뀐 시각이 아니다 | `search` |
+| 키워드 검색 정렬 | 점수가 높은 순서로 정렬하고 동점이면 `updatedAt`이 최신인 상품을 먼저 보여 준다. 이벤트에서는 이벤트 생성 시각, 재색인에서는 상품 수정 시각을 사용한다. 시각이 없으면 색인 시각을 쓴다. | `ProductQueryFactory` · `ProductIndexService` · `ProductReindexService` |
 | 검색 응답 조회 | `_source`에서 `vector` 제외 | `search` |
 | 페이징 상한 | `page ≥ 0`, `size` 1~100, `(page + 1) × size ≤ 10,000` | `toPageable` |
 | 상태 필터 | `ON_SALE`·`DISCOUNTED` | `applyStatusFilter` |
@@ -117,9 +117,9 @@ SSOT: `search/exception/SearchErrorCode.java`
 | 진입 경로 | `baro-gateway` `/ai-service/**` → `http://baro-ai:8080` | `baro-gateway/.../application-prod.yml:127-132` |
 | 인증 | **prod 라우트에 `AuthenticationFilter` 없음.** 토큰 없이 도달하고 `X-User-Id`는 클라이언트 값이 그대로 전달 | 동일 |
 | 게이트웨이 타임아웃 | 응답 5초 | `baro-gateway/.../application-prod.yml:29-30` |
-| 레이트 리밋 | 전 라우트 공통 50/초, 버스트 100, 키는 `X-User-Id` 또는 IP | `TrafficControlConfig` |
-| 인스턴스 수 | 1~3(HPA, CPU 70%) → 자동완성 캐시는 인스턴스마다 따로 | `k8s/apps/baro-ai/hpa.yml` |
-| ES | 로컬 8.12.0(nori 없음) / 운영 9.1.2 커스텀 이미지(nori 설치) / 클라이언트 8.13.3 | `docker-compose.data.yml`, `docker/elasticsearch/Dockerfile` |
+| 레이트 리밋 | 전 라우트 공통 50/초, 버스트 100, 키는 `X-User-Id` 또는 IP(접속 주소) | `TrafficControlConfig` |
+| 인스턴스 수 | CPU(중앙 처리 장치) 사용률 목표를 70%로 두고 인스턴스를 1~3개로 자동 조절한다. 자동완성 캐시는 인스턴스마다 따로 둔다. | `k8s/apps/baro-ai/hpa.yml` |
+| Elasticsearch | 로컬 8.12.0(nori 없음) / 운영 9.1.2 커스텀 이미지(nori 설치) / 클라이언트 8.13.3 | `docker-compose.data.yml`, `docker/elasticsearch/Dockerfile` |
 
 ## 검증 시나리오
 
@@ -134,23 +134,23 @@ SSOT: `search/exception/SearchErrorCode.java`
 - [x] 자동완성 1글자 → 빈 배열
 - [x] 벡터가 없는 상품도 색인하고 조회한다.
 - [x] 검색에 부가 작업이 없다 — 회원 검색 963회에서 비동기 제출 0건(2026-09-07 로컬 확인)
-- [ ] `"청송사고"`(오탈자) 검색 → `productName.word` 전환 후 `"청송사과 프리미엄 1kg"`이 나와야 한다 (2026-09-05 리팩터, 로컬 ES 미기동으로 미확인)
+- [ ] `"청송사고"`(오탈자) 검색 → `productName.word` 전환 후 `"청송사과 프리미엄 1kg"`이 나와야 한다 (2026-09-05 리팩터, 로컬 Elasticsearch 미기동으로 미확인)
 
 ### 수동 확인 (로컬)
 
-2026-09-05 리팩터 시점에 로컬 ES를 띄우지 못해 아래는 모두 **미확인**이다.
+2026-09-05 리팩터 시점에 로컬 Elasticsearch를 띄우지 못해 아래는 모두 **미확인**이다.
 
 - [ ] 오탈자 1글자 검색어로 Before/After 결과 수 비교
 - [ ] `"청송 사과"`(두 단어) 자동완성 Before(빈 배열)/After(1건) 비교. `"토마"`·`"청송사"`는 Before/After 같은 목록·순서
-- [ ] `logging.level.tracer=TRACE`로 검색 1회 호출해 ES 응답 본문 크기 Before/After 비교
+- [ ] `logging.level.tracer=TRACE`로 검색 1회 호출해 Elasticsearch 응답 본문 크기 Before/After 비교
 - [ ] `page=1000&size=10` Before(500)/After(400 한글 메시지), `size=0` Before(400 영문)/After(400 한글)
 - [ ] 과거 시각 `updatedAt`을 실은 이벤트 1건을 발행해 색인된 문서의 `updatedAt`이 이벤트 값과 같은지
-- [ ] 자동완성 2회 호출 시 두 번째가 ES 요청 없이 응답하는지(캐시 프록시 유지 확인)
+- [ ] 자동완성 2회 호출 시 두 번째가 Elasticsearch 요청 없이 응답하는지(캐시 프록시 유지 확인)
 
 ## 완료 기준
 
 - [x] 기능 구현
-- [ ] 위 "수동 확인 (로컬)" 절차 — 로컬 ES 미기동으로 2026-09-05 리팩터에서는 수행하지 못했다
+- [ ] 위 "수동 확인 (로컬)" 절차 — 로컬 Elasticsearch 미기동으로 2026-09-05 리팩터에서는 수행하지 못했다
 - [x] `./gradlew :baro-ai:test` — 이 단위 43건 통과 (`ProductSearchServiceTest` 8 · `ProductIndexServiceTest` 10 · `ProductEventConsumerTest` 5 · `ProductAutocompleteServiceTest` 2 · `ProductReindexServiceTest` 6 · `ProductReindexControllerTest` 4 · `ProductIngredientNormalizerTest` 5 · `ProductIndexAndSearchIntegrationTest` 3). 저장소 전체는 17클래스 93건(2026-09-09 감사 010 반영 뒤 `./gradlew :baro-ai:test` 실행 기준)
 
 ## 9월 점검 기록과 후속 확인
@@ -161,16 +161,16 @@ SSOT: `search/exception/SearchErrorCode.java`
 |------|------|------|
 | 오탈자 매칭이 keyword 전체 문자열 대상 | 해소 | 2026-09-05 `productName.word` 전환 |
 | 자동완성이 색인 `edge_ngram` + 조회 `match_phrase_prefix` 이중 접두어 | 해소 | 2026-09-05 `match`(`operator=and`)로 단순화 |
-| 검색 응답 조회가 벡터·재료명까지 `_source` 전체 | 해소 | 2026-09-05 `vector` 제외. `ingredientName`은 수십 바이트라 그대로 둔다 |
+| 검색 응답 조회가 벡터·재료명까지 `_source` 전체 | 해소 | 2026-09-05 `vector` 제외. 현재 `normalizedIngredientName`은 조회 대상이다. |
 | prod 게이트웨이 무인증·`X-User-Id` 위조 가능 | 확정 | 게이트웨이 소유자 확인 `[미정]`. 검색 자체는 비로그인 허용이 의도일 수 있음 |
-| 상태만 바뀐 수정에도 임베딩·LLM 재호출 | 확정 | 발행 측이 diff를 안 하므로 baro-ai가 상품명 변경 여부로 건너뛸지 `[미정]` |
+| 상태만 바뀐 수정에도 임베딩·LLM 재호출 | 과거 동작 | 현재 색인기는 기존 벡터와 재사용 가능한 재료 판정을 유지한다. 당시에는 발행 측이 diff를 안 하므로 baro-ai가 상품명 변경 여부로 건너뛸지 `[미정]` |
 | 로컬 Nori | 확인 | 도매 상품 검색 서버에서 Nori 매핑으로 상품과 원문 레시피를 조회했다. |
-| ES 서버 9.1.2 vs 클라이언트 8.13.3 | 확정 | 헬스 인디케이터가 꺼져 있는 이유. 인프라 소유자 확인 `[미정]` |
+| Elasticsearch 서버 9.1.2 vs 클라이언트 8.13.3 | 확정 | 헬스 인디케이터가 꺼져 있는 이유. 인프라 소유자 확인 `[미정]` |
 | `spring.kafka.consumer.*` yml 값이 커스텀 팩토리에 안 읽힘 | 확정 | [`audits/search/001`](../../archive/search/001-index-path.md) C-1 |
-| `updatedAt`이 "상품이 바뀐 시각"이 아님 | 확정 | 발행 측이 `Instant.now()`를 찍어 보낸다(`ProductEvent.from`). 색인 시각을 쓰던 흔들림은 2026-09-05에 없앴지만, 재발행으로 전체를 다시 색인하면 최신순이 무의미해진다. 발행 모듈 담당자 확인 `[미정]` — [`open-items.md`](../../audits/open-items.md) B-11 |
+| 이벤트의 `updatedAt`은 이벤트 생성 시각 | 확정 | 발행 측이 `Instant.now()`를 찍어 보낸다(`ProductEvent.from`). 색인 시각을 쓰던 흔들림은 2026-09-05에 없앴지만, 재발행으로 전체를 다시 색인하면 최신순이 무의미해진다. 발행 모듈 담당자 확인 `[미정]` — [`open-items.md`](../../audits/open-items.md) B-11 |
 | 수동 재색인 | 구현 | 관리자 API가 쇼핑 목록을 한 번에 한 페이지씩 읽어 색인한다. |
 | ~~검색 로그 유실 가능~~ | **해소(2026-09-07)** | 실측에서 유실률이 37~65%로 확인됐고([`audits/taste-vector/004`](../../archive/taste-vector/004-executor-fix-measurement.md)), 그 뒤 검색 로그 자체를 없애 리스크가 사라졌다 |
-| Gemini 무료 티어 한도 | 확정 | 2026-09-06 실측: 임베딩을 1건씩 보내면 13번째부터 429, 10건 묶음은 연속 성공. 재색인 규모가 크면 유료 티어 또는 묶음 크기 조정이 필요 `[미정]` |
+| Gemini 무료 티어 한도 | 과거 실험 | 현재 상품 재색인 시 임베딩을 생성하지 않는다. 2026-09-06 실측: 임베딩을 1건씩 보내면 13번째부터 429, 10건 묶음은 연속 성공. 당시 재색인 규모가 크면 유료 티어 또는 묶음 크기 조정이 필요 `[미정]` |
 | `application-local.yml` 없음 | 확정 | 로컬 기동 시 Gemini 키·Kafka 주소를 env로만 줘야 함 |
 
 ## 관련 문서

@@ -13,7 +13,7 @@
 | 인덱스 | 매핑 클래스 | 무엇 | 만드는 곳 |
 |--------|-------------|------|-----------|
 | `product` | `search.document.ProductDocument` | 상품 검색·자동완성·구매 카드. 자동완성은 상품명 서브필드를 사용한다. | 상품 이벤트 색인과 도매 적재기 |
-| `recipe-user` | `recipe.document.RecipeDocument` | 직접 등록한 공개 레시피 | 첫 등록에서 만들고 글마다 새 ID를 발급한다. |
+| `recipe-user` | `recipe.document.RecipeDocument` | 직접 등록한 공개 레시피 | 기존 데이터와 사전 근거를 보존한다. |
 | `recipe` | `recipe.document.RecipeDocument` | 재료표·단계에서 검색할 수 있는 공개 레시피 원문 | 원본 MySQL 적재 도구가 검증한 스냅샷에 별칭을 연결한다. |
 | `review_event` · `product_review_summary` · `product_best_review_index` | `review.*` | 리뷰 감정 분석·요약 — **팀원 소유**, 이 문서에서 다루지 않는다 | `review` 패키지 |
 
@@ -29,12 +29,12 @@
 | `productName.word` | `text`, `standard` | 오탈자 보정(`fuzzy`) — 띄어쓰기 단위 토큰 |
 | `productName.ac` | 색인 `autocomplete_analyzer`(edge_ngram 1~20자) / 조회 `standard` | 자동완성 접두어 |
 | `productCategoryId` · `productCategoryCode` · `productCategoryName` | `keyword` | 쇼핑 DB에서 상품이 연결된 하위 카테고리의 ID·코드·이름을 쓴다. 원본 자료의 품목은 수집 파일·원본 DB에서 추적한다. [적재기](../scripts/data_setup/prepare_catalog.py) |
-| `productCategoryPathCodes` · `productShelfCode` | `keyword` 배열 · `keyword` | 상위 매대 탐색 경로와 매대 코드을 저장한다. |
-| `normalizedIngredientName` · `ingredientNormalization` | `keyword` · 객체 | 상품 색인 시 판매명·매대로 추출한 조리용 재료명과 그 근거(버전·이름·판매명 인용·가공 형태)다. 검색명을 확인할 수 없으면 `keyword`는 비워 둔다. |
+| `productCategoryPathCodes` · `productShelfCode` | `keyword` 배열 · `keyword` | 상위 매대 탐색 경로와 매대 코드를 저장한다. |
+| `normalizedIngredientName` · `ingredientNormalization` | `keyword` · 객체 | 상품 색인 시 판매명과 상품 분류명으로 추출한 조리용 재료명과 그 근거(버전·이름·판매명 인용·가공 형태)다. 검색명을 확인할 수 없으면 `keyword`는 비워 둔다. |
 | `categoryResolved` | `boolean` | 쇼핑 상품의 매대 배정 여부다. |
 | `price` | `long` | |
 | `status` | `keyword` | 구매 가능 상태는 `ProductDocument.PURCHASABLE_STATUSES`(`ON_SALE`·`DISCOUNTED`) |
-| `updatedAt` | `date` | 이벤트가 실어 보낸 값(발행 시각). 정렬 2순위 |
+| `updatedAt` | `date` | 키워드 검색 점수가 같을 때 최신순으로 정렬한다. 이벤트로 저장하면 이벤트 생성 시각, 재색인하면 쇼핑 상품의 수정 시각을 쓴다. 값이 없으면 색인 시각을 쓴다. |
 | `description` | `text`, 색인 제외 | 쇼핑 서비스에서 받은 설명을 보관한다. 장바구니 레시피 모델 입력에서는 제외한다. 도매 파일의 등록 행 번호는 설명으로 보내지 않는다. |
 | `sourceHash`, `sourceRow` | `keyword`, `integer` | 수집 스냅샷과 원본 행 번호. 원상품명은 원본에 적힌 그대로 저장한다. |
 | `vector` | `dense_vector`, `dims=768` | 이전 상품의 값을 갱신 시 보존한다. 새 상품은 비어 있다. |
@@ -43,15 +43,15 @@ analyzer 설정은 `src/main/resources/settings/autocomplete-analyzer.json`(`Pro
 
 ## `recipe`와 `recipe-user`
 
-[등록 저장소](../src/main/java/com/barofarm/ai/recipe/repository/RegisteredRecipeRepository.java)는 사용자 글을 `USER:`로 시작하는 ID로 저장한다. 작성자 `authorId`는 원문에만 보관하고 검색과 정렬에서 제외한다. 두 색인을 함께 검색해 최대 세 편을 고른다. 첫 등록 전에는 기존 색인만 검색할 수 있고 기존 문서를 다시 색인할 필요가 없다. 공공데이터 갱신은 `recipe`가 가리키는 목록만 바꾼다.
+[추천 검색](../src/main/java/com/barofarm/ai/recipe/repository/RecipeRepository.java)은 공공 원문 `recipe`에서 최대 세 편을 찾는다. 기존 `recipe-user`의 글과 사전 갱신 위치는 유지한다.
 
-공개 원문 ID와 출처는 `keyword`, 제목·재료표·조리 단계는 Nori `text`로 색인한다. 실제 장바구니 재료 하나 이상이 재료표와 맞아야 후보가 되고, 필수 재료는 별도 필터로 적용한다. 제외할 재료가 재료표나 조리 단계에 있으면 후보에서 뺀다. 같은 원본 스냅샷을 다시 적재하면 동일한 문서 ID가 유지된다. 형식 검사에서 제외한 원문도 MySQL에서 다시 찾아볼 수 있다. [색인 매핑과 게시](../scripts/data_setup/import_source.py) · [검색 조건](../src/main/java/com/barofarm/ai/recipe/repository/RecipeRepository.java)
+공개 원문 ID와 출처는 `keyword`, 제목·재료표·조리 단계는 Nori `text`로 색인한다. 장바구니 재료 하나 이상이 재료표와 맞아야 후보가 되고, 필수 재료는 별도 필터로 적용한다. 제외할 재료가 재료표나 조리 단계에 있으면 후보에서 뺀다. 같은 원본 스냅샷을 다시 적재하면 동일한 문서 ID가 유지된다. 형식 검사에서 제외한 원문도 MySQL에서 다시 찾아볼 수 있다. [색인 매핑과 게시](../scripts/data_setup/import_source.py) · [검색 조건](../src/main/java/com/barofarm/ai/recipe/repository/RecipeRepository.java)
 
-ES의 정확 일치는 저장된 두 키의 글자가 같다는 뜻이다. 한쪽 추출값이 빠지거나 다른 이름이 붙으면 검색할 수 있다 해도 후보를 놓친다. 원문 인용과 상품 판매명을 재검토해 추출 누락과 검색 오매칭을 구분한다.
+Elasticsearch의 정확 일치는 저장된 두 키의 글자가 같다는 뜻이다. 한쪽 추출값이 빠지거나 다른 이름이 붙으면 검색할 수 있다 해도 후보를 놓친다. 원문 인용과 상품 판매명을 재검토해 추출 누락과 검색 오매칭을 구분한다.
 
 ## 연결 설정
 
-`application.yml`의 `spring.elasticsearch.*`만으로 구성한다(별도 설정 클래스 없음 — 2026-09-05 `ElasticsearchConfig` 삭제). 기본 URI `http://elasticsearch:9200`, connect timeout 1초, socket timeout 3초(2026-09-09에 30초에서 낮췄다). Spring AI VectorStore 추상화는 쓰지 않는다 — Spring Data Elasticsearch + `NativeQuery` 직접 조립이고, 별도 벡터 DB 연동도 없다.
+`application.yml`의 `spring.elasticsearch.*`만으로 구성한다(별도 설정 클래스 없음 — 2026-09-05 `ElasticsearchConfig` 삭제). 기본 접속 주소 `http://elasticsearch:9200`, connect timeout 1초, socket timeout 3초(2026-09-09에 30초에서 낮췄다). Spring AI VectorStore 추상화는 쓰지 않는다 — Spring Data Elasticsearch + `NativeQuery` 직접 조립이고, 별도 벡터 DB 연동도 없다.
 
 ## 흐름·쿼리는 어디에
 

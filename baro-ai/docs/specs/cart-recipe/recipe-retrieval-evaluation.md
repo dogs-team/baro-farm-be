@@ -2,7 +2,7 @@
 
 현재 장바구니에서 확인한 재료로 공개 레시피 원문을 찾고, 사용자의 조건에 맞는 한 편과 부족 재료의 구매 후보를 반환한다. 색인 시점과 정확 일치 기준은 별도의 [재료명 검색 계약](product-ingredient-search.md)에 정의한다.
 
-> 상태: Implemented (원문 추천 API)
+> 상태: 종료된 경로의 과거 기록. [현재 단일 추천 계약](single-turn-recipe-phase1.md)
 >
 > MVP: In scope (로컬)
 >

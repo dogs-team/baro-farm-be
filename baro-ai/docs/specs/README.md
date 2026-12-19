@@ -4,13 +4,14 @@
 
 장바구니 레시피의 구조 변경은 [프롬프트 Java 선언](cart-recipe/java-prompts.md)에서 확인한다.
 
+[v3 단일 추천 6단계](cart-recipe/single-turn-recipe.md)는 전체 장바구니와 필수 자연어를 사용한다. [통합 검증 기록](../audits/cart-recipe/040-integrated-live.md)에서 실제 측정 범위를 확인한다. [골든 셋](../../data/cart-recipe/golden/v3/README.md)은 오프라인 평가 전용이며 [입력 검증과 유료 호출 제한](cart-recipe/recommendation-evaluation-guards.md)을 적용한다.
+
 ## 작업 단위 ↔ 코드 ↔ 외부 의존
 
 | 작업 단위 (폴더) | 스펙 | baro-ai 코드 | 발행·호출하는 다른 모듈 | Kafka 토픽 · HTTP |
 |------------------|------|--------------|--------------------------|-------------------|
-| 레시피 등록 | [공개 등록과 재료명 추출](cart-recipe/recipe-registration.md) | `RecipeRegistrationService`, `IngredientExtractionService`, `RegisteredRecipeRepository` | 모델 호출, 원문 저장 | `POST /api/v1/recipes` |
-| 장바구니 레시피 (`cart-recipe/`) | [Golden Set 평가 초안](cart-recipe/golden-set-evaluation.md) · [현재 요리의 부족 재료와 구매 상품 조회](cart-recipe/current-recipe-ingredient-lookup.md) · [식재료 동의어 사전](cart-recipe/ingredient-alias-dictionary.md) · [원문 검색과 근거 검증](cart-recipe/recipe-retrieval-evaluation.md) · [상품별 재료명과 구매 카드](cart-recipe/product-ingredient-search.md) | `RecipeRecommendService`, `RecipeAiService`, `RecipeRepository` | 쇼핑 장바구니와 상품 검색, 원문 검색 | 첫 추천 `GET`과 후속 `POST /recipes/{userId}/chat` |
-| 키워드 검색 (`keyword-search/`) | [`product-search-and-autocomplete.md`](keyword-search/product-search-and-autocomplete.md) | [상품 검색과 색인](../features/README.md), `config.CacheConfig`·`KafkaConsumerConfig`(product 팩토리) | `baro-shopping` `ProductTransactionEventListener`(`AFTER_COMMIT`) | `product-events` 소비 / `GET /api/v1/search`, `/search/autocomplete` |
+| 장바구니 레시피 (`cart-recipe/`) | [현재 단일 추천](cart-recipe/single-turn-recipe-phase1.md) · [6단계 설계와 실험](cart-recipe/single-turn-recipe.md) · [동의어 사전](cart-recipe/ingredient-alias-dictionary.md) · [구매 카드](cart-recipe/product-ingredient-search.md) | `RecipeRecommendService`, `RecipeAiService`, `RecipeRepository` | 쇼핑 장바구니, 상품과 공공 원문 검색 | `POST /api/v1/recommendations/recipes/{userId}` |
+| 키워드 검색 (`keyword-search/`) | [`product-search-and-autocomplete.md`](keyword-search/product-search-and-autocomplete.md) · [상품 하이브리드 검색](keyword-search/product-hybrid-search.md) | [상품 검색과 색인](../features/README.md), `config.CacheConfig`·`KafkaConsumerConfig`(product 팩토리) | `baro-shopping` `ProductTransactionEventListener`(`AFTER_COMMIT`) | `product-events` 소비 / `GET /api/v1/search`, `/search/autocomplete` |
 | 공유 인프라 (`cross-cutting/`) | [OpenAI 연동과 상품 색인 전환](cross-cutting/openai-dev-integration.md) | `config.LlmClientConfig`·`KafkaProducerConfig` 등, `build.gradle`, `application.yml` | — | — |
 | review | (팀원 소유, 스펙 없음) | `review.*` | `baro-order` `ReviewEventProducer`, `baro-shopping` `ReviewSummaryConsumer` | `review-events` 소비 / `review-summary-events` 발행 |
 
