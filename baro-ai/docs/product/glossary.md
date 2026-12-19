@@ -15,8 +15,8 @@ baro-ai 코드·문서에서 반복해서 쓰는 도메인 용어의 SSOT. 같�
 | 작업 단위 | baro-ai를 감사·문서·설명하는 기본 단위. 사용자가 수행하는 기능 | [`specs/README.md`](../specs/README.md) |
 | 상태 필터 | 검색·자동완성이 공통으로 적용하는 `ON_SALE`·`DISCOUNTED`만 노출 조건 | `applyStatusFilter`, `buildBoolQuery` |
 | 상품 상태 (ProductStatus) | `ON_SALE`·`DISCOUNTED`·`SOLD_OUT`·`HIDDEN`·`DELETED`. 판매자 수정으로만 바뀌고 재고 0이 자동으로 `SOLD_OUT`을 만들지 않는다 | `baro-shopping` `ProductStatus` |
-| 카테고리 코드 | 고객이 같이 찾아볼 상품을 묶는 쇼핑 분류의 코드. 쇼핑 상품과 ES 검색 문서가 같은 하위 카테고리를 참조한다. | [실데이터 적재기](../../scripts/data_setup/prepare_catalog.py) |
-| `X-User-Id` | 레시피 GET·채팅 POST에 필수인 사용자 헤더다. | [클라이언트 전제](platform.md) |
+| 카테고리 코드 | 고객이 같이 찾아볼 상품을 묶는 쇼핑 분류의 코드. 쇼핑 상품과 Elasticsearch 검색 문서가 같은 하위 카테고리를 참조한다. | [실데이터 적재기](../../scripts/data_setup/prepare_catalog.py) |
+| `X-User-Id` | 장바구니 레시피 추천에서 게이트웨이가 전달하는 사용자 ID다. 서버는 경로의 사용자 ID와 대조한다. | [클라이언트 전제](platform.md) |
 | Sentiment · 베스트 리뷰 | review 도메인(팀원 소유) 용어 — `POSITIVE`/`NEGATIVE`/`MIXED`, 매일 배치로 갱신되는 대표 리뷰 목록 | `Sentiment.java`, `BestReviewListDocument` |
 
 ## 장바구니 레시피 (`cart-recipe`)
@@ -24,10 +24,10 @@ baro-ai 코드·문서에서 반복해서 쓰는 도메인 용어의 SSOT. 같�
 | 용어 | 의미 | 코드/문서 근거 |
 |------|------|-----------------|
 | 도매 품목 | 이번에 수집한 원본 파일의 `품목` 열. 자료를 추적하고 판매 상품을 쇼핑 카테고리로 분류할 때 참고한다. 추천 요청은 판매명과 쇼핑 카테고리를 읽는다. | [상품·분류 예시](catalog-categories.md) |
-| 구매 후보 | 부족한 원문 재료와 검색용 재료명이 정확히 일치하는 판매 가능 상품. 별도 구매 조건은 판매명도 확인한다. | [구매 카드 계약](../specs/cart-recipe/product-ingredient-search.md) |
-| 보유 재료 | 현재 장바구니 상품 ID에 저장된 재료명과 원문 인용의 검색명이 일치하는 재료. 수량 충족 여부는 별개다. | `RecipeAiService` |
+| 구매 후보 | 부족한 재료의 이름이나 사전에 등록된 동의어로 찾은 판매 가능 상품. 판매 가능 여부와 원문 용도를 대조하며 손질 형태는 보장하지 않는다. | [구매 카드 계약](../specs/cart-recipe/product-ingredient-search.md) |
+| 보유 재료 | 원문 재료와 장바구니 상품의 재료명이 같거나 사전에서 동의어로 연결되고 조리 용도도 맞는 재료. 수량 충족 여부는 별개다. | `CartIngredientMatcher` |
 | 검색용 재료명 | 상품·원문을 각각 색인할 때 LLM이 추출하고 서버가 원문 근거를 확인한 이름. ‘햇감자 1kg’과 ‘감자 1개’는 ‘감자’로 연결된다. | [추천 흐름](../features/cart-recipe.md) |
-| 레시피 후보 | 사용 가능한 장바구니 재료를 포함한 검색 원문 최대 세 편. 현재 요리에 대한 사실 질문일 때는 해당 원문 한 편을 다시 읽는다. | [레시피 흐름](../features/cart-recipe.md) |
+| 레시피 후보 | 사용 가능한 장바구니 재료를 포함한 검색 원문 최대 세 편. 사용자가 요리 선호를 명시하면 재료 순위와 어휘 순위를 결합한다. | [레시피 흐름](../features/cart-recipe.md) |
 | 부족 재료 | 선택된 원문의 재료와 장바구니의 대조 결과. 보유 여부가 불확실하면 구매 검색을 생략한다. | `RecipeRecommendResponse.ingredientMatches` |
 | 장바구니 스냅샷 (CartInfo) | `baro-shopping` `GET /api/v1/carts`가 `ResponseDto`로 감싸 주는 장바구니. 항목 정보는 조회 시점 재조회, 실패 시 한글 폴백 문자열 | `CartClient`, `baro-shopping` `CartItemInfo` |
 
@@ -39,7 +39,7 @@ baro-ai 코드·문서에서 반복해서 쓰는 도메인 용어의 SSOT. 같�
 | 재색인 | 상품을 `baro-shopping`에서 페이지 단위로 다시 읽어 색인하는 관리 작업. 매핑을 바꿔 인덱스를 새로 만든 뒤 채울 때 쓴다. 관리 토큰이 필요하고, 인덱스 삭제·생성은 사람이 한다 | `ProductReindexService`, `POST /api/v1/search/admin/reindex` |
 | 상품 이벤트 | `baro-shopping`이 생성·수정·삭제 트랜잭션 커밋 후 발행하는 `PRODUCT_CREATED/UPDATED/DELETED`. 키 없음, 수정은 diff 없이 항상 발행 | `ProductTransactionEventListener`, `ProductEventProducer` |
 | 정확 매칭 | `match_phrase` 절(slop·boost: `keyword-search` 스펙) | `applyExactMatch` |
-| 일반 매칭 | `match` OR 절(boost: `keyword-search` 스펙) | `applyNormalMatch` |
+| 일반 매칭 | 검색어를 분석한 단어 중 하나 이상이 일치하면 점수를 준다. 가중치는 상품 검색 스펙을 따른다. | `applyNormalMatch` |
 | 오탈자 매칭 | `productName.word`(띄어쓰기 단위 text) 대상 fuzzy 절. 단어마다 한 글자 오타를 허용한다(길이 조건·boost: `keyword-search` 스펙) | `applyFuzzyMatch` |
 | 자동완성 접두어 | `edge_ngram`으로 색인한 상품명 조각. 상품 문서의 `productName.ac` 서브필드에 들어 있고(2026-09-08 통합, 그전에는 별도 인덱스), 조회는 확장 없이 `match`(`operator=and`)로 찾는다(길이 범위: `keyword-search` 스펙) | `autocomplete-analyzer.json`, `ProductDocument.productName`, `ProductAutocompleteService.autocomplete` |
 | 자동완성 캐시 | 자동완성 결과를 인스턴스 안에서만 잠시 기억하는 Caffeine 로컬 캐시(크기·TTL: [`keyword-search` 스펙](../specs/keyword-search/product-search-and-autocomplete.md) 비즈니스 규칙) | `CacheConfig`, [`decisions/001`](../decisions/001-autocomplete-caching.md) |

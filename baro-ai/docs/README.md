@@ -6,9 +6,11 @@
 
 | 알아볼 내용 | 문서 |
 |---|---|
+| 후속 감사의 진행 상태와 다음 세션 시작 방법 | [재설계 10단계 인계](audits/full-module/010-redesign-handoff.md) |
 | 키워드 검색, 자동완성, 상품 재색인 | [검색 계약](specs/keyword-search/product-search-and-autocomplete.md) |
 | 장바구니로 요리와 부족 재료를 추천하는 과정 | [현재 레시피 추천](features/cart-recipe.md) |
-| 실제 장바구니로 첫 추천과 후속 채팅 확인 | [응답 확인 화면](reports/recipe-response-viewer.html) · [구현된 RAG 계약과 검증](specs/cart-recipe/recipe-retrieval-evaluation.md) |
+| 레시피 기술 선택과 검증 | [6단계 설계](specs/cart-recipe/single-turn-recipe.md) · [v3 평가 자료](../data/cart-recipe/golden/v3/README.md) · [v2 선택 정책](decisions/005-cart-recipe-selection.md) · [예비 실행](audits/cart-recipe/022-single-turn-baseline.md) |
+| 장바구니 확인과 추천·담기 확인 | [로컬 화면 실행](../scripts/local/README.md) · [요청과 검증 기준](specs/cart-recipe/single-turn-recipe-phase1.md) |
 | 대표 상품의 카테고리와 재료명 | [상품별 실제 분류와 장바구니 재료 해석](product/catalog-categories.md) |
 | 부족 재료에 맞는 상품이 연결되는지 검증한 결과 | [구매 카드 평가](reports/purchase-card-evidence.md) |
 | 팀원 담당 리뷰 분석 | [리뷰 로드맵](REVIEW_ANALYSIS_PHASES.md) |
