@@ -1,0 +1,78 @@
+"""Offline tests for the table. The archived requests are not required."""
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from .evidence import digest
+from .metrics import BASE, LIVE, compare, render
+
+
+def rows(prefix, size, cost):
+    return [
+        dict(caseId=f'{prefix}{i}', repeat=rep, cart={'p': 1}, request={'query': str(i)},
+             http=200, elapsedMs=2500, response=dict(reason='OK', missingRecommendations=[]),
+             trace=dict(models=[dict(attempted=True, costUSD=cost)]))
+        for i in range(size) for rep in (1, 2)
+    ]
+
+
+class ReportTest(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        (self.root / BASE).mkdir()
+        (self.root / LIVE).mkdir()
+        self.base = rows('D', 60, .002)
+        self.base[0]['response']['reason'] = 'GENERATION_FAILED'
+        self.dev = rows('D', 60, .001)
+        self.dev[1]['trace']['models'][0].pop('costUSD')
+        self.final = rows('F', 30, .001)
+        self.write_runs()
+
+    def write_runs(self):
+        for run, name, data in [(BASE, 'rows', self.base), (LIVE, 'dev', self.dev), (LIVE, 'final', self.final)]:
+            folder = self.root / run
+            (folder / (name + '.json')).write_text(json.dumps(data))
+            if run == BASE:
+                (folder / 'complete.json').write_text(json.dumps(dict(rows=digest(data))))
+            else:
+                (folder / (name + '-complete.json')).write_text(json.dumps(digest(data)))
+        (self.root / LIVE / 'complete.json').write_text(json.dumps(dict(calls=180, knownUSD=.179)))
+
+    def test_separate_denominators_and_unknown_usage(self):
+        table = render(self.root)
+        self.assertIn('119/120', table)
+        self.assertIn('1/120', table)
+        self.assertIn('118쌍', table)
+        self.assertIn('50.4%', table)
+        self.assertIn('50.0%', table)
+        compare(table, render(self.root))
+
+    def test_reject_modified_number_scope_or_window(self):
+        table = render(self.root)
+        for old, new in [('119/120', '120/120'), ('118쌍', '120쌍'), ('HTTP', '검색'), ('50.4%', '50.0%')]:
+            with self.subTest(field=old), self.assertRaises(ValueError):
+                compare(table.replace(old, new), table)
+
+    def test_check_input_even_if_count_unchanged_and_relocked(self):
+        self.dev[-1]['cart']['p'] = 2
+        self.write_runs()
+        with self.assertRaisesRegex(ValueError, 'changed input'):
+            render(self.root)
+
+    def test_duplicate_cannot_replace_missing_repeat(self):
+        self.dev[-1]['repeat'] = 1
+        self.write_runs()
+        with self.assertRaisesRegex(ValueError, 'duplicate'):
+            render(self.root)
+
+    def test_missing_or_changed_capture(self):
+        path = self.root / LIVE / 'dev.json'
+        path.write_text('[]')
+        with self.assertRaisesRegex(ValueError, 'recorded run'):
+            render(self.root)
+        path.unlink()
+        with self.assertRaises(FileNotFoundError):
+            render(self.root)

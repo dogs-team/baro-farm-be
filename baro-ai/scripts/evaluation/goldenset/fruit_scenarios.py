@@ -16,6 +16,7 @@ import argparse, json, os, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import prompts
+from run_goldenset import legacy_permit
 from run_goldenset import call_openai, DEFAULT_MODEL, DEFAULT_OUT, extract_candidates, normalize
 
 # 과일이 보유 재료로 들어오는 조합. 제외를 풀면 실제로 생길 장바구니를 상정했다.
@@ -76,6 +77,7 @@ def main():
 
     available = {"fruit": ("과일 포함", FRUIT), "control": ("과일 없음(대조군)", CONTROL)}
     groups = [available[g] for g in a.groups]
+    permit = legacy_permit("fruit", a.model, [a.arms,groups,a.repeats])
     total = sum(len(g) for _, g in groups) * a.repeats * len(a.arms)
     rows, done = [], 0
 
@@ -85,7 +87,7 @@ def main():
             for sid, owned, intent in scenarios:
                 for run in range(1, a.repeats + 1):
                     done += 1
-                    drafts = extract_candidates(call_openai(key, a.model, prompts.build_prompt(arm, owned), schema))
+                    drafts = extract_candidates(call_openai(key, a.model, prompts.build_prompt(arm, owned), schema, permit))
                     got = [d for d in drafts if d and (d.get("recipeName") or "").strip()]
                     # before 팔은 후보를 3개 낸다. 지표는 서버가 실제로 고르는 첫 후보로만 계산한다.
                     ev = evaluate(owned, got[0]) if got else None
