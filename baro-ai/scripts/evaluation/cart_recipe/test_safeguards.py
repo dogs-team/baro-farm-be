@@ -6,7 +6,7 @@ from contextlib import contextmanager
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from .evidence import SET, digest
+from .evidence import digest
 from .integrity import validate, check_repeats
 from .paid import authorize
 
@@ -35,7 +35,6 @@ def sample(name):
 
 
 class IntegrityTest(unittest.TestCase):
-    @unittest.skipUnless((SET / 'lock.json').exists(), 'v3 dataset not installed')
     def test_actual_dataset(self):
         self.assertEqual(validate()['cases'], 100)
 

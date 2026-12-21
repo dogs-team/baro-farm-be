@@ -1,0 +1,29 @@
+{
+  "version": 3,
+  "catalog": {
+    "version": 2,
+    "index": [
+      "recipe-snapshot-a7673886101f3a50ebed0d5d"
+    ],
+    "alias": "3dd47f0bea4d7683c37545c36f13167d0a34643c38f3685a150b676c6a7960ff",
+    "recipe": {
+      "count": 726,
+      "hash": "a58b904f0a5b9f5d30ba6189429e23090118280ddb7c83d7828dc0500b9acb53"
+    },
+    "product": {
+      "count": 21257,
+      "hash": "f077535bbe69db5573cd3498f5725f46dc5b8947794ae144050b5770d2cf72f1"
+    },
+    "groups": "c87add4d4e199c014bb8c5b51bd455b2c335b45956dd626bc718dac01c4abe18"
+  },
+  "sha256": {
+    "edge.json": "f57dd7a7eb8e2e2115f4967af5f3b5ca412e7c79cc4ba8ab722814030a197678",
+    "final-labels.json": "b3fdbaccd1f81bfb899f9cf03bde51cef8df819a737ef294b307c60622a44a8c",
+    "dev.json": "307134db1236dbd2c6b4c2854b38b9fc74bc86dbc2305ef21e7448bb474a7791",
+    "edge-labels.json": "3b671aaa1a22b62da714b054bad6bbf5ee25c90732642e52b23418d5e97bb3a5",
+    "dev-labels.json": "8f3758f0d19f21b19df6846db35bae86a638f92ed8dc663173c47d95345a0bf3",
+    "final.json": "5636bfe3e0d37fc32ee8a555db4e8593bf9aea49d6d92b4693a1f75f001e7bec",
+    "plan.json": "f5f2898b5db8361148f9b5fe26798ab453a80fa98da91ca86f8adce2c6b68254",
+    "dev-review.json": "487e058a1d66b6e766e727e3abf66f9e72c65d27be9ba87f3a464f19c27b7c7d"
+  }
+}

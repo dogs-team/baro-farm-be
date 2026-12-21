@@ -1,0 +1,35 @@
+{
+  "capture": "e3ce2e84621eb3fef0396ecb5ac2572884333027bef39fce6a61a84b3a608326",
+  "answers": [
+    {
+      "caseId": "D05",
+      "recipeId": "EXPERT:0748c60d6b48e53ef10ced4608748fc526244d776c7f2b83877aca5fc0b76e3d",
+      "choice": "2",
+      "note": ""
+    },
+    {
+      "caseId": "D18",
+      "recipeId": "EXPERT:1d3b6f87b6c9c6bb71826e14d3a33b059b09e86457a500f56870436ee03b0326",
+      "choice": "2",
+      "note": ""
+    },
+    {
+      "caseId": "D28",
+      "recipeId": "EXPERT:22ae10de7e919b1568b9fdec7230f610c1db78499568301eb7cc4896c84979f5",
+      "choice": "2",
+      "note": ""
+    },
+    {
+      "caseId": "D39",
+      "recipeId": "EXPERT:44f26becd050db33c61e63fbbdaafaa30b699622b77956270241180fa71d4188",
+      "choice": "2",
+      "note": ""
+    },
+    {
+      "caseId": "D53",
+      "recipeId": "EXPERT:fbe350d36a05a6b4e9a2032fc15a53e207a45ccd65d91f716b48e5162926b1cf",
+      "choice": "2",
+      "note": ""
+    }
+  ]
+}

@@ -1,0 +1,216 @@
+[
+  {
+    "caseId": "E01",
+    "group": "장보기",
+    "cart": [
+      {
+        "productId": "a704313e-57bb-5f86-8a03-412bc0e865cf",
+        "productName": "감자1kg",
+        "quantity": 1
+      },
+      {
+        "productId": "1fa8b394-a406-5dc1-97e4-96c7cb6b120b",
+        "productName": "한우/국거리1+",
+        "quantity": 1
+      },
+      {
+        "productId": "9b643603-798c-5acd-9065-16cff9bed26d",
+        "productName": "양파1kg",
+        "quantity": 1
+      },
+      {
+        "productId": "0993bdac-4c85-58a4-874d-b2f88720b87c",
+        "productName": "대란1판",
+        "quantity": 1
+      }
+    ],
+    "body": {}
+  },
+  {
+    "caseId": "E02",
+    "group": "장보기",
+    "cart": [
+      {
+        "productId": "a704313e-57bb-5f86-8a03-412bc0e865cf",
+        "productName": "감자1kg",
+        "quantity": 1
+      },
+      {
+        "productId": "1fa8b394-a406-5dc1-97e4-96c7cb6b120b",
+        "productName": "한우/국거리1+",
+        "quantity": 1
+      },
+      {
+        "productId": "9b643603-798c-5acd-9065-16cff9bed26d",
+        "productName": "양파1kg",
+        "quantity": 1
+      },
+      {
+        "productId": "0993bdac-4c85-58a4-874d-b2f88720b87c",
+        "productName": "대란1판",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": ""
+    }
+  },
+  {
+    "caseId": "E03",
+    "group": "장보기",
+    "cart": [
+      {
+        "productId": "a704313e-57bb-5f86-8a03-412bc0e865cf",
+        "productName": "감자1kg",
+        "quantity": 1
+      },
+      {
+        "productId": "1fa8b394-a406-5dc1-97e4-96c7cb6b120b",
+        "productName": "한우/국거리1+",
+        "quantity": 1
+      },
+      {
+        "productId": "9b643603-798c-5acd-9065-16cff9bed26d",
+        "productName": "양파1kg",
+        "quantity": 1
+      },
+      {
+        "productId": "0993bdac-4c85-58a4-874d-b2f88720b87c",
+        "productName": "대란1판",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "   "
+    }
+  },
+  {
+    "caseId": "E04",
+    "group": "빈 장바구니",
+    "cart": [],
+    "body": {
+      "query": "국물 요리"
+    }
+  },
+  {
+    "caseId": "E05",
+    "group": "감자",
+    "cart": [
+      {
+        "productId": "a704313e-57bb-5f86-8a03-412bc0e865cf",
+        "productName": "감자1kg",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "감자를 넣고 어묵도 넣어 줘"
+    },
+    "fault": "products"
+  },
+  {
+    "caseId": "E06",
+    "group": "감자",
+    "cart": [
+      {
+        "productId": "a704313e-57bb-5f86-8a03-412bc0e865cf",
+        "productName": "감자1kg",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "감자를 넣고 어묵도 넣어 줘"
+    },
+    "fault": "choose"
+  },
+  {
+    "caseId": "E07",
+    "group": "장보기",
+    "cart": [
+      {
+        "productId": "a704313e-57bb-5f86-8a03-412bc0e865cf",
+        "productName": "감자1kg",
+        "quantity": 1
+      },
+      {
+        "productId": "1fa8b394-a406-5dc1-97e4-96c7cb6b120b",
+        "productName": "한우/국거리1+",
+        "quantity": 1
+      },
+      {
+        "productId": "9b643603-798c-5acd-9065-16cff9bed26d",
+        "productName": "양파1kg",
+        "quantity": 1
+      },
+      {
+        "productId": "0993bdac-4c85-58a4-874d-b2f88720b87c",
+        "productName": "대란1판",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": null
+    }
+  },
+  {
+    "caseId": "E08",
+    "group": "장보기",
+    "cart": [
+      {
+        "productId": "a704313e-57bb-5f86-8a03-412bc0e865cf",
+        "productName": "감자1kg",
+        "quantity": 1
+      },
+      {
+        "productId": "1fa8b394-a406-5dc1-97e4-96c7cb6b120b",
+        "productName": "한우/국거리1+",
+        "quantity": 1
+      },
+      {
+        "productId": "9b643603-798c-5acd-9065-16cff9bed26d",
+        "productName": "양파1kg",
+        "quantity": 1
+      },
+      {
+        "productId": "0993bdac-4c85-58a4-874d-b2f88720b87c",
+        "productName": "대란1판",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "국물 요리가 먹고 싶어",
+      "selectedItemIds": [
+        "00000000-0000-4000-8000-000000000001"
+      ]
+    }
+  },
+  {
+    "caseId": "E09",
+    "group": "감자",
+    "cart": [
+      {
+        "productId": "a704313e-57bb-5f86-8a03-412bc0e865cf",
+        "productName": "감자1kg",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "감자로 만들 국물 요리 있을까?"
+    },
+    "fault": "interpret"
+  },
+  {
+    "caseId": "E10",
+    "group": "감자",
+    "cart": [
+      {
+        "productId": "418aff88-103e-5c84-aa31-bfb530957df7",
+        "productName": "애호박 5입",
+        "quantity": 2
+      }
+    ],
+    "body": {
+      "query": "애호박으로 국물 요리 해 줘"
+    },
+    "fault": null
+  }
+]

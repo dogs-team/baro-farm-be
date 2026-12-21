@@ -1,0 +1,9 @@
+{
+  "repeats": 2,
+  "order": "dev then edge, consecutive repeats, group injected faults last",
+  "provider": "local fixed rule interpreter, first candidate",
+  "timeoutSeconds": 3,
+  "allowedNewConstraintViolations": 0,
+  "qualityUnit": "case, report repeated requests separately",
+  "budgetUSD": 0
+}
