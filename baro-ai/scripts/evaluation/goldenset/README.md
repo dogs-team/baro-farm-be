@@ -8,7 +8,7 @@
 
 ## 준비
 
-OpenAI API 키 하나만 있으면 된다. Elasticsearch·Kafka·`baro-shopping`은 **필요 없다** — 앱을 띄우지 않고 프롬프트 문자열을 OpenAI에 직접 던지기 때문이다.
+직접 모델을 호출하므로 [일회성 실행 승인 파일](../cart_recipe/safeguards.md#유료-실행-범위)과 OpenAI API 키가 필요하다. 기본 모델 외에는 입력·출력 100만 토큰당 달러 단가를 `BARO_EVAL_INPUT_PER_M`과 `BARO_EVAL_OUTPUT_PER_M`에 각각 지정한다. 재시도도 호출 수에 포함한다. Elasticsearch·Kafka·`baro-shopping`은 필요 없다.
 
 ```bash
 export OPENAI_API_KEY="발급받은_키"

@@ -2,7 +2,7 @@
 """레시피 추천 프롬프트 품질 측정용 골든셋 실행기.
 
 docs/specs/cart-recipe/recipe-quality-redesign.md(Approved)의 "검증 시나리오"를 실행한다.
-OpenAI API 키 하나만 있으면 되고 Elasticsearch·Kafka·baro-shopping은 필요 없다 —
+실험별 승인 파일과 OpenAI API 키가 필요하며 Elasticsearch·Kafka·baro-shopping은 필요 없다 —
 프롬프트 문자열을 만들어 OpenAI에 직접 던지기 때문이다.
 
     export OPENAI_API_KEY="..."
@@ -29,6 +29,8 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from cart_recipe.paid import authorize
 import classify_missing  # noqa: E402 — 축 5(판매 연결)를 카테고리 기준으로 센다
 
 from prompts import build_prompt, ARMS
@@ -73,8 +75,23 @@ def normalize(name: str) -> str:
     return "".join(name.split()).lower()
 
 
-def call_openai(api_key: str, model: str, prompt: str, schema: dict) -> dict:
+def legacy_permit(name, model, inputs):
+    from hashlib import sha256
+    sources = {p.name:sha256(p.read_bytes()).hexdigest() for p in SCRIPT_DIR.glob("*.py")}
+    if model == DEFAULT_MODEL:
+        rates = (.1, .5)
+    else:
+        import math
+        rates = tuple(float(os.environ[k]) for k in ("BARO_EVAL_INPUT_PER_M","BARO_EVAL_OUTPUT_PER_M"))
+        if not all(math.isfinite(rate) and rate>0 for rate in rates):
+            raise ValueError("invalid model rates")
+    permit = authorize("legacy/"+name, dict(model=model, inputs=inputs, sources=sources, rates=rates))
+    return permit, rates
+
+
+def call_openai(api_key: str, model: str, prompt: str, schema: dict, permit) -> dict:
     """OpenAI 구조화 응답을 받고 일시적인 HTTP 오류는 최대 세 번 시도한다."""
+    permit, rates = permit
     body = json.dumps({
         "model": model, "reasoning_effort": "none", "store": False,
         "messages": [{"role": "user", "content": prompt}],
@@ -93,15 +110,30 @@ def call_openai(api_key: str, model: str, prompt: str, schema: dict) -> dict:
             method="POST",
         )
         try:
+            permit.reserve(1)
+        except ValueError as exc:
+            raise SystemExit(str(exc)) from exc
+        try:
             with urllib.request.urlopen(request, timeout=CALL_TIMEOUT_SEC) as response:
-                return json.loads(response.read().decode("utf-8"))
+                data = json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
+            permit.record([None])
             last_error = f"OpenAI HTTP {e.code}"
             # 4xx 중 재시도가 의미 있는 건 429뿐이다. 400·403은 즉시 멈춰야 원인이 보인다.
             if e.code != 429 and e.code < 500:
                 raise RuntimeError(last_error) from e
         except Exception as e:
+            permit.record([None])
             last_error = f"{type(e).__name__}: {e}"
+        else:
+            usage = data.get("usage") or {}
+            if {"prompt_tokens","completion_tokens"} <= usage.keys():
+                cost = (usage["prompt_tokens"] * rates[0] + usage["completion_tokens"] * rates[1]) / 1e6
+                permit.record([cost])
+            else:
+                permit.record([None])
+                raise SystemExit("사용량 또는 모델 단가를 확인할 수 없어 후속 호출 중단")
+            return data
 
         if attempt < RETRY_TOTAL_ATTEMPTS:
             sleep_for = min(delay, RETRY_MAX_DELAY_SEC)
@@ -172,6 +204,7 @@ def run(args) -> int:
         print(f"해당하는 시나리오가 없습니다: {args.scenarios}", file=sys.stderr)
         return 1
 
+    permit = legacy_permit("recipes",args.model,[args.arm,scenarios,args.repeats]) if any(s[1] for s in scenarios) else None
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -206,7 +239,7 @@ def run(args) -> int:
                 prompt = build_prompt(args.arm, owned)
                 started = time.perf_counter()
                 try:
-                    response = call_openai(api_key, args.model, prompt, ARMS[args.arm]["schema"])
+                    response = call_openai(api_key, args.model, prompt, ARMS[args.arm]["schema"], permit)
                 except Exception as e:
                     record.update(error=str(e), chosen=None, elapsed_ms=round((time.perf_counter() - started) * 1000))
                     records.append(record)

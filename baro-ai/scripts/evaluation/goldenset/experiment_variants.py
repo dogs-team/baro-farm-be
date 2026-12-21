@@ -25,6 +25,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import prompts  # noqa: E402
+from run_goldenset import legacy_permit
 from run_goldenset import (  # noqa: E402
     DEFAULT_MODEL,
     DEFAULT_OUT,
@@ -65,6 +66,7 @@ def main() -> int:
         return 2
 
     model = os.environ.get("BARO_EVAL_CHAT_MODEL", DEFAULT_MODEL)
+    permit = legacy_permit("variants", model, [ARM,CARTS,REPEATS])
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     out_dir = Path(DEFAULT_OUT)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -76,7 +78,7 @@ def main() -> int:
             for run_no in range(1, REPEATS + 1):
                 prompt = prompts.build_prompt(ARM, owned)
                 try:
-                    response = call_openai(api_key, model, prompt, prompts.ARMS[ARM]["schema"])
+                    response = call_openai(api_key, model, prompt, prompts.ARMS[ARM]["schema"], permit)
                     chosen = choose_first(extract_candidates(response))
                 except Exception as exc:  # 실패도 기록에 남긴다
                     chosen, err = None, str(exc)

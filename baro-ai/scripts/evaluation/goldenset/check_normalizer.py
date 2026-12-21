@@ -23,6 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from normalizer_prompts import ARMS, build_prompt  # noqa: E402
+from run_goldenset import legacy_permit
 from run_goldenset import DEFAULT_MODEL, DEFAULT_OUT, call_openai  # noqa: E402
 
 DELAY_SEC = 4.0
@@ -73,6 +74,7 @@ def main() -> int:
         print("OPENAI_API_KEY 환경변수가 비어 있습니다.", file=sys.stderr)
         return 2
 
+    permit = legacy_permit("normalizer", args.model, [args.arm, [c[:2] for c in CASES]])
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     out_dir = Path(DEFAULT_OUT)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -84,7 +86,7 @@ def main() -> int:
             prompt = build_prompt(args.arm, product, category)
             try:
                 # 과거 프롬프트 비교 당시의 호출 설정.
-                res = call_openai(api_key, args.model, prompt, SCHEMA)
+                res = call_openai(api_key, args.model, prompt, SCHEMA, permit)
                 text = res["choices"][0]["message"]["content"]
                 answer = (json.loads(text).get("normalizedIngredient") or "").strip()
                 err = None
