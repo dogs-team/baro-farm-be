@@ -46,14 +46,23 @@ python3 -m cart_recipe.integrated_live --plan both --run trial01
 
 ## 성과표 검산
 
-[성과표](../../../docs/reports/cart-recipe-metrics.md)는 로컬 HTTP 두 실행을 대조하는 고정 양식이다. 로컬 원본이 있는 환경에서 아래 첫 명령은 표와 재계산 결과를 비교하고 둘째 명령은 검토할 새 표를 출력한다. 파일을 자동으로 덮어쓰지 않는다.
+[성과표](../../../docs/reports/cart-recipe-metrics.md)는 로컬 HTTP 두 실행을 대조하는 고정 양식이다. 아래 첫 명령은 표와 재계산 결과를 비교하고 둘째 명령은 검토할 새 표를 출력한다. 파일을 자동으로 덮어쓰지 않는다.
 
 ```bash
 python3 -m cart_recipe.metrics
 python3 -m cart_recipe.metrics --print
 ```
 
-`baro-ai/build/reports/cart-recipe`의 초기 실행 `v3live03`과 통합 실행 `integrated-live`의 완료 기록과 원본 JSON이 필요하다. 커밋 전 검사는 성과표가 변경된 경우에만 Git에 올린 표와 로컬 원본을 대조한다. 원본이 없거나 지문이 달라지면 검산은 실패한다. 원본 복구를 위해 임의로 실제 모델을 호출하지 않는다.
+[검산 자료](../../../data/cart-recipe/results/http-metrics.json)에는 초기 실행 120건과 통합 실행 180건의 사례 번호, 회차, 입력 지문, 성공 및 구매 카드 여부, HTTP 시간, 시도한 호출별 비용만 보관한다. 장바구니와 요청은 한 지문으로 묶는다. 원문과 모델 응답은 포함하지 않는다. 커밋 전에는 성과표나 검산 자료가 바뀌면 Git에 올린 두 파일을 함께 검사한다.
+
+로컬 원본이 없어도 검산할 수 있다. 원본까지 대조하려면 `baro-ai/build/reports/cart-recipe`에 초기 실행 `v3live03`과 통합 실행 `integrated-live`의 완료 기록 및 원본 JSON이 있어야 한다. 아래 명령은 모델을 호출하지 않는다.
+
+```bash
+python3 -m cart_recipe.metrics --verify-raw
+python3 -m cart_recipe.metrics --export > /tmp/baro-http-metrics.json
+```
+
+첫 명령은 원본의 지문과 재추출한 자료를 모두 대조한다. 둘째 명령은 검토용 JSON을 출력한다. 원본이 없으면 두 명령은 실패한다. 자료를 새로 반영할 때는 변경된 입력과 지표를 검토하고 성과표와 함께 갱신한다.
 
 - 두 실행의 개발 요청 60문장 × 2회는 사례 ID·반복 번호·장바구니·요청이 일치해야 한다. 최종 30문장 × 2회는 별도 표본이다.
 - 전체 기준은 실패를 포함한다. 성공 쌍은 양쪽 HTTP 200과 추천 성공, 시도한 모든 모델 호출의 비용 확인을 요구한다. 미확인 요금은 별도로 센다. 시간은 HTTP 응답 기준이며 P95는 오름차순 95% 지점을 올림한 순번이다.

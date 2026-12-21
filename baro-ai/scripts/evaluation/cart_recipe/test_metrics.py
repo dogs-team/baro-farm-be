@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from .evidence import digest
-from .metrics import BASE, LIVE, compare, render
+from .metrics import BASE, LIVE, EVIDENCE, REPORT, compare, export, render
 
 
 def rows(prefix, size, cost):
@@ -42,16 +42,16 @@ class ReportTest(unittest.TestCase):
         (self.root / LIVE / 'complete.json').write_text(json.dumps(dict(calls=180, knownUSD=.179)))
 
     def test_separate_denominators_and_unknown_usage(self):
-        table = render(self.root)
+        table = render(export(self.root))
         self.assertIn('119/120', table)
         self.assertIn('1/120', table)
         self.assertIn('118쌍', table)
         self.assertIn('50.4%', table)
         self.assertIn('50.0%', table)
-        compare(table, render(self.root))
+        compare(table, render(export(self.root)))
 
     def test_reject_modified_number_scope_or_window(self):
-        table = render(self.root)
+        table = render(export(self.root))
         for old, new in [('119/120', '120/120'), ('118쌍', '120쌍'), ('HTTP', '검색'), ('50.4%', '50.0%')]:
             with self.subTest(field=old), self.assertRaises(ValueError):
                 compare(table.replace(old, new), table)
@@ -60,19 +60,30 @@ class ReportTest(unittest.TestCase):
         self.dev[-1]['cart']['p'] = 2
         self.write_runs()
         with self.assertRaisesRegex(ValueError, 'changed input'):
-            render(self.root)
+            render(export(self.root))
 
     def test_duplicate_cannot_replace_missing_repeat(self):
         self.dev[-1]['repeat'] = 1
         self.write_runs()
         with self.assertRaisesRegex(ValueError, 'duplicate'):
-            render(self.root)
+            render(export(self.root))
 
     def test_missing_or_changed_capture(self):
         path = self.root / LIVE / 'dev.json'
         path.write_text('[]')
         with self.assertRaisesRegex(ValueError, 'recorded run'):
-            render(self.root)
+            render(export(self.root))
         path.unlink()
         with self.assertRaises(FileNotFoundError):
-            render(self.root)
+            render(export(self.root))
+
+
+class PublishedMetricsTest(unittest.TestCase):
+    def test_published_table_without_build_directory(self):
+        compare(REPORT.read_text(), render(json.loads(EVIDENCE.read_text())))
+
+    def test_change_hidden_by_rounding_still_changes_evidence_digest(self):
+        data = json.loads(EVIDENCE.read_text())
+        data['dev'][0]['elapsedMs'] += .00001
+        with self.assertRaises(ValueError):
+            compare(REPORT.read_text(), render(data))
