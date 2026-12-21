@@ -15,6 +15,8 @@
 
 ## 원자료 SHA-256
 
+- [검산 자료](../../data/cart-recipe/results/http-metrics.json) `8f5491b57727d93d816f2a3271079edf5c76f1a3081d9adac853728bd6eb5934`
+
 - v3live03 개발 `ec42dde63539b8774349facfe2dd1b68b1b57f0b798f006dedbb62300c0c3a1d`
 - integrated-live 개발 `00696a6ce3c50fa33665255fe5aeffd5f8926f5e3492a3865770b58f7072ad04`
 - integrated-live 최종 `144ff76fd258e7618efc98846d59cafe2cd13de99714088b5945071397fe81e5`

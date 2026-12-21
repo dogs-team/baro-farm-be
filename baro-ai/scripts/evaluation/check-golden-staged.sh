@@ -22,4 +22,4 @@ check_changed cart_recipe.integrity \
     'baro-ai/data/cart-recipe/golden/v3/*.json' \
     'baro-ai/data/cart-recipe/golden/phase6/result.json' \
     'baro-ai/data/cart-recipe/golden/integrated-live/result.json'
-check_changed cart_recipe.metrics 'baro-ai/docs/reports/cart-recipe-metrics.md'
+check_changed cart_recipe.metrics 'baro-ai/docs/reports/cart-recipe-metrics.md' 'baro-ai/data/cart-recipe/results/http-metrics.json'
