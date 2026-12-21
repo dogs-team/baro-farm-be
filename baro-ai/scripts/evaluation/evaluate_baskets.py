@@ -19,7 +19,6 @@ stay under baro-ai/build; neither reference labels nor previous answers enter se
 """
 import argparse
 from zipfile import ZipFile
-import ast
 import csv
 from datetime import datetime, timezone
 from collections import Counter, defaultdict
@@ -33,14 +32,13 @@ import tempfile
 import subprocess
 import sys
 from time import perf_counter, sleep
-from urllib.error import HTTPError
 
 # 어느 작업 디렉터리에서 실행해도 같은 원문 파서와 로컬 장바구니 도구를 사용한다.
 SCRIPTS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SCRIPTS / "data_setup"))
 sys.path.insert(0, str(SCRIPTS / "local"))
 from import_source import local_es, recipe_document, recipes_from_mysql
-from shopping_cart import actual_shopping_cart, local_http
+from shopping_cart import local_http
 
 # 평가 파일은 운영 검색이나 제품 시드가 읽지 않는 빌드 디렉터리에 둔다.
 ROOT = SCRIPTS.parent
@@ -457,13 +455,10 @@ def document_hash(docs):
     return hashlib.sha256(content).hexdigest()
 
 
-# 기존 골든셋의 품목을 읽어 새 평가용 장바구니와 겹치는지 확인할 때 쓴다.
+# 과거 개발 표본과 검증 표본이 겹치지 않도록 당시 품목만 보존한다.
 def previous_basket_foods():
-    path = Path(__file__).resolve().parent / "goldenset/run_goldenset.py"
-    for node in ast.parse(path.read_text()).body:
-        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "SCENARIOS" for t in node.targets):
-            return {food for _, cart, _ in ast.literal_eval(node.value) for food in cart}
-    raise ValueError("Could not identify previous development baskets")
+    return {'감자', '계란', '깻잎', '당근', '대파', '더덕', '도라지', '돼지고기', '땅콩', '무', '배추', '보리', '사과', '삼겹살', '상추', '시금치', '실파', '쌀', '아몬드', '애호박', '양파', '오이', '우유', '쪽파', '치커리', '표고버섯', '호두'}
+
 
 
 # 개발·평가 품목이 겹치지 않는지 확인하고 장바구니, 기준 답, 재현용 해시를 함께 고정한다.
@@ -673,181 +668,6 @@ def check_cart_rules(folder, recipe_index):
     print(json.dumps(result, ensure_ascii=False))
 
 
-# 장바구니·발화 차례·반복 번호를 조합해 두 추천 방식에 공통으로 사용할 요청 목록을 만든다.
-def expected_requests(cases, repeats, source_hash):
-    return [{"caseId":case["caseId"], "turn":turn_no, "run":run, "products":case["products"],
-             "messages":turn["messages"], "inputSha256":source_hash}
-            for case in cases for turn_no,turn in enumerate(case["turns"],1) for run in range(1,repeats+1)]
-
-
-# 동결된 평가 입력을 구버전 GET API로 재생한다. 후속 발화는 지원하지 않은 요청으로 기록한다.
-def collect_baseline(folder, repeats, api_port):
-    manifest, inputs, _ = load_set(folder)
-    cases = [case for case in inputs if case["split"] == "holdout"]
-    source_hash = manifest["artifacts"]["inputs.json"]
-    plan_path = folder / "frozen-holdout-requests.jsonl"
-    requests = expected_requests(cases, repeats, source_hash)
-    plan_content = "".join(json.dumps(r,ensure_ascii=False)+"\n" for r in requests)
-    if plan_path.exists() and plan_path.read_text()!=plan_content:
-        raise ValueError("Refusing to change the matched evaluation requests")
-    if not plan_path.exists():
-        plan_path.write_text(plan_content)
-    path = folder / "baseline-endpoint.jsonl"
-    reasons, times = Counter(), []
-    with path.open("x") as out:
-        for case in cases:
-            with actual_shopping_cart(case["products"]) as buyer:
-                for request in (r for r in requests if r["caseId"] == case["caseId"]):
-                    row = {k:request[k] for k in ("caseId","turn","run","inputSha256")}
-                    row.update(arm="baseline", elapsedMs=None, recipeName=None, response=None, httpStatus=None,
-                               inputTokens=None, outputTokens=None, costUsd=None, modelCalls=None)
-                    if request["messages"]:
-                        # 기존 GET은 메시지를 받을 수 없다. 빈 조건으로 다시 호출하면 비교 입력이 달라진다.
-                        row.update(reason="UNSUPPORTED_CONVERSATION", httpAttempted=False)
-                    else:
-                        start=perf_counter()
-                        try:
-                            status, envelope = local_http(
-                                f"http://127.0.0.1:{api_port}/api/v1/recommendations/recipes/" + str(buyer), owner=buyer)
-                            result=envelope["data"]
-                            if "source" in result or "evidenceSteps" in result:
-                                raise ValueError("Expected a running legacy GET, received RAG response")
-                            row.update(reason=result["reason"], httpStatus=status, response=envelope,
-                                       recipeName=result.get("recipeName"))
-                        except HTTPError as error:
-                            row.update(reason="HTTP_ERROR", httpStatus=error.code,
-                                       response=error.read(12000).decode(errors="replace"))
-                        row.update(httpAttempted=True, elapsedMs=round((perf_counter()-start)*1000,3))
-                        if row["reason"]=="INGREDIENTS_NOT_INDEXED":
-                            row.update(inputTokens=0,outputTokens=0,costUsd=0,modelCalls=0,
-                                       usageBasis="Legacy service returned before model invocation")
-                        times.append(row["elapsedMs"])
-                    out.write(json.dumps(row,ensure_ascii=False)+"\n")
-                    out.flush()
-                    reasons[row["reason"]]+=1
-    report={"split":"holdout","inputSha256":source_hash,"matchedRequestRows":len(requests),
-            "actualLegacyGetCalls":len(times),"medianLegacyGetMs":median(times),
-            "reasons":dict(reasons),"productAndRecipeIndexesUnmodified":True}
-    write(folder / "baseline-endpoint-summary.json", report)
-    print(json.dumps(report))
-
-
-# 이미 고정한 요청 JSONL을 읽어 사례와 실행 순서를 복원한다.
-def read_case_plan(folder):
-    plan_path = folder / "frozen-holdout-requests.jsonl"
-    return [json.loads(line) for line in plan_path.read_text().splitlines()]
-
-
-def capture_rag(folder, api_port, logfile, repeats, interval_seconds=15, case_id=None):
-    """Replay the same held-out inputs with an isolated evaluation app's per-call debug log."""
-    manifest, inputs, _ = load_set(folder)
-    plan = read_case_plan(folder)
-    cases = [case for case in inputs if case["split"] == "holdout"]
-    if plan != expected_requests(cases, repeats, manifest["artifacts"]["inputs.json"]):
-        raise ValueError("Requests do not identify the frozen inputs")
-    if case_id:
-        cases = [c for c in cases if c["caseId"] == case_id]
-        plan = [r for r in plan if r["caseId"] == case_id]
-        if not cases:
-            raise ValueError("Case absent from frozen holdout")
-    path = folder / "rag-endpoint.jsonl"
-    if not logfile.is_file():
-        raise ValueError("Expected an existing dedicated app log for sequential measurements")
-    saved = [json.loads(l) for l in path.read_text().splitlines()] if path.exists() else []
-    if len(saved)>len(plan) or any(any(r.get(k) != req[k] for k in ("caseId","turn","run","inputSha256"))
-                                  for r,req in zip(saved,plan)):
-        raise ValueError("Saved trace is not a prefix of the frozen requests")
-    finished = {(r["caseId"],r["turn"],r["run"]):r for r in saved}
-    with path.open("a") as out, logfile.open() as app_log:
-        for case in cases:
-            case_plan=[r for r in plan if r["caseId"]==case["caseId"]]
-            if all((r["caseId"],r["turn"],r["run"]) in finished for r in case_plan):
-                continue
-            current_by_run = {}
-            with actual_shopping_cart(case["products"]) as buyer:
-                for request in case_plan:
-                    run = request["run"]
-                    key=(request["caseId"], request["turn"], run)
-                    if key in finished:
-                        if finished[key].get("selectedId"):
-                            current_by_run[run] = finished[key]["selectedId"]
-                        continue
-                    url = f"http://127.0.0.1:{api_port}/api/v1/recommendations/recipes/{buyer}"
-                    messages = request["messages"]
-                    payload = {"messages": messages, "currentRecipeId": current_by_run.get(run)} if messages else None
-                    app_log.seek(0,2)
-                    started = perf_counter()
-                    try:
-                        status, wire = local_http(url+"/chat" if messages else url,
-                                                  "POST" if messages else "GET", buyer, payload)
-                        data = wire["data"]
-                        if "evidenceSteps" not in data:
-                            raise ValueError("Expected RAG response with explicit evidenceSteps")
-                    except HTTPError as error:
-                        status,wire,data = error.code,error.read(12000).decode(errors="replace"),{}
-                    elapsed = (perf_counter()-started)*1000
-                    # 전용 로그 수집기가 직전 요청의 마지막 줄을 기록할 여유를 준다. 이 대기 시간은 HTTP 측정에서 빠진다.
-                    sleep(0.15)
-                    lines = app_log.read().splitlines()
-                    searches = [m.group(1) for line in lines if (m:=re.search(r"recipe\.search candidates=\[([^\]]*)\]",line))]
-                    if len(searches)>1:
-                        raise ValueError("Multiple searches in a single request; cannot correlate this log")
-                    candidates = [s.strip() for s in searches[0].split(",") if s.strip()] if searches else None
-                    if candidates is None and data.get("reason") == "NO_IDENTIFIED_INGREDIENT":
-                        candidates=[]
-                    stages = []
-                    for line in lines:
-                        if "recipe.model " in line:
-                            stages.append(dict(re.findall(r"(\w+)=([^\s,]+)",line.split("recipe.model ",1)[1])))
-                    search_ms = [int(m.group(1)) for line in lines if "recipe.search " in line
-                                 and (m:=re.search(r"elapsedMs=(\d+)",line))]
-                    failed_types = {m.group(1) for line in lines
-                                    if (m:=re.search(r"LLM 호출 실패 \((\w+)\)",line))}
-                    failures = [{"type":m.group(1),"category":m.group(2),"elapsedMs":int(m.group(3))}
-                                for line in lines if (m:=re.search(r"LLM 호출 실패 \((\w+)\) category=([\w.]+) elapsedMs=(\d+)",line))]
-                    error_text = "\n".join(lines).lower()
-                    diagnostics = [code for code,marker in (("TIMEOUT","timeout"),("DEADLINE","deadline exceeded"),
-                        ("RATE_LIMIT","resource_exhausted"),("RATE_LIMIT_429","429 too many"),
-                        ("BAD_SCHEMA","invalid_argument"),("PARSE","jsonprocessingexception")) if marker in error_text]
-                    observed_model_types = {st.get("type") for st in stages}
-                    # 모델 호출 로그의 토큰 기록을 합산할 때 관측되지 않은 값을 구분한다.
-                    def token_count(field):
-                        if stages and not (failed_types-observed_model_types) and all(str(stage.get(field,"")).isdigit() for stage in stages):
-                            return sum(int(stage[field]) for stage in stages)
-                        return None
-                    selected=(data.get("source") or {}).get("recipeId")
-                    if selected:
-                        current_by_run[run]=selected
-                    shopping_terms = {m["sourceText"]:m["searchTerm"] for m in data.get("ingredientMatches",[])
-                                      if m["state"] == "NOT_FOUND_IN_CART"}
-                    cards = []
-                    for group in data.get("missingRecommendations", []):
-                        source_text = group["ingredientName"]
-                        ref = {"sourceText": source_text, "ingredient": shopping_terms.get(source_text, "")}
-                        cards.extend({**ref, "productId": p["productId"]} for p in group["products"])
-                    row={k:request[k] for k in ("caseId","turn","run","inputSha256")}
-                    row.update(arm="rag",reason=data.get("reason","HTTP_ERROR"),recipeName=data.get("recipeName"),
-                               httpStatus=status,recipeIndex=manifest["evaluatedIndex"],candidateIds=candidates,
-                               selectedId=selected,response=wire,evidenceSteps=data.get("evidenceSteps",[]),
-                               cards=cards,elapsedMs=round(elapsed,3),inputTokens=token_count("promptTokens"),
-                               outputTokens=token_count("completionTokens"),totalTokens=token_count("totalTokens"),
-                               stages=stages,searchElapsedMs=search_ms[0] if search_ms else None,
-                               failedModelTypes=sorted(failed_types),modelFailures=failures,diagnostics=diagnostics,
-                               recordedAtUtc=datetime.now(timezone.utc).isoformat(),
-                               modelCallsObserved=len(observed_model_types|failed_types),costUsd=None)
-                    out.write(json.dumps(row,ensure_ascii=False)+"\n")
-                    out.flush()
-                    finished[key]=row
-                    categories={f["category"] for f in failures}
-                    if "resource_exhausted_daily" in categories:
-                        raise SystemExit("Provider daily limit observed. Saved trace; no retry. Reset time not supplied.")
-                    if categories.intersection({"resource_exhausted_minute","resource_exhausted","provider_429"}):
-                        raise SystemExit("Provider rate limit observed. Saved trace; no new external calls.")
-                    if len(finished)<len(plan):
-                        sleep(interval_seconds)
-    print(json.dumps({"matchedRequests":len(plan),"trace":path.name}))
-
-
 def endpoint_summary(rows, repeats):
     """Summarize all observed runs; leave missing operations and reviews unmeasured."""
     split_groups = defaultdict(list)
@@ -1031,12 +851,6 @@ def main():
     sub.add_parser("card-fixtures", help="Write verified candidate facts and separate expected IDs")
     sub.add_parser("retrieval")
     sub.add_parser("cart-rules")
-    sub.add_parser("baseline").add_argument("--api-port", type=int, default=18094)
-    rag = sub.add_parser("rag")
-    rag.add_argument("--api-port", type=int, required=True)
-    rag.add_argument("--app-log", type=Path, required=True)
-    rag.add_argument("--interval-seconds", type=int, default=15)
-    rag.add_argument("--case-id", help="Only replay this already frozen case for a targeted regression")
     scoring = sub.add_parser("score")
     scoring.add_argument("trace", type=Path)
     scoring.add_argument("--card-labels", type=Path, help="Independent judgements: ingredient, productId, matches (bool); optional caseId and turn for chat")
@@ -1060,12 +874,6 @@ def main():
         freeze(args.dir, args.cases)
     elif args.action == "retrieval":
         retrieval(args.dir, args.repeats, args.recipe_index)
-    elif args.action == "baseline":
-        collect_baseline(args.dir, args.repeats, args.api_port)
-    elif args.action == "rag":
-        if args.interval_seconds < 0:
-            p.error("--interval-seconds must be nonnegative")
-        capture_rag(args.dir, args.api_port, args.app_log, args.repeats, args.interval_seconds, args.case_id)
     elif args.action == "cart-rules":
         check_cart_rules(args.dir, args.recipe_index)
     else:

@@ -7,8 +7,10 @@ from uuid import uuid4
 
 
 # 로컬 서비스에 JSON 요청을 보내고 HTTP 상태와 본문을 돌려준다. owner가 있으면 사용자 헤더를 넣는다.
-def local_http(url, method="GET", owner=None, payload=None):
+def local_http(url, method="GET", owner=None, payload=None, *, trace_id=None):
     headers = {"Content-Type": "application/json"}
+    if trace_id:
+        headers["X-Evaluation-Id"] = trace_id
     if owner:
         headers["X-User-Id"] = str(owner)
     request = Request(url, method=method, headers=headers,
@@ -17,18 +19,20 @@ def local_http(url, method="GET", owner=None, payload=None):
         return response.status, json.load(response)
 
 
+# 평가용 장바구니 준비와 정리에 필요한 SQL을 로컬 쇼핑 DB에 실행한다.
+def shopping_sql(unquoted_sql):
+    # 비밀번호는 로컬 컨테이너 안에서만 참조한다. 인자·결과·추적 파일에는 넣지 않는다.
+    return subprocess.run(
+        ["docker", "exec", "-i", "baro-shopping-recipe-mysql", "sh", "-c",
+         'export MYSQL_PWD="$MYSQL_PASSWORD"; exec mysql --user="$MYSQL_USER" -BN baro_shopping'],
+        input=unquoted_sql, text=True, capture_output=True, check=True).stdout.strip()
+
+
 @contextmanager
 def actual_shopping_cart(products):
     """Create a disposable shopping basket using only verified real source items."""
     buyer = uuid4()
     base = "http://127.0.0.1:18083/api/v1"
-    # 평가용 장바구니 준비와 정리에 필요한 SQL을 로컬 쇼핑 DB에 실행한다.
-    def shopping_sql(unquoted_sql):
-        # 비밀번호는 로컬 컨테이너 안에서만 참조한다. 인자·결과·추적 파일에는 넣지 않는다.
-        return subprocess.run(
-            ["docker", "exec", "-i", "baro-shopping-recipe-mysql", "sh", "-c",
-             'export MYSQL_PWD="$MYSQL_PASSWORD"; exec mysql --user="$MYSQL_USER" -BN baro_shopping'],
-            input=unquoted_sql, text=True, capture_output=True, check=True).stdout.strip()
     owner_key = f"buyer_id=X'{buyer.hex}'"
     if shopping_sql(f"SELECT COUNT(*) FROM cart WHERE {owner_key}") != "0":
         raise ValueError("Temporary cart owner already exists")

@@ -41,3 +41,8 @@ def check_split(dev, final):
 
     if not set(keys(dev)).isdisjoint(keys(final)):
         raise ValueError('split leakage')
+
+
+def write(path, value):
+    path.parent.mkdir(exist_ok=True, parents=True)
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

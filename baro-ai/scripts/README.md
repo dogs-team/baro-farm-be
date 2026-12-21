@@ -7,7 +7,7 @@
 | 원본 적재, 재료명 추출, 레시피 전체 게시 | [data_setup](data_setup/) | [원본 적재와 게시](data_setup/import_source.py) · [재료명 추출](data_setup/normalize_ingredients.py) |
 | 도매 상품 적재와 기존 쇼핑 분류 적용 | [data_setup](data_setup/) | [도매 적재](data_setup/prepare_catalog.py) · [고정 매대 대조](data_setup/shopping_taxonomy.py) · [분류 이관](data_setup/migrate_shopping_categories.py) |
 | 장바구니와 구매 카드 평가 | [evaluation](evaluation/) | [평가기](evaluation/evaluate_baskets.py) · [Java 구매 판정 확인](evaluation/PurchaseCardProbe.java) |
-| 과거 레시피 생성 실험 | [evaluation/goldenset](evaluation/goldenset/) | [실행 방법과 당시 분류 기준](evaluation/goldenset/README.md) |
+| 장바구니 추천 검증 | [평가 모듈](evaluation/cart_recipe/) | [설치와 검증 기준](evaluation/cart_recipe/safeguards.md) |
 | 실제 쇼핑 장바구니로 추천 요청 시연 | [local](local/) | [Docker와 로컬 도구 사용법](local/README.md) |
 
 ## 레시피를 게시할 때

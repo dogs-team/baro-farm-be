@@ -22,7 +22,7 @@ python3 baro-ai/scripts/evaluation/install-golden-hook.py
 python3 -m cart_recipe.integrity
 ```
 
-`unjudged`는 비교 항목 중 제안 등급이 비어 있는 수다. 사람 검토 완료 여부는 별도로 본다. v3 자료와 단계별 평가기는 별도로 준비한다. 해당 자료가 없을 때는 아래 모의 테스트만 실행한다.
+`unjudged`는 비교 항목 중 제안 등급이 비어 있는 수다. 사람 검토 완료 여부는 별도로 본다. 실제 모델 실행에는 단일 요청 POST API와 호환되는 baro-ai JAR, 쇼핑 API와 로컬 카탈로그가 필요하다. 오프라인 검증에는 이 서비스들이 필요 없다.
 
 ## 유료 실행 범위
 
@@ -65,4 +65,4 @@ python3 -m cart_recipe.metrics --print
 python3 -m unittest cart_recipe.test_safeguards cart_recipe.test_metrics
 ```
 
-가상 자료와 모의 응답을 사용한다. v3 골든 셋이나 선택적 실행기가 설치되지 않은 환경에서는 해당 연동 검사만 건너뛴다.
+가상 자료와 모의 응답을 사용한다. 실제 모델을 호출하지 않고 승인 누락과 호출 한도 초과를 검증한다.
