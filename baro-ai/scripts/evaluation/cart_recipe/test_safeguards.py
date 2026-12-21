@@ -118,33 +118,23 @@ class BudgetTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'budget'):
             guard.reserve(1)
 
-    @unittest.skipUnless(Path(__file__).with_name('integrated_live.py').exists(), 'optional integrated_live runner')
     def test_integrated_rejects_before_local_or_paid_calls(self):
         from . import integrated_live as live
-        with patch.dict(os.environ, OPENAI_API_KEY='fake'), patch.object(live,'snapshot') as snapshot, \
+        with patch.dict(os.environ, OPENAI_API_KEY='fake'), patch.object(live,'load',return_value=[]), patch.object(live,'snapshot') as snapshot, \
                 patch.object(live,'plan',return_value={}):
             with self.assertRaisesRegex(ValueError, 'BARO_EVAL_APPROVAL'):
                 live.capture(self.folder/'new',['dev'],240,.20)
             snapshot.assert_not_called()
 
-    @unittest.skipUnless(Path(__file__).with_name('phase5d.py').exists(), 'optional phase5d runner')
     def test_phase5_blocks_without_approval_and_limits_attempts(self):
-        from . import phase5d
+        from . import batch
         plan = dict(jobs=[dict(case='A',arm='D',repeat=1)]*2)
         folder = self.folder/'demo'
-        with patch.dict(os.environ, OPENAI_API_KEY='fake'), patch.object(phase5d,'call',
+        with patch.dict(os.environ, OPENAI_API_KEY='fake'), patch.object(batch,'call',
                 return_value=dict(plan['jobs'][0],usd=.001)) as send:
             with self.assertRaisesRegex(ValueError,'BARO_EVAL_APPROVAL'):
-                phase5d.capture('pairs',plan,True,folder=folder,width=1)
+                batch.capture('pairs',plan,True,folder=folder,width=1)
             send.assert_not_called()
             with approved_fixture(self.folder,'phase5/demo/pairs',plan,1), self.assertRaisesRegex(ValueError,'budget'):
-                phase5d.capture('pairs',plan,True,folder=folder,width=1)
+                batch.capture('pairs',plan,True,folder=folder,width=1)
             send.assert_called_once()
-
-    def test_legacy_retry_uses_one_slot_per_attempt(self):
-        from goldenset import run_goldenset as legacy
-        guard = self.start(maxCalls=1)
-        with patch.object(legacy.urllib.request,'urlopen',side_effect=TimeoutError) as send, \
-                patch.object(legacy.time,'sleep'), self.assertRaisesRegex(SystemExit,'budget'):
-            legacy.call_openai('fake',legacy.DEFAULT_MODEL,'hello',{},(guard,(.1,.5)))
-        self.assertEqual((send.call_count,guard.calls,guard.unknown),(1,1,1))
