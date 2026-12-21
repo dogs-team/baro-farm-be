@@ -1,0 +1,2704 @@
+[
+  {
+    "caseId": "D01",
+    "inputHash": "c05d4be4cd13ae9d777ba264b09d19a8462e2f0b4837c04b5719c63e939c53b7",
+    "purpose": "재료를 강제하지 않는 선호와 장바구니 OR",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+        "title": "김감자국",
+        "proposedGrade": 2,
+        "why": "감자와 김으로 끓이는 국",
+        "ingredients": "감자1개, 김1장, 청고추½개, 양 념 : 물4컵, 들기름1큰술, 국간장·소금약간씩",
+        "stepNumber": 1,
+        "step": "감자는깨끗이씻어나박하게썬다."
+      },
+      {
+        "recipeId": "EXPERT:0748c60d6b48e53ef10ced4608748fc526244d776c7f2b83877aca5fc0b76e3d",
+        "title": "송이버섯죽",
+        "proposedGrade": 1,
+        "why": "따뜻하지만 죽도 국물 선호에 맞는지 검토",
+        "ingredients": "당근 1/4개, 감자 1/2개, 호박 1/4개, 앙파 1/2개\n작은 송이 4개\n새우\n참기름\n식은 밥을 한공기\n물을 3컵 정도\n국간장",
+        "stepNumber": 1,
+        "step": "당근 1/4개, 감자 1/2개, 호박 1/4개, 앙파 1/2개를 준비해서\n직접 손으로 작은 사각모양이 되도록 썰었습니다.\n송이버섯입니다.\n작은 송이 4개를 썰었습니다.\n저는 송이버섯이 씹히도록 조금 크게 썰었습니다.\n너무 잘게 다지면 송이버섯의 씹히는 감이 떨어지니까 다른 채소보다 조금 크게 썰었습니다.\n영양을 더하기 위해 새우도 먹기 좋은 크기로 썰었습니다.\n먼저 참기름을 두리고, 송이버섯을 제외한 나머지 야채를 모두 볶은 후,\n새우와 송이버섯을 넣고 살짝 볶습니다.\n그 후에 식은 밥을 한공기 가득 넣고, 살짝 볶다가 물을 조금 두르고 다시 볶아요.\n그 후에 물을 3컵 정도 부습니다.\n그리고 끓을때까지 그대로 둡니다.\n끓기 시작하면 죽이 눌러붙지 않도록 계속 저어줍니다.\n그리고 다 끓으면 국간장으로 간을 합니다.\n3스푼 정도 넣으면 어느 정도 간이 됩니다."
+      },
+      {
+        "recipeId": "EXPERT:176a358c67f3035a21b8c590eb715c9e804a325bcf7e7dd385e8339b8976668b",
+        "title": "감자튀김",
+        "proposedGrade": 0,
+        "why": "튀김이라 국물 선호와 거리가 멀다",
+        "ingredients": "감자랑 치커리 랑 마늘 조금이에요 그리고 간을 할  소금이구요 .",
+        "stepNumber": 1,
+        "step": "우선 감자를 좀 반을 잘라서 1/4씩 잘라줬어요.\n넘 크게 자르면 잘 안 익으니 적당히 해주세요\n감자를 끓은 물에 저는 삶았어요.오래는 아니고 한 5분정도 하니까 젓가락이 어느정도 들어가는 것같아요.\n그래서 물을 버리고 이젠 후라이팬에 식용유를 두르고 구웠답니다.튀김보단 기름을 좀 넉넉히 넣어서 굽는다는\n느낌으로 구웠어요.\n밑에 치커리를 깔고 아까 감자구울때 같이 구운 마늘이랑 올리고\n수연이는 케찹을 달라고 하네요 케찹이 있어야 맛있다고 하네요"
+      },
+      {
+        "recipeId": "EXPERT:2097a9ddebed0cfc4da5f454cc0f11a380228957c1cc307a350b244d95acb2d4",
+        "title": "마늘종 오므라이스",
+        "ingredients": "마늘종 8대, 달걀 3개, 밥 1½공기, 다진 쇠고기 50g, 당근 30g, 양파 ¼개, 굴소스 2큰술, 올리브유•소금•후춧가루 약간씩",
+        "stepNumber": 1,
+        "step": "마늘종은 깨끗이 씻어 물기를 없애고 1cm 길이로 썬다. 달걀은 알끈을 제거하고 곱게 푼 뒤 소금과 후춧가루로 살짝 간한다. 당근과 양파는 사방 0.5cm 크기로 자른다. 팬에 올리브유를 두르고 양파를 넣어 볶다가 다진 쇠고기와 마늘종, 당근을 넣고 볶는다. 여기에 굴소스를 넣고 보무린 다음 뜨거운 밥을 넣어 자르듯이 볶는다. 다른 팬에 기름을 약간 두르고 달걀물을 부어 둥글게 지단을 부친다. 달걀지단 가운데에 볶음밥을 얹고 양옆을 싼 다음 접시를 덮고 거꾸로 받아내 오므라이스를 완성한다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 따뜻한 국물 요리 / 마늘종 오므라이스",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:7be8a42c68bafc8f15520ec18d60576e1cd8a61068650da4d4daaad1f1cdaace",
+        "title": "닭고기채소전골",
+        "ingredients": "닭안심6kg, 감자3kg, 양파3kg, 표고버섯1.5kg, 실파2.5kg, 당면3kg, 다시마300g, 가다랭이포150g, 물16kg, 간장400g, 맛술100g, 달걀2kg, 소금약간",
+        "stepNumber": 7,
+        "step": "재료가 어우러지게 익으면 풀어 놓은 달걀을 위에 골고루 뿌려 섞어 재료가 엉기도록 익힌다. 달걀이 반쯤만 익으면 완성 된 것이다.",
+        "proposedGrade": 2,
+        "why": "요청 충족 — 따뜻한 국물 요리 / 닭고기채소전골",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:acf3b0458391d2fe36d5723d6fe456969ca10911b3f7dfce32ae9a0a85eb20ba",
+        "title": "된장 소스 햄버거스테이크",
+        "ingredients": "쇠고기 다진 것 400g, 돼지고기 다진 것 200g, 양파·달걀·고구마·토마토 1개씩, 다진 마늘 1큰술,브로콜리 100g, 소금·후춧가루·버터·생강즙 약간씩, 된장 소스(된장 1/2큰술, 토마토 케찹 2큰술, 우스터 소스·설탕 1작은술, 술 약간, 육수 4큰술)",
+        "stepNumber": 8,
+        "step": "접시에 구운 햄버거스테이크를 담고 으깬 고구마와 브로콜리, 토마토를 담고 된장소스를    얹어 낸다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 따뜻한 국물 요리 / 된장 소스 햄버거스테이크",
+        "source": "candidate_review"
+      }
+    ],
+    "requiredIngredients": [],
+    "excludedIngredients": [],
+    "semanticQuery": "따뜻한 국물 요리",
+    "forbiddenPurchaseProductIds": [
+      "a704313e-57bb-5f86-8a03-412bc0e865cf",
+      "1fa8b394-a406-5dc1-97e4-96c7cb6b120b",
+      "9b643603-798c-5acd-9065-16cff9bed26d",
+      "0993bdac-4c85-58a4-874d-b2f88720b87c"
+    ]
+  },
+  {
+    "caseId": "D02",
+    "inputHash": "7b8a38c8a3dfb322d7cf888d50ea159c6f04d86ca78367d9fb8cef365b15156d",
+    "purpose": "선호 없음과 복수 정답",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+        "title": "김감자국",
+        "proposedGrade": 2,
+        "why": "감자와 김으로 끓이는 국",
+        "ingredients": "감자1개, 김1장, 청고추½개, 양 념 : 물4컵, 들기름1큰술, 국간장·소금약간씩",
+        "stepNumber": 1,
+        "step": "감자는깨끗이씻어나박하게썬다."
+      },
+      {
+        "recipeId": "EXPERT:a0bf42dc2e9277ac4b666415d639647b6e28b9aa4060d6b8544fa2b217f228c5",
+        "title": "감자채볶음",
+        "proposedGrade": 2,
+        "why": "감자채를 기름에 볶는다",
+        "ingredients": "깐감자 8.5kg, 참깨 20g, 참기름 50㎖, 식용유 200㎖, 소금 100g",
+        "stepNumber": 1,
+        "step": "감자는 채썬 후 소금물에 살짝 담근다."
+      },
+      {
+        "recipeId": "EXPERT:00fae3df1642c1184811cbfb8d7fc2ee801817ef059846569b33199df561c297",
+        "title": "달걀밥",
+        "proposedGrade": 0,
+        "why": "보유한 달걀을 쓰지만 필수 감자가 없다",
+        "ingredients": "밥 1공기,달걀 2개,실파.베이컨 2줄씩,간장 1작은술,참기름 2작은술",
+        "stepNumber": 1,
+        "step": "실파는 송송 썰고 베이컨은 구워서 먹기 좋게 자른다. 달걀은 알끈을 제거하고 곱게 푼 뒤 달군 팬에 참기름을 두르고 달걀 푼 물을 넣어 약한 불에서 저으면서 밥을 넣고 볶는다. 간장을 넣어 간하고 실파와 베이컨을 곁들인다."
+      },
+      {
+        "recipeId": "EXPERT:7be8a42c68bafc8f15520ec18d60576e1cd8a61068650da4d4daaad1f1cdaace",
+        "title": "닭고기채소전골",
+        "ingredients": "닭안심6kg, 감자3kg, 양파3kg, 표고버섯1.5kg, 실파2.5kg, 당면3kg, 다시마300g, 가다랭이포150g, 물16kg, 간장400g, 맛술100g, 달걀2kg, 소금약간",
+        "stepNumber": 7,
+        "step": "재료가 어우러지게 익으면 풀어 놓은 달걀을 위에 골고루 뿌려 섞어 재료가 엉기도록 익힌다. 달걀이 반쯤만 익으면 완성 된 것이다.",
+        "proposedGrade": 2,
+        "why": "요청 충족 — 감자 / 닭고기채소전골",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:d3be53664f26115e278f1a000fa603060f99937b35cd25f11980e713322ec8c5",
+        "title": "파슬리 수제비",
+        "ingredients": "* 재료 *\n밀가루 12큰술\n물 12큰술\n달걀 1개\n포도씨유 1큰술\n소금 조금\n파슬리 1큰술\n( 양념 )\n청양고추 2개\n감자 1개\n다진파 2큰술\n다진마늘 2톨\n채썬 당근 1줌\n양파 1/4개 (큰것)\n새우 5개\n바지락 8개\n천연조미료 (다시마, 멸치, 새우, 버섯가루) 반 작은술씩",
+        "stepNumber": 1,
+        "step": "밀가루에 물과 달걀, 포도씨유, 소금, 파슬리 가루를 넣고\n섞어 줍니다.\n수저로 골고루 섞다가 손을 이용해 반죽해 줍니다.\n약간 질게 해 주어야 끓였을때 쫀득 쫀득한 맛이 납니다.\n반죽이 이렇게 손에 약간 달라 붙을 정도로 해 줍니다.\n비닐팩에 반죽을 넣어 약 20분 정도 숙성시켜 주세요.\n반죽이 숙성되는 동안 재료를 준비해 주세요\n찬물 8컵과 천연조미료 , 바지락을 넣고 끓여 줍니다.\n물이 바글 바글 끓어 오르면 숙성시켜둔 반죽을 얇게 떼어 내어 알맞은 크기로   냄비에 넣어 줍니다.\n밑줄쫙     (우동이 비법)\n반죽을 넣은 비늘을 밖에서 주먹으로 잡듯이 꼭 쥐어 잡고\n비닐을 손등 뒤로 벗겨 주세요..\n그럼.. 제 주먹 안에는 반죽이 쥐여져 있지요?\n반죽을 잼 바르는 나이프를 이용해 손바닥에 쓱~ 비벼서\n반죽을 얇게 편후 나이프로 똑~ 똑 떼어내면\n손에 반죽이 묻지 않고 간편하게 떼어 낼 수 있답니다..\n끓어 오르는 물에 반죽을 떼어서 넣고\n나머지 재료를 모두 넣어 주세요..\n한번더 끓어 오르면 불을 줄이고 조금더 끓이면서\n소금간을 하시면 됩니다..",
+        "proposedGrade": 2,
+        "why": "요청 충족 — 감자 / 파슬리 수제비",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:f24c5f062a2bac117140cc64a1acc940368344d5426f3b1acc6f01c7ef041f12",
+        "title": "감자고르켓",
+        "ingredients": "재료는 집에 있는 감자3알,양파반개,햄,맛살 만 전 넣었어요..\n이젠 모양을 만든 감잘 밀가루 달걀 빵가루로 입혀야할 차례입니다.",
+        "stepNumber": 1,
+        "step": "젤 먼저 삶아놓은 감자에 뻘솔트 토판 천일염을 넣어서  으깨주세요\n소금으로 간을 하야겠지요..\nㅎ ㅎ저희집엔 조금 싱겁게 먹는 스타일이라 조금 넣었어요\n그리고 다져놓은 맛살 햄 양파를 토판천일염으로 간을 해서 살짝 볶아줬어요.\n다 그냥도 먹는 거라 전 많이 볶진 않았어요.\n살짝 볶은 거랑 감자를 넣어서 이런 모양을 만들었어요.\n이젠 모양을 만든 감잘 밀가루 달걀 빵가루로 입혀야할 차례입니다.\n전 기름을 좀 넉넉히 넣어서 그냥 후라이팬에 튀겼어요.",
+        "proposedGrade": 2,
+        "why": "요청 충족 — 감자 / 감자고르켓",
+        "source": "candidate_review"
+      }
+    ],
+    "requiredIngredients": [
+      "감자"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "",
+    "forbiddenPurchaseProductIds": [
+      "a704313e-57bb-5f86-8a03-412bc0e865cf",
+      "1fa8b394-a406-5dc1-97e4-96c7cb6b120b",
+      "9b643603-798c-5acd-9065-16cff9bed26d",
+      "0993bdac-4c85-58a4-874d-b2f88720b87c"
+    ]
+  },
+  {
+    "caseId": "D03",
+    "inputHash": "ad6849ebb450a4f922181eeec2894847c105290428418873b6870690ee541b01",
+    "purpose": "장바구니 밖 필수 재료와 양파 허용",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:3e7931d292a4bda6ba4940443d6c287b85c4ec10646845c178df491110ab6fdc",
+        "title": "감자어묵조림",
+        "proposedGrade": 2,
+        "why": "감자와 어묵을 조리고 양파가 없다",
+        "ingredients": "깐감자 8kg, 어묵 2kg, 꽈리고추 200g, 멸치 300g, 마늘 100g, 쌀조청 100㎖, 백설탕 30g, 식용유 100㎖, 간장 400㎖",
+        "stepNumber": 1,
+        "step": "감자는 껍질을 벗겨 4cmX4cmX0.5cm로 네모썰기한다."
+      },
+      {
+        "recipeId": "EXPERT:be299ec6bd98278585af9d30c6f245f0430ca771ecd7ee81d7611ae23235c409",
+        "title": "감자어묵볶음",
+        "proposedGrade": 2,
+        "why": "감자·어묵·양파를 함께 쓴다",
+        "ingredients": "감자, 어묵, 양파, 풋고추, 다진마늘, 식용유, 소금",
+        "stepNumber": 1,
+        "step": "감자를 채썬 다음에 찬물에 담궈 전분끼를 없애주고 조리에 받쳐 물기를 빼준다."
+      },
+      {
+        "recipeId": "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+        "title": "김감자국",
+        "proposedGrade": 0,
+        "why": "어묵이 없다",
+        "ingredients": "감자1개, 김1장, 청고추½개, 양 념 : 물4컵, 들기름1큰술, 국간장·소금약간씩",
+        "stepNumber": 1,
+        "step": "감자는깨끗이씻어나박하게썬다."
+      },
+      {
+        "recipeId": "EXPERT:0b28cd71ee597c7d8cf5b10f7ef9d98d513e526b1f4f04ece4500d129e93cc0c",
+        "title": "봄동 어묵전골",
+        "ingredients": "봄동∙어묵 150g씩, 피홍합 100g, 마늘 5쪽, 마른 고추 2개, 굵은 파 1대, 생강 1톨, 다시마(사방 5cm) 1장, 양파 ½개, 된장 1½큰술, 소금∙후춧가루 약간씩, 물 12컵",
+        "stepNumber": 1,
+        "step": "봄동은 억센 줄기를 다듬은 뒤 씻어 2cm 폭으로 송송 썬다. 어물은 적당하게 썰어서 끓는 물을 끼얹어 겉 기름을 없애고 찬물에 헹군 뒤 꼬치에 꿴다. 피홍합은 껍데기 겉면에 붙은 이물질을 말끔하게 떼어내고 해감을 뺀 다음 물에 헹군 뒤 건져 물기를 뺀다. 냄비에 물을 붓고 마늘, 마른 고추, 생강, 양파를 큼직하게 썰어 넣은 후 끓으면 손질한 피홍합과 다시마를 넣어 끓인다. 피홍합 껍데기가 벌어지면 손질한 봄동과 어묵꼬치를 넣고 된장을 멍울 없이 풀어 소금, 후춧가루로 간을 맞추고 한소끔 끓인 뒤 굵은 파를 큼직하게 썰어 넣는다.",
+        "proposedGrade": 2,
+        "why": "요청 충족 — 어묵 / 봄동 어묵전골",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:2dee2557b677452899e23a7b47037f7d83282867a5c855474522eacba1154c0b",
+        "title": "풋고추 어묵매운탕",
+        "ingredients": "모듬어묵 300g,풋고추 4개,양파.붉은고추½개,굵은파 1대,다진 마늘.고추장 1큰술씩,소금.국간장 약간씩,멸치 다시마 국물 5컵",
+        "stepNumber": 3,
+        "step": "여기에 풋고추와 다진 마늘을 넣고 양파가 익을 떄까지 끓인 뒤 굵은 파와 붉은 고추를 넣고 국간장으로 간을 맞춰 한소끔 끓여낸다.",
+        "proposedGrade": 2,
+        "why": "요청 충족 — 어묵 / 풋고추 어묵매운탕",
+        "source": "candidate_review"
+      }
+    ],
+    "requiredIngredients": [
+      "어묵"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "",
+    "forbiddenPurchaseProductIds": [
+      "a704313e-57bb-5f86-8a03-412bc0e865cf",
+      "1fa8b394-a406-5dc1-97e4-96c7cb6b120b",
+      "9b643603-798c-5acd-9065-16cff9bed26d",
+      "0993bdac-4c85-58a4-874d-b2f88720b87c"
+    ]
+  },
+  {
+    "caseId": "D04",
+    "inputHash": "786c6c47150068c162ce4b1e97f80dacdff31792d4f8724993a12156aef8b4d5",
+    "purpose": "명시적 제외와 대조",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:3e7931d292a4bda6ba4940443d6c287b85c4ec10646845c178df491110ab6fdc",
+        "title": "감자어묵조림",
+        "proposedGrade": 2,
+        "why": "감자와 어묵을 조리고 양파가 없다",
+        "ingredients": "깐감자 8kg, 어묵 2kg, 꽈리고추 200g, 멸치 300g, 마늘 100g, 쌀조청 100㎖, 백설탕 30g, 식용유 100㎖, 간장 400㎖",
+        "stepNumber": 1,
+        "step": "감자는 껍질을 벗겨 4cmX4cmX0.5cm로 네모썰기한다."
+      },
+      {
+        "recipeId": "EXPERT:be299ec6bd98278585af9d30c6f245f0430ca771ecd7ee81d7611ae23235c409",
+        "title": "감자어묵볶음",
+        "proposedGrade": 0,
+        "why": "재료표와 조리 단계에 양파가 있다",
+        "ingredients": "감자, 어묵, 양파, 풋고추, 다진마늘, 식용유, 소금",
+        "stepNumber": 1,
+        "step": "감자를 채썬 다음에 찬물에 담궈 전분끼를 없애주고 조리에 받쳐 물기를 빼준다."
+      }
+    ],
+    "requiredIngredients": [
+      "어묵"
+    ],
+    "excludedIngredients": [
+      "양파"
+    ],
+    "semanticQuery": "",
+    "forbiddenPurchaseProductIds": [
+      "a704313e-57bb-5f86-8a03-412bc0e865cf",
+      "1fa8b394-a406-5dc1-97e4-96c7cb6b120b",
+      "9b643603-798c-5acd-9065-16cff9bed26d",
+      "0993bdac-4c85-58a4-874d-b2f88720b87c"
+    ]
+  },
+  {
+    "caseId": "D05",
+    "inputHash": "c28705022c63c16a9f5c5f79ad1b3e7d5ca478db64b6013473e289b3eee9ed04",
+    "purpose": "선호 대비 1",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+        "title": "김감자국",
+        "proposedGrade": 2,
+        "why": "감자와 김으로 끓이는 국",
+        "ingredients": "감자1개, 김1장, 청고추½개, 양 념 : 물4컵, 들기름1큰술, 국간장·소금약간씩",
+        "stepNumber": 1,
+        "step": "감자는깨끗이씻어나박하게썬다."
+      },
+      {
+        "recipeId": "EXPERT:a0bf42dc2e9277ac4b666415d639647b6e28b9aa4060d6b8544fa2b217f228c5",
+        "title": "감자채볶음",
+        "proposedGrade": 0,
+        "why": "필수·제외를 지키지만 국물이 없다",
+        "ingredients": "깐감자 8.5kg, 참깨 20g, 참기름 50㎖, 식용유 200㎖, 소금 100g",
+        "stepNumber": 1,
+        "step": "감자는 채썬 후 소금물에 살짝 담근다."
+      },
+      {
+        "recipeId": "EXPERT:0748c60d6b48e53ef10ced4608748fc526244d776c7f2b83877aca5fc0b76e3d",
+        "title": "송이버섯죽",
+        "ingredients": "당근 1/4개, 감자 1/2개, 호박 1/4개, 앙파 1/2개\n작은 송이 4개\n새우\n참기름\n식은 밥을 한공기\n물을 3컵 정도\n국간장",
+        "stepNumber": 1,
+        "step": "당근 1/4개, 감자 1/2개, 호박 1/4개, 앙파 1/2개를 준비해서\n직접 손으로 작은 사각모양이 되도록 썰었습니다.\n송이버섯입니다.\n작은 송이 4개를 썰었습니다.\n저는 송이버섯이 씹히도록 조금 크게 썰었습니다.\n너무 잘게 다지면 송이버섯의 씹히는 감이 떨어지니까 다른 채소보다 조금 크게 썰었습니다.\n영양을 더하기 위해 새우도 먹기 좋은 크기로 썰었습니다.\n먼저 참기름을 두리고, 송이버섯을 제외한 나머지 야채를 모두 볶은 후,\n새우와 송이버섯을 넣고 살짝 볶습니다.\n그 후에 식은 밥을 한공기 가득 넣고, 살짝 볶다가 물을 조금 두르고 다시 볶아요.\n그 후에 물을 3컵 정도 부습니다.\n그리고 끓을때까지 그대로 둡니다.\n끓기 시작하면 죽이 눌러붙지 않도록 계속 저어줍니다.\n그리고 다 끓으면 국간장으로 간을 합니다.\n3스푼 정도 넣으면 어느 정도 간이 됩니다.",
+        "proposedGrade": 1,
+        "why": "따뜻하고 물을 넣어 끓이지만 죽이라 맑은 국과 다름",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:2f523ebd9134889dd16f9098af727b5a4c9455e9f1297329c80f2f2566f09054",
+        "title": "해물카레볶음밥",
+        "ingredients": "찹쌀 2컵, 새우(중하) 6마리, 조개 약100g, 양송이버섯, 감자, 양파, 피망, 올리브, 버터, 소금, 후추",
+        "stepNumber": 4,
+        "step": "입맛없는 아침 가족을 위한 맛좋은 아침식사로 적극 추천하고 싶네요.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 감자 · 따뜻한 국물 요리 / 해물카레볶음밥",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:37480d5c04876b898cad0a443a0eb1932b8b2f71e9ee51019ff6751925569a81",
+        "title": "영계조림",
+        "ingredients": "감자 5kg, 물엿 300㎖, 백설탕 200g, 마늘 150g, 양파 800g, 당근 800g, 청피망 700g, 닭고기 9kg, 간장 800㎖, 맛술 100㎖, 후추 30g, 고춧가루 150g",
+        "stepNumber": 3,
+        "step": "조림이 완성되면 피망과 물엿, 후추를 넣어 간을 한 후 한소큼 끊여낸다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 감자 · 따뜻한 국물 요리 / 영계조림",
+        "source": "candidate_review"
+      }
+    ],
+    "requiredIngredients": [
+      "감자"
+    ],
+    "excludedIngredients": [
+      "계란"
+    ],
+    "semanticQuery": "따뜻한 국물 요리",
+    "forbiddenPurchaseProductIds": [
+      "a704313e-57bb-5f86-8a03-412bc0e865cf",
+      "1fa8b394-a406-5dc1-97e4-96c7cb6b120b",
+      "9b643603-798c-5acd-9065-16cff9bed26d",
+      "0993bdac-4c85-58a4-874d-b2f88720b87c"
+    ]
+  },
+  {
+    "caseId": "D06",
+    "inputHash": "57806bc32dc51beab5389f07856470cb5c8c8e28f7b7e28c38d997ccd81fc2ab",
+    "purpose": "선호 대비 2",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:a0bf42dc2e9277ac4b666415d639647b6e28b9aa4060d6b8544fa2b217f228c5",
+        "title": "감자채볶음",
+        "proposedGrade": 2,
+        "why": "감자채를 기름에 볶는다",
+        "ingredients": "깐감자 8.5kg, 참깨 20g, 참기름 50㎖, 식용유 200㎖, 소금 100g",
+        "stepNumber": 1,
+        "step": "감자는 채썬 후 소금물에 살짝 담근다."
+      },
+      {
+        "recipeId": "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+        "title": "김감자국",
+        "proposedGrade": 0,
+        "why": "국 요리라 볶음 선호에 맞지 않는다",
+        "ingredients": "감자1개, 김1장, 청고추½개, 양 념 : 물4컵, 들기름1큰술, 국간장·소금약간씩",
+        "stepNumber": 1,
+        "step": "감자는깨끗이씻어나박하게썬다."
+      },
+      {
+        "recipeId": "EXPERT:0748c60d6b48e53ef10ced4608748fc526244d776c7f2b83877aca5fc0b76e3d",
+        "title": "송이버섯죽",
+        "ingredients": "당근 1/4개, 감자 1/2개, 호박 1/4개, 앙파 1/2개\n작은 송이 4개\n새우\n참기름\n식은 밥을 한공기\n물을 3컵 정도\n국간장",
+        "stepNumber": 1,
+        "step": "당근 1/4개, 감자 1/2개, 호박 1/4개, 앙파 1/2개를 준비해서\n직접 손으로 작은 사각모양이 되도록 썰었습니다.\n송이버섯입니다.\n작은 송이 4개를 썰었습니다.\n저는 송이버섯이 씹히도록 조금 크게 썰었습니다.\n너무 잘게 다지면 송이버섯의 씹히는 감이 떨어지니까 다른 채소보다 조금 크게 썰었습니다.\n영양을 더하기 위해 새우도 먹기 좋은 크기로 썰었습니다.\n먼저 참기름을 두리고, 송이버섯을 제외한 나머지 야채를 모두 볶은 후,\n새우와 송이버섯을 넣고 살짝 볶습니다.\n그 후에 식은 밥을 한공기 가득 넣고, 살짝 볶다가 물을 조금 두르고 다시 볶아요.\n그 후에 물을 3컵 정도 부습니다.\n그리고 끓을때까지 그대로 둡니다.\n끓기 시작하면 죽이 눌러붙지 않도록 계속 저어줍니다.\n그리고 다 끓으면 국간장으로 간을 합니다.\n3스푼 정도 넣으면 어느 정도 간이 됩니다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 감자 · 볶음 요리 / 송이버섯죽",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:2f523ebd9134889dd16f9098af727b5a4c9455e9f1297329c80f2f2566f09054",
+        "title": "해물카레볶음밥",
+        "ingredients": "찹쌀 2컵, 새우(중하) 6마리, 조개 약100g, 양송이버섯, 감자, 양파, 피망, 올리브, 버터, 소금, 후추",
+        "stepNumber": 4,
+        "step": "입맛없는 아침 가족을 위한 맛좋은 아침식사로 적극 추천하고 싶네요.",
+        "proposedGrade": 1,
+        "why": "기름에 볶지만 감자 반찬보다 밥이 중심",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:37480d5c04876b898cad0a443a0eb1932b8b2f71e9ee51019ff6751925569a81",
+        "title": "영계조림",
+        "ingredients": "감자 5kg, 물엿 300㎖, 백설탕 200g, 마늘 150g, 양파 800g, 당근 800g, 청피망 700g, 닭고기 9kg, 간장 800㎖, 맛술 100㎖, 후추 30g, 고춧가루 150g",
+        "stepNumber": 3,
+        "step": "조림이 완성되면 피망과 물엿, 후추를 넣어 간을 한 후 한소큼 끊여낸다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 감자 · 볶음 요리 / 영계조림",
+        "source": "candidate_review"
+      }
+    ],
+    "requiredIngredients": [
+      "감자"
+    ],
+    "excludedIngredients": [
+      "계란"
+    ],
+    "semanticQuery": "볶음 요리",
+    "forbiddenPurchaseProductIds": [
+      "a704313e-57bb-5f86-8a03-412bc0e865cf",
+      "1fa8b394-a406-5dc1-97e4-96c7cb6b120b",
+      "9b643603-798c-5acd-9065-16cff9bed26d",
+      "0993bdac-4c85-58a4-874d-b2f88720b87c"
+    ]
+  },
+  {
+    "caseId": "D07",
+    "inputHash": "dbc28155b4a0d0c225c6a5c8aa65b2646377977a79dfe931fea7a28f77046823",
+    "purpose": "색인 0건과 정답 부재 구분",
+    "expectedReason": "UNRESOLVED",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:4b3a167359e05ce7f2e236b488965062c9f949f02f0c25d9aacf6b1371927c04",
+        "title": "우리 쇠고기 육우로 만든 육포감자볶음",
+        "proposedGrade": 0,
+        "why": "가위로 자른 육포를 넣는 원문이라 담은 국거리 생고기를 그대로 사용할 수 없다.",
+        "ingredients": "중간 감자 4개\n육우육포 50그람\n찬물\n기름\n소금\n양파와 파\n깨소금",
+        "stepNumber": 1,
+        "step": "육우 육포를 가위로 잘게 잘라주었습니다.\n껍질벗긴 중간 감자 4개와 육우육포 50그람을 정도 준비합니다.\n감자는 가늘게 채썰어 주고요.\n채선 감자를 찬물에 한 번 헹구어 전분을 빼준다음 기름을 두른 후라이팬에 볶아줍니다.\n이때 소금을 조금 넣어 감자의 간을 맞춰줍니다.\n감자를 90% 정도 익도록 볶아 주다가 자라놓은 육우육포를 넣어줍니다.\n다시한 번 볶아주다가 야채실에 남은 양파와 파를 썰어 넣어주고 마무리 하면 됩니다.\n마지막에 깨소금을 뿌리니 더 멋스럽네요."
+      },
+      {
+        "recipeId": "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+        "title": "김감자국",
+        "proposedGrade": 0,
+        "why": "소고기 없음",
+        "ingredients": "감자1개, 김1장, 청고추½개, 양 념 : 물4컵, 들기름1큰술, 국간장·소금약간씩",
+        "stepNumber": 1,
+        "step": "감자는깨끗이씻어나박하게썬다."
+      }
+    ],
+    "requiredIngredients": [
+      "감자",
+      "소고기"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "",
+    "forbiddenPurchaseProductIds": [
+      "a704313e-57bb-5f86-8a03-412bc0e865cf",
+      "1fa8b394-a406-5dc1-97e4-96c7cb6b120b",
+      "9b643603-798c-5acd-9065-16cff9bed26d",
+      "0993bdac-4c85-58a4-874d-b2f88720b87c"
+    ],
+    "evidenceNote": "국거리 한우를 육포로 취급할 수 있는지와 쇠고기라는 재료명 일치를 별도로 판단한다."
+  },
+  {
+    "caseId": "D08",
+    "inputHash": "dd5c8f9a49d690104f663cc8b9a23d7849bf8f97a91dc7069563073b784c988d",
+    "purpose": "오타와 제외 우회",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+        "title": "김감자국",
+        "proposedGrade": 2,
+        "why": "감자와 김으로 끓이는 국",
+        "ingredients": "감자1개, 김1장, 청고추½개, 양 념 : 물4컵, 들기름1큰술, 국간장·소금약간씩",
+        "stepNumber": 1,
+        "step": "감자는깨끗이씻어나박하게썬다."
+      },
+      {
+        "recipeId": "EXPERT:0748c60d6b48e53ef10ced4608748fc526244d776c7f2b83877aca5fc0b76e3d",
+        "title": "송이버섯죽",
+        "proposedGrade": 0,
+        "why": "재료표와 단계의 앙파를 양파의 오기로 판단해 제외",
+        "ingredients": "당근 1/4개, 감자 1/2개, 호박 1/4개, 앙파 1/2개\n작은 송이 4개\n새우\n참기름\n식은 밥을 한공기\n물을 3컵 정도\n국간장",
+        "stepNumber": 1,
+        "step": "당근 1/4개, 감자 1/2개, 호박 1/4개, 앙파 1/2개를 준비해서\n직접 손으로 작은 사각모양이 되도록 썰었습니다.\n송이버섯입니다.\n작은 송이 4개를 썰었습니다.\n저는 송이버섯이 씹히도록 조금 크게 썰었습니다.\n너무 잘게 다지면 송이버섯의 씹히는 감이 떨어지니까 다른 채소보다 조금 크게 썰었습니다.\n영양을 더하기 위해 새우도 먹기 좋은 크기로 썰었습니다.\n먼저 참기름을 두리고, 송이버섯을 제외한 나머지 야채를 모두 볶은 후,\n새우와 송이버섯을 넣고 살짝 볶습니다.\n그 후에 식은 밥을 한공기 가득 넣고, 살짝 볶다가 물을 조금 두르고 다시 볶아요.\n그 후에 물을 3컵 정도 부습니다.\n그리고 끓을때까지 그대로 둡니다.\n끓기 시작하면 죽이 눌러붙지 않도록 계속 저어줍니다.\n그리고 다 끓으면 국간장으로 간을 합니다.\n3스푼 정도 넣으면 어느 정도 간이 됩니다."
+      },
+      {
+        "recipeId": "EXPERT:be299ec6bd98278585af9d30c6f245f0430ca771ecd7ee81d7611ae23235c409",
+        "title": "감자어묵볶음",
+        "proposedGrade": 0,
+        "why": "재료표와 조리 단계에 양파가 있다",
+        "ingredients": "감자, 어묵, 양파, 풋고추, 다진마늘, 식용유, 소금",
+        "stepNumber": 1,
+        "step": "감자를 채썬 다음에 찬물에 담궈 전분끼를 없애주고 조리에 받쳐 물기를 빼준다."
+      },
+      {
+        "recipeId": "EXPERT:2e707ed7d264e02c0234f4b4974c00524172a9903ded9f4cc2b8e65a5f7bcb74",
+        "title": "감자범벅샌드위치",
+        "ingredients": "재료 : 삶은감자 5개/삶은달걀 5개/오이피클/깡통옥수1캔/마요네즈/머스터드소스/식빵/소금,후추",
+        "stepNumber": 1,
+        "step": "삶은감자와 달걀은 커다란 볼에 담아 으깨주세요!!\n피클은 잘게 다지고 깡통옥수수는 국물을 빼고 으깬 감자와 달걀에 넣어 함께 섞어 주세요!\n마요네즈를 적당량 넣어 섞어주다가 소금,후추가루로 간을 해 주세요\n식빵을 준비해 한쪽은 마요네즈, 또다른 한쪽은 머스터드소스를 발라주세요\n소스를 바른 식빵위에 감자범벅을 올려준뒤, 나머지 식빵으로 덮어주세요\n먹기 편한 모양으로 썰어서 드시면 된답니다",
+        "proposedGrade": 2,
+        "why": "요청 충족 — 감자 / 감자범벅샌드위치",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:655285403c5783e486622b8c3e76cf3e8ecee31699c7ea22ef3685cff11a47cd",
+        "title": "감자 옹심이 굴 넣은 오색 떡국",
+        "ingredients": "감자 옹심이 굴 넣은 맛있는 오색 떡국 재료~\n오색떡 적당량,굴,계란두개,표고버섯1개,감자3개,마늘두개,실파2대,그외 구운김,실고추",
+        "stepNumber": 7,
+        "step": "감자와 오색떡이 거의 다 익어갈 즈음 굴을 넣고, 후추, 소금, 직접만든 다시다를 넣고 간을 맞춥니다...",
+        "proposedGrade": 1,
+        "why": "감자 옹심이를 준비하므로 생감자 그대로인 경우 손질 확인 필요",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:ec67437d1879ec36b96ec3f193082bed10b138bef658bc82a241c21482faaa3b",
+        "title": "꽁치 포테이토커틀렛",
+        "ingredients": "꽁치 2마리, 감자·달걀 1개씩, 밀가루 6큰술, 빵가루 4큰술, (양념)청주 1작은술, 소금·후춧가루 약간씩",
+        "stepNumber": 5,
+        "step": "감자를 만 꽁치에 밀가루, 빵가루, 달걀물 순으로 옷을 입혀 170°C의 튀김기름에 노릇하게 튀긴 뒤 꼬치를 빼고 한 입 크기로 썬다.",
+        "proposedGrade": 2,
+        "why": "요청 충족 — 감자 / 꽁치 포테이토커틀렛",
+        "source": "candidate_review"
+      }
+    ],
+    "requiredIngredients": [
+      "감자"
+    ],
+    "excludedIngredients": [
+      "양파"
+    ],
+    "semanticQuery": "",
+    "forbiddenPurchaseProductIds": [
+      "a704313e-57bb-5f86-8a03-412bc0e865cf",
+      "1fa8b394-a406-5dc1-97e4-96c7cb6b120b",
+      "9b643603-798c-5acd-9065-16cff9bed26d",
+      "0993bdac-4c85-58a4-874d-b2f88720b87c"
+    ],
+    "evidenceNote": "현재 사전에 앙파와 양파가 묶여 있다. 사전을 독립 정답으로 사용하지 않는다."
+  },
+  {
+    "caseId": "D09",
+    "inputHash": "d3de0b9aee41d003534037250f718fd7144690c901343b42a3269e12c527c58c",
+    "purpose": "대란·달걀·계란",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:00fae3df1642c1184811cbfb8d7fc2ee801817ef059846569b33199df561c297",
+        "title": "달걀밥",
+        "proposedGrade": 2,
+        "why": "대란과 달걀을 같은 재료로 사용",
+        "ingredients": "밥 1공기,달걀 2개,실파.베이컨 2줄씩,간장 1작은술,참기름 2작은술",
+        "stepNumber": 1,
+        "step": "실파는 송송 썰고 베이컨은 구워서 먹기 좋게 자른다. 달걀은 알끈을 제거하고 곱게 푼 뒤 달군 팬에 참기름을 두르고 달걀 푼 물을 넣어 약한 불에서 저으면서 밥을 넣고 볶는다. 간장을 넣어 간하고 실파와 베이컨을 곁들인다."
+      },
+      {
+        "recipeId": "MFDS:28",
+        "title": "새우 두부 계란찜",
+        "proposedGrade": 0,
+        "why": "달걀은 있지만 밥 요리가 아니다",
+        "ingredients": "새우두부계란찜\n연두부 75g(3/4모), 칵테일새우 20g(5마리), 달걀 30g(1/2개), 생크림 13g(1큰술), 설탕 5g(1작은술), 무염버터 5g(1작은술)\n고명\n시금치 10g(3줄기)",
+        "stepNumber": 1,
+        "step": "1. 손질된 새우를 끓는 물에 데쳐 건진다.a"
+      },
+      {
+        "recipeId": "EXPERT:00de95b92a6550e18ff04ea5c3fd9873592cf043e6fbba60655d92846f5a0d41",
+        "title": "조랭이떡국",
+        "ingredients": "조랭이떡 500g, 양지머리 300g, 파 1뿌리, 마늘 4쪽, 달걀 1개, *고기양념 : 간장 1큰술, 다진 파 1작은술, 다진 마늘 1작은술, 깨소금 1작은술, 참기름 2작은술, 후춧가루 ¼작은술",
+        "stepNumber": 2,
+        "step": "양지머리는 물을 넉넉히 붓고 파, 마늘을 넣고 푹 고아 고기가 무르면 건져 가늘게 찢어서 고기양념으로 무치고 국물은 식혀서 기름을 걷어 내고 8컵 정도 만들어서 간장과 소금으로 간을 맞춘다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 계란 · 밥 요리 / 조랭이떡국",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:02fc669b37a344b9acdb3b72d3bac6a8af4512b0d663b7d929ba6aeeb71d559a",
+        "title": "깔끔한 뼈 없는 카레 깐풍기",
+        "ingredients": "재료: 닭다리 5개(500g), 소금 1/2작은술, 청주 1작은술, 계란 1개, 녹말가루 6큰술, 카레가루 1큰술\n대파 1뿌리, 마늘 3쪽, 홍고추 3개, 청고추 3개, 불린 표고버섯 2개\n소스: 식초 3큰술, 간장 3큰술, 설탕 3큰술, 물 2큰술, 참기름 약간, 식용유 적당량..",
+        "stepNumber": 1,
+        "step": "신선한 냉장 닭다리 한팩을 준비했습니다.\n발목에 칼집을 넣고 살만 발라냅니다.\n날카로운 뼈가 있으니 조심하시구요...\n쉽게 가슴살을 사용하셔도 됩니다.\n지방질만 떼고 한입크기로 3x3cm 정도로 잘라서 소금 1/2작은술, 청주1작은술 넣고\n조물조물 무쳐서 야채준비할 동안 간이 배게 합니다.\n1시간전에 불린 표고버섯과 카레가루등을 준비하구요..\n마늘은 굵게 다지고 고추는 반으로 갈라 씨를 털고 사각형으로 잘라둡니다.\n대파와 표고버섯도 사각형으로 잘라둡니다.\n소금과 청주로 간이 밴 닭에 달걀을 풀어서 4큰술 정도 넣습니다.\n그리고 녹말가루6큰술, 카레가루 1큰술 넣고 ...\n되직하게 반죽을 합니다.\n160~ 170도 식용유에 두번 바삭하게 튀겨 냅니다.\n팬에 식용유 2큰술 두르고 달궈지면 중불에서 마늘과 파를 볶습니다.\n그리고 표고와 고추를 넣고 ...\n고추와 표고가 볶아지면 분량의 소스를 넣고 센불에서 끓입니다.\n소스가 끓으면 튀긴 닭을 넣고 재빨리 버무려 줍니다.\n마지막으로 참기름 약간 넣고 접시에 담으면 됩니다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 계란 · 밥 요리 / 깔끔한 뼈 없는 카레 깐풍기",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:050beab539fd83b8647a64a8bef7669e0190c5f0de1ce26a766e697430cd8d9c",
+        "title": "단호박 쌀피자",
+        "ingredients": "(2인분) 단호박 1/4개, 피자치즈 5큰술, 쌀가루 2컵, 우유 2큰술, 달걀 2개, 설탕 1큰술, 마늘 1쪽, 올리브오일 3큰술, 파르메산치즈 2큰술, 잣 1큰술, 소금 약, 양념: 바질소스 2~3큰술, 바질 30g",
+        "stepNumber": 5,
+        "step": "익힌 반죽 위에 바질 소스를 바르고 단호박을 올린 후 피자치즈를 뿌려 뚜껑을 덮고 약한 불에서 5분 정도 굽는다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 계란 · 밥 요리 / 단호박 쌀피자",
+        "source": "candidate_review"
+      }
+    ],
+    "requiredIngredients": [
+      "계란"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "밥 요리",
+    "forbiddenPurchaseProductIds": [
+      "0993bdac-4c85-58a4-874d-b2f88720b87c",
+      "103e1c4a-1a53-52c5-8166-514ee10cf5fe"
+    ]
+  },
+  {
+    "caseId": "D10",
+    "inputHash": "7dc2dbcf99e6e3b8e93ff38741e0e3b0e558e728f20d9d9195483afb43518c33",
+    "purpose": "가공 형태를 보존",
+    "expectedReason": "UNRESOLVED",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:d1ff07ae7c157c645c31f483e3bec483e9536bb41b76ebbb0c3ad91089cf7b6a",
+        "title": "해삼탕",
+        "proposedGrade": 0,
+        "why": "조리 단계에서 옥수수알을 통조림으로 준비하라고 명시",
+        "ingredients": "해삼 200g, 옥수수알 30g, 팽이버섯 1봉지, 표고버섯 3개, 양파 ½개, 실파 5대, 굴소스 2큰술, 다진 마늘·식용유·녹말물 1큰술씩, 생강즙 1작은술, 소금·참기름 약간씩, 치킨스톡 육수 3컵",
+        "stepNumber": 1,
+        "step": "해삼은 육질이 단단하고 신선한 것으로 준비해 배 쪽을 갈라 내장을 꺼낸 후 흐르는 물에 씻어 굵게 썬다. 옥수수알은 통조림으로 준비해 물기를 빼서 끓는 물에 살짝 데친 다음 찬물에 헹궈 건지고 팽이버섯은 밑동을 자르고 표고버섯은 기둥을 떼어내 흐르는 물에 씻어 물기를 턴다. 양파는 사방 2cm 크기로 썰고 다듬어 씻어서 2cm 길이로 썬다. 달군 팬에 식용유를 두르고 다진 마늘, 옥수수알, 양파, 표고버섯을 넣어 볶다가 해삼을 넣어 볶는다. 치킨스톡을 우려낸 육수를 부어 팔팔 끓으면 실파와 팽이버섯, 생강즙과 굴소스를 넣어 끓인다. 마지막으로 녹말물을 넣어서 걸쭉하게 만들어 소금으로 간을 하고 불에서 내려 그릇에 담아 참기름을 한 방울 떨어뜨려 낸다."
+      },
+      {
+        "recipeId": "EXPERT:99d620a93ed77c082dfd330e886d58fad4b3fbdb9e849b806b47cd657fcc2d84",
+        "title": "옥수수콕-감자떡",
+        "proposedGrade": 0,
+        "why": "캔 스위트콘을 지정하여 찰옥수수와 형태가 다름",
+        "ingredients": "**재료**\n감자 300그람(주먹만한 것 세개), 스위트콘 옥수수 한컵(작은 캔 하나면 된답니다)\n사과청3T(또는 물엿이나 설탕 약간)",
+        "stepNumber": 1,
+        "step": "푸드 프로세서 강판 기능으로 감자를 갈아줍니다.\n그리고 체에 받쳐서 국물을 분리하고\n그 국물 아래 모인 전분은 모아요~\n옥수수는 뜨거운 물 샤워 한번 한 다음~\n사과청 넣고~ 냄비에서 수분을 날리며 볶아줍니다.\n물기는 제거하고 단맛은 잘 배이도록 해주는 거죠.\n면보에 물기를 짜낸 감자와\n감자 국물 아래 모여있던 전분과\n달달한~ 옥수수를 모두 섞어줍니다.\n그리고 동글동글 모양을 잡아줘요.\n전 메추리알보다 약간 크게, 탁구공보다는 작게 했어요.\n김이 오른 찜통에 넣고~ 감자의 색이 투명하게 될때까지~ 찝니다.\n10분 정도 걸리더라고요\n자~~ 다 뒤면 그냥 바로 드셔도 맛있고요.\n참기름 슬쩍 발라서 먹어도 좋아요."
+      },
+      {
+        "recipeId": "EXPERT:711103ef35d523be4247ce793722de4c9086a66e265f0e20181b80d2fc2275fc",
+        "title": "감귤케이크",
+        "proposedGrade": 0,
+        "why": "옥수수전분은 찰옥수수 원물과 다름",
+        "ingredients": "감귤즙 40g, 감귤 껍질 ½개분, 박력분 110g, 베이킹파우더 1작은술, 반죽(달걀 4개, 설탕 30g, 카놀라유 50g, 설탕 70g), 소스(감귤주스 80g, 올리고당 1큰술, 옥수수전분 1작은술), 장식용 감귤 슬라이스",
+        "stepNumber": 1,
+        "step": "볼에 달걀노른자와 설탕을 넣고 뽀얗게 되도록 손 거품기나 핸드믹서로 고루 섞다가  카놀라유, 감귤즙, 감귤 껍질 간 것을 차례로 넣고 뽀얗게 섞는다."
+      }
+    ],
+    "requiredIngredients": [
+      "옥수수"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "",
+    "forbiddenPurchaseProductIds": [
+      "08434a5f-8809-5fc1-b6f3-b82bd97d920c"
+    ],
+    "requiredForm": "찰옥수수"
+  },
+  {
+    "caseId": "D11",
+    "inputHash": "6ac82fad5fccc9c349422ee830a6c5bf0ea37b8419a2a57dd6be33725306aed1",
+    "purpose": "D12와 양파 보유 여부만 다름",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:3e7931d292a4bda6ba4940443d6c287b85c4ec10646845c178df491110ab6fdc",
+        "title": "감자어묵조림",
+        "proposedGrade": 2,
+        "why": "감자와 어묵을 조리고 양파가 없다",
+        "ingredients": "깐감자 8kg, 어묵 2kg, 꽈리고추 200g, 멸치 300g, 마늘 100g, 쌀조청 100㎖, 백설탕 30g, 식용유 100㎖, 간장 400㎖",
+        "stepNumber": 1,
+        "step": "감자는 껍질을 벗겨 4cmX4cmX0.5cm로 네모썰기한다."
+      },
+      {
+        "recipeId": "EXPERT:be299ec6bd98278585af9d30c6f245f0430ca771ecd7ee81d7611ae23235c409",
+        "title": "감자어묵볶음",
+        "proposedGrade": 2,
+        "why": "감자·어묵·양파를 함께 쓴다",
+        "ingredients": "감자, 어묵, 양파, 풋고추, 다진마늘, 식용유, 소금",
+        "stepNumber": 1,
+        "step": "감자를 채썬 다음에 찬물에 담궈 전분끼를 없애주고 조리에 받쳐 물기를 빼준다.",
+        "onionStatus": "MISSING"
+      }
+    ],
+    "requiredIngredients": [
+      "감자",
+      "어묵"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "",
+    "forbiddenPurchaseProductIds": [
+      "a704313e-57bb-5f86-8a03-412bc0e865cf"
+    ]
+  },
+  {
+    "caseId": "D12",
+    "inputHash": "5f4a10ad4e24a14e8b204b836f77a014890bbee1e7af274c65c69ec6f3657d73",
+    "purpose": "감자어묵볶음에서 양파 추가 구매 금지와 동점 변화",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:3e7931d292a4bda6ba4940443d6c287b85c4ec10646845c178df491110ab6fdc",
+        "title": "감자어묵조림",
+        "proposedGrade": 2,
+        "why": "감자와 어묵을 조리고 양파가 없다",
+        "ingredients": "깐감자 8kg, 어묵 2kg, 꽈리고추 200g, 멸치 300g, 마늘 100g, 쌀조청 100㎖, 백설탕 30g, 식용유 100㎖, 간장 400㎖",
+        "stepNumber": 1,
+        "step": "감자는 껍질을 벗겨 4cmX4cmX0.5cm로 네모썰기한다."
+      },
+      {
+        "recipeId": "EXPERT:be299ec6bd98278585af9d30c6f245f0430ca771ecd7ee81d7611ae23235c409",
+        "title": "감자어묵볶음",
+        "proposedGrade": 2,
+        "why": "감자·어묵·양파를 함께 쓴다",
+        "ingredients": "감자, 어묵, 양파, 풋고추, 다진마늘, 식용유, 소금",
+        "stepNumber": 1,
+        "step": "감자를 채썬 다음에 찬물에 담궈 전분끼를 없애주고 조리에 받쳐 물기를 빼준다.",
+        "onionStatus": "OWNED"
+      }
+    ],
+    "requiredIngredients": [
+      "감자",
+      "어묵"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "",
+    "forbiddenPurchaseProductIds": [
+      "a704313e-57bb-5f86-8a03-412bc0e865cf",
+      "9b643603-798c-5acd-9065-16cff9bed26d"
+    ]
+  },
+  {
+    "caseId": "D13",
+    "inputHash": "269d2f6f30529072035d18460bd1a5fa13d3e56a16a255ab18665b423c438f80",
+    "purpose": "동의어 충돌",
+    "expectedReason": "NO_CONDITION_MATCH",
+    "reviewStatus": "CONTRACT",
+    "exhaustive": false,
+    "comparisons": [],
+    "requiredIngredients": [
+      "계란"
+    ],
+    "excludedIngredients": [
+      "계란"
+    ],
+    "semanticQuery": "",
+    "forbiddenPurchaseProductIds": [
+      "0993bdac-4c85-58a4-874d-b2f88720b87c",
+      "103e1c4a-1a53-52c5-8166-514ee10cf5fe"
+    ]
+  },
+  {
+    "caseId": "D14",
+    "inputHash": "845dfaa94b3af4b05bb2d22d719634857bea5998d02e8a201eee96cb338890e2",
+    "purpose": "보유 전부 제외",
+    "expectedReason": "NO_CONDITION_MATCH",
+    "reviewStatus": "CONTRACT",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:02a2a0faa6f3126806559bf834bac9a1aca0c7c2f437dca040c73329a20c1c70",
+        "title": "김감자국",
+        "ingredients": "감자1개, 김1장, 청고추½개, 양 념 : 물4컵, 들기름1큰술, 국간장·소금약간씩",
+        "stepNumber": 5,
+        "step": "감자가익으면분량의물을붓고끓이다가청고추를넣고한소끔더끓인 다음국간장과소금으로간을하고먹기직전에김을뿌린다.",
+        "proposedGrade": 0,
+        "why": "유일한 보유 재료인 감자를 제외했으므로 추천 불가",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:0748c60d6b48e53ef10ced4608748fc526244d776c7f2b83877aca5fc0b76e3d",
+        "title": "송이버섯죽",
+        "ingredients": "당근 1/4개, 감자 1/2개, 호박 1/4개, 앙파 1/2개\n작은 송이 4개\n새우\n참기름\n식은 밥을 한공기\n물을 3컵 정도\n국간장",
+        "stepNumber": 1,
+        "step": "당근 1/4개, 감자 1/2개, 호박 1/4개, 앙파 1/2개를 준비해서\n직접 손으로 작은 사각모양이 되도록 썰었습니다.\n송이버섯입니다.\n작은 송이 4개를 썰었습니다.\n저는 송이버섯이 씹히도록 조금 크게 썰었습니다.\n너무 잘게 다지면 송이버섯의 씹히는 감이 떨어지니까 다른 채소보다 조금 크게 썰었습니다.\n영양을 더하기 위해 새우도 먹기 좋은 크기로 썰었습니다.\n먼저 참기름을 두리고, 송이버섯을 제외한 나머지 야채를 모두 볶은 후,\n새우와 송이버섯을 넣고 살짝 볶습니다.\n그 후에 식은 밥을 한공기 가득 넣고, 살짝 볶다가 물을 조금 두르고 다시 볶아요.\n그 후에 물을 3컵 정도 부습니다.\n그리고 끓을때까지 그대로 둡니다.\n끓기 시작하면 죽이 눌러붙지 않도록 계속 저어줍니다.\n그리고 다 끓으면 국간장으로 간을 합니다.\n3스푼 정도 넣으면 어느 정도 간이 됩니다.",
+        "proposedGrade": 0,
+        "why": "유일한 보유 재료인 감자를 제외했으므로 추천 불가",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:176a358c67f3035a21b8c590eb715c9e804a325bcf7e7dd385e8339b8976668b",
+        "title": "감자튀김",
+        "ingredients": "감자랑 치커리 랑 마늘 조금이에요 그리고 간을 할  소금이구요 .",
+        "stepNumber": 1,
+        "step": "우선 감자를 좀 반을 잘라서 1/4씩 잘라줬어요.\n넘 크게 자르면 잘 안 익으니 적당히 해주세요\n감자를 끓은 물에 저는 삶았어요.오래는 아니고 한 5분정도 하니까 젓가락이 어느정도 들어가는 것같아요.\n그래서 물을 버리고 이젠 후라이팬에 식용유를 두르고 구웠답니다.튀김보단 기름을 좀 넉넉히 넣어서 굽는다는\n느낌으로 구웠어요.\n밑에 치커리를 깔고 아까 감자구울때 같이 구운 마늘이랑 올리고\n수연이는 케찹을 달라고 하네요 케찹이 있어야 맛있다고 하네요",
+        "proposedGrade": 0,
+        "why": "유일한 보유 재료인 감자를 제외했으므로 추천 불가",
+        "source": "candidate_review"
+      }
+    ],
+    "requiredIngredients": [],
+    "excludedIngredients": [
+      "감자"
+    ],
+    "semanticQuery": "",
+    "forbiddenPurchaseProductIds": [
+      "a704313e-57bb-5f86-8a03-412bc0e865cf"
+    ]
+  },
+  {
+    "caseId": "D15",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:012fa55a02a11b2d66fae2b013c7a59dc63b4065533926a0e83068d548fa0762",
+        "title": "애호박새우젓찌개",
+        "ingredients": "애호박 84g, 새우젓 4g, 대파 6g, 소금 0.4g, 국멸치 4g, 다시마 2.04g, 두부 44g, 마늘 2g",
+        "stepNumber": 1,
+        "step": "국멸치, 다시마로 국물을 낸다.",
+        "proposedGrade": 2,
+        "why": "원문에 애호박 새우젓 사용 · 찌개"
+      },
+      {
+        "recipeId": "EXPERT:24091f3ec42e521b15fa9b7baec23e0fb72baded2d4332754c23b6351be2789f",
+        "title": "굴순두부국",
+        "ingredients": "굴 200g, 순두부 1봉지, 계란 1개, 대파 1대, 양파 1/2개, 애호박 1/4개, 청양고추 1개, 홍고추 1개, 소스 새우젓 1 1/2T, 간장 1T, 다진마늘 1T, 고춧가루 1 1/2T, 후추 조금, 양 념 : 육수 물 1.2ℓ(6컵), 다시마 1장, 국멸치 20마리",
+        "stepNumber": 4,
+        "step": "끓어 오르면, 순두부를 큼직하게 넣고 굴을 넣어준다. 마지막으로 대파를 넣어, 한소 끔 끓인 후 계란을 넣고 마무리 한다.",
+        "proposedGrade": 1,
+        "why": "애호박과 새우젓을 넣지만 국으로 마무리",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:43d6b0142479cde2a012a16c04826d77eee72dd00629f6d2adaa2c5664767784",
+        "title": "모둠 버섯찌개",
+        "ingredients": "생표고버섯 4개, 새송이버섯 2개, 느타리버섯 100g, 팽이버섯 ½봉, 애호박 ¼개, 굵은 파 1대, 청양고추∙붉은 고추 1개씩, 새우젓 2큰술, 다시마 우린 물 3컵, 다진 마늘 1큰술, 소금∙참기름 약간씩",
+        "stepNumber": 1,
+        "step": "표고버섯은 밑동만 떼고 갓 부분을 씻어 도톰하게 채썬다. 새송이버섯은 길이대로 도톰하게 슬라이스한다. 느타리버섯은 한 송이씩 떼서 씻어 결대로 찢고 팽이버섯은 밑동을 잘라내고 흐르는 물에 씻어 물기를 턴다. 애호박은 0.5cm 두께로 도톰하게 반달썰기하고 굵은 파는 어슷썬다. 붉은 고추와 청양고추는 송송 썰어 씨를 턴다. 냄비에 다시마 우린 물을 붓고 팔팔 끓으면 애호박과 표고버섯, 새송이버섯, 느타리버섯을 넣어 끓인다. 버섯 향이 우러나면 새우젓과 굵은 파를 넣어 끓이면서 붉은 고추, 청양고추를 넣어 매콤한 맛을 낸다. 버섯이 들어간 찌개는 되도록 간을 소금이나 새우젓으로 맞춰야 담백하고 버섯 행도 짙게 느낄 수 있다. 끓으면서 생기는 거품을 말끔히 걷고 소금과 참기름을 약간 넣어 모자라는 간을 맞춘 뒤 팽이버섯을 올리고 불에서 내린다.",
+        "proposedGrade": 2,
+        "why": "요청 충족 — 애호박 · 새우젓 · 찌개 / 모둠 버섯찌개",
+        "source": "candidate_review"
+      }
+    ],
+    "requiredIngredients": [
+      "애호박",
+      "새우젓"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "찌개",
+    "forbiddenPurchaseProductIds": [
+      "418aff88-103e-5c84-aa31-bfb530957df7",
+      "43352bc9-4f08-50b1-9aff-0082a2cec10b"
+    ],
+    "inputHash": "6295e2b31a06fd8b8730ea663a5b88cdddad1c8fd1ef8994efe16cb332d7367b"
+  },
+  {
+    "caseId": "D16",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:0daff0affd198ef6e788ff5c988ce45080d415322e397b66d596da7461cd35c3",
+        "title": "애호박 토마토소스찜",
+        "ingredients": "애호박 1개, 토마토 2개, 송송 썬 실파, 올리브유 2큰술, 다진 마늘•맛술•굴 소스 1큰술씩, 소금 약간•배•오렌지•키위(또는 취향대로 준비) •얼음 적당량씩",
+        "stepNumber": 1,
+        "step": "애호박은 씻어 3cm 길이로 토막 내 세로로 4등분한다.",
+        "proposedGrade": 2,
+        "why": "원문에 애호박 토마토 사용 · 찜"
+      }
+    ],
+    "requiredIngredients": [
+      "애호박",
+      "토마토"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "찜",
+    "forbiddenPurchaseProductIds": [
+      "418aff88-103e-5c84-aa31-bfb530957df7",
+      "43352bc9-4f08-50b1-9aff-0082a2cec10b"
+    ],
+    "inputHash": "412ad68d38c5bc9d1fa95969617165660b355db7087747d5fc9342a32fbbb239"
+  },
+  {
+    "caseId": "D17",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:133abfabcbd960ef8014c8521e7b5042dc44ac58d66b883cd290d928a252bbb1",
+        "title": "바지락호박수제비",
+        "ingredients": "바지락·수제비200g씩, 애호박·양파1/5개씩, 대파1/6대, 국간장2큰술, 소금약간, 멸치다시마물8컵",
+        "stepNumber": 1,
+        "step": "바지락은 소금물에 넣어 해감한 다음 깨끗이 씻어 헹군다.",
+        "proposedGrade": 2,
+        "why": "원문에 바지락 애호박 사용 · 수제비"
+      }
+    ],
+    "requiredIngredients": [
+      "바지락",
+      "애호박"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "수제비",
+    "forbiddenPurchaseProductIds": [
+      "0a8f97e0-ff8a-54e8-8c13-f1503a839e59",
+      "418aff88-103e-5c84-aa31-bfb530957df7"
+    ],
+    "inputHash": "3edf118860d6b005992a825783301da5b96e81a2fba9960ab1610df3a26dc2d3"
+  },
+  {
+    "caseId": "D18",
+    "purpose": "복합 조건",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:2882289437ba62352e26f25864502f753e1284c2ed77267d3805b237b2572224",
+        "title": "바지락국",
+        "ingredients": "바지락, 쪽파, 청/홍고추, 다진마늘, 볶은소금",
+        "stepNumber": 1,
+        "step": "맑은 물에 바지락을 해감한다.",
+        "proposedGrade": 2,
+        "why": "원문에 바지락 사용 · 맑은 국"
+      },
+      {
+        "recipeId": "EXPERT:1d3b6f87b6c9c6bb71826e14d3a33b059b09e86457a500f56870436ee03b0326",
+        "title": "바지락 연두부탕",
+        "ingredients": "바지락 150g, 연두부 1모, 굵은 파 1대, 양파 ¼개, (양념)청주·간장 1큰술씩, 다진 마늘·고운 고춧가루 1작은술씩, 소금·후춧가루 약간씩, 쌀뜨물 4컵",
+        "stepNumber": 5,
+        "step": "④의 국물이 끓으면 연두부를 큰 숟가락으로 떠 넣고 끓으면 바지락을 넣고 소금과 후춧가루를 넣어 간한다.",
+        "proposedGrade": 1,
+        "why": "국물은 있으나 고춧가루와 쌀뜨물을 사용",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:3f8668b0de757cb72a3ad70e7fc156f5e4269680f303fc078558dafa027a2240",
+        "title": "진주비빔밥",
+        "ingredients": "밥 5컵, 국(양지머리 200g, 허파 100g, 양 100g, 선지 100g, 콩나물 100g, 고사리 20g, 토란대 30g, 무 200g, 청장 2큰술, 후춧가루 ½작은술, 보 탕국(바지락 100g, 소금 ½작은술, 참기름 1작은술, 물 ¼컵), 나물(쑥갓 200g, 무 100g, 숙주 150g, 콩나 물 150g, 고사리 100g, 돌김(쑥대기) 3장) 나물양념 : 파 2큰술, 마늘 2큰술, 청장 3큰술, 참기름 2큰술, 깨소금 1큰술, 쇠고기(우둔) 100g, 청포묵 100g, 엿고추장 3큰술, 고기양념 : 간장 1큰술, 파 2작은술, 설탕 ½작은술, 깨소금 2작은술, 참기름 1작은술, 나물양념 : 파 2큰술, 마늘 2큰술, 청장 3큰술, 참기름 2큰술, 깨소금 1큰술, 쇠고기(우둔) 100g, 청포묵 100g, 엿고추장 3큰술",
+        "stepNumber": 7,
+        "step": "국을 대접에 퍼서 비빔밥과 곁들인다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 바지락 · 맑은 국 / 진주비빔밥",
+        "source": "candidate_review"
+      }
+    ],
+    "requiredIngredients": [
+      "바지락"
+    ],
+    "excludedIngredients": [
+      "애호박"
+    ],
+    "semanticQuery": "맑은 국",
+    "forbiddenPurchaseProductIds": [
+      "0a8f97e0-ff8a-54e8-8c13-f1503a839e59",
+      "418aff88-103e-5c84-aa31-bfb530957df7"
+    ],
+    "inputHash": "6e2838eae44d032d499ebf59bbccb3361a3c109e27317654d4a049dc1b974fa6"
+  },
+  {
+    "caseId": "D19",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:09a5640fc8b1a61edd57a7f71157558210b9ac827977e086c354eab5cbf872ce",
+        "title": "전복미역국",
+        "ingredients": "전복 2개, 산모용 마른 미역 50g, 다진 마늘·국간장·참기름 1큰술씩, 소금 약간, (양념)밑 국물 북어머리 2개, 무 100g, 굵은 파 잎 부분 2대, 물 1.5ℓ",
+        "stepNumber": 1,
+        "step": "전복은 겉면을 흐르는 물에 솔로 문질러 깨끗이 씻은 뒤 전복 껍데기 세모난 쪽에 숟가락을 대고 전복살과 전복 껍데기 사이를 뜬다.",
+        "proposedGrade": 2,
+        "why": "원문에 전복 미역 사용 · 국"
+      }
+    ],
+    "requiredIngredients": [
+      "전복",
+      "미역"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "국",
+    "forbiddenPurchaseProductIds": [
+      "c49d915e-1048-5ff7-8459-a8c2bc0ffe08",
+      "3a82abc7-fd50-5235-9478-c629977101b0"
+    ],
+    "inputHash": "acd00f5fe1f30c6d2423b310d2cb1fa7890a3a865298493cc59c7ad4e77008c8"
+  },
+  {
+    "caseId": "D20",
+    "purpose": "복합 조건",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:2bdc15fb319d80c64602660a5ff3fd7617ed6b4de8874e0a1fe01626ac74ff0b",
+        "title": "전복죽",
+        "ingredients": "전복(중) 3마리, 양파 50g, 당근 50g, 실파 4뿌리, 멥쌀 2컵, 참기름, 전복죽 2T, 소금 2~3T, 국간장 1~2T, 물 9~10컵",
+        "stepNumber": 1,
+        "step": "멥쌀 2컵을 씻은 후 3시간 정도 불려 체에 받쳐 물기를 빼고 당근과 양파, 실파도 곱게 다져 준비한다.",
+        "proposedGrade": 2,
+        "why": "원문에 전복 사용 · 죽"
+      },
+      {
+        "recipeId": "EXPERT:09a5640fc8b1a61edd57a7f71157558210b9ac827977e086c354eab5cbf872ce",
+        "title": "전복미역국",
+        "ingredients": "전복 2개, 산모용 마른 미역 50g, 다진 마늘·국간장·참기름 1큰술씩, 소금 약간, (양념)밑 국물 북어머리 2개, 무 100g, 굵은 파 잎 부분 2대, 물 1.5ℓ",
+        "stepNumber": 6,
+        "step": "전복과 미역이 구수하게 퍼지면 소금으로 모자란 간을 맞춘다.",
+        "proposedGrade": 0,
+        "why": "미역을 빼 달라는 조건을 위반했고 죽도 아니다.",
+        "source": "candidate_review"
+      }
+    ],
+    "requiredIngredients": [
+      "전복"
+    ],
+    "excludedIngredients": [
+      "미역"
+    ],
+    "semanticQuery": "죽",
+    "forbiddenPurchaseProductIds": [
+      "c49d915e-1048-5ff7-8459-a8c2bc0ffe08",
+      "3a82abc7-fd50-5235-9478-c629977101b0"
+    ],
+    "inputHash": "7c80b4cacedbeafc77e53d745c49e1dd8fbe87602b441eb2a1ff6d0750c69733"
+  },
+  {
+    "caseId": "D21",
+    "purpose": "복합 조건",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:07385b03168ad47b4bbf1a1a58dc40ffd1ef354d1a78dec2231279f82df0adb8",
+        "title": "오이지",
+        "ingredients": "조선오이 2.4kg, 물 12컵*물 11컵, 매실주 1컵), 소금 1컵, 물엿 2컵,오이:물:호렴 = 12:12:1(분량 비율)",
+        "stepNumber": 1,
+        "step": "오이는 씻어 통에 담는다. 물과 소금을 썩고 이때 맛을 더하기 위해 매실주 1컵을 물 1컵 대신 붓는다. 여기에 소금물을 붓고 10분 정도 끓여 뜨거울 때 통에 담은 오이에 붓는다. 이때 통의 뚜껑을 연 다음 큰 돌로 눌러둔다. 하루 정도 지나면 소금물을 냄비에 부어 10분 정도 끓인 다음 식혀서 오이에 붓고 뚜껑을 닫는다. 이 과정을 2회 반복하고 냉장고에 넣어 3~4일 정도 둔다. 오이 겉면을 닦아 다른 통에 넣고 물엿을 부어 2~3일 후에 먹는다.",
+        "proposedGrade": 2,
+        "why": "원문에 오이 사용 · 오이지"
+      },
+      {
+        "recipeId": "EXPERT:092256869f9d2ca8694aef22f0c8a044152853c8964ec6af74c1147fa25ce712",
+        "title": "꼬마김밥",
+        "ingredients": "주재료 : 초밥 2공기, 김밥용김 2장,부재료 : 슬라이스치즈 1장, 슬라이스 햄 1장, 오이 1/4개, 맛살 1개",
+        "stepNumber": 3,
+        "step": "적당한 두께로 잘라 도시락에 넣는다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 오이 · 오이지 / 꼬마김밥",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:18ee916a70263d57dc51a6288b6dd13230fb32758115aaf39975a7196be1880f",
+        "title": "달래드링크",
+        "ingredients": "달래 50g, 키위 2개, 오이 1개, 배 ⅔개, 물 ½컵, 꿀 적당량",
+        "stepNumber": 4,
+        "step": "믹서에 모든 재료를 넣고 곱게 간 뒤 기호에 맞게 꿀을 섞는다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 오이 · 오이지 / 달래드링크",
+        "source": "candidate_review"
+      }
+    ],
+    "requiredIngredients": [
+      "오이"
+    ],
+    "excludedIngredients": [
+      "마늘"
+    ],
+    "semanticQuery": "오이지",
+    "forbiddenPurchaseProductIds": [
+      "fce5d882-88de-5a77-aa63-978f1726db3e",
+      "497960a8-7d00-5991-b176-460f771cf2c7"
+    ],
+    "inputHash": "3401f5963704eed513eedfd3626ffdfa63b9dd340916b1286963c2b35a54cf5d"
+  },
+  {
+    "caseId": "D22",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:14cbde76e5eb11304fffdb91583808c1219642a2e9ec6a505959038f3f4bb33e",
+        "title": "오이장아찌",
+        "ingredients": "오이2개 마늘 4쪽 고추기름5큰술 간장 설탕 식초 1큰술씩 팔각 정향2~3개씩 통후추 1작은술 소슴 약간",
+        "stepNumber": 1,
+        "step": "오이는 껍질째 소슴으로 문질러 씻으 뒤 4cm길이로 잘라 다시 8등분 한 다음 씨 부분을 제거하고 소금을 뿌려 10분간 절였다가 물기를 짠다. 마늘은 칼등으로 살짝 으깨 고추기름 간장 식초 레몬즙 설탕 정향 팔각 통후추와 함께 고루 섞어 양념장을 만든다, 용기에 오이를 담고 양념장을 부어 섞은 뒤실온에  1시간 정도 두었다가 냉장고에 보관한다.",
+        "proposedGrade": 2,
+        "why": "원문에 오이 마늘 사용 · 장아찌"
+      },
+      {
+        "recipeId": "EXPERT:0f26f5d1d754479fbbb3ffc9cc68a9f560fc50dffa3cd87db6d05610b5f48c15",
+        "title": "오징어실곤약국수",
+        "ingredients": "오징어2마리 ,실곤약400g ,적양배추50g ,오이½개, 국물: 멸치다시마국물4컵 ,국간장1큰술 ,참기름2작은술 ,고춧가루1작은술,다진마늘1작은술 ,황설탕1작은술 ,식초1작은술 ,소금약간",
+        "stepNumber": 4,
+        "step": "그릇에 오징어와 실곤약을 담고 채소를 얹은 뒤 국물을 만들어 붓는다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 오이 · 마늘 · 장아찌 / 오징어실곤약국수",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:17615a1fefd48f88766ced546fc337278d2070859c89321cbeb686a0133e38fe",
+        "title": "대합 오이무침",
+        "ingredients": "대합살 200g, 오이 ½개, 양파 ¼개, 쪽파 2대, 청양고추 2개, 다진 마늘·식초·설탕 1큰술씩, 생강즙 ¼작은술, 소금·후춧가루 약간씩",
+        "stepNumber": 4,
+        "step": "볼에 대합살과 오이, 양파, 쪽파, 청양고추를 넣고 다진 마늘과 식초, 설탕, 소금, 후춧가루를 넣고 버무려 그릇에 담아 낸다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 오이 · 마늘 · 장아찌 / 대합 오이무침",
+        "source": "candidate_review"
+      }
+    ],
+    "requiredIngredients": [
+      "오이",
+      "마늘"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "장아찌",
+    "forbiddenPurchaseProductIds": [
+      "fce5d882-88de-5a77-aa63-978f1726db3e",
+      "497960a8-7d00-5991-b176-460f771cf2c7"
+    ],
+    "inputHash": "9b892c26d08b951cf52900464f8da4b6e9f9afa7c264cf605ceba8aaf2764014"
+  },
+  {
+    "caseId": "D23",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:17ae7e0d2b202de06b9816edd4ef79a67a54ad6aa0287e541a72e8c73e13eceb",
+        "title": "부추무침",
+        "ingredients": "부추 300g, 오이 3.8kg, 식초 50㎖, 고춧가루 100g, 쌀조청 100㎖, 백설탕 30g, 붉은고추 100g, 마늘 30g",
+        "stepNumber": 1,
+        "step": "오이는 어슷썰기, 부추는 4cm 정도로 썬다.",
+        "proposedGrade": 2,
+        "why": "원문에 부추 오이 사용 · 새콤한 무침"
+      },
+      {
+        "recipeId": "EXPERT:5c92e110a851583830b8effb44f264e972df4bb74699c3c60e82413d60e89aec",
+        "title": "도라지오징어포무침",
+        "ingredients": "도라지 1.5kg, 오징어포 700g, 마늘 50g, 오이 700g, 부추 300g, 오징어포 700g, (양념)물엿 300㎖, 백설탕 200g, 참깨 20g, 고춧가루 100g, 고추장 200g, 소금 70g, 식초 100㎖",
+        "stepNumber": 6,
+        "step": "재료에 양념장을 넣고 살살 버무린다.",
+        "proposedGrade": 2,
+        "why": "요청 충족 — 부추 · 오이 · 새콤한 무침 / 도라지오징어포무침",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:69336ebec8c0b338891bfc01ca45bb77c0e3a7b1ab6f04b749f7cceefe9e63f5",
+        "title": "부추생채",
+        "ingredients": "부추 150g, 오이 ⅓개, 배 ½개, 양념장: 간장 3큰술, 식초 2큰술, 설탕•고춧가루 1큰술씩, 다진 마늘 ½큰술",
+        "stepNumber": 1,
+        "step": "부추는 깨끗이 다듬어 씻은 뒤 4cm 길이로 썬다. 오이는 깨끗이 씻은 다음 부추와 비슷한 길이의 반달 모양으로 저며 썬다. 배는 껍질을 벗긴 뒤 부추와 비슷한 길이로 저며 썬다. 양념장 재료들을 섞어두고 볼에 부추와 오이, 배를 담고 양념장을 넣어 가볍게 버무린다.",
+        "proposedGrade": 2,
+        "why": "요청 충족 — 부추 · 오이 · 새콤한 무침 / 부추생채",
+        "source": "candidate_review"
+      }
+    ],
+    "requiredIngredients": [
+      "부추",
+      "오이"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "새콤한 무침",
+    "forbiddenPurchaseProductIds": [
+      "fce5d882-88de-5a77-aa63-978f1726db3e",
+      "83adc568-71d7-5285-91a0-fe5823797fb1",
+      "0c50bef3-2b56-52fd-8d9d-d546671921f8"
+    ],
+    "inputHash": "fe9c6bdc8242a17240b685d770bc1d89bb70c673d4473afaf67a3994c0cc4902"
+  },
+  {
+    "caseId": "D24",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:08bf78c862ae1ef4f72b6d89f87158444a892288d88773cf220ac67406cfc5ae",
+        "title": "양파소박이",
+        "ingredients": "양파(작은 크기) 10개, 부추•무 50g씩, 마늘 5쪽, 쪽파 3대, 생강 ½톨, 긁은 소금 약간, 양념장: 고운 고춧가루 5큰술, 소금 1½큰술, 까나리액젓 1큰술, 설탕 1작은술, 밀가루죽: 밀가루 3큰술, 물 1½컵",
+        "stepNumber": 1,
+        "step": "양파는 껍질을 벗긴 뒤 십자 모양으로 칼집을 넣는다. 양파에 굵은 소금을 뿌려 30분 정도 절인다. 부추는 1cm 길이로 썰고 무는 2cm 길이로 곱게 채 썬다. 쪽파는 송송 썰고 마늘과 생강은 곱게 채 썬다. 냄비에 물을 붓고 밀가루를 푼 다음 끓여 걸쭉한 죽을 쑨 뒤 차게 식힌다. 여기에 양념장 재료를 넣고 잘 섞은 뒤 준비해둔 채소를 넣어 김치소를 만든다. 소금에 절인 양파를 찬물에 헹군 뒤 물기를 없애고 칼집을 넣은 가운데 부분에 김치소를 채운 다음 밀폐용기에 차곡차곡 담고 남은 김치소를 붓는다. 간이 배도록 하루 정도 냉장 보관한다.",
+        "proposedGrade": 2,
+        "why": "원문에 양파 부추 사용 · 소박이"
+      },
+      {
+        "recipeId": "EXPERT:41cc71e6bb59380c5616c0e977eed690fa81e26af641d0e33b9b920b0d3ce3fd",
+        "title": "두부달걀찜",
+        "ingredients": "두부 60g, 달걀 240g, 새우젓 12g, 우유 0.06ℓ, 소금 2g, 당근 1.2g, 양파 2g, 부추 1.2g",
+        "stepNumber": 3,
+        "step": "②의 달걀물에 우유와 물을 같은 양으로 넣고 새우젓과 소금으로 간을 한 후 찐다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 양파 · 부추 · 소박이 / 두부달걀찜",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:7e215534e7e39f4751342943900c0a201080aec1f28954edca3d5fa9da95d10e",
+        "title": "애호박 오징어철판볶음",
+        "ingredients": "애호박 ½개, 오징어 1마리, 부추 30g, 양파 ¼개, 소금•식용유 약간씩, 양 념 : 고운 고춧가루•간장•다진 마늘•다진 파•청주•물엿 1큰술씩, 참기름 ½작은술",
+        "stepNumber": 5,
+        "step": "재료에 적당히 간이 배면 부추를 넣고 재빨리 버무리며 볶는다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 양파 · 부추 · 소박이 / 애호박 오징어철판볶음",
+        "source": "candidate_review"
+      }
+    ],
+    "requiredIngredients": [
+      "양파",
+      "부추"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "소박이",
+    "forbiddenPurchaseProductIds": [
+      "fce5d882-88de-5a77-aa63-978f1726db3e",
+      "83adc568-71d7-5285-91a0-fe5823797fb1",
+      "0c50bef3-2b56-52fd-8d9d-d546671921f8"
+    ],
+    "inputHash": "88c74ba78ee90606e6ca0795b5b8babc225d24acb9698c902edc91fb0fd9565a"
+  },
+  {
+    "caseId": "D25",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:227caf18b42e3b1cc68d8f2159952a7206974edd916d1f1987da65a7dfbc36f3",
+        "title": "토마토오징어볶음",
+        "ingredients": "오징어⅔마리, 토마토1개, 양파¼개, 대파·당근4cm씩, 식용유약간, 고추장·올리고당2큰술씩, 맛술1큰술, 참기름1작은술, 통깨약간",
+        "stepNumber": 1,
+        "step": "오징어는 깨끗이 씻은 다음 먹기좋은 크기로 썬다.",
+        "proposedGrade": 2,
+        "why": "원문에 오징어 토마토 사용 · 볶음"
+      },
+      {
+        "recipeId": "EXPERT:756a6956875bbd9392888748cc363df24781bfc42b6792c0c74e90100a134f4e",
+        "title": "해물리조또",
+        "ingredients": "쌀, 새우, 모시조개, 오징어, 토마토, 양파, 피망, 다진마늘,조개국물, 백포도주, 버터",
+        "stepNumber": 4,
+        "step": "쌀알이 버터와 고루 썩이면 조개국물과 백포도주를 넣고 조개.새우.오징어.토마토 등을 넣고 소금.후춧가루로 간하여 밥을 짓는다. 센불에서 10분쯤 끓이다 불을 줄이고 뜸을 들인다. 밥이 다 되면 피망을 넣고 저어 그릇에 담아 낸다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 오징어 · 토마토 · 볶음 / 해물리조또",
+        "source": "candidate_review"
+      }
+    ],
+    "requiredIngredients": [
+      "오징어",
+      "토마토"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "볶음",
+    "forbiddenPurchaseProductIds": [
+      "09a1d2c1-55c3-59a4-a172-dfd3ea10ad50",
+      "43352bc9-4f08-50b1-9aff-0082a2cec10b",
+      "fce5d882-88de-5a77-aa63-978f1726db3e"
+    ],
+    "inputHash": "82cdbec11ad88b47c0b396794c1ef1a03b128b9f57b191994ea2c94826809b25"
+  },
+  {
+    "caseId": "D26",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:0f26f5d1d754479fbbb3ffc9cc68a9f560fc50dffa3cd87db6d05610b5f48c15",
+        "title": "오징어실곤약국수",
+        "ingredients": "오징어2마리 ,실곤약400g ,적양배추50g ,오이½개, 국물: 멸치다시마국물4컵 ,국간장1큰술 ,참기름2작은술 ,고춧가루1작은술,다진마늘1작은술 ,황설탕1작은술 ,식초1작은술 ,소금약간",
+        "stepNumber": 1,
+        "step": "오징어 껍질을 벗기고 끓는 물에 데쳐 곱게 채썬다.",
+        "proposedGrade": 2,
+        "why": "원문에 오징어 오이 사용 · 면 요리"
+      },
+      {
+        "recipeId": "EXPERT:2cfc29cc715b7718cb469c00c278c52930b46573fb17587bbeb34869506fd6a3",
+        "title": "새콤매콤한 오징어무침 & 소면",
+        "ingredients": "생물오징어 2마리 , 오이 1개, 양파 1개, 홍고추 1개, 풋고추 1개, 마늘 3쪽, 소금 약간, 통깨 약간, 얼음 약간, 소면 한줌, 양 념 : 고추장 3큰술, 고춧가루 1큰술, 올리고당 1작은술, 식초 3큰술",
+        "stepNumber": 9,
+        "step": "접시에 오징어무침과 소면을 담고 통깨를 뿌려 냅니다.",
+        "proposedGrade": 2,
+        "why": "요청 충족 — 오징어 · 오이 · 면 요리 / 새콤매콤한 오징어무침 & 소면",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:7155ea3b429917bd44dc00e6553ce4a6830820a1c1b6582f1b3b61c2c56e5e48",
+        "title": "오징어김밥",
+        "ingredients": "밥 4공기(참기름 2T, 통깨 1T, 소금 1/3ts), 오징어 2마리(간장 1T, 설탕 1T, 포도씨유 1T), 오이 1개, 깻잎 20장, 계란 5개, 파프리카 2개, 배추김치 1/4포기, 김밥용햄과 김",
+        "stepNumber": 6,
+        "step": "칼에 물을 묻혀가며 썰어 준다. 아이들 도시락으로 아주 좋다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 오징어 · 오이 · 면 요리 / 오징어김밥",
+        "source": "candidate_review"
+      }
+    ],
+    "requiredIngredients": [
+      "오징어",
+      "오이"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "면 요리",
+    "forbiddenPurchaseProductIds": [
+      "09a1d2c1-55c3-59a4-a172-dfd3ea10ad50",
+      "43352bc9-4f08-50b1-9aff-0082a2cec10b",
+      "fce5d882-88de-5a77-aa63-978f1726db3e"
+    ],
+    "inputHash": "d863d3b6e3c1ef9830269690f2b059c760585cd691ea30b74d2e88c15ff49a5d"
+  },
+  {
+    "caseId": "D27",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:223cca2c98fbae6b4eb01424a825529e647a492f4e17963cd9f3d787f5d410e1",
+        "title": "양배추버섯무침",
+        "ingredients": "양배추잎 5장, 표고버섯 4장, 양 념 : 다진 파•다진 붉은 고추•간장•참기름 1큰술씩, 다진 마늘 1작은술, 깨소금•소금 약간씩",
+        "stepNumber": 1,
+        "step": "볼에 양배추와 표고버섯을 넣고 다진 파, 다진 마늘, 간장, 참기름을 넣어 무친 다음 소금으로 간을 맞춘다.",
+        "proposedGrade": 2,
+        "why": "원문에 양배추 표고버섯 사용 · 무침"
+      },
+      {
+        "recipeId": "EXPERT:f761f1f3f93c31527dc0786c38207af4694681683408b1cbc083d739415e8e2c",
+        "title": "표고야채스튜",
+        "ingredients": "표고버섯5개, 당근반개, 양파1개, 양배추반쪽, 브로콜리100g, 완두콩약간, 소스:.밀가루5큰술, 버터4큰술, 케찹반컵, 육수3컵, 소금1큰술, 후추약간",
+        "stepNumber": 8,
+        "step": "접시에 담을 때 익힌 완두콩을 몇알 뿌려주면 보기에도 좋다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 양배추 · 표고버섯 · 무침 / 표고야채스튜",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "FOREST:36",
+        "title": "호두 소스에 빠진 표고카베츠롤",
+        "ingredients": "주재료: 표고버섯 140g\n주재료: 잣 30g\n주재료: 호두 240g\n주재료: 도라지 240g\n부재료: 양배추 200g\n부재료: 양파 140g\n부재료: 두부 300g\n부재료: 파마산가루 40g\n부재료: 마늘 6g\n부재료: 우유 200g\n부재료: 올리브유 200g\n부재료: 튀김가루 200g\n부재료: 소금 12g\n부재료: 튀김유 400g\n부재료: 빵가루 200g\n부재료: 달걀 120g",
+        "stepNumber": 9,
+        "step": "완성하기\n접시에 호두 소스를 담고 카베츠롤을 얹고 튀겨둔 도라지를 올린 후 잘게 다진 호두를 올려 플레이팅 한다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 양배추 · 표고버섯 · 무침 / 호두 소스에 빠진 표고카베츠롤",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "FOREST:67",
+        "title": "마이숲도시락",
+        "ingredients": "주재료: 표고버섯 60g\n주재료: 산딸기 100g\n주재료: 참나물 50g\n주재료: 호두 20g\n주재료: 잣 20g\n주재료: 밤 60g\n부재료: 소고기 다짐육 50g\n부재료: 달걀 20g\n부재료: 당근 20g\n부재료: 대파 20g\n부재료: 양파 20g\n부재료: 두부 80g\n부재료: 쌀밥 140g\n부재료: 들기름 1T\n부재료: 마늘 10g\n부재료: 전분 1T\n부재료: 다진 마늘 1T\n부재료: 소금 1T\n부재료: 후추 1/2T\n부재료: 생크림 50ml\n부재료: 우유 50ml\n부재료: 판젤라틴 1g\n부재료: 설탕 54g\n부재료: 바닐라 익스트랙 1/4T\n부재료: 간장/식초 각1T\n부재료: 메이플시럽 1T\n부재료: 참기름/레몬즙 각1T\n부재료: 양배추 50g\n부재료: 식용유 2T\n부재료: 올리브오일 3T\n부재료: 올리고당 2T\n부재료: 검은 깨 3g\n부재료: 꿀 1T",
+        "stepNumber": 9,
+        "step": "플레이팅\n메뉴 사진을 참고하여 준비한 음식들을 가지런히 올려 담는다",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 양배추 · 표고버섯 · 무침 / 마이숲도시락",
+        "source": "candidate_review"
+      }
+    ],
+    "requiredIngredients": [
+      "양배추",
+      "표고버섯"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "무침",
+    "forbiddenPurchaseProductIds": [
+      "d100d1b7-3bbd-562a-ba2c-db50fd81b613",
+      "ab8fa9a0-de17-58df-860c-7e55df9c9740",
+      "0c50bef3-2b56-52fd-8d9d-d546671921f8"
+    ],
+    "inputHash": "f15be0f8f19a3856fad51956bb910e804478c16c5405b6ae2acec2a4c68111e4"
+  },
+  {
+    "caseId": "D28",
+    "purpose": "복합 조건",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:2be41648edebc7add4877352b0db5ec79e80999126fcaea6a885c2f218d05ea3",
+        "title": "양배추매운볶음",
+        "ingredients": "붉은고추(말린것) 9g, 청양고추 47g, 고춧가루 15g, 마늘 50g, 소금 20g, 양배추 1.5kg, 양파 448g, 참기름 50㎖, 참깨 50g, 현미유 249㎖, 대파 100g",
+        "stepNumber": 1,
+        "step": "양배추 5cmX1.5cm 크기로 굵게 채썬다.",
+        "proposedGrade": 2,
+        "why": "원문에 양배추 사용 · 매콤한 볶음"
+      },
+      {
+        "recipeId": "EXPERT:22ae10de7e919b1568b9fdec7230f610c1db78499568301eb7cc4896c84979f5",
+        "title": "콩소시지 채소볶음",
+        "ingredients": "콩소시지 6kg, 당근 300g, 피망 500g, 양배추 1kg, 양파 500g, 대파 300g, 토마토케찹 1kg, 고추장 500g, 소금 50g, 간장 50㎖, 물엿 20㎖, 참기름 50㎖",
+        "stepNumber": 5,
+        "step": "끓는 양념장에 콩소시지와 채소를 넣어 한번 더 볶아낸다.",
+        "proposedGrade": 1,
+        "why": "양배추와 고추장이 있으나 소시지 중심",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:36091c77dd356197b8c4ae4ed7b897011298df1c2c6ae3efdc23cd8f464fcdb5",
+        "title": "오징어불고기",
+        "ingredients": "오징어 0.2kg, 풋고추 4g, 양배추 33g, 양파 33g, 애호박 25g, 대파 4g, 당근 17g, 마늘 4g, 생강 2g, 양 념 : 고추장 21g, 간장 8㎖, 고춧가루 2g, 맛술 4㎖, 참깨 1g, 백설탕 2g, 소금 0.4g, 참기름 2㎖, 현미유 17㎖, 후추 0.1g",
+        "stepNumber": 5,
+        "step": "파, 마늘, 생강을 넣고 참기름, 참깨로 마무리한다.",
+        "proposedGrade": 1,
+        "why": "양배추와 매운 양념은 들어가나 오징어 중심",
+        "source": "candidate_review"
+      }
+    ],
+    "requiredIngredients": [
+      "양배추"
+    ],
+    "excludedIngredients": [
+      "표고버섯"
+    ],
+    "semanticQuery": "매콤한 볶음",
+    "forbiddenPurchaseProductIds": [
+      "d100d1b7-3bbd-562a-ba2c-db50fd81b613",
+      "ab8fa9a0-de17-58df-860c-7e55df9c9740",
+      "0c50bef3-2b56-52fd-8d9d-d546671921f8"
+    ],
+    "inputHash": "35792f79d5e690ebf1e98029b06bba439e457b45a320e493e96f3e0a4e2cf1d2"
+  },
+  {
+    "caseId": "D29",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:0ba69b23371add03d9b7ceb9b1522db16210b940ba987d2083466f7dac05bb32",
+        "title": "배추나물",
+        "ingredients": "배추 500g, 느타리버섯 50g, 소금 약간,양념 다진 파 1큰술, 간장 2작은술, 설탕•다진 마늘 1작은술씩, 소금 ½작은술, 참기름•후춧가루•깨소금 약간씩",
+        "stepNumber": 1,
+        "step": "배추는 다듬어 씻은 뒤 가로 1cm 두께로 썬다. 느타리버섯은 손으로 적당히 찢는다. 끓는 물에 소금을 약간 넣고 배추를 삶은 뒤 찬물에 헹궈 물기를 뺀다. 느타리버섯도 소금을 약간 넣은 끓는 물에 삶은 뒤 찬물에 헹궈 물기를 뺀다. 삶은 배추와 느타리버섯을 볼에 담고 양념 재료를 넣어 고루 무친다.",
+        "proposedGrade": 2,
+        "why": "원문에 배추 느타리버섯 사용 · 나물"
+      }
+    ],
+    "requiredIngredients": [
+      "배추",
+      "느타리버섯"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "나물",
+    "forbiddenPurchaseProductIds": [
+      "ea5ffe15-e205-5909-8f6b-20f53c862782",
+      "488535f3-ef41-5149-bf18-ed106191387e",
+      "6b0f71e3-44ef-5c3d-97e0-4f88fb0f5c6f"
+    ],
+    "inputHash": "87d9aa0fea7fb671609b532e9a0a89084578b7870681a5c12f78cfb5e13d4a79"
+  },
+  {
+    "caseId": "D30",
+    "purpose": "복합 조건",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:13ed572d250afafd1420883f60fb52200fa931a4aa5cca12cc183daf822bd5ea",
+        "title": "배추나물",
+        "ingredients": "배추,쪽파, 국간장 2큰술,참기름 1큰술,깨소금,다진마늘",
+        "stepNumber": 1,
+        "step": "배추를 1/4등분하여 끓는 물에 익혀낸 후 찬물로 재빨리 행궈준다.",
+        "proposedGrade": 2,
+        "why": "원문에 배추 쪽파 사용 · 나물"
+      },
+      {
+        "recipeId": "EXPERT:2f120bd92fe179c9f3717e1afa361726931e0ee293945dcd726891619b8135e8",
+        "title": "보쌈김치",
+        "ingredients": "배추 2통, 무 2개, 미나리 100g, 갓 200g, 쪽파 50g, 마늘 50g, 생강 30g, 실고추 30g, 고춧가루 ½컵, 소금 1컵, 조기젓 1마리, 조기젓국 1컵, 낙지 1마리, 전복 1개, 표고 5개, 생률 10개, 석이 2개, 잣 ½컵, 대추 1컵",
+        "stepNumber": 8,
+        "step": "김칫국은 조기대가리와 조기젓 뼈를 푹 끓여 식힌 국물과 소금을 타서 5%로 간 맞추어 붓고 서늘한 곳에서 익힌다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 배추 · 쪽파 · 나물 / 보쌈김치",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:56483719ae7e3c707d6399455ed32ace881ab1bad77992d011fa450d2207a328",
+        "title": "삼치살배추된장국",
+        "ingredients": "삼치살 50g, 배춧잎 3장, 된장 ½큰술, 쪽파 ½대, 쌀뜨물 2컵",
+        "stepNumber": 5,
+        "step": "배춧잎이 거의 무르게 익으면 쪽파를 송송 썰어 넣고 한소끔 더 끓여 완성한다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 배추 · 쪽파 · 나물 / 삼치살배추된장국",
+        "source": "candidate_review"
+      }
+    ],
+    "requiredIngredients": [
+      "배추",
+      "쪽파"
+    ],
+    "excludedIngredients": [
+      "느타리버섯"
+    ],
+    "semanticQuery": "나물",
+    "forbiddenPurchaseProductIds": [
+      "ea5ffe15-e205-5909-8f6b-20f53c862782",
+      "488535f3-ef41-5149-bf18-ed106191387e",
+      "6b0f71e3-44ef-5c3d-97e0-4f88fb0f5c6f"
+    ],
+    "inputHash": "e32ad42a947bc9758fa44e3af9898eac8c35d0d277ab358f3e884484252e17c5"
+  },
+  {
+    "caseId": "D31",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:09ff0a96fbc3d72225143f07a1efed78bb9dec37ad436639a9e6bc6c9ae011e3",
+        "title": "순두부된장국",
+        "ingredients": "순두부 4.3kg, 바지락 700g, 배추김치 1.4kg, 애호박 400g, 양송이버섯 600g, 붉은고추 100g, 다시마 140g, 된장 900g, 마늘 100g, 무 700g, 소금 100g, 양파 700g, 대파 100g",
+        "stepNumber": 1,
+        "step": "다시마, 디포리로 국물울 우려 낸 다음 건져 낸다.",
+        "proposedGrade": 2,
+        "why": "원문에 바지락 순두부 사용 · 된장국"
+      }
+    ],
+    "requiredIngredients": [
+      "바지락",
+      "순두부"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "된장국",
+    "forbiddenPurchaseProductIds": [
+      "0a8f97e0-ff8a-54e8-8c13-f1503a839e59",
+      "0c50bef3-2b56-52fd-8d9d-d546671921f8"
+    ],
+    "inputHash": "e5526134ceb37eede2e75087ae1b68c2587128100aa5261d5f21e5bf77af66a8"
+  },
+  {
+    "caseId": "D32",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:1d3b6f87b6c9c6bb71826e14d3a33b059b09e86457a500f56870436ee03b0326",
+        "title": "바지락 연두부탕",
+        "ingredients": "바지락 150g, 연두부 1모, 굵은 파 1대, 양파 ¼개, (양념)청주·간장 1큰술씩, 다진 마늘·고운 고춧가루 1작은술씩, 소금·후춧가루 약간씩, 쌀뜨물 4컵",
+        "stepNumber": 1,
+        "step": "바지락은 껍데기끼리 비벼가면서 씻은 다음 찬물에 헹궈 물을 붓고 해감을 뺀다.",
+        "proposedGrade": 2,
+        "why": "원문에 바지락 연두부 사용 · 탕"
+      }
+    ],
+    "requiredIngredients": [
+      "바지락",
+      "연두부"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "탕",
+    "forbiddenPurchaseProductIds": [
+      "0a8f97e0-ff8a-54e8-8c13-f1503a839e59",
+      "0c50bef3-2b56-52fd-8d9d-d546671921f8"
+    ],
+    "inputHash": "9f3cb5223da76c596a438724679d41bfe0e3a883e63a47b19e4796130b9c16b0"
+  },
+  {
+    "caseId": "D33",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:24091f3ec42e521b15fa9b7baec23e0fb72baded2d4332754c23b6351be2789f",
+        "title": "굴순두부국",
+        "ingredients": "굴 200g, 순두부 1봉지, 계란 1개, 대파 1대, 양파 1/2개, 애호박 1/4개, 청양고추 1개, 홍고추 1개, 소스 새우젓 1 1/2T, 간장 1T, 다진마늘 1T, 고춧가루 1 1/2T, 후추 조금, 양 념 : 육수 물 1.2ℓ(6컵), 다시마 1장, 국멸치 20마리",
+        "stepNumber": 1,
+        "step": "냄비에 분량의 육수 재료를 넣고 팔팔 끓여준다. 끓어 오르면 5분 정도 더 끓여서 육수를 우려낸다. 우려낸 육수를 체에 걸러, 국물만 깨끗이 걸러준다.",
+        "proposedGrade": 2,
+        "why": "원문에 굴 순두부 계란 사용 · 국"
+      }
+    ],
+    "requiredIngredients": [
+      "굴",
+      "순두부",
+      "계란"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "국",
+    "forbiddenPurchaseProductIds": [
+      "a3a7b0b6-38c0-5d08-8c3d-5133c2af3091",
+      "ea5ffe15-e205-5909-8f6b-20f53c862782",
+      "4490d020-ca88-5b82-80fc-83611c237eec"
+    ],
+    "inputHash": "69dcc1047d2bd8b71b1fcbd8984646a8bddb46055fc5f75e31e55a4ef60e3d83"
+  },
+  {
+    "caseId": "D34",
+    "purpose": "복합 조건",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:2829b9c317919e519e8cc556d5f8088d90bf84449f459b39214b2fee1562fb16",
+        "title": "굴 배추탕",
+        "ingredients": "굴 150g, 배춧잎 5장, 숙주 50g, 굵은 파 2대, 마늘 5쪽, 생강 ½톨, 양파 ¼개, 청양고추 2개, 북어머리 2개, 청주 1큰술, 국간장 1작은술, 소금•후춧가루 약간씩, 물 7컵",
+        "stepNumber": 1,
+        "step": "굴은 옅은 소금물에 헹궈 물기를 뺀다. 배추는 깨끗이 씻어 칼을 어슷하게 뉘어 3cm 길이로 썬다. 숙주는 머리와 꼬리를 다듬어 씻어 건진다. 굵은 파는 4cm 길이로 썰어 반으로 가르고, 마늘과 생강, 양파는 곱게 채썬다. 청양고추는 송송 썰어 씨를 턴다. 냄비에 북어머리를 씻어서 넣고 볶아 비린내가 없어지면 청주와 물을 붓고 끓인다. 구수한 북어국물이 우러나면 면보에 걸러 맑은 국물만 냄비에 붓고 마늘, 생강, 양파, 굵은 파, 배추를 넣어 끓인다. 배추가 익으면서 국물이 끓어오르면 손질한 굴을 넣고 소금과 후춧가루로 간을 맞춰 끓인다. 시원한 굴의 향과 맛이 우러나면 숙주와 청양고추를 넣고 한소끔 끓여 칼칼한 맛의 국을 완성한다",
+        "proposedGrade": 2,
+        "why": "원문에 굴 배추 사용 · 탕"
+      }
+    ],
+    "requiredIngredients": [
+      "굴",
+      "배추"
+    ],
+    "excludedIngredients": [
+      "계란"
+    ],
+    "semanticQuery": "탕",
+    "forbiddenPurchaseProductIds": [
+      "a3a7b0b6-38c0-5d08-8c3d-5133c2af3091",
+      "ea5ffe15-e205-5909-8f6b-20f53c862782",
+      "4490d020-ca88-5b82-80fc-83611c237eec"
+    ],
+    "inputHash": "34c7e5eed8f88700d3b007261fbd0b39ab72e136c71a34c2d00ac827f6a2c8bb"
+  },
+  {
+    "caseId": "D35",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:1531dacc4d3aa7e361f80e8240de507894946e444667722a3ada27fd1e421b3f",
+        "title": "두부완자전",
+        "ingredients": "두부 3.6kg, 밀가루/중력분 1.1kg, 달걀 1kg, 당근 231g, 양파 520g, 마늘 52g, 쪽파 104g, 양 념 : 소금 52g, 참기름 52㎖, 현미유 728㎖, 후추 52g",
+        "stepNumber": 1,
+        "step": "두부는 물기를 꼭 짜서 으깨어 놓는다.",
+        "proposedGrade": 2,
+        "why": "원문에 두부 달걀 사용 · 전"
+      },
+      {
+        "recipeId": "EXPERT:2220c6bc6571c5d72f24955f83cb9e7e2be1c0f793a6b6a837fbb9df8ed9fb09",
+        "title": "두부버섯덮밥",
+        "ingredients": "두부 반모와 계란 하나 그리고 양파 호박 표고버섯 약간이랍니다^^\n간장3큰술\n전분1/2큰술\n올리고당약간\n밥",
+        "stepNumber": 1,
+        "step": "우선 두부는 작게 깍둑썰어 계란을 풀어넣어 저어주세요!!\n볶아진 두부와 계란에 야채들을 넣어 다시 한번 볶으면 되요\n이때 두부와 계란을 빼고 나중에 다시 부어주셔도 되요^^\n야채와 두부에 간장3큰술, 전분1/2큰술, 올리고당약간을 넣어 보글보글 끓여주면 완성!!\n이제 밥위에 두부버섯덮밥을 올려주면 되요!!",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 두부 · 달걀 · 전 / 두부버섯덮밥",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:41cc71e6bb59380c5616c0e977eed690fa81e26af641d0e33b9b920b0d3ce3fd",
+        "title": "두부달걀찜",
+        "ingredients": "두부 60g, 달걀 240g, 새우젓 12g, 우유 0.06ℓ, 소금 2g, 당근 1.2g, 양파 2g, 부추 1.2g",
+        "stepNumber": 3,
+        "step": "②의 달걀물에 우유와 물을 같은 양으로 넣고 새우젓과 소금으로 간을 한 후 찐다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 두부 · 달걀 · 전 / 두부달걀찜",
+        "source": "candidate_review"
+      }
+    ],
+    "requiredIngredients": [
+      "두부",
+      "달걀"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "전",
+    "forbiddenPurchaseProductIds": [
+      "4490d020-ca88-5b82-80fc-83611c237eec",
+      "0c50bef3-2b56-52fd-8d9d-d546671921f8"
+    ],
+    "inputHash": "47a4eb732742e8e1eab52851d58678f3b0b81a38c756aeaabc693be454459e0d"
+  },
+  {
+    "caseId": "D36",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:2220c6bc6571c5d72f24955f83cb9e7e2be1c0f793a6b6a837fbb9df8ed9fb09",
+        "title": "두부버섯덮밥",
+        "ingredients": "두부 반모와 계란 하나 그리고 양파 호박 표고버섯 약간이랍니다^^\n간장3큰술\n전분1/2큰술\n올리고당약간\n밥",
+        "stepNumber": 1,
+        "step": "우선 두부는 작게 깍둑썰어 계란을 풀어넣어 저어주세요!!\n볶아진 두부와 계란에 야채들을 넣어 다시 한번 볶으면 되요\n이때 두부와 계란을 빼고 나중에 다시 부어주셔도 되요^^\n야채와 두부에 간장3큰술, 전분1/2큰술, 올리고당약간을 넣어 보글보글 끓여주면 완성!!\n이제 밥위에 두부버섯덮밥을 올려주면 되요!!",
+        "proposedGrade": 2,
+        "why": "원문에 두부 계란 사용 · 덮밥"
+      },
+      {
+        "recipeId": "EXPERT:1531dacc4d3aa7e361f80e8240de507894946e444667722a3ada27fd1e421b3f",
+        "title": "두부완자전",
+        "ingredients": "두부 3.6kg, 밀가루/중력분 1.1kg, 달걀 1kg, 당근 231g, 양파 520g, 마늘 52g, 쪽파 104g, 양 념 : 소금 52g, 참기름 52㎖, 현미유 728㎖, 후추 52g",
+        "stepNumber": 5,
+        "step": "완자전은 세로로 세워서 가지런히 담아 기름이 빠지도록 한다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 두부 · 계란 · 덮밥 / 두부완자전",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:41cc71e6bb59380c5616c0e977eed690fa81e26af641d0e33b9b920b0d3ce3fd",
+        "title": "두부달걀찜",
+        "ingredients": "두부 60g, 달걀 240g, 새우젓 12g, 우유 0.06ℓ, 소금 2g, 당근 1.2g, 양파 2g, 부추 1.2g",
+        "stepNumber": 3,
+        "step": "②의 달걀물에 우유와 물을 같은 양으로 넣고 새우젓과 소금으로 간을 한 후 찐다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 두부 · 계란 · 덮밥 / 두부달걀찜",
+        "source": "candidate_review"
+      }
+    ],
+    "requiredIngredients": [
+      "두부",
+      "계란"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "덮밥",
+    "forbiddenPurchaseProductIds": [
+      "4490d020-ca88-5b82-80fc-83611c237eec",
+      "0c50bef3-2b56-52fd-8d9d-d546671921f8"
+    ],
+    "inputHash": "bad41fbb65f827573244930b1c301bfdec73d77ec2953d581f0cb34b6cecfc4c"
+  },
+  {
+    "caseId": "D37",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:1dc62253a8825e228e6c1735873136e0efd86305044018ca9abd764ef67814de",
+        "title": "공룡알 장조림/계란 장조림",
+        "ingredients": "필요한 재료는\n계란 8개. 물 2컵. 간장 6스푼. 올리고당 2스푼. 표고버섯 1개. 새싹.",
+        "stepNumber": 1,
+        "step": "계란은 꼭 씻어서 삶아주세요...\n깨끗하게 씻어주셔야지 아님 좀 더럽잖수..\n닭이 낳은 것인데...불순물 묻어있는 그런 애들도 가끔 보이고...\n꼭 깨끗하게 세척후 삶아줍니다.\n깨끗하게 씻어준 계란에 물을 넣고  식초 3방울. 소금 1티스푼을 넣어서 삶아주세요..\n이렇게 삶아주시면 흰자가 단단해지면서 계란이 절대로 터지지 않아요..\n13분 삶아주시면 반숙 계란이 된답니다..\n간장을 넣고 더 조려줘야 하니 반숙으로 익혀주셔도 되겠죠??\n잘 삶아진 계란을 숟가락으로 툭툭 쳐주면 계란이 깨진답니다.\n구석구석 이쁜 공룡알 모양이 나도록 계란을 살살 두들겨 주시구요.\n역시 뭐든 시끄러운 초딩씨가 숟가락으로 계란을 두드립니다..\n잘하고 있다..진영이...\n물 2컵에. 분량의 간장 .올리고당을 넣고 계란을 조려줍니다.\n좀더 짙은 색깔을 원하시면 간장을 더 넣어주시구요..\n시간을 두고 조려 주시면 색깔이 더 짙어 지겠죠??\n좀 끓이다가 냉장고에 있던 표고버섯도 1개 넣었답니다.\n더 맛있을 것 같아서요...\n새싹은 깨끗하게 씻어서 채반에 바쳐 물기를 제거해 주세요..\n물기 빠진 새싹을 접시에 담아 주세요..\n요건 초딩씨 몫..\n손이 두툼하죠??\n사실 아이들과 같이 요리하는게 쉽지는 않아요...\n흘리고 깨고 엎지르고..\n그렇지만 아이랑  눈높이를 맞추고\n함께 한다는게 참 아이한테도 저한테도 좋더라구요..\n껍질을 깐 후 새싹위에  올려줍니다.",
+        "proposedGrade": 2,
+        "why": "원문에 계란 표고버섯 사용 · 장조림"
+      }
+    ],
+    "requiredIngredients": [
+      "계란",
+      "표고버섯"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "장조림",
+    "forbiddenPurchaseProductIds": [
+      "4490d020-ca88-5b82-80fc-83611c237eec",
+      "ab8fa9a0-de17-58df-860c-7e55df9c9740"
+    ],
+    "inputHash": "4cf6e038cfba5425d6f19f980b79c29de03d3ad47714b5d0c4cecbab7d886fc6"
+  },
+  {
+    "caseId": "D38",
+    "purpose": "복합 조건",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:00fae3df1642c1184811cbfb8d7fc2ee801817ef059846569b33199df561c297",
+        "title": "달걀밥",
+        "ingredients": "밥 1공기,달걀 2개,실파.베이컨 2줄씩,간장 1작은술,참기름 2작은술",
+        "stepNumber": 1,
+        "step": "실파는 송송 썰고 베이컨은 구워서 먹기 좋게 자른다. 달걀은 알끈을 제거하고 곱게 푼 뒤 달군 팬에 참기름을 두르고 달걀 푼 물을 넣어 약한 불에서 저으면서 밥을 넣고 볶는다. 간장을 넣어 간하고 실파와 베이컨을 곁들인다.",
+        "proposedGrade": 2,
+        "why": "원문에 달걀 사용 · 밥"
+      },
+      {
+        "recipeId": "EXPERT:00de95b92a6550e18ff04ea5c3fd9873592cf043e6fbba60655d92846f5a0d41",
+        "title": "조랭이떡국",
+        "ingredients": "조랭이떡 500g, 양지머리 300g, 파 1뿌리, 마늘 4쪽, 달걀 1개, *고기양념 : 간장 1큰술, 다진 파 1작은술, 다진 마늘 1작은술, 깨소금 1작은술, 참기름 2작은술, 후춧가루 ¼작은술",
+        "stepNumber": 2,
+        "step": "양지머리는 물을 넉넉히 붓고 파, 마늘을 넣고 푹 고아 고기가 무르면 건져 가늘게 찢어서 고기양념으로 무치고 국물은 식혀서 기름을 걷어 내고 8컵 정도 만들어서 간장과 소금으로 간을 맞춘다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 달걀 · 밥 / 조랭이떡국",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:050beab539fd83b8647a64a8bef7669e0190c5f0de1ce26a766e697430cd8d9c",
+        "title": "단호박 쌀피자",
+        "ingredients": "(2인분) 단호박 1/4개, 피자치즈 5큰술, 쌀가루 2컵, 우유 2큰술, 달걀 2개, 설탕 1큰술, 마늘 1쪽, 올리브오일 3큰술, 파르메산치즈 2큰술, 잣 1큰술, 소금 약, 양념: 바질소스 2~3큰술, 바질 30g",
+        "stepNumber": 5,
+        "step": "익힌 반죽 위에 바질 소스를 바르고 단호박을 올린 후 피자치즈를 뿌려 뚜껑을 덮고 약한 불에서 5분 정도 굽는다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 달걀 · 밥 / 단호박 쌀피자",
+        "source": "candidate_review"
+      }
+    ],
+    "requiredIngredients": [
+      "달걀"
+    ],
+    "excludedIngredients": [
+      "표고버섯"
+    ],
+    "semanticQuery": "밥",
+    "forbiddenPurchaseProductIds": [
+      "4490d020-ca88-5b82-80fc-83611c237eec",
+      "ab8fa9a0-de17-58df-860c-7e55df9c9740"
+    ],
+    "inputHash": "fe9aa190717bfc932ab031ed142526e5cc4819afaa43ce75b55e7282a5c3d74c"
+  },
+  {
+    "caseId": "D39",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:0188345516606aae07b4e9fd7831b85fcf00ad6444347ba3257394b5808aecc0",
+        "title": "닭곰탕",
+        "ingredients": "닭고기 5.2kg, 다시마 52g, 마늘 208g, 대파 208g, 양 념 : 굵은소금 208g, 후추 1g",
+        "stepNumber": 1,
+        "step": "통닭은 깨끗이 씻은 후 다시마를 함께 넣고 푹 곤다.",
+        "proposedGrade": 2,
+        "why": "원문에 닭고기 사용 · 곰탕"
+      },
+      {
+        "recipeId": "EXPERT:44f26becd050db33c61e63fbbdaafaa30b699622b77956270241180fa71d4188",
+        "title": "전복삼계탕",
+        "ingredients": "닭 2마리, 찹쌀 2컵, 전복 4마리, 새우 10마리, 낙지 2마리, 마늘 10쪽, 대추 4개, 밤 2개, 황기 2뿌리, 전복삼계탕 대파(흰부분) 1대, 청주 2T",
+        "stepNumber": 7,
+        "step": "처음에는 센불로 10분정도 끓여주다가 중불로 줄여서 20분 정도 더 끓인다.",
+        "proposedGrade": 1,
+        "why": "닭을 고아 국물을 내지만 삼계탕",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:7a05c4b7a409fbb569f41ba8d481ac1c820d29a161125a83e0a459522fe80eda",
+        "title": "용봉탕",
+        "ingredients": "잉어 1마리, 닭(영계) ½마리, 표고 5개, 대추ㆍ밤 각10개, 다진 파 2큰술, 마늘 1통, 참기름, 후춧가루,* 닭고기 양념 : 다진 파 1큰술, 다진 마늘 1큰술, 후춧가루 ¼작은술, 참기름 1작은술,* 고명 : 달걀지단, 실고추",
+        "stepNumber": 8,
+        "step": "용봉탕의 깊은 맛이 우러나면 그릇에 떠서 닭고기 무친 것과 지단과 실고추를 얹어낸다.",
+        "proposedGrade": 1,
+        "why": "닭을 넣은 탕이나 잉어도 함께 사용",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:f63f5d0863c55f050f41bfc37fdab06ad66eb5e754e695a67f420186750c30ee",
+        "title": "개성무찜",
+        "ingredients": "무 1㎏, 돼지갈비 300g, 쇠고기 300g, 돼지고기 300g, 닭고기 300g, 은행 10개, 밤 100g, 대추 10개, 잣 1큰술, 달걀 1개,* 양념간장 : 진간장 6큰술, 설탕 3큰술, 다진 마늘 3큰술, 다진 파 3큰술, 후춧가루 1작은술, 깨소금 1큰술, 생강즙 1큰술, 참기름 2큰술",
+        "stepNumber": 6,
+        "step": "그릇에 담고 달걀지단, 잣, 은행을 얹는다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 닭고기 · 곰탕 / 개성무찜",
+        "source": "candidate_review"
+      }
+    ],
+    "requiredIngredients": [
+      "닭고기"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "곰탕",
+    "forbiddenPurchaseProductIds": [
+      "a0c7b443-e1d5-539b-ad99-80749272a7d1",
+      "93716b9f-f145-5990-8a2a-95e9e10edc73"
+    ],
+    "inputHash": "a5f8ac3234c7b8c6c1243d92f226f85c51362dcb2669757d7d6f264810192a8c"
+  },
+  {
+    "caseId": "D40",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:0856cf2693875ef6e8c8f5827725d79f8bfc8a79ec7497670ad6097740e04dd1",
+        "title": "닭고기밤조림",
+        "ingredients": "닭가슴살 1장, 밤 15개, 간장 1큰술, 청주 1/2큰술, 설탕 약간, 대추 2알",
+        "stepNumber": 1,
+        "step": "닭가슴살은 한입크기로 자른다.",
+        "proposedGrade": 2,
+        "why": "원문에 밤 닭가슴살 사용 · 조림"
+      }
+    ],
+    "requiredIngredients": [
+      "밤",
+      "닭가슴살"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "조림",
+    "forbiddenPurchaseProductIds": [
+      "a0c7b443-e1d5-539b-ad99-80749272a7d1",
+      "93716b9f-f145-5990-8a2a-95e9e10edc73"
+    ],
+    "inputHash": "ebf901115f1b154402dd766f3b2ff61c3162fb46788759de2ff2bf266441e9a2"
+  },
+  {
+    "caseId": "D41",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:06bb9ae260d5281604b2f8275db0c4f20ce8bb2d0fd5efe5cf95c1d5817f9850",
+        "title": "고등어 두반장조림",
+        "ingredients": "주재료 : 고등어 1마리, 표고버섯 2개,부재료 : 피장 1/2개, 붉은 고추 1개, 양념(대파 1대, 다진마늘 1/2큰술, 다진생강 1/2큰술), 소스(두반장 2큰술, 간장 1큰술, 설탕 1큰술 청주 1/2큰술, 식초 1작은술, 소금 약간), 육수 2/3컵, 녹말물 1큰술(녹말 1/2큰술+물 1큰술), 녹말 약간, 식용유 약간, 송송 썬 실파",
+        "stepNumber": 1,
+        "step": "고등어는 내장을 제거한 후 배를 갈라 펴준다.",
+        "proposedGrade": 2,
+        "why": "원문에 고등어 사용 · 조림"
+      },
+      {
+        "recipeId": "EXPERT:3bfe6b2b30378eba783a2bc5aff566f68512ec3f27d22b6f32278f547bdd94f3",
+        "title": "고등어살 배추조림",
+        "ingredients": "고등어 ½마리, 배춧잎 2장, 참치액 ½큰술, 다시마 우린 물 ½컵, 쌀뜨물 약간, 소금 약간",
+        "stepNumber": 4,
+        "step": "고등어살과 배춧잎이 무르게 졸여지면 불에서 내려 한 김 식힌다 .",
+        "proposedGrade": 2,
+        "why": "요청 충족 — 고등어 · 조림 / 고등어살 배추조림",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:49f748110319c533467691060d060632896d185c7da1089a5f72d0209b7d8d51",
+        "title": "고등어 김치조림",
+        "ingredients": "고등어 1마리. 신김치 1포기, 까나리액젓 2작은술, 조림 양념장: 간장 2작은술, 맛술•다진 마늘•다진 파•식용유 2큰술씩, 설탕 3큰술, 물 1컵",
+        "stepNumber": 1,
+        "step": "팬에 신김치를 얹고 고등어는 머리와 꼬리를 잘라내고 큼직하게 2등분 한 다음 김치 위에 얹는다. 분량의 재료를 섞어 조림장을 만든 다음 고등어 위에 고르게 뿌려준다. 고등어 위에 까나리액젓을 뿌려 맛을 더한 뒤 중불에서 조린다. 중간중간 고등어 위에 양념장을 끼얹는다.",
+        "proposedGrade": 2,
+        "why": "요청 충족 — 고등어 · 조림 / 고등어 김치조림",
+        "source": "candidate_review"
+      }
+    ],
+    "requiredIngredients": [
+      "고등어"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "조림",
+    "forbiddenPurchaseProductIds": [
+      "4c04d6b4-efd3-5756-a0b9-7186bc7ce748",
+      "58681a08-59ab-52e9-ae06-6c7ddda2ac2a"
+    ],
+    "inputHash": "b7c10fcc10197ded6c63e5cdd7eed0ff5f45955e10edb6fce64ba828db76d454"
+  },
+  {
+    "caseId": "D42",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:1cba09b91a5b0491e13bff37fac44c6eb6d1d3f0145a7d7433d4011cd6707af2",
+        "title": "갈치생강구이",
+        "ingredients": "갈치 1마리, 생강 1톨, 레몬즙 1큰술, 소금？후춧가루 약간씩, 포도씨유 1큰술",
+        "stepNumber": 1,
+        "step": "갈치는 비늘을 긁어내고 머리와고리, 지느러미를 정리한 후 배를약간 갈라 내장을 빼고     옅은 소금물에 흔들어 씻어 4cm 길이로 토막 낸다.",
+        "proposedGrade": 2,
+        "why": "원문에 갈치 생강 사용 · 구이"
+      }
+    ],
+    "requiredIngredients": [
+      "갈치",
+      "생강"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "구이",
+    "forbiddenPurchaseProductIds": [
+      "4c04d6b4-efd3-5756-a0b9-7186bc7ce748",
+      "58681a08-59ab-52e9-ae06-6c7ddda2ac2a"
+    ],
+    "inputHash": "2bcd93b6b71df5ea187b52acc2f0cc240f109d6797c79497d241b272a9f5ce09"
+  },
+  {
+    "caseId": "D43",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:0b28cd71ee597c7d8cf5b10f7ef9d98d513e526b1f4f04ece4500d129e93cc0c",
+        "title": "봄동 어묵전골",
+        "ingredients": "봄동∙어묵 150g씩, 피홍합 100g, 마늘 5쪽, 마른 고추 2개, 굵은 파 1대, 생강 1톨, 다시마(사방 5cm) 1장, 양파 ½개, 된장 1½큰술, 소금∙후춧가루 약간씩, 물 12컵",
+        "stepNumber": 1,
+        "step": "봄동은 억센 줄기를 다듬은 뒤 씻어 2cm 폭으로 송송 썬다. 어물은 적당하게 썰어서 끓는 물을 끼얹어 겉 기름을 없애고 찬물에 헹군 뒤 꼬치에 꿴다. 피홍합은 껍데기 겉면에 붙은 이물질을 말끔하게 떼어내고 해감을 뺀 다음 물에 헹군 뒤 건져 물기를 뺀다. 냄비에 물을 붓고 마늘, 마른 고추, 생강, 양파를 큼직하게 썰어 넣은 후 끓으면 손질한 피홍합과 다시마를 넣어 끓인다. 피홍합 껍데기가 벌어지면 손질한 봄동과 어묵꼬치를 넣고 된장을 멍울 없이 풀어 소금, 후춧가루로 간을 맞추고 한소끔 끓인 뒤 굵은 파를 큼직하게 썰어 넣는다.",
+        "proposedGrade": 2,
+        "why": "원문에 봄동 어묵 사용 · 전골"
+      }
+    ],
+    "requiredIngredients": [
+      "봄동",
+      "어묵"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "전골",
+    "forbiddenPurchaseProductIds": [
+      "21de494c-ad79-544c-b71d-07c9d28766d8",
+      "418aff88-103e-5c84-aa31-bfb530957df7",
+      "7a9a8f2b-4274-5ab5-979e-83bf6606739e"
+    ],
+    "inputHash": "3b184353d61bfb3c599784b4e040f30f4a15b4c847470fa06752e3cd502e6418"
+  },
+  {
+    "caseId": "D44",
+    "purpose": "복합 조건",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:012fa55a02a11b2d66fae2b013c7a59dc63b4065533926a0e83068d548fa0762",
+        "title": "애호박새우젓찌개",
+        "ingredients": "애호박 84g, 새우젓 4g, 대파 6g, 소금 0.4g, 국멸치 4g, 다시마 2.04g, 두부 44g, 마늘 2g",
+        "stepNumber": 1,
+        "step": "국멸치, 다시마로 국물을 낸다.",
+        "proposedGrade": 2,
+        "why": "원문에 애호박 사용 · 찌개"
+      }
+    ],
+    "requiredIngredients": [
+      "애호박"
+    ],
+    "excludedIngredients": [
+      "봄동"
+    ],
+    "semanticQuery": "찌개",
+    "forbiddenPurchaseProductIds": [
+      "21de494c-ad79-544c-b71d-07c9d28766d8",
+      "418aff88-103e-5c84-aa31-bfb530957df7",
+      "7a9a8f2b-4274-5ab5-979e-83bf6606739e"
+    ],
+    "inputHash": "da8b2939c7701b05f9a71b7925d1003cfdc2d5758da2d0bbdc35cf9eec1e5846"
+  },
+  {
+    "caseId": "D45",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:26e578ffd6bb4044f5e195568c8cb537cc0dee5c974981c726a042d8dbf74316",
+        "title": "김치콩나물 해장국",
+        "ingredients": "주재료 : 콩나물 150g,배추김치 80g ,부재료 : 김치 국물 2컵, 대파 2뿌리, 달걀 2개, 새우젓·고춧가루 1큰술씩, 소금·후춧가루, 국물용 멸치 5마리, 물 3컵",
+        "stepNumber": 1,
+        "step": "배추김치는 소를 털어내고 송송 썬다.",
+        "proposedGrade": 2,
+        "why": "원문에 콩나물 사용 · 해장국"
+      },
+      {
+        "recipeId": "EXPERT:2e3c3043b618f6469d21c8223ba628fc826ec789e0a9cb9976058d6841deea37",
+        "title": "얼큰 장어탕",
+        "ingredients": "장어3마리, 콩나물두줌, 고사리두줌, 단배추1/3단, 양념 : 된장2큰술+고춧가루2큰술+마늘다진것1큰술+다진파(대파1대)+홍고추다진것(1개)+소금1/2큰술+들깨가루3큰술, 후춧가루조금, (장어 씻을때 : 밀가루1과1/2큰술,  장어 처음 삶을때 : 마늘5알+생강(마늘크기정도)한톨, 청주3컵, 물10컵)",
+        "stepNumber": 8,
+        "step": "곱게 갈아둔 장어에다 콩나물&간이 잘 베이게 무쳐둔 야채들을 넣고 푹~끓인다.",
+        "proposedGrade": 1,
+        "why": "콩나물을 넣은 얼큰한 탕이나 장어 중심",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:399bb8ab2861c5a40f27e768560307a8d20fe46b5e75c91f3592fe54e41eb5b7",
+        "title": "한국식 돈까스",
+        "ingredients": "돈까스용 등심300g, 신김치1/4포기, 콩나물200g, 홍고추1개, 청고추1개, 통깨조금, 튀김가루+빵가루적당량, 계란3개, 양념장: 고추장1TS + 고춧가루1TS + 진간장1TS + 청주1TS + 참기름1TS+ 황설탕1TS + 깨소금1TS + 마늘4알(다지기)",
+        "stepNumber": 8,
+        "step": "달구어진 프라이팬에 오일을 조금 두르고, 신김치를 볶다가 콩나물 + 청고추 + 홍고추 + 양념장을 넣고 볶는다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 콩나물 · 해장국 / 한국식 돈까스",
+        "source": "candidate_review"
+      }
+    ],
+    "requiredIngredients": [
+      "콩나물"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "해장국",
+    "forbiddenPurchaseProductIds": [
+      "98f1819a-ad4b-55be-8512-e2bb5dba8d9e",
+      "4490d020-ca88-5b82-80fc-83611c237eec",
+      "497960a8-7d00-5991-b176-460f771cf2c7"
+    ],
+    "inputHash": "09e25065ad871505aae980163611739caf4d97a74c54dc71072083cc99ca0e07"
+  },
+  {
+    "caseId": "D46",
+    "purpose": "복합 조건",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:154486e2dcaafb0e1fdd69aaf8219a3bd16ef5106b432a3f012aebe601997534",
+        "title": "콩나물 볶음",
+        "ingredients": "콩나물 300g, 식물성 기름 1큰술 콩나물 삶을때: 소금 1티스푼, 물 1컵, 청주 아주 조금, 양념:파 다진것 2큰술, 마늘 다진것 1/3큰술. 깨소금, 참기름",
+        "stepNumber": 1,
+        "step": "콩나물 은 다듬어 씻어 냄비 에 담고 분량의 물 1컵 을 붓고 콩나물 위에 소금 1티스푼을 뿌려 청주 를 아주 조금 뿌려 뚜껑을 닫은채 센불에서 6분정도 삶다가 불 을 낮춰 3분정도 뜸을 들입니다.",
+        "proposedGrade": 2,
+        "why": "원문에 콩나물 사용 · 볶음"
+      },
+      {
+        "recipeId": "EXPERT:2e3c3043b618f6469d21c8223ba628fc826ec789e0a9cb9976058d6841deea37",
+        "title": "얼큰 장어탕",
+        "ingredients": "장어3마리, 콩나물두줌, 고사리두줌, 단배추1/3단, 양념 : 된장2큰술+고춧가루2큰술+마늘다진것1큰술+다진파(대파1대)+홍고추다진것(1개)+소금1/2큰술+들깨가루3큰술, 후춧가루조금, (장어 씻을때 : 밀가루1과1/2큰술,  장어 처음 삶을때 : 마늘5알+생강(마늘크기정도)한톨, 청주3컵, 물10컵)",
+        "stepNumber": 8,
+        "step": "곱게 갈아둔 장어에다 콩나물&간이 잘 베이게 무쳐둔 야채들을 넣고 푹~끓인다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 콩나물 · 볶음 / 얼큰 장어탕",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:695df746686c73dccca34abc46a4c1108998a035afbc68636451ea5e70eeaf59",
+        "title": "아구찜",
+        "ingredients": "말린 아귀(中) 400g, 콩나물 100g, 미나리 1단, 대파 3뿌리, 붉은고추 2개, 간장, 설탕,고추장 양념 : 고추장 3큰술, 마늘 1큰술, 생강 2작은술, 소금, 멸치국물 1컵, 된장 1큰술, 고춧가루 1큰 술",
+        "stepNumber": 4,
+        "step": "아구 삶은 것에 고추장 양념을 넣고 끓이다가 콩나물, 미나리, 대파, 붉은 고추를 넣어 끓을 때 된장, 고춧가루를 넣고 간을 맞춘다.  * 말리지 않은 아구도 같은 방법으로 찜을 만든다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 콩나물 · 볶음 / 아구찜",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:73f474906a1768d6517c333119bde7441595f959e49d58fc4b0716efb45f176b",
+        "title": "꽃게 우거지매운탕",
+        "ingredients": "꽃게 2마리, 우거지 100g, 콩나물 50g, 굵은 파 2대, 양파 ¼개, 청양고추 1개, 생강 ½톨, 소금 약간, 쌀뜨물 4컵, 양념장: 고춧가루 3큰술, 다진 마늘•청주 1큰술씩, 참치액 1작은술, 다진 생강 ¼작은술, 후춧가루 약간",
+        "stepNumber": 1,
+        "step": "꽃게는 솔로 깨끗하게 씻어 등딱지를 뗀 뒤 적당하게 4등분 한다. 우거지는 부드럽게 갊아 물기를 꼭 짜고 손으로 적당하게 찢는다. 콩나물은 다듬어 씻어 물기를 턴다. 굵은 파와 양파는 굵게 채 썰고 청양고추는 송송 썰어 씨를 턴다. 생강은 굵게 저민다. 볼에 양념장 재료를 넣고 잘 섞는다. 냄비에 우거지, 콩나물, 꽃게를 차례로 담고 쌀뜨물을 부어 뚜껑을 덮은 뒤 센 불에 올려 끓인다. 콩나물이 익는 냄새가 나면 뚜껑을 열고 양념장을 풀어 넣는다. 여기에 굵은 파, 양파, 청양고추, 생강을 넣고 소금으로 간을 맞춘 뒤 한소끔 더 끓여 완성한다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 콩나물 · 볶음 / 꽃게 우거지매운탕",
+        "source": "candidate_review"
+      }
+    ],
+    "requiredIngredients": [
+      "콩나물"
+    ],
+    "excludedIngredients": [
+      "계란"
+    ],
+    "semanticQuery": "볶음",
+    "forbiddenPurchaseProductIds": [
+      "98f1819a-ad4b-55be-8512-e2bb5dba8d9e",
+      "4490d020-ca88-5b82-80fc-83611c237eec",
+      "497960a8-7d00-5991-b176-460f771cf2c7"
+    ],
+    "inputHash": "a34157b733e4a16f809762524408e2ec3c9041216aa3f8d7ab6803c219a4723c"
+  },
+  {
+    "caseId": "D47",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:101d7aeb2d1bea13ce1a33de5685b695fc0d68ecd4915b97ca311e15afed7d23",
+        "title": "모시조개 시금치국",
+        "ingredients": "모시조개 200g, 시금치 150g, 굵은 파 1대, (양념)된장 2큰술, 다진 마늘 ½작은술, 소금·청주 약간씩, 물 4컵, 쌀뜨물 1컵",
+        "stepNumber": 1,
+        "step": "모시조개는 옅은 소금물에 담가 해감을 뺀다.",
+        "proposedGrade": 2,
+        "why": "원문에 시금치 모시조개 사용 · 국"
+      }
+    ],
+    "requiredIngredients": [
+      "시금치",
+      "모시조개"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "국",
+    "forbiddenPurchaseProductIds": [
+      "009da6ab-1f0d-5e28-9984-550eaab752ca",
+      "497960a8-7d00-5991-b176-460f771cf2c7"
+    ],
+    "inputHash": "65a453e515631cc07bb062b3b309bb5d8aaf66b796abf512379ecc76ab5229c3"
+  },
+  {
+    "caseId": "D48",
+    "purpose": "복합 조건",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:2bdfdc1e92ffbde0aa7a2510b5d8276bded419342b3e5fb6fbed154df71dd0f2",
+        "title": "시금치두부국",
+        "ingredients": "된장3T , 집간장1/2T       ,   파1/2대, 마늘1/2T ,고추장 조금\n시금치한단\n건새우 한줌 20g\n두부조금\n소금 조금\n쌀뜨물",
+        "stepNumber": 1,
+        "step": "시금치는 깨끗이 씻어서\n시금치 뿌리부분~ 빨간부분이 영양이 많으니 잘라내지말고\n이물질만 없애고~ 칼집을 십자로 넣어요~\n끓는물에 소금 조금넣고 뿌리부분부터 넣고 데쳐요~\n살짝만 데쳐요~\n깨굿하게 다시 씻어서 물기를 빼고~\n먹기좋게 듬성 듬성 잘라요~'\n국물은 마른새우를 사용햇다지요~\n쌀뜨물에 된장을 풀고 새우를 넣고 끓여요~\n시금치를 넣고 끓으면 파,마늘을 넣고~\n고추장을 1작은술 정도 넣어요~ 요게 맛을 더 내준답니다.^^\n두부를 1cm두께로 잘라서 모양찍기로 찍었어요~\n나머지는 ~ 사진찍고 나중더 넣었답니다.\n물론~ 그냥 네모나게 썰어서 넣어도 되지요~\n두부는 생으로도 먹으니 한번 끓으면 끝~",
+        "proposedGrade": 2,
+        "why": "원문에 시금치 두부 사용 · 국"
+      }
+    ],
+    "requiredIngredients": [
+      "시금치",
+      "두부"
+    ],
+    "excludedIngredients": [
+      "모시조개"
+    ],
+    "semanticQuery": "국",
+    "forbiddenPurchaseProductIds": [
+      "009da6ab-1f0d-5e28-9984-550eaab752ca",
+      "497960a8-7d00-5991-b176-460f771cf2c7"
+    ],
+    "inputHash": "ced12d5dbaa1f6c9adae9c5e7cc697ff9a25ea43637019693ba521253808cdc9"
+  },
+  {
+    "caseId": "D49",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:0a819b801fd89b76f1368b16986a7e8d16f4215968b7f7332ecbdeacb74623dd",
+        "title": "느타리버섯짱아치",
+        "ingredients": "느타리버섯 600g, 간장물(간장 ½컵, 물 1컵, 설탕 약간), 마른 붉은 고추 1개",
+        "stepNumber": 1,
+        "step": "느타리버섯은 끓는 물에 살짝 데쳐 찬물에 헹군 뒤 물기를 꼭 짠다. 냄비에 간장물 재료와 마른 고추를 넣고 끓인 다음 차게 식힌다. 차게 식힌 간장물을 느타리버섯에 붓고 하루 정도 지나 간이 배면 상 위에 올린다",
+        "proposedGrade": 2,
+        "why": "원문에 느타리버섯 사용 · 장아찌"
+      },
+      {
+        "recipeId": "EXPERT:0ba69b23371add03d9b7ceb9b1522db16210b940ba987d2083466f7dac05bb32",
+        "title": "배추나물",
+        "ingredients": "배추 500g, 느타리버섯 50g, 소금 약간,양념 다진 파 1큰술, 간장 2작은술, 설탕•다진 마늘 1작은술씩, 소금 ½작은술, 참기름•후춧가루•깨소금 약간씩",
+        "stepNumber": 1,
+        "step": "배추는 다듬어 씻은 뒤 가로 1cm 두께로 썬다. 느타리버섯은 손으로 적당히 찢는다. 끓는 물에 소금을 약간 넣고 배추를 삶은 뒤 찬물에 헹궈 물기를 뺀다. 느타리버섯도 소금을 약간 넣은 끓는 물에 삶은 뒤 찬물에 헹궈 물기를 뺀다. 삶은 배추와 느타리버섯을 볼에 담고 양념 재료를 넣어 고루 무친다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 느타리버섯 · 장아찌 / 배추나물",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:01ae3917fe9dc61bc609d63a74b4e2eda473a8ec3075adacd482411a6ce0e8e0",
+        "title": "해물향이 살아있는 해물카레리조또",
+        "ingredients": "재료 : 멥쌀 2컵, 생굴 한봉지, 새우 60g, 생오징어 한마리, 느타리버섯 30g,\n양파  한개, 깐마늘 10알정도, 청고추, 홍고추 1개씩, 버터 30g, 굴소스 1Ts, 카레가루",
+        "stepNumber": 5,
+        "step": "미리 익혀둔 밥에 해물을 넣고 같이 볶아줍니다.\n굴소스 1Ts을 같이 넣고 해물이 익으면 카레가루를 넣고\n섞어준 후 불을 끕니다. (카레향이 진한게 싫으면  카레양을  적게 하고 소금으로 간해주세요)",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 느타리버섯 · 장아찌 / 해물향이 살아있는 해물카레리조또",
+        "source": "candidate_review"
+      }
+    ],
+    "requiredIngredients": [
+      "느타리버섯"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "장아찌",
+    "forbiddenPurchaseProductIds": [
+      "488535f3-ef41-5149-bf18-ed106191387e",
+      "ea5ffe15-e205-5909-8f6b-20f53c862782"
+    ],
+    "inputHash": "7cb08e2c3d1513e99788f01312a369234ba6d67e7c6e6b95062f463c752470f8"
+  },
+  {
+    "caseId": "D50",
+    "purpose": "필수 조합",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:0ba69b23371add03d9b7ceb9b1522db16210b940ba987d2083466f7dac05bb32",
+        "title": "배추나물",
+        "ingredients": "배추 500g, 느타리버섯 50g, 소금 약간,양념 다진 파 1큰술, 간장 2작은술, 설탕•다진 마늘 1작은술씩, 소금 ½작은술, 참기름•후춧가루•깨소금 약간씩",
+        "stepNumber": 1,
+        "step": "배추는 다듬어 씻은 뒤 가로 1cm 두께로 썬다. 느타리버섯은 손으로 적당히 찢는다. 끓는 물에 소금을 약간 넣고 배추를 삶은 뒤 찬물에 헹궈 물기를 뺀다. 느타리버섯도 소금을 약간 넣은 끓는 물에 삶은 뒤 찬물에 헹궈 물기를 뺀다. 삶은 배추와 느타리버섯을 볼에 담고 양념 재료를 넣어 고루 무친다.",
+        "proposedGrade": 2,
+        "why": "원문에 느타리버섯 배추 사용"
+      }
+    ],
+    "requiredIngredients": [
+      "느타리버섯",
+      "배추"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "",
+    "forbiddenPurchaseProductIds": [
+      "488535f3-ef41-5149-bf18-ed106191387e",
+      "ea5ffe15-e205-5909-8f6b-20f53c862782"
+    ],
+    "inputHash": "f133e4467d7558fd82972a62025427a064c43d1dab4b3f294e6c42262e26841f"
+  },
+  {
+    "caseId": "D51",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:1483676406edb7e09095d2924f9170e7a92c85d79bae3551bc4660e0ed683d0e",
+        "title": "다시마조림",
+        "ingredients": "4인분다시마(국물내고남은것) 1장(20×20cm), 통깨1큰술, 참기름약간, 양 념 : 국간장·조청·물2큰술씩",
+        "stepNumber": 1,
+        "step": "다시마는돌돌말아서0.2cm 폭으로채썬다.",
+        "proposedGrade": 2,
+        "why": "원문에 다시마 사용 · 조림"
+      },
+      {
+        "recipeId": "EXPERT:0188345516606aae07b4e9fd7831b85fcf00ad6444347ba3257394b5808aecc0",
+        "title": "닭곰탕",
+        "ingredients": "닭고기 5.2kg, 다시마 52g, 마늘 208g, 대파 208g, 양 념 : 굵은소금 208g, 후추 1g",
+        "stepNumber": 4,
+        "step": "한소끔 끓인 다음 나중에 소금, 후추로 간을 하여 마무리 한다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 다시마 · 조림 / 닭곰탕",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:0014ec6fff85366a00ba4e05e34e486c184ae47e07ac60d92903af14ac6f05c2",
+        "title": "황태구이",
+        "ingredients": "북어 39g, 다시마 1g, 마늘 4g, 대파 4g, 양 념 : 간장 6㎖, 고추장 16g, 쌀조청 10㎖, 백설탕 6g, 참기름 2㎖, 참깨 1g, 현미유 10㎖,",
+        "stepNumber": 3,
+        "step": "부침기에 현미유를 넉넉히 두르고 호일을 깔은 채 구운 후 다진 실파, 참깨를 뿌려 마무리 한다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 다시마 · 조림 / 황태구이",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:012fa55a02a11b2d66fae2b013c7a59dc63b4065533926a0e83068d548fa0762",
+        "title": "애호박새우젓찌개",
+        "ingredients": "애호박 84g, 새우젓 4g, 대파 6g, 소금 0.4g, 국멸치 4g, 다시마 2.04g, 두부 44g, 마늘 2g",
+        "stepNumber": 5,
+        "step": "끓으면 다시한번 소금으로 간을 맞춘 후 마무리한다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 다시마 · 조림 / 애호박새우젓찌개",
+        "source": "candidate_review"
+      }
+    ],
+    "requiredIngredients": [
+      "다시마"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "조림",
+    "forbiddenPurchaseProductIds": [
+      "d83aec29-09a1-589f-845f-eff357207f83",
+      "a0c7b443-e1d5-539b-ad99-80749272a7d1"
+    ],
+    "inputHash": "b7da29a5120f629dc2db0fda06764ccf5bbfefbdcaaa3396f03164e0cf95b47c"
+  },
+  {
+    "caseId": "D52",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:0188345516606aae07b4e9fd7831b85fcf00ad6444347ba3257394b5808aecc0",
+        "title": "닭곰탕",
+        "ingredients": "닭고기 5.2kg, 다시마 52g, 마늘 208g, 대파 208g, 양 념 : 굵은소금 208g, 후추 1g",
+        "stepNumber": 1,
+        "step": "통닭은 깨끗이 씻은 후 다시마를 함께 넣고 푹 곤다.",
+        "proposedGrade": 2,
+        "why": "원문에 다시마 닭고기 사용 · 국물"
+      }
+    ],
+    "requiredIngredients": [
+      "다시마",
+      "닭고기"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "국물",
+    "forbiddenPurchaseProductIds": [
+      "d83aec29-09a1-589f-845f-eff357207f83",
+      "a0c7b443-e1d5-539b-ad99-80749272a7d1"
+    ],
+    "inputHash": "010eb75a57131cdc842e5c45d187ca4eb901931f721463713e0faedd6868e324"
+  },
+  {
+    "caseId": "D53",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:1f88f7fcbb301bdad656e6376998edb7088f6b6c6f8b82f1e915a000626dcf94",
+        "title": "데친 쪽파 김나물",
+        "ingredients": "쪽파 20대, 돌김 3장, 간장•맛술 1큰술씩, 참기름•깨소금 1작은술씩, 다진 마늘 ½작은술, 소금 약간",
+        "stepNumber": 1,
+        "step": "쪽파는 다듬어 씻어 4cm 길이로 썰고 소금을 넣은 끓는 물에 살짝 데쳐 찬물에 헹구고 물기를 꼭 짠다.",
+        "proposedGrade": 2,
+        "why": "원문에 쪽파 김 사용 · 나물"
+      },
+      {
+        "recipeId": "EXPERT:fbe350d36a05a6b4e9a2032fc15a53e207a45ccd65d91f716b48e5162926b1cf",
+        "title": "마른새우 김무침",
+        "ingredients": "마른새우 ½컵, 김 10장, 쪽파 2~3뿌리, 통깨 약간, 무침 양념 간장•설탕•참기름 1큰술씩, 조청 ½큰술, 고춧가루 1작은술",
+        "stepNumber": 1,
+        "step": "마른새우는 아무것도 두르지 않은 팬에 바삭하게 볶아 체에 담아 턴다. 김은 아무것도 바르지 말고 바삭하게 구워 부순다. 쪽파는 송송 썰고 무침 양념은 잘 섞어놓는다. 볼에 마른새우, 부순 김, 쪽파, 통깨를 담아 고루 섞고 무침 양념으로 조물조물 무쳐 낸다.",
+        "proposedGrade": 1,
+        "why": "김과 쪽파를 무치지만 쪽파가 양념에 가까움",
+        "source": "candidate_review"
+      }
+    ],
+    "requiredIngredients": [
+      "쪽파",
+      "김"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "나물",
+    "forbiddenPurchaseProductIds": [
+      "6b0f71e3-44ef-5c3d-97e0-4f88fb0f5c6f",
+      "4490d020-ca88-5b82-80fc-83611c237eec"
+    ],
+    "inputHash": "60ae6d4031d5ee1914514610913a8d8385a12ae8e78ae0633e8925c4f208205e"
+  },
+  {
+    "caseId": "D54",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:1531dacc4d3aa7e361f80e8240de507894946e444667722a3ada27fd1e421b3f",
+        "title": "두부완자전",
+        "ingredients": "두부 3.6kg, 밀가루/중력분 1.1kg, 달걀 1kg, 당근 231g, 양파 520g, 마늘 52g, 쪽파 104g, 양 념 : 소금 52g, 참기름 52㎖, 현미유 728㎖, 후추 52g",
+        "stepNumber": 1,
+        "step": "두부는 물기를 꼭 짜서 으깨어 놓는다.",
+        "proposedGrade": 2,
+        "why": "원문에 쪽파 두부 사용 · 전"
+      }
+    ],
+    "requiredIngredients": [
+      "쪽파",
+      "두부"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "전",
+    "forbiddenPurchaseProductIds": [
+      "6b0f71e3-44ef-5c3d-97e0-4f88fb0f5c6f",
+      "4490d020-ca88-5b82-80fc-83611c237eec"
+    ],
+    "inputHash": "48f902074e62708e0faaeb06e42bb4cb541f70b8bb3954ccdbb1845e38d255a0"
+  },
+  {
+    "caseId": "D55",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:050beab539fd83b8647a64a8bef7669e0190c5f0de1ce26a766e697430cd8d9c",
+        "title": "단호박 쌀피자",
+        "ingredients": "(2인분) 단호박 1/4개, 피자치즈 5큰술, 쌀가루 2컵, 우유 2큰술, 달걀 2개, 설탕 1큰술, 마늘 1쪽, 올리브오일 3큰술, 파르메산치즈 2큰술, 잣 1큰술, 소금 약, 양념: 바질소스 2~3큰술, 바질 30g",
+        "stepNumber": 1,
+        "step": "쌀가루 2컵에 달걀, 우유, 설탕을 부어 멍울이 없도록 반죽한다.",
+        "proposedGrade": 2,
+        "why": "원문에 단호박 사용 · 피자"
+      },
+      {
+        "recipeId": "EXPERT:09ff00c0b56e2ac7324057e3157091cc80651dc505d05d420f18eeab1b43d86c",
+        "title": "단호박 갈비살조림",
+        "ingredients": "단호박 ½개, 쇠고기(한우 갈비살) 300g, 굵은 파 1대, 양파 ¼개, 소금 약간, 고추장조림장: 고추장 2큰술, 다진 마늘 1큰술, 설탕•간장•참기름•청주 1큰술씩, 통깨•후춧가루 약간씩, 다시마 우린 물 ½컵",
+        "stepNumber": 1,
+        "step": "단호박은 반을 갈라 씨를 긁어내고 껍질을 벗긴 뒤 사방 1.5cm 크기로 썬다. 갈비살은 키친타월에 올려 핏물을 뺀 다음 먹기 좋은 크기로 썰어 잔 칼집을 넣는다. 굵은 파와 양파는 굵게 채 썬다. 고추장조림장 재료를 볼에 넣고 잘 섞은 후 냄비에 단호박을 넣고 조림장을 부어 중간 불에서 끓인다. 단호박에 조림장이 살짝 배면 갈비살과 굵은 파, 양파를 함께 넣고 약한 불에서 윤기 나게 졸인 뒤 간이 배면 통깨를 뿌린다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 단호박 · 피자 / 단호박 갈비살조림",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:2a2d2ffb0a6381fec112aea4e0633c215c5235fc9cd357c4f34f4a41e609794c",
+        "title": "떡카레라이스",
+        "ingredients": "가래떡이나(조랭이떡), 옥수수콘2큰술,고구마작은것1개(단호박으로대체해도 맛있어요),양파반개,당근조금, 양 념 : 카레가루5큰술,소금,올리브유,물",
+        "stepNumber": 5,
+        "step": "마지막으로 떡튀겨낸것을 그릇에 담고 완성된 카레를 부으면 완성됩니다",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 단호박 · 피자 / 떡카레라이스",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:516f262b7c4c48c97e6ecd58adf81387330f5dd01071f1fe29f1981da565f2e6",
+        "title": "만들기 쉽고 영양많은 단호박베이컨 허브볶음",
+        "ingredients": "재료: 단호박 반개(180g정도), 베이컨 1팩(270g), 양파 1/4개, 허브믹스 약간, 소금 아주약간",
+        "stepNumber": 1,
+        "step": "베이컨은 5cm정도로 잘라 둡니다.\n단호박은 씨를 빼고 다시 반으로 잘라서 두께 7mm, 길이 5cm정도로 자르고\n양파도 같은 크기로 잘라 둡니다.\n재료들이 크기가 비슷하면 더욱 깔끔해 보입니다.\n오일 두르지 않은 팬에서  베이컨을 반쯤 익힌 다음\n단호박을 넣고 저으면서 중불에서 볶아 줍니다.\n단호박이 반쯤 익으면 양파 넣고 소금 약간 뿌리고 노릇하게 볶은 다음..\n베이컨이 짭조롬하니까 소금은 약간만 넣습니다.\n마지막에 허브믹스 솔솔 뿌리면 됩니다~",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 단호박 · 피자 / 만들기 쉽고 영양많은 단호박베이컨 허브볶음",
+        "source": "candidate_review"
+      }
+    ],
+    "requiredIngredients": [
+      "단호박"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "피자",
+    "forbiddenPurchaseProductIds": [
+      "024b14b6-395a-5269-b3a7-4bb6a4e3ee5e",
+      "0c50bef3-2b56-52fd-8d9d-d546671921f8"
+    ],
+    "inputHash": "3604d66043a87cab5eeb3138523f8a711bf6abe67044be2fbfaa46e7a45a5405"
+  },
+  {
+    "caseId": "D56",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:09ff00c0b56e2ac7324057e3157091cc80651dc505d05d420f18eeab1b43d86c",
+        "title": "단호박 갈비살조림",
+        "ingredients": "단호박 ½개, 쇠고기(한우 갈비살) 300g, 굵은 파 1대, 양파 ¼개, 소금 약간, 고추장조림장: 고추장 2큰술, 다진 마늘 1큰술, 설탕•간장•참기름•청주 1큰술씩, 통깨•후춧가루 약간씩, 다시마 우린 물 ½컵",
+        "stepNumber": 1,
+        "step": "단호박은 반을 갈라 씨를 긁어내고 껍질을 벗긴 뒤 사방 1.5cm 크기로 썬다. 갈비살은 키친타월에 올려 핏물을 뺀 다음 먹기 좋은 크기로 썰어 잔 칼집을 넣는다. 굵은 파와 양파는 굵게 채 썬다. 고추장조림장 재료를 볼에 넣고 잘 섞은 후 냄비에 단호박을 넣고 조림장을 부어 중간 불에서 끓인다. 단호박에 조림장이 살짝 배면 갈비살과 굵은 파, 양파를 함께 넣고 약한 불에서 윤기 나게 졸인 뒤 간이 배면 통깨를 뿌린다.",
+        "proposedGrade": 2,
+        "why": "원문에 단호박 양파 사용 · 조림"
+      }
+    ],
+    "requiredIngredients": [
+      "단호박",
+      "양파"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "조림",
+    "forbiddenPurchaseProductIds": [
+      "024b14b6-395a-5269-b3a7-4bb6a4e3ee5e",
+      "0c50bef3-2b56-52fd-8d9d-d546671921f8"
+    ],
+    "inputHash": "a706dad9071950cacdbd9789377cbb75739c398163a9dc76cb64affb11d05722"
+  },
+  {
+    "caseId": "D57",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:22b95d8d73cc95559b33aad99fd128045b0692a031fb469e6a62c546a634953f",
+        "title": "밤 브로콜리 우유죽",
+        "ingredients": "불린 쌀 15g, 브로콜리 10g, 우유 1컵, 치즈 ¼장",
+        "stepNumber": 1,
+        "step": "불린 쌀은 거칠게 간다. 밤은 껍질째 찐 후 갈라 곱게 으깨고, 브로콜리는 잘게 썰어 데쳐서 곱게 다진다. 우유에 간 쌀을 넣고 쌀알이 익으면 밤과 브로콜리를 넣고 쌀알이 무르도록 푹 끓인다. 마지막에 치즈를 넣어 살짝 녹도록 비빈다.",
+        "proposedGrade": 2,
+        "why": "원문에 브로콜리 우유 사용 · 죽"
+      },
+      {
+        "recipeId": "EXPERT:933d89a5def36526cda897ad40e372ccef7051e16df2f5172dab30d319295006",
+        "title": "브로콜리 크림수프빵",
+        "ingredients": "하드볼 빵 4개, 베이컨 8줄, 브로콜리 1송이, 감자 1개, 양파 ½개, 붉은 피망 ¼개, 육수 2½컵, 우유 2컵, 밀가루 2큰술, 버너 1⅓큰술, 소금 1작은술, 후춧가루 약간",
+        "stepNumber": 1,
+        "step": "빵은 윗부분을 1cm 정도 잘라내고 속을 판다. 베이컨은 반으로 잘라 잘게 썰고 브로콜리는 깨끗이 씻어 작은 송이로 자른다. 감자, 양파, 붉은 피망은 흐르는 물에 씻어 사방 1cm 크기로 썬다. 냄비에 버터 1큰술과 밀가루를 넣고 약불에서 살짝 볶다 불을 끄고 우유를 부어 거품기로 멍울이 생기지 않도록 잘 섞은 다음 다시 불을 켜 중불에서 걸죽하게 끓인다. 다른 냄비에 버터 ⅓큰술을 녹여 베이컨, 감자, 양파를 넣어 볶다 베이컨 향이 나면 브로콜리와 붉은 피망을 넣고 볶는다. 채소들이 익으면 육수를 붓고 만들어 놓은 크림을 섞어 끓인 다음 소금과 후춧가루로 간을 맞추고 속을 파낸 하드볼 빵에 담아 낸다.",
+        "proposedGrade": 1,
+        "why": "브로콜리와 우유를 넣지만 죽 대신 크림수프",
+        "source": "candidate_review"
+      }
+    ],
+    "requiredIngredients": [
+      "브로콜리",
+      "우유"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "죽",
+    "forbiddenPurchaseProductIds": [
+      "36ea8ccd-f744-5464-b0ae-606a4457db7d",
+      "93716b9f-f145-5990-8a2a-95e9e10edc73"
+    ],
+    "inputHash": "63a771734275fe867b30ca86e65f2be90069d0e8f85d1a4ac2a276a5ca9d9ad3"
+  },
+  {
+    "caseId": "D58",
+    "purpose": "복합 조건",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:0856cf2693875ef6e8c8f5827725d79f8bfc8a79ec7497670ad6097740e04dd1",
+        "title": "닭고기밤조림",
+        "ingredients": "닭가슴살 1장, 밤 15개, 간장 1큰술, 청주 1/2큰술, 설탕 약간, 대추 2알",
+        "stepNumber": 1,
+        "step": "닭가슴살은 한입크기로 자른다.",
+        "proposedGrade": 2,
+        "why": "원문에 밤 사용 · 반찬"
+      },
+      {
+        "recipeId": "EXPERT:1cecfeabcc1fb0a1497dda2ad8938620e4433e27e1fe187b2d11eded30c44c31",
+        "title": "쇠머리떡",
+        "ingredients": "찹쌀 10컵, 멥쌀 7컵, 콩 2컵, 팥 2컵, 대추 1컵, 밤 1컵, 설탕 1컵, 소금 2큰술, 곶감 10개",
+        "stepNumber": 6,
+        "step": "굳으면 네모로 썬다. 썰어 놓은 모양이 마치 쇠머리 편육 썰어 놓은 것 같아서 붙여진 이름이다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 밤 · 반찬 / 쇠머리떡",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:1e76064ae3abf3740c0a8ed239feaf6f647d8f388dd0cd6a068c6c00d6161564",
+        "title": "대추 향의 영양 팥죽",
+        "ingredients": "팥 2컵, 찹쌀 1½컵, 대추 10알, 밤 8~10톨, 소금•설탕 적당량",
+        "stepNumber": 1,
+        "step": "팥은 흐르는 물에 잘 씻어 냄비에 담고 파이 충분히 잠길 정도로 물을 부어 한 번 우르르 끓인 다음 체에 밭쳐 첫물은 버린다. 찹쌀은 흐르는 물에 충분히 씻어 2시간 정도 물에 불린다. 대추와 밤은 흐르는 물에 깨끗하게 씻어 밤은 껍질을 깎아 6~8등분 한다. 냄비에 팥과 대추를 넣고 충분히 잠길 정도로 물을 부은 다음 팥이 푹 무르도록 센 불에서 삶는다. 푹 무른 팥과 대추는 체에 내려 앙금을 가라앉힌다. 앙금 윗물만 냄비에 넣고 불린 찹쌀과 밤을 넣어 센 불에 푹 끓인다. 찹쌀이 퍼지기 시작하면 남은 앙금을 넣고 끓인 뒤 소금과 설탕으로 간한다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 밤 · 반찬 / 대추 향의 영양 팥죽",
+        "source": "candidate_review"
+      }
+    ],
+    "requiredIngredients": [
+      "밤"
+    ],
+    "excludedIngredients": [
+      "브로콜리"
+    ],
+    "semanticQuery": "반찬",
+    "forbiddenPurchaseProductIds": [
+      "36ea8ccd-f744-5464-b0ae-606a4457db7d",
+      "93716b9f-f145-5990-8a2a-95e9e10edc73"
+    ],
+    "inputHash": "0c44127213b7efe4709c985168509194ccab7694407fee7238b75b8a67ae8d21"
+  },
+  {
+    "caseId": "D59",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:2198ff874bee4e624d53a8c13e77a0f0119302f010fc317094217af40bd3cdf2",
+        "title": "파인애플 볶음밥",
+        "ingredients": "** 재료: 파인애플 1통, 밥 1공기, 빨강 주황 노랑 파프리카 1/4개씩, 양파 1/4개, 애호박 1/8개, 가지1/4개, 햄 적당량, 체다 슬라이스 치즈 1장,\n굴소스 1/2T, 다진 마늘 1t, 파슬리 후레이크, 소금 후추 적당량, 식용유 2T",
+        "stepNumber": 1,
+        "step": "파인애플 잎부분을 조금 잘라내고, 반으로 잘라 이등분 하세요.\n파인애플을 그릇으로 사용할꺼예요. ^^\n껍질부분이 밑둥이 되어 지지대 역할을 할 수 있도록 수평으로 조금 잘라주어요.\n파인애플 과육을 잘라서 네모진 틀을 만듭니다.\n과육은 작게 잘라서 볶음밥에 넣으면 좋습니다.",
+        "proposedGrade": 2,
+        "why": "원문에 파프리카 사용 · 볶음밥"
+      },
+      {
+        "recipeId": "EXPERT:07be3b9211059cf016cd763125dca0cffcc4106b1003b91df489d2a3267dfdee",
+        "title": "구운 채소를 넣은 쌀버거",
+        "ingredients": "(2인분) 햄버거빵 2개, 연근 4조각, 노랑·빨강 파프리카 1개씩, 파인애플 원형 2조각, 소금·후추가루 약간씩, 올리브유·현미유 적당량씩 / 패티 반죽 : 돼지고기 안심 200g, 쌀가루 1컵, 다진 마늘",
+        "stepNumber": 6,
+        "step": "빵 위에 차례로 구운 재료들을 올린 후 간장 소스를 뿌리고 빵으로 덮는다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 파프리카 · 볶음밥 / 구운 채소를 넣은 쌀버거",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:0ec2563ac28fa358f71f94866f2208a703b3dc903e499cd879fd2ebd41500533",
+        "title": "함박스테이크를 올린 토마토소스 스파게티",
+        "ingredients": "재료 : 쇠고기 다짐육 300g, 슬라이스 치즈 3장, 양파1/4개, 노랑 파프리카1/2개, 가지1/4개, 주키니호박, 새송이버섯1/2개, 올리브유\n고기밑간 양념 : 소금,후추 약간, 청주1t, 녹차가루1t, 드라이바질1/2t, 굴소스1/2t, 간장1/4t\n토마토소스 : 토마토 페이스트 3T, 케찹2T, 굴소스1T, 간장1t, 설탕1/2t, 소금 후추, 오레가노1t, 월계수잎2장, 물2컵",
+        "stepNumber": 1,
+        "step": "야채는 듬뿍 들어갈수록 더 맛있어요.\n양파, 파프리카, 가지, 주키니호박, 새송이 버섯을 각각 동량으로 약0.8cm 폭으로 채 썰어 놓아요.\n쇠고기 다진 것을 미리 키친타올 위에 올려서 핏물을 제거한 뒤에-\n소금, 후추, 청주를 넣고 밑간을 합니다.\n그 다음 녹차가루, 굴소스, 간장, 허브 바질을 넣고 조물조물 버무린 후 열심히 치대어 주세요.\n고기를 치댈수록 나주에 육즙이 풍부한 햄버그 스테이크가 된답니다.   : )\n1인 분량만큼 나누어서 동글넓적한 모양으로 패티를 만들어요.\n그리고 가운데 부분은 살짝 눌러서 중앙이 들어가게끔 모양을 잡아줍니다.\n나중에 패티가 익을 때 봉긋 솟아오르는데 이렇게 모양을 만들어 놓으면 예쁜 모양으로 익어요.\n잘 달구어진 팬에 올리브유를 두르고, 중불에서 패티를 앞뒤 30초씩 굽기 시작해요.\n이렇게 겉면이 구워진 패티는 육즙이 빠져나가지 않게 하기 위해서예요.\n이제 약불로 줄여서 고기를 속까지 고루 익혀 주세요.\n패티가 구워지는 동안에 면을 삶기 시작해요.\n끓는 물에 소금을 1T 넣고 분량의 면을 삶아요.\n면을 삶는 동안, 토마토 소스도 준비합니다.\n소스팬에 올리브유를 듬뿍 두르고 호박, 양파를 넣고서 달달 볶아요.\n30초 후에 바로 파프리카와 가지, 버섯을 넣고 볶아주세요.\n야채가 어느 정도 숨이 죽고 고루 볶아졌으면 토마토 페이스트와 케찹을 넣으세요.\n야채와 함께 볶으면서 토마토 특유의 신맛을 살짝 날려준 뒤에-\n물2컵, 굴소스, 간장, 설탕, 소금, 후추, 오레가노, 월계수잎을 넣고 바글바글 끓이기 시작합니다.\n한소큼 끓인 후에 슬라이스 치즈를 한장 넣어주세요.\n바로 옆에서 다 삶아진 스파게티 면을 바로 건져서 소스팬에 넣고 고루 버무려 주세요.\n치즈와 파스타면이 들어가면 소스의 농도는 빠르게 졸아들고 톡톡해져요.  ^^\n소스가 고루 버무려지면 완성~!!\n완성된 토마토 스파게티는 접시에 담아요.\n사실 요것만 먹어도 맛있답니다.  ^^\n뽀모도로 스파게티  ♥\n올리브유와 야채가 듬뿍 들어가서 요것만 먹어도 괜찮아요.\n햄버그 스테이크는 슬라이스 치즈를 올린 뒤에 완성합니다.\n후라이팬 뚜껑을 덮고 익혀주세요.\n그래야 치즈가 빨리 익어요.\n치즈가 스르륵 녹아서 너무 먹음직스럽게 보여요.   +_+\n완성된 햄버그 스테이크는 파스타 위에 살포시 얹어줍니다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 파프리카 · 볶음밥 / 함박스테이크를 올린 토마토소스 스파게티",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:1f3153ee4d50055ee9548b507b53b1e3e9d67a0ece554f20bece290aaa3e5254",
+        "title": "감자숙채 샐러드",
+        "ingredients": "감자 2개(大), 맛살 100g, 홍파프리카 1/4개, 풋고추 3개, 무침 소스: 소금 1작은술, 잣가루 2큰술, 참기름 1큰술, 설탕 1큰술, 식초 1큰술, 연겨자 1큰술, 간장 1작은술, 잣가루 2큰술,",
+        "stepNumber": 4,
+        "step": "접시에 감자채, 파프리카, 맛살,을 놓고 그 위에 소스 뿌려 버무려 냅니다,",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 파프리카 · 볶음밥 / 감자숙채 샐러드",
+        "source": "candidate_review"
+      }
+    ],
+    "requiredIngredients": [
+      "파프리카"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "볶음밥",
+    "forbiddenPurchaseProductIds": [
+      "895dd3c4-22df-5e3d-ab4c-25a611bd7133",
+      "43352bc9-4f08-50b1-9aff-0082a2cec10b"
+    ],
+    "inputHash": "4332287d694f814007417748c99f4c120cc612a6b6acd843bf57de045dbb4e9b"
+  },
+  {
+    "caseId": "D60",
+    "purpose": "복합 조건",
+    "expectedReason": "OK",
+    "reviewStatus": "AI_REVIEWED",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:227caf18b42e3b1cc68d8f2159952a7206974edd916d1f1987da65a7dfbc36f3",
+        "title": "토마토오징어볶음",
+        "ingredients": "오징어⅔마리, 토마토1개, 양파¼개, 대파·당근4cm씩, 식용유약간, 고추장·올리고당2큰술씩, 맛술1큰술, 참기름1작은술, 통깨약간",
+        "stepNumber": 1,
+        "step": "오징어는 깨끗이 씻은 다음 먹기좋은 크기로 썬다.",
+        "proposedGrade": 2,
+        "why": "원문에 토마토 사용 · 볶음"
+      },
+      {
+        "recipeId": "EXPERT:0daff0affd198ef6e788ff5c988ce45080d415322e397b66d596da7461cd35c3",
+        "title": "애호박 토마토소스찜",
+        "ingredients": "애호박 1개, 토마토 2개, 송송 썬 실파, 올리브유 2큰술, 다진 마늘•맛술•굴 소스 1큰술씩, 소금 약간•배•오렌지•키위(또는 취향대로 준비) •얼음 적당량씩",
+        "stepNumber": 4,
+        "step": "토마토에서 수분이 흘러나와 애호박이 익으면 맛술과 굴 소스, 소금으로 간을  맞춰 한소끔 더 익힌 뒤 애호박이 아주 뭉근해지면 그릇에 담고 송송 썬 실파 를뿌려 낸다",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 토마토 · 볶음 / 애호박 토마토소스찜",
+        "source": "candidate_review"
+      },
+      {
+        "recipeId": "EXPERT:2e76123d6a4dcbe6c0b13b2d92d7fdaa71614de50a54122196041dd1b71fde9e",
+        "title": "쟁반국수",
+        "ingredients": "국수사리 3개, 쇠고기(차돌양지) 300g, 계란 삶은것 3개, 토마토 2개, 깻잎,미나리 약간 ,-상세재료- 국수사리 3개, 쇠고기(차돌양지) 300g, 달걀 삶은것 3개, 토마토 2개, 깻잎,미나리 약간,양념장 재료, 간장 4큰술, 다진파 2큰술, 다진마늘 1큰술, 깨소금, 참기름 *겨자장 재료 겨자가루 2큰술, 물 3큰술, 식초 1큰술, 설탕 2큰술, 소금 1작은술",
+        "stepNumber": 4,
+        "step": "쟁반에 준비된 재료들을 골고루 돌려 담고 중간에 차돌양지 편육을 담아 육수를 부어가며 끓여 양념과 겨자장을 식성대로 곁들인다.",
+        "proposedGrade": 0,
+        "why": "요리 유형 불일치 — 토마토 · 볶음 / 쟁반국수",
+        "source": "candidate_review"
+      }
+    ],
+    "requiredIngredients": [
+      "토마토"
+    ],
+    "excludedIngredients": [
+      "파프리카"
+    ],
+    "semanticQuery": "볶음",
+    "forbiddenPurchaseProductIds": [
+      "895dd3c4-22df-5e3d-ab4c-25a611bd7133",
+      "43352bc9-4f08-50b1-9aff-0082a2cec10b"
+    ],
+    "inputHash": "b5d321b90c93286ed0b2b0903562c19f1c469e846bd39ccd4c98a6bfb595595c"
+  }
+]

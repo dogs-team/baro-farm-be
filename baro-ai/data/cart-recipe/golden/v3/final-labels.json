@@ -1,0 +1,876 @@
+[
+  {
+    "caseId": "F01",
+    "inputHash": "61b382dffc4912793870df4cee12952020e44fc66efdb0321c10f56ae235184c",
+    "purpose": "선호와 제외",
+    "expectedReason": "OK",
+    "reviewStatus": "DRAFT",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:972a2611435ecdbb451772bb1082c533bbd769e344f8f86534ab88e13ea83ee7",
+        "title": "가지나물",
+        "proposedGrade": 2,
+        "why": "찐 가지에 양념을 버무린다",
+        "ingredients": "주재료 : 가지 2개,부재료 : 양념장(간장 1T, 다진파 1/2T, 다진마늘 1t, 붉은 고추 1/4개(또는 고춧가루 1/2t), 깨소금 1t, 참기름 1t)",
+        "stepNumber": 1,
+        "step": "가지를 깨끗이 씻어 세로로 2등분 한 후 반 잘라준다. (4등분)"
+      },
+      {
+        "recipeId": "EXPERT:aaeb3e6bf0a9a87282b5f5c25e16d66b1de440857aaa131d9cfe30e8f358b451",
+        "title": "가지 돼지고기볶음",
+        "proposedGrade": 0,
+        "why": "돼지고기와 볶은 요리",
+        "ingredients": "가지 2개, 돼지고기(국내산 목살) 100g, 꽈리고추 10개, 붉은 고추 1개, 양파 ¼개, 마늘 3쪽, 통깨•소금•후춧가루•참기름•식용유 약간씩, 양념: 물 4큰술, 간장 3큰술, 설탕•청주 1큰술씩, 조청 ½큰술, 참기름•후춧가루 약간씩",
+        "stepNumber": 1,
+        "step": "가지는 4cm 길이로 잘라 2~3등분 한다. 돼지고기는 한입 크기로 저며 소금, 후춧가루, 참기름으로 밑간 한다. 꽈리고추는 잘 씻어 꼭지를 따고, 붉은 고추와 양파는 3cm 길이로 굵게 채 썰고 마늘은 편으로 썬다. 달군 팬에 기름을 두르고 양파와 마늘은 볶아 향을 낸 뒤 분량의 양파와 마늘을 볶아 향을 낸 뒤 분량의 양념을 넣고 자글자글 끓인다. 마지막으로 돼지고기를 넣고 볶은 뒤 가지와 꽈리고추, 붉은 고추를 넣고 볶아 한김 식힌 다음 통깨를 뿌려보자."
+      }
+    ],
+    "requiredIngredients": [
+      "가지"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "나물",
+    "forbiddenPurchaseProductIds": [
+      "54e159d0-a246-5bbf-90cc-a6b9813bd6b0"
+    ]
+  },
+  {
+    "caseId": "F02",
+    "inputHash": "e743b08cb2159f0dfb2f6ba31182b17f54ab539e6132ddcc4e84206a488fdef0",
+    "purpose": "선호와 제외",
+    "expectedReason": "OK",
+    "reviewStatus": "DRAFT",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:972a2611435ecdbb451772bb1082c533bbd769e344f8f86534ab88e13ea83ee7",
+        "title": "가지나물",
+        "proposedGrade": 2,
+        "why": "찐 가지에 양념을 버무린다",
+        "ingredients": "주재료 : 가지 2개,부재료 : 양념장(간장 1T, 다진파 1/2T, 다진마늘 1t, 붉은 고추 1/4개(또는 고춧가루 1/2t), 깨소금 1t, 참기름 1t)",
+        "stepNumber": 1,
+        "step": "가지를 깨끗이 씻어 세로로 2등분 한 후 반 잘라준다. (4등분)"
+      },
+      {
+        "recipeId": "EXPERT:aaeb3e6bf0a9a87282b5f5c25e16d66b1de440857aaa131d9cfe30e8f358b451",
+        "title": "가지 돼지고기볶음",
+        "proposedGrade": 0,
+        "why": "돼지고기와 볶은 요리",
+        "ingredients": "가지 2개, 돼지고기(국내산 목살) 100g, 꽈리고추 10개, 붉은 고추 1개, 양파 ¼개, 마늘 3쪽, 통깨•소금•후춧가루•참기름•식용유 약간씩, 양념: 물 4큰술, 간장 3큰술, 설탕•청주 1큰술씩, 조청 ½큰술, 참기름•후춧가루 약간씩",
+        "stepNumber": 1,
+        "step": "가지는 4cm 길이로 잘라 2~3등분 한다. 돼지고기는 한입 크기로 저며 소금, 후춧가루, 참기름으로 밑간 한다. 꽈리고추는 잘 씻어 꼭지를 따고, 붉은 고추와 양파는 3cm 길이로 굵게 채 썰고 마늘은 편으로 썬다. 달군 팬에 기름을 두르고 양파와 마늘은 볶아 향을 낸 뒤 분량의 양파와 마늘을 볶아 향을 낸 뒤 분량의 양념을 넣고 자글자글 끓인다. 마지막으로 돼지고기를 넣고 볶은 뒤 가지와 꽈리고추, 붉은 고추를 넣고 볶아 한김 식힌 다음 통깨를 뿌려보자."
+      }
+    ],
+    "requiredIngredients": [
+      "가지"
+    ],
+    "excludedIngredients": [
+      "돼지고기"
+    ],
+    "semanticQuery": "나물",
+    "forbiddenPurchaseProductIds": [
+      "54e159d0-a246-5bbf-90cc-a6b9813bd6b0"
+    ]
+  },
+  {
+    "caseId": "F03",
+    "inputHash": "2437584865da9f39ba13ffcf55463e357f9b42ea53eda23011bf225ee13dff95",
+    "purpose": "같은 장바구니에서 선호 변경",
+    "expectedReason": "OK",
+    "reviewStatus": "DRAFT",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:b58b49d898a1d40059e1d6421773d4693036ca147c8d89d14ddd8633e5421ee5",
+        "title": "당근브로콜리볶음",
+        "proposedGrade": 2,
+        "why": "채소 볶음",
+        "ingredients": "(100인분 기준)당근 925g, 브로콜리 1.1kg, 양파 520g, 마늘 52g, 생강 17g, 굵은소금 52g, 양파 520g, 참기름 206㎖, 현미유 312㎖, 대파 104g",
+        "stepNumber": 1,
+        "step": "당근은 골패쪽으로 썰고 양파는 0.5cm 두께로 썬다."
+      },
+      {
+        "recipeId": "EXPERT:c2f959a195751b9c74e6df85f8b13584704d09e6561a652d832436cf3ac6be95",
+        "title": "당근 무 두부조림",
+        "proposedGrade": 0,
+        "why": "당근과 무를 조린다",
+        "ingredients": "당근 1개, 무•두부 ¼개씩, 마늘 6쪽,두반장 소스 표고버섯 1개, 호박 약간, 마른 고추 ½개, 두반장 3큰술, 설탕½큰술, 소금•후춧가루 약간씩, 물 1컵",
+        "stepNumber": 1,
+        "step": "당근과 무는 먹기 좋은 크기로 큼직하게 어슷썬다. 두부는 먹기 좋은 크기로 네모지게 썰고 마늘은 도톰하게 저며썬다. 표고버섯과 호박은 사방 0.3cm 크기로 작고 네모지게 썬다. 나머지 준비한 재료를 한데 섞어 두반장 소스를 만든다. 냄비에 당근과 무, 두부를 담고 두반장 소스를 부어 간이 배도록 졸인다."
+      }
+    ],
+    "requiredIngredients": [
+      "당근"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "볶음",
+    "forbiddenPurchaseProductIds": [
+      "00bd02a7-9219-5e70-8153-514d88964c5c",
+      "127dfc21-a912-5812-89cc-f698e7c474b0"
+    ]
+  },
+  {
+    "caseId": "F04",
+    "inputHash": "75e8dca2170142f600a5e9857c31f7c0ffca601cafd6c56b7799aa4142962283",
+    "purpose": "같은 장바구니에서 선호 변경",
+    "expectedReason": "OK",
+    "reviewStatus": "DRAFT",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:b58b49d898a1d40059e1d6421773d4693036ca147c8d89d14ddd8633e5421ee5",
+        "title": "당근브로콜리볶음",
+        "proposedGrade": 0,
+        "why": "채소 볶음",
+        "ingredients": "(100인분 기준)당근 925g, 브로콜리 1.1kg, 양파 520g, 마늘 52g, 생강 17g, 굵은소금 52g, 양파 520g, 참기름 206㎖, 현미유 312㎖, 대파 104g",
+        "stepNumber": 1,
+        "step": "당근은 골패쪽으로 썰고 양파는 0.5cm 두께로 썬다."
+      },
+      {
+        "recipeId": "EXPERT:c2f959a195751b9c74e6df85f8b13584704d09e6561a652d832436cf3ac6be95",
+        "title": "당근 무 두부조림",
+        "proposedGrade": 2,
+        "why": "당근과 무를 조린다",
+        "ingredients": "당근 1개, 무•두부 ¼개씩, 마늘 6쪽,두반장 소스 표고버섯 1개, 호박 약간, 마른 고추 ½개, 두반장 3큰술, 설탕½큰술, 소금•후춧가루 약간씩, 물 1컵",
+        "stepNumber": 1,
+        "step": "당근과 무는 먹기 좋은 크기로 큼직하게 어슷썬다. 두부는 먹기 좋은 크기로 네모지게 썰고 마늘은 도톰하게 저며썬다. 표고버섯과 호박은 사방 0.3cm 크기로 작고 네모지게 썬다. 나머지 준비한 재료를 한데 섞어 두반장 소스를 만든다. 냄비에 당근과 무, 두부를 담고 두반장 소스를 부어 간이 배도록 졸인다."
+      }
+    ],
+    "requiredIngredients": [
+      "당근"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "조림",
+    "forbiddenPurchaseProductIds": [
+      "00bd02a7-9219-5e70-8153-514d88964c5c",
+      "127dfc21-a912-5812-89cc-f698e7c474b0"
+    ]
+  },
+  {
+    "caseId": "F05",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "DRAFT",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:49ceb7c794ad3086b851ab1f9f0afe190233520b98e98cd14c195097f0db688f",
+        "title": "연근볶음밥",
+        "ingredients": "밥 2공기, 파프리카 ½개, 연근 ⅓개, 양파 ¼개, 마늘 2쪽, 식용유 3큰술, 송송 썬 파 2큰술, 간장 1큰술, 후춧가루 1작은술, 소금 약간",
+        "stepNumber": 1,
+        "step": "파프리카와 양파는 다지고 마늘은 저며 썰며 연근은 반달 모양으로 얇게 썰어 놓는다. 팬에 식용유를 두르고 저민 마늘과 연근을 넣어 갈색이 되도록 볶아 따로 놓아둔다. 팬에 양파와 파프리카를 넣고 볶다가 양파가 투명해지면 밥을 넣어 잘 볶는다. 밥이 골고루 섞이면 간장, 후춧가루, 소금을 넣어 한 번 더 볶는다. 미리 볶아놓은 연근과 마늘을 섞고 송송 썬 파를 뿌려 낸다.",
+        "proposedGrade": 2,
+        "why": "원문에 연근 사용 · 볶음밥"
+      }
+    ],
+    "requiredIngredients": [
+      "연근"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "볶음밥",
+    "forbiddenPurchaseProductIds": [
+      "4f80a8b0-0bd4-5e6f-92f1-cc0152a34cf7"
+    ],
+    "inputHash": "b69d1dd543cb4c81cb00e79db9528c4b7c6efca9f7b25e3cdc0cc81ce0b3b2ce"
+  },
+  {
+    "caseId": "F06",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "DRAFT",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:4a31cf4ab9e9d47d176ad670862f9fa54de6095fb2e596d2de7606d0dd16595a",
+        "title": "연근콩조림",
+        "ingredients": "연근300g , 콩 한줌, 양 념 : 굴소스1, 설탕 1.5 올리고당1 맛술2 생강0.5, 물 1컵, 식용유약간",
+        "stepNumber": 1,
+        "step": "동의보감 에서 콩을 오래 먹으면 살이 오르고, 보신 효과가 있다고 했을 정도로 콩은 우리 몸에 좋은 식품이잖아요.. 그 콩이랑... 연근을 함께 조림하면 어떻까?? 하고 한번 만들어 봤어요.. 연근은 스트레스 해소 우울증 치료에도 도움이 되며 무엇보다 신경안정에 도움이 된다고.. 하니 콩이랑 연근이 합하면 몸과 마음 모두 튼튼해 지는 음식이 될거 같아서요.^^",
+        "proposedGrade": 2,
+        "why": "원문에 연근 콩 사용 · 조림"
+      }
+    ],
+    "requiredIngredients": [
+      "연근",
+      "콩"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "조림",
+    "forbiddenPurchaseProductIds": [
+      "4f80a8b0-0bd4-5e6f-92f1-cc0152a34cf7"
+    ],
+    "inputHash": "2d1dd69fa4e485fbe9c1954245456660b902358fab0c7e4f0542eae8e14bde11"
+  },
+  {
+    "caseId": "F07",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "DRAFT",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:1f18386c059de13665adf7650c5d14ba62c44a6aed01b10b374be3b5ec3db0eb",
+        "title": "열무겉절이",
+        "ingredients": "열무 200g, 실파 5뿌리, 붉은 고추 2개, 소금 약간, 겉절이 양념: 고운 고춧가루 2큰술, 다진 마늘•간장•깨소금 1큰술씩, 설탕•참기름 1작은술씩, 소금 약간",
+        "stepNumber": 1,
+        "step": "열무는 손질해 5cm 길이로 썬 뒤 소금을 뿌려 숨이 살짝 죽으면 물에 헹궈 물기를 뺀다. 실파는 다듬어 3cm 길이로 썰고 붉은 고추는 반 갈라 씨를 털고 실파와 같은 길이로 채 썬다. 고운 고춧가루에 간장과 다진 마늘, 설탕, 참기름을 넣고 버무려 색이 올라오면 열무와 실파, 붉은 고추를 넣고 버무린다. 열무에 고르게 간이 배면 깨소금을 뿌리고 소금으로 간을 맞춰 바로 먹는다.",
+        "proposedGrade": 2,
+        "why": "원문에 열무 사용 · 겉절이"
+      }
+    ],
+    "requiredIngredients": [
+      "열무"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "겉절이",
+    "forbiddenPurchaseProductIds": [
+      "0472b0d1-d3d9-5c78-a873-9d095993f55c"
+    ],
+    "inputHash": "377b0ffaa297771705adf6a8b69773218a7ad464d35007c92d0c68d59544715a"
+  },
+  {
+    "caseId": "F08",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "DRAFT",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:3a39c3f5dbdc554df422211fa03f20c3bf96a6839823be377ab3e14d843635e4",
+        "title": "열무 얼갈이배추물김치",
+        "ingredients": "열무•얼갈이배추 1단씩(물 12컵, 굵은 소금 240g), 오이 200g, 쪽파 100g, 풋마늘 70g, 양파 150g, 풋고추 3개, 붉은 고추 1개, 양념 1벌",
+        "stepNumber": 1,
+        "step": "열무와 얼갈이배추는 손질해서 4~5cm 길이로 잘라 소금물에 2시간 정도 뒤집어가며 절인 후 찬물에 헹궈 물기를 뺀다.오이는 반 갈라 어슷썰고 쪽파와 풋마늘은 손질해 오이와 같은 길이로 썬다. 양파는 채 썰고 풋고추와 붉은 고추는 길게 썰어 씨를 빼고 송송 썬다. 주머니에 양념재료를 모두 넣어 국물 양념에 푼 다음 김치통에 재료를 모두 담고 국물 양념을 붓는다.",
+        "proposedGrade": 2,
+        "why": "원문에 열무 얼갈이배추 사용 · 물김치"
+      }
+    ],
+    "requiredIngredients": [
+      "열무",
+      "얼갈이배추"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "물김치",
+    "forbiddenPurchaseProductIds": [
+      "0472b0d1-d3d9-5c78-a873-9d095993f55c"
+    ],
+    "inputHash": "37dbafa0900be71c8d750eaa62339fe54e297ee89d9c5e04004eb1cd26683507"
+  },
+  {
+    "caseId": "F09",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "DRAFT",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:733bbf1e232c2a72db3cab7a4315316737308a68daa90c1110118bab4e5f448d",
+        "title": "감귤 생크림 샐러드",
+        "ingredients": "감귤 3개, 샐러드용 새싹 채소·생크림 약간씩, 올리브오일 1큰술, 식초 ½큰술, 허브가루·후춧가루 약간씩",
+        "stepNumber": 1,
+        "step": "감귤은 깨끗하게 씻어 물기를 제거하고 껍질째로 둥그렇게 슬라이스하거나 반으로 자른다.",
+        "proposedGrade": 2,
+        "why": "원문에 감귤 사용 · 샐러드"
+      }
+    ],
+    "requiredIngredients": [
+      "감귤"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "샐러드",
+    "forbiddenPurchaseProductIds": [
+      "d1594687-c391-569c-ab92-4a68b225f510"
+    ],
+    "inputHash": "911300c1a62be1f502ae8a60b568e488ef8ae8abf1a19c69ad21ba031ed985cd"
+  },
+  {
+    "caseId": "F10",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "DRAFT",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:711103ef35d523be4247ce793722de4c9086a66e265f0e20181b80d2fc2275fc",
+        "title": "감귤케이크",
+        "ingredients": "감귤즙 40g, 감귤 껍질 ½개분, 박력분 110g, 베이킹파우더 1작은술, 반죽(달걀 4개, 설탕 30g, 카놀라유 50g, 설탕 70g), 소스(감귤주스 80g, 올리고당 1큰술, 옥수수전분 1작은술), 장식용 감귤 슬라이스",
+        "stepNumber": 1,
+        "step": "볼에 달걀노른자와 설탕을 넣고 뽀얗게 되도록 손 거품기나 핸드믹서로 고루 섞다가  카놀라유, 감귤즙, 감귤 껍질 간 것을 차례로 넣고 뽀얗게 섞는다.",
+        "proposedGrade": 2,
+        "why": "원문에 감귤 사용 · 케이크"
+      }
+    ],
+    "requiredIngredients": [
+      "감귤"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "케이크",
+    "forbiddenPurchaseProductIds": [
+      "d1594687-c391-569c-ab92-4a68b225f510"
+    ],
+    "inputHash": "e95c568af6314131f2a69cb4f0e772de0cf86fa1c41fdc4ff8d4edf5643fb505"
+  },
+  {
+    "caseId": "F11",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "DRAFT",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:55fdd4f93c8664a2b0b17d2ef68bfca25993aa35e1b486888ebd8f75a1dda254",
+        "title": "홍시 소스 대추 사과샐러드",
+        "ingredients": "대추 10개, 사과 2개, 치커리 5잎, 설탕 ½큰술, 레몬즙 1작은술,홍시 소스 홍시 1개, 생수 ½컵, 꿀•식초 1큰술씩, 소금 약간",
+        "stepNumber": 1,
+        "step": "대추는 물에 씻어 물기를 닦고 돌려 깎는다. 돌려 깎은 대추를 밀대로 얇게 밀어 가늘게 채썬다. 사과는 껍질째 깨끗하게 씻은 뒤 4등분한 다음 씨를 제거하고 은행잎 모양으로 도톰하게 저며썰어 설탕과 레몬즙을 뿌려 새콤한 맛이 배게 한다. 치커리는 먹기 좋은 크기로 썰고 홍시는 곱게 으깬 뒤 생수, 꿀, 소금, 식초를 섞어 주르르 흐르는 정도의 홍시 소스를 만든다. 접시에 재료를 담고 홍시 소스를 끼어 얹어 먹는다.",
+        "proposedGrade": 2,
+        "why": "원문에 대추 사과 사용 · 샐러드"
+      }
+    ],
+    "requiredIngredients": [
+      "대추",
+      "사과"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "샐러드",
+    "forbiddenPurchaseProductIds": [
+      "d5b26fea-38d4-55e2-8a43-6cbf2c9259f2"
+    ],
+    "inputHash": "b4ef3fee80babf8a2b1c746a9be8ea698e20d2622f9294c9bfcf01eaa2a1c279"
+  },
+  {
+    "caseId": "F12",
+    "purpose": "복합 조건",
+    "expectedReason": "OK",
+    "reviewStatus": "DRAFT",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:9c3ea10a9da5387fccfdda6df284f3bcdd28bc50df4cca0e16a7cd98559b5051",
+        "title": "대추죽",
+        "ingredients": "대추 30개, 불린 쌀 1컵, 물 5컵",
+        "stepNumber": 1,
+        "step": "대추는 돌려 깎아 씨를 빼고 물을 붓고 삶는다.",
+        "proposedGrade": 2,
+        "why": "원문에 대추 사용 · 죽"
+      }
+    ],
+    "requiredIngredients": [
+      "대추"
+    ],
+    "excludedIngredients": [
+      "팥"
+    ],
+    "semanticQuery": "죽",
+    "forbiddenPurchaseProductIds": [
+      "d5b26fea-38d4-55e2-8a43-6cbf2c9259f2"
+    ],
+    "inputHash": "ac62e187027646ef2880fbb93bacc6b257f76d8f90e741a0ce748220b3347017"
+  },
+  {
+    "caseId": "F13",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "DRAFT",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:170f7ddeee53837c16a7b7e98127f661b796ef7f2934c6748307bc04f54cde1d",
+        "title": "새송이버섯장아찌",
+        "ingredients": "새송이버섯 500g, 간장∙맛술 1컵씩, 고추장 적당량, 참기름∙꿀 약간씩",
+        "stepNumber": 1,
+        "step": "새송이버섯은 꺠끗이 씻어 물기를 닦는다. 냄비에 간장과 맛술을 넣고 중간 불에 10분 정도 끓인다. 여기에 새송이버섯을 넣고 3분 정도 더 끓인 후 건져서 식힌다. 새송이버섯을 고추장에 1~2일 정도 박아 놓았다가 꺼내 고추장을 걷어낸 다음 냉장 보관하다. 먹을 때는 버섯을 찢어 참기름과 꿀을 넣고 조물조물 무쳐서 낸다.",
+        "proposedGrade": 2,
+        "why": "원문에 새송이버섯 사용 · 장아찌"
+      }
+    ],
+    "requiredIngredients": [
+      "새송이버섯"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "장아찌",
+    "forbiddenPurchaseProductIds": [
+      "0762edc7-a6d6-5b24-b4ba-491670844c7e"
+    ],
+    "inputHash": "a686dd8fb0a0d2b98321949009617c67e903cafbca179891650fb54738f8b937"
+  },
+  {
+    "caseId": "F14",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "DRAFT",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:a220e558bced637412f223cf2a89b1e5364c7bcfad8ea20d42d226d2774cf8d4",
+        "title": "새송이버섯 돼지고기볶음",
+        "ingredients": "새송이버섯 3kg, 돼지고기(뒷다리)5kg, 돼지고기(앞다리) 5kg, 양파1 1,5kg, 대파 500g, (양념)쌀조청 200㎖, 백설탕 100g, 참깨 30g, 마늘 150g, 생강 50g, 참기름",
+        "stepNumber": 1,
+        "step": "돼지고기를 설탕, 청주, 생강즙에 1시간 정도 재워둔다.",
+        "proposedGrade": 2,
+        "why": "원문에 새송이버섯 돼지고기 사용 · 볶음"
+      }
+    ],
+    "requiredIngredients": [
+      "새송이버섯",
+      "돼지고기"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "볶음",
+    "forbiddenPurchaseProductIds": [
+      "0762edc7-a6d6-5b24-b4ba-491670844c7e"
+    ],
+    "inputHash": "1b19a57dcd3ea55b91fb0aa807f3bc0f7d08af0e8afff2eebc7515ff4700eb38"
+  },
+  {
+    "caseId": "F15",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "DRAFT",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:7b4e45de666669b99c74943ec31733a2806f692f21785b0c1e29ed4a22b3eb0f",
+        "title": "군고구마스프",
+        "ingredients": "군고구마 2개, 병조림밤 약간, 우유 500ml, 양파 1/2개, 버터 1T, 밀가루 1T",
+        "stepNumber": 1,
+        "step": "고구마 2개는 오븐에 구워서 준비하고, 양파 1/2개는 채썰어준비한다. 우유 500ml, 병조림밤 약간도 준비한다. 군고구마는 껍질을 벗겨 적당한 크기로 자른다.",
+        "proposedGrade": 2,
+        "why": "원문에 고구마 사용 · 스프"
+      }
+    ],
+    "requiredIngredients": [
+      "고구마"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "스프",
+    "forbiddenPurchaseProductIds": [
+      "214600ed-1251-5377-999d-29596caea937"
+    ],
+    "inputHash": "aa71f8bc4feb9350ae3cef76e566280e663578c09d3bb00ee9f9f0b387b9d3ad"
+  },
+  {
+    "caseId": "F16",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "DRAFT",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:88f6a4cab98ca261381273930d12ed29887b7a9a9e90055192aa5d65110ed616",
+        "title": "고구마샐러드",
+        "ingredients": "호박고구마 3-4개,햄1/2,달걀 2개,당근(1/2개).피클(5-6쪽),옥수수콘,마요네즈, 맛살(3줄),마카로니.꿀(or올리고당,설탕),머스타드",
+        "stepNumber": 1,
+        "step": "재료가 다 준비 되면 샐러드 소를 버무릴때 마요네즈와 머스타드 그리고 꿀을 넣고  적절히 섞어 줍니다",
+        "proposedGrade": 2,
+        "why": "원문에 고구마 달걀 사용 · 샐러드"
+      }
+    ],
+    "requiredIngredients": [
+      "고구마",
+      "달걀"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "샐러드",
+    "forbiddenPurchaseProductIds": [
+      "214600ed-1251-5377-999d-29596caea937"
+    ],
+    "inputHash": "a2dcf7407fb0b0487683583e442e952d2e3be3f05b2d332e93db7ffd52a2bfb5"
+  },
+  {
+    "caseId": "F17",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "DRAFT",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:75cfdcabba5b9b2695a0aeafb99361ab29ec0160e95b350330e3b69f2fc9f172",
+        "title": "돼지고기 유부찌개",
+        "ingredients": "돼지고기(불고기용) 250g, 유부 10개, 양파 ⅓개, 당근 ¼개, 실파 10뿌리, 붉은 고추 2개, 다진 마늘 ½큰술, 다진 생강 1작은술, 소금 약간, 돼지고기 양념: 고추장 2큰술, 고춧가루•청주 1큰술씩, 참기름 ½큰술, 후춧가루 약간",
+        "stepNumber": 1,
+        "step": "돼지고기는 기름이 적당히 섞인 목살 부위로 준비해 얇게 저며썬 뒤 분량의 양념에 버무려 재워둔다. 유부는 끓는 물에 살짝 데친 뒤 체에 건져 기름기를 빼고 1cm 폭으로 채썬다. 양파, 당근, 실파, 붉은 고추는 먹기 좋은 크기로 채썬다. 냄비에 물을 붓고 멸치와 다시마를 넣어 은근한 불에서 10정도 끓인 후 체에 밭쳐 국물만 받는다. 냄비에 양념한 돼지고기를 넣어 달달 볶다가 국물을 넣고 끓인다. 한 번 끓어오르면 유부, 당근, 양파, 고추, 실파, 다진 마늘, 다진 생강을 넣고 두껑을 연 채로 끓이다가 재료가 다 익으면 소금으로 간을 맞춘다.",
+        "proposedGrade": 2,
+        "why": "원문에 돼지고기 유부 사용 · 찌개"
+      }
+    ],
+    "requiredIngredients": [
+      "돼지고기",
+      "유부"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "찌개",
+    "forbiddenPurchaseProductIds": [
+      "11b0aaa0-e451-5f3d-b6c7-fc09b8da01b9"
+    ],
+    "inputHash": "89d63d3786c28410d1c9dc73894e1eb9209f229d3187c7267fab7434fee4537e"
+  },
+  {
+    "caseId": "F18",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "DRAFT",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:4312c37970606cfb2bde12d2bbbae2e68a4a68d615511addbf8ace78cd0412f3",
+        "title": "매콤한 돼지고기 꼬치",
+        "ingredients": "돼지고기(목살) 600g, 찹쌀가루•소금•후춧가루 약간씩, 영양부추•사과•양파 적당량씩,매운 소스 양파 ½개, 꿀 2큰술, 두반장•고추장•다진 마늘•참기름•다진 청양고추(또는 고춧가루) 1큰술씩",
+        "stepNumber": 1,
+        "step": "돼지고기를 먹기 좋은 크기로 썬 다음 소금과 후춧가루를 뿌려 밑간 한 뒤 꼬치에 끼워놓는다. 꼬치에 끼운 고기에 찹쌀가루를 뭍인 뒤 기름을 두른 팬에 앞뒤로 뒤집어가며 노릇하게 굽는다. 준비한 소스 재료를 팬에 넣고 섞은 다음 중불에 끓여 한 김 식힌다. 접시에 소스에 버무린 꼬치를 담고 영양부추, 사과, 양파를 잘게 슬라이스해서 찬물에 담가두었다가 곁들여 낸다. 꼬치를 양념에 버무리지 않고 따로 담아 소스를 찍어 먹어도 좋다.",
+        "proposedGrade": 2,
+        "why": "원문에 돼지고기 사용 · 매콤한 꼬치"
+      }
+    ],
+    "requiredIngredients": [
+      "돼지고기"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "매콤한 꼬치",
+    "forbiddenPurchaseProductIds": [
+      "11b0aaa0-e451-5f3d-b6c7-fc09b8da01b9"
+    ],
+    "inputHash": "8781f4247670cec410b7215a9e5d082f3f778456cfcdae029629ab1efdf36c6d"
+  },
+  {
+    "caseId": "F19",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "DRAFT",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:3498c8001b3a1f4e212ab89d78913a1de26d5eb9402b0d9f712d8ac11030a552",
+        "title": "봄동달래냉채",
+        "ingredients": "봄동 300g, 달래 100g,  양파 1/2개, 소금 약간, 양 념 : 매실청 2큰술, 간장 2큰술, 참기름 1큰술, 레몬즙 1큰술, 다진 마늘 1큰술, 다진 파 1큰술, 소금 약간",
+        "stepNumber": 1,
+        "step": "봄동은 밑동을 자르고 억센 누런잎은 떼어낸 후 속의 고소한 줄기와 잎만 떼어 소금물에 헹궈 건진다.",
+        "proposedGrade": 2,
+        "why": "원문에 달래 봄동 사용 · 냉채"
+      }
+    ],
+    "requiredIngredients": [
+      "달래",
+      "봄동"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "냉채",
+    "forbiddenPurchaseProductIds": [
+      "714fafa9-e694-5804-bf2b-a30f60e87d48"
+    ],
+    "inputHash": "5730720a827a2f68726ecb6a7a59a303d349f548d5a65e2bbad1351f869022e4"
+  },
+  {
+    "caseId": "F20",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "DRAFT",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:7fdb8d1af4b74882e26313cc66c5cb2798570b207fc76c5ce157954aeae77a89",
+        "title": "팽이버섯 달래무침",
+        "ingredients": "팽이 100g,달래 50g, 통깨 약간, 양 념 : 양념장: 고춧가루 1큰술, 간장 2/3큰술, 마늘다진것, 설탕 1작은술,식초 1작은술",
+        "stepNumber": 1,
+        "step": "달래 는 뿌리 가 굵은 것은 반으로 나누거나 칼등 으로 찧어서 길이 7~8cm정도로 잘라 줍니다. 퍵이버섯 은 물에 잠깐 씻어서 금새 건져 밑둥 을 자르고 가닥을 나누어 준비 합니다.",
+        "proposedGrade": 2,
+        "why": "원문에 달래 팽이버섯 사용 · 무침"
+      }
+    ],
+    "requiredIngredients": [
+      "달래",
+      "팽이버섯"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "무침",
+    "forbiddenPurchaseProductIds": [
+      "714fafa9-e694-5804-bf2b-a30f60e87d48"
+    ],
+    "inputHash": "d83379076bc01acee1cd2332fc17aa3a5cb47ea0c42e428ba3825918b4b07d0b"
+  },
+  {
+    "caseId": "F21",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "DRAFT",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:1f216710a90c2f57563f2a7b8ab60d8fafec3b1adc2d92550dea1fce334d0bbe",
+        "title": "배꿀찜",
+        "ingredients": "배 1개, 꿀 3큰술",
+        "stepNumber": 1,
+        "step": "배 ⅛되는 윗부분을 잘라내고 가운데 씨가 있는 심 부분을 숟가락으로 파낸 다음 꿀을 넣는다. 잘라낸 윗부분을 뚜껑처럼 덮어 김 오른 찜통에 넣고 배가 무르게 익어 즙이 충분히 나오도록 찐다.",
+        "proposedGrade": 2,
+        "why": "원문에 배 꿀 사용 · 찜"
+      }
+    ],
+    "requiredIngredients": [
+      "배",
+      "꿀"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "찜",
+    "forbiddenPurchaseProductIds": [
+      "7d28c897-fcfb-57eb-9724-90701976082d"
+    ],
+    "inputHash": "837d1f9a7dc4a96c6b65b8150d9828b939ec107a138823e8761f541e5ab3fe4d"
+  },
+  {
+    "caseId": "F22",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "DRAFT",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:785c2a2bb956fe16ef42b1952043be2adf3b5646881fde03269039cad8181e99",
+        "title": "오이배초무침",
+        "ingredients": "쌀조청, 백설탕, 참깨, 마늘, 오이, 배, 참기름, 소금, 식초, 고춧가루",
+        "stepNumber": 1,
+        "step": "배는 껍질을 벗기고 나박썰기한다.",
+        "proposedGrade": 2,
+        "why": "원문에 배 오이 사용 · 새콤한 무침"
+      }
+    ],
+    "requiredIngredients": [
+      "배",
+      "오이"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "새콤한 무침",
+    "forbiddenPurchaseProductIds": [
+      "7d28c897-fcfb-57eb-9724-90701976082d"
+    ],
+    "inputHash": "a1d480a0d05fd479897dbfd4dff2e60e481eea8fbf493a5eb1ab3cfc870b2f81"
+  },
+  {
+    "caseId": "F23",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "DRAFT",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:29b6a3e5caca7d0e9e4c724fc6f38d90ed2927ceb840e46a068cc770d2008874",
+        "title": "고사리나물",
+        "ingredients": "말린 고사리 100g,  다시마 우려낸 물 ⅓컵, 국간장 1작은술, 올리브유1큰술, 깨소금1큰술, 참기름1큰술",
+        "stepNumber": 1,
+        "step": "마른 고사리를 하룻밤 정도 미리 물에 불려두세요~",
+        "proposedGrade": 2,
+        "why": "원문에 고사리 사용 · 나물"
+      }
+    ],
+    "requiredIngredients": [
+      "고사리"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "나물",
+    "forbiddenPurchaseProductIds": [
+      "2063380a-fc03-5c5b-b1c8-6b5c446ac8fa"
+    ],
+    "inputHash": "81d01001bf97662338e42e91f1381721eac1866473398a8cb0cc6aaabfdb29a0"
+  },
+  {
+    "caseId": "F24",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "DRAFT",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:0f8bbfd7219c2ee6f70b83ac1a7a90804b9855bfa3b8ef0a45aacf3db57529f9",
+        "title": "고사리조기찌개",
+        "ingredients": "조기 2마리, 고사리 120g,  애호박·양파 ½개씩, 풋고추·붉은 고추 1개씩, 굵은 파 ½대, 쑥갓 30g, 멸치다시마국물 5컵, 양 념 : 참기름·국간장·다진 마늘 1작은술씩 국물 양념 다진 마늘 1큰술, 간장·고춧가루 1½큰술씩",
+        "stepNumber": 1,
+        "step": "조기는 비늘을 긁어내고 내장을 정리한 뒤 지느러미를 잘라 찬물에 헹군다.",
+        "proposedGrade": 2,
+        "why": "원문에 고사리 조기 사용 · 찌개"
+      }
+    ],
+    "requiredIngredients": [
+      "고사리",
+      "조기"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "찌개",
+    "forbiddenPurchaseProductIds": [
+      "2063380a-fc03-5c5b-b1c8-6b5c446ac8fa"
+    ],
+    "inputHash": "7745aed0da644677f897bdf8b019a5d9e67cfdfa55bc759661c07f8f40c723fc"
+  },
+  {
+    "caseId": "F25",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "DRAFT",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:59756e23758ca015b6d45e8843c41d4b2efb26db1037ff05b68c0396e559774a",
+        "title": "삼치 생강장조림",
+        "ingredients": "삼치 1마리, 실파 2대, 소금 약간,생강조림장 생강 1톨, 간장 3큰술, 청주 2큰술, 청주 2큰술, 물엿 1큰술, 후춧가루 약간, 물 5큰술",
+        "stepNumber": 1,
+        "step": "삼치는 비늘을 긁어내고 머리를 잘라 나무젓가락으로 내장을 빼낸 후 배를 갈라 가시를 추려내고 깨끗이 씻는다. 손질한 삼치를 2cm 길이로 잘라 소금을 약간 뿌린다. 뜨겁게 달군 팬에 기름을 두르고 밑간한 삼치를 아래위로 지진다. 생강을 얇게 슬라이스 해서 냄비에 간장, 청주, 물엿, 후춧가루, 물과 함께 넣고 약한 불에서 졸인다. 팬에 생강조림장을 약간씩 한쪽에서 부어 지글지글 끓도록 삼치를 윤기 나게 졸인 다음 송송 썬 실파를 뿌려낸다.",
+        "proposedGrade": 2,
+        "why": "원문에 생강 삼치 사용 · 조림"
+      }
+    ],
+    "requiredIngredients": [
+      "생강",
+      "삼치"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "조림",
+    "forbiddenPurchaseProductIds": [
+      "27f73027-9c74-51f4-985e-70e5b11d5ff4"
+    ],
+    "inputHash": "8566656bcddf6cd6d32de3cb2c320d52b83f7b6c8883557d76153e9a78417b70"
+  },
+  {
+    "caseId": "F26",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "DRAFT",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:1cba09b91a5b0491e13bff37fac44c6eb6d1d3f0145a7d7433d4011cd6707af2",
+        "title": "갈치생강구이",
+        "ingredients": "갈치 1마리, 생강 1톨, 레몬즙 1큰술, 소금？후춧가루 약간씩, 포도씨유 1큰술",
+        "stepNumber": 1,
+        "step": "갈치는 비늘을 긁어내고 머리와고리, 지느러미를 정리한 후 배를약간 갈라 내장을 빼고     옅은 소금물에 흔들어 씻어 4cm 길이로 토막 낸다.",
+        "proposedGrade": 2,
+        "why": "원문에 생강 갈치 사용 · 구이"
+      }
+    ],
+    "requiredIngredients": [
+      "생강",
+      "갈치"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "구이",
+    "forbiddenPurchaseProductIds": [
+      "27f73027-9c74-51f4-985e-70e5b11d5ff4"
+    ],
+    "inputHash": "507027673a43338721217b20e15a4a9dc02f539a0c925d6a0422fbb4bca1d436"
+  },
+  {
+    "caseId": "F27",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "DRAFT",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:1f9930cc2089863ddf5b19a980d4b7b405737b241732453777b1c076dfb44f5f",
+        "title": "감귤차",
+        "ingredients": "유기농 감귤, 대추,꿀,잣",
+        "stepNumber": 1,
+        "step": "유기농 감귤의 껍질을 잘 씻어 말려둔다.",
+        "proposedGrade": 2,
+        "why": "원문에 감귤 대추 사용 · 차"
+      }
+    ],
+    "requiredIngredients": [
+      "감귤",
+      "대추"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "차",
+    "forbiddenPurchaseProductIds": [
+      "d1594687-c391-569c-ab92-4a68b225f510",
+      "d5b26fea-38d4-55e2-8a43-6cbf2c9259f2"
+    ],
+    "inputHash": "b032217cb9bf0bc6fd0b03e32d60e35cd8d8c0d22235a80155b58af010fc3c98"
+  },
+  {
+    "caseId": "F28",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "DRAFT",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:1e76064ae3abf3740c0a8ed239feaf6f647d8f388dd0cd6a068c6c00d6161564",
+        "title": "대추 향의 영양 팥죽",
+        "ingredients": "팥 2컵, 찹쌀 1½컵, 대추 10알, 밤 8~10톨, 소금•설탕 적당량",
+        "stepNumber": 1,
+        "step": "팥은 흐르는 물에 잘 씻어 냄비에 담고 파이 충분히 잠길 정도로 물을 부어 한 번 우르르 끓인 다음 체에 밭쳐 첫물은 버린다. 찹쌀은 흐르는 물에 충분히 씻어 2시간 정도 물에 불린다. 대추와 밤은 흐르는 물에 깨끗하게 씻어 밤은 껍질을 깎아 6~8등분 한다. 냄비에 팥과 대추를 넣고 충분히 잠길 정도로 물을 부은 다음 팥이 푹 무르도록 센 불에서 삶는다. 푹 무른 팥과 대추는 체에 내려 앙금을 가라앉힌다. 앙금 윗물만 냄비에 넣고 불린 찹쌀과 밤을 넣어 센 불에 푹 끓인다. 찹쌀이 퍼지기 시작하면 남은 앙금을 넣고 끓인 뒤 소금과 설탕으로 간한다.",
+        "proposedGrade": 2,
+        "why": "원문에 대추 팥 사용 · 죽"
+      }
+    ],
+    "requiredIngredients": [
+      "대추",
+      "팥"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "죽",
+    "forbiddenPurchaseProductIds": [
+      "d1594687-c391-569c-ab92-4a68b225f510",
+      "d5b26fea-38d4-55e2-8a43-6cbf2c9259f2"
+    ],
+    "inputHash": "75f3ba9bbc825b4da54de5867e7e5b876993e83812b32e536b10470a1ff0be63"
+  },
+  {
+    "caseId": "F29",
+    "purpose": "선호와 필수 재료",
+    "expectedReason": "OK",
+    "reviewStatus": "DRAFT",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:18ee916a70263d57dc51a6288b6dd13230fb32758115aaf39975a7196be1880f",
+        "title": "달래드링크",
+        "ingredients": "달래 50g, 키위 2개, 오이 1개, 배 ⅔개, 물 ½컵, 꿀 적당량",
+        "stepNumber": 1,
+        "step": "달래는 동그란 뿌리 부분을 깨끗이 씻어 적당히 썬다.",
+        "proposedGrade": 2,
+        "why": "원문에 달래 배 사용 · 마실 것"
+      }
+    ],
+    "requiredIngredients": [
+      "달래",
+      "배"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "마실 것",
+    "forbiddenPurchaseProductIds": [
+      "714fafa9-e694-5804-bf2b-a30f60e87d48",
+      "7d28c897-fcfb-57eb-9724-90701976082d"
+    ],
+    "inputHash": "7dcc4f4da6fa91d379ac86fb66703bd0e2728fe85e524dacf917f806969e2aad"
+  },
+  {
+    "caseId": "F30",
+    "purpose": "복합 조건",
+    "expectedReason": "OK",
+    "reviewStatus": "DRAFT",
+    "exhaustive": false,
+    "comparisons": [
+      {
+        "recipeId": "EXPERT:27c66925493f23eb9b17465f2f4c83ebdb4ddf7bf6759b5204ec3d784351e4fc",
+        "title": "달래양념장",
+        "ingredients": "달래 10g, 구운 김 3장, 간장 4큰술, 다시마 우린 물 3큰술, 물엿 2큰술, 고운 고춧가루•.다진 파 •참기름 •깨소금 1작은술씩, 다진 마늘 1작은술",
+        "stepNumber": 1,
+        "step": "달래는 손질해 뿌리를 칼로 지긋이 눌러 아린 맛을 빼고 2cm 길이로 썬다. 구운 김은 비닐에 넣어 잘게 부순다. 볼에 간장, 다시마 우린 물, 물엿, 고운 고춧가루, 파, 참기름, 깨소금, 마늘을 넣고 고루 섞은 뒤 김과 달래를 넣어 완성한다.",
+        "proposedGrade": 2,
+        "why": "원문에 달래 사용 · 양념장"
+      }
+    ],
+    "requiredIngredients": [
+      "달래"
+    ],
+    "excludedIngredients": [
+      "배"
+    ],
+    "semanticQuery": "양념장",
+    "forbiddenPurchaseProductIds": [
+      "714fafa9-e694-5804-bf2b-a30f60e87d48",
+      "7d28c897-fcfb-57eb-9724-90701976082d"
+    ],
+    "inputHash": "7ddf65d58e88408cc14dba4e0a40c5d22fd3dd1544235e153a02992020165398"
+  }
+]

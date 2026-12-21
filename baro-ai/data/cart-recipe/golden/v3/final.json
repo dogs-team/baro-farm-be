@@ -1,0 +1,452 @@
+[
+  {
+    "caseId": "F01",
+    "group": "가지",
+    "cart": [
+      {
+        "productId": "54e159d0-a246-5bbf-90cc-a6b9813bd6b0",
+        "productName": "가지/가지(일반) 10kg 상자",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "가지로 나물 하나 무쳐 먹고 싶은데 어때?"
+    }
+  },
+  {
+    "caseId": "F02",
+    "group": "가지",
+    "cart": [
+      {
+        "productId": "54e159d0-a246-5bbf-90cc-a6b9813bd6b0",
+        "productName": "가지/가지(일반) 10kg 상자",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "돼지고기는 빼고 가지 나물 만드는 법 좀 알려 줘."
+    }
+  },
+  {
+    "caseId": "F03",
+    "group": "당근",
+    "cart": [
+      {
+        "productId": "00bd02a7-9219-5e70-8153-514d88964c5c",
+        "productName": "당근1월2차",
+        "quantity": 1
+      },
+      {
+        "productId": "127dfc21-a912-5812-89cc-f698e7c474b0",
+        "productName": "무 5개 6.5kg 내외",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "당근으로 볶음 반찬 해 볼까 하는데 뭐가 좋아?"
+    }
+  },
+  {
+    "caseId": "F04",
+    "group": "당근",
+    "cart": [
+      {
+        "productId": "00bd02a7-9219-5e70-8153-514d88964c5c",
+        "productName": "당근1월2차",
+        "quantity": 1
+      },
+      {
+        "productId": "127dfc21-a912-5812-89cc-f698e7c474b0",
+        "productName": "무 5개 6.5kg 내외",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "당근을 써서 조림 만들고 싶어요."
+    }
+  },
+  {
+    "caseId": "F05",
+    "group": "연근",
+    "cart": [
+      {
+        "productId": "4f80a8b0-0bd4-5e6f-92f1-cc0152a34cf7",
+        "productName": "연근/연근(일반)",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "연근 넣어서 씹는 맛 나는 볶음밥 만들 수 있나?"
+    }
+  },
+  {
+    "caseId": "F06",
+    "group": "연근",
+    "cart": [
+      {
+        "productId": "4f80a8b0-0bd4-5e6f-92f1-cc0152a34cf7",
+        "productName": "연근/연근(일반)",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "연근이랑 콩을 같이 조려서 먹고 싶어. 조림 레시피 부탁해."
+    }
+  },
+  {
+    "caseId": "F07",
+    "group": "열무",
+    "cart": [
+      {
+        "productId": "0472b0d1-d3d9-5c78-a873-9d095993f55c",
+        "productName": "열무/기타",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "열무 한 단 샀는데 바로 먹는 겉절이 어떻게 해요?"
+    }
+  },
+  {
+    "caseId": "F08",
+    "group": "열무",
+    "cart": [
+      {
+        "productId": "0472b0d1-d3d9-5c78-a873-9d095993f55c",
+        "productName": "열무/기타",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "열무에 얼갈이배추 섞은 물김치 한번 담가 볼래."
+    }
+  },
+  {
+    "caseId": "F09",
+    "group": "감귤",
+    "cart": [
+      {
+        "productId": "d1594687-c391-569c-ab92-4a68b225f510",
+        "productName": "감귤",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "감귤로 상큼한 샐러드 만들고 싶은데 뭐가 어울려?"
+    }
+  },
+  {
+    "caseId": "F10",
+    "group": "감귤",
+    "cart": [
+      {
+        "productId": "d1594687-c391-569c-ab92-4a68b225f510",
+        "productName": "감귤",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "감귤 향 나는 케이크 구워 보고 싶어요."
+    }
+  },
+  {
+    "caseId": "F11",
+    "group": "대추",
+    "cart": [
+      {
+        "productId": "d5b26fea-38d4-55e2-8a43-6cbf2c9259f2",
+        "productName": "대추/기타",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "대추를 사과랑 같이 샐러드로 먹는 방법 없을까?"
+    }
+  },
+  {
+    "caseId": "F12",
+    "group": "대추",
+    "cart": [
+      {
+        "productId": "d5b26fea-38d4-55e2-8a43-6cbf2c9259f2",
+        "productName": "대추/기타",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "팥은 빼고 대추로 죽 끓일 수 있나요?"
+    }
+  },
+  {
+    "caseId": "F13",
+    "group": "새송이버섯",
+    "cart": [
+      {
+        "productId": "0762edc7-a6d6-5b24-b4ba-491670844c7e",
+        "productName": "유기농새송이버섯2k",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "새송이버섯이 남아서 장아찌로 만들어 두려고 해."
+    }
+  },
+  {
+    "caseId": "F14",
+    "group": "새송이버섯",
+    "cart": [
+      {
+        "productId": "0762edc7-a6d6-5b24-b4ba-491670844c7e",
+        "productName": "유기농새송이버섯2k",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "새송이버섯이랑 돼지고기 같이 볶아 먹게 볶음 요리 하나만."
+    }
+  },
+  {
+    "caseId": "F15",
+    "group": "고구마",
+    "cart": [
+      {
+        "productId": "214600ed-1251-5377-999d-29596caea937",
+        "productName": "고구마",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "고구마 스프를 아침에 먹고 싶어. 어떻게 만들지?"
+    }
+  },
+  {
+    "caseId": "F16",
+    "group": "고구마",
+    "cart": [
+      {
+        "productId": "214600ed-1251-5377-999d-29596caea937",
+        "productName": "고구마",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "달걀도 들어가는 고구마 샐러드 레시피 알려 줘."
+    }
+  },
+  {
+    "caseId": "F17",
+    "group": "돼지고기",
+    "cart": [
+      {
+        "productId": "11b0aaa0-e451-5f3d-b6c7-fc09b8da01b9",
+        "productName": "돈육/갈비",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "유부랑 돼지고기로 찌개 끓여도 괜찮을까?"
+    }
+  },
+  {
+    "caseId": "F18",
+    "group": "돼지고기",
+    "cart": [
+      {
+        "productId": "11b0aaa0-e451-5f3d-b6c7-fc09b8da01b9",
+        "productName": "돈육/갈비",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "캠핑 가서 먹을 건데 돼지고기로 매콤한 꼬치 만들고 싶어."
+    }
+  },
+  {
+    "caseId": "F19",
+    "group": "달래",
+    "cart": [
+      {
+        "productId": "714fafa9-e694-5804-bf2b-a30f60e87d48",
+        "productName": "달래/달래(일반)",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "달래 넣은 봄동 냉채 어떻게 무쳐요?"
+    }
+  },
+  {
+    "caseId": "F20",
+    "group": "달래",
+    "cart": [
+      {
+        "productId": "714fafa9-e694-5804-bf2b-a30f60e87d48",
+        "productName": "달래/달래(일반)",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "달래랑 팽이버섯이 들어가는 무침 추천해줘."
+    }
+  },
+  {
+    "caseId": "F21",
+    "group": "배",
+    "cart": [
+      {
+        "productId": "7d28c897-fcfb-57eb-9724-90701976082d",
+        "productName": "배",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "배에 꿀 넣고 찜 해 먹는 법 알려주라."
+    }
+  },
+  {
+    "caseId": "F22",
+    "group": "배",
+    "cart": [
+      {
+        "productId": "7d28c897-fcfb-57eb-9724-90701976082d",
+        "productName": "배",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "배랑 오이로 새콤한 무침 해 먹을까 해."
+    }
+  },
+  {
+    "caseId": "F23",
+    "group": "고사리",
+    "cart": [
+      {
+        "productId": "2063380a-fc03-5c5b-b1c8-6b5c446ac8fa",
+        "productName": "고사리/건고사리",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "고사리 말린 거 사 놨는데 나물로 해 먹으려면?"
+    }
+  },
+  {
+    "caseId": "F24",
+    "group": "고사리",
+    "cart": [
+      {
+        "productId": "2063380a-fc03-5c5b-b1c8-6b5c446ac8fa",
+        "productName": "고사리/건고사리",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "조기 사다가 고사리 넣고 찌개 끓이고 싶어."
+    }
+  },
+  {
+    "caseId": "F25",
+    "group": "생강",
+    "cart": [
+      {
+        "productId": "27f73027-9c74-51f4-985e-70e5b11d5ff4",
+        "productName": "박피생강",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "생강 향 살린 삼치 조림 하나 알려줘."
+    }
+  },
+  {
+    "caseId": "F26",
+    "group": "생강",
+    "cart": [
+      {
+        "productId": "27f73027-9c74-51f4-985e-70e5b11d5ff4",
+        "productName": "박피생강",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "갈치에 생강 곁들여서 구이로 해 볼까?"
+    }
+  },
+  {
+    "caseId": "F27",
+    "group": "감귤 대추",
+    "cart": [
+      {
+        "productId": "d1594687-c391-569c-ab92-4a68b225f510",
+        "productName": "감귤",
+        "quantity": 1
+      },
+      {
+        "productId": "d5b26fea-38d4-55e2-8a43-6cbf2c9259f2",
+        "productName": "대추/기타",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "감귤하고 대추로 마실 차 만들어 볼 수 있을까?"
+    }
+  },
+  {
+    "caseId": "F28",
+    "group": "감귤 대추",
+    "cart": [
+      {
+        "productId": "d1594687-c391-569c-ab92-4a68b225f510",
+        "productName": "감귤",
+        "quantity": 1
+      },
+      {
+        "productId": "d5b26fea-38d4-55e2-8a43-6cbf2c9259f2",
+        "productName": "대추/기타",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "대추가 남았는데 팥도 사다가 죽 끓여 먹고 싶어."
+    }
+  },
+  {
+    "caseId": "F29",
+    "group": "달래 배",
+    "cart": [
+      {
+        "productId": "714fafa9-e694-5804-bf2b-a30f60e87d48",
+        "productName": "달래/달래(일반)",
+        "quantity": 1
+      },
+      {
+        "productId": "7d28c897-fcfb-57eb-9724-90701976082d",
+        "productName": "배",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "달래랑 배를 갈아서 마실 것 좀 추천해줘."
+    }
+  },
+  {
+    "caseId": "F30",
+    "group": "달래 배",
+    "cart": [
+      {
+        "productId": "714fafa9-e694-5804-bf2b-a30f60e87d48",
+        "productName": "달래/달래(일반)",
+        "quantity": 1
+      },
+      {
+        "productId": "7d28c897-fcfb-57eb-9724-90701976082d",
+        "productName": "배",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "배는 나중에 먹게 빼고 달래로 밥 비빌 양념장 부탁해."
+    }
+  }
+]

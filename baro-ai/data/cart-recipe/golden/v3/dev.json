@@ -1,0 +1,1277 @@
+[
+  {
+    "caseId": "D01",
+    "group": "장보기",
+    "cart": [
+      {
+        "productId": "a704313e-57bb-5f86-8a03-412bc0e865cf",
+        "productName": "감자1kg",
+        "quantity": 1
+      },
+      {
+        "productId": "1fa8b394-a406-5dc1-97e4-96c7cb6b120b",
+        "productName": "한우/국거리1+",
+        "quantity": 1
+      },
+      {
+        "productId": "9b643603-798c-5acd-9065-16cff9bed26d",
+        "productName": "양파1kg",
+        "quantity": 1
+      },
+      {
+        "productId": "0993bdac-4c85-58a4-874d-b2f88720b87c",
+        "productName": "대란1판",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "오늘은 따끈한 국물이 당기는데 뭐 해 먹을까?"
+    }
+  },
+  {
+    "caseId": "D02",
+    "group": "장보기",
+    "cart": [
+      {
+        "productId": "a704313e-57bb-5f86-8a03-412bc0e865cf",
+        "productName": "감자1kg",
+        "quantity": 1
+      },
+      {
+        "productId": "1fa8b394-a406-5dc1-97e4-96c7cb6b120b",
+        "productName": "한우/국거리1+",
+        "quantity": 1
+      },
+      {
+        "productId": "9b643603-798c-5acd-9065-16cff9bed26d",
+        "productName": "양파1kg",
+        "quantity": 1
+      },
+      {
+        "productId": "0993bdac-4c85-58a4-874d-b2f88720b87c",
+        "productName": "대란1판",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "감자가 많이 남았어. 감자 꼭 들어가는 걸로 알려 줘."
+    }
+  },
+  {
+    "caseId": "D03",
+    "group": "장보기",
+    "cart": [
+      {
+        "productId": "a704313e-57bb-5f86-8a03-412bc0e865cf",
+        "productName": "감자1kg",
+        "quantity": 1
+      },
+      {
+        "productId": "1fa8b394-a406-5dc1-97e4-96c7cb6b120b",
+        "productName": "한우/국거리1+",
+        "quantity": 1
+      },
+      {
+        "productId": "9b643603-798c-5acd-9065-16cff9bed26d",
+        "productName": "양파1kg",
+        "quantity": 1
+      },
+      {
+        "productId": "0993bdac-4c85-58a4-874d-b2f88720b87c",
+        "productName": "대란1판",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "어묵은 따로 살게. 어묵 들어가는 요리 뭐가 있어?"
+    }
+  },
+  {
+    "caseId": "D04",
+    "group": "장보기",
+    "cart": [
+      {
+        "productId": "a704313e-57bb-5f86-8a03-412bc0e865cf",
+        "productName": "감자1kg",
+        "quantity": 1
+      },
+      {
+        "productId": "1fa8b394-a406-5dc1-97e4-96c7cb6b120b",
+        "productName": "한우/국거리1+",
+        "quantity": 1
+      },
+      {
+        "productId": "9b643603-798c-5acd-9065-16cff9bed26d",
+        "productName": "양파1kg",
+        "quantity": 1
+      },
+      {
+        "productId": "0993bdac-4c85-58a4-874d-b2f88720b87c",
+        "productName": "대란1판",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "어묵은 넣고 싶은데 양파는 빼 줘."
+    }
+  },
+  {
+    "caseId": "D05",
+    "group": "장보기",
+    "cart": [
+      {
+        "productId": "a704313e-57bb-5f86-8a03-412bc0e865cf",
+        "productName": "감자1kg",
+        "quantity": 1
+      },
+      {
+        "productId": "1fa8b394-a406-5dc1-97e4-96c7cb6b120b",
+        "productName": "한우/국거리1+",
+        "quantity": 1
+      },
+      {
+        "productId": "9b643603-798c-5acd-9065-16cff9bed26d",
+        "productName": "양파1kg",
+        "quantity": 1
+      },
+      {
+        "productId": "0993bdac-4c85-58a4-874d-b2f88720b87c",
+        "productName": "대란1판",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "감자 넣고 달걀은 빼고, 따뜻한 국물 요리로 부탁해."
+    }
+  },
+  {
+    "caseId": "D06",
+    "group": "장보기",
+    "cart": [
+      {
+        "productId": "a704313e-57bb-5f86-8a03-412bc0e865cf",
+        "productName": "감자1kg",
+        "quantity": 1
+      },
+      {
+        "productId": "1fa8b394-a406-5dc1-97e4-96c7cb6b120b",
+        "productName": "한우/국거리1+",
+        "quantity": 1
+      },
+      {
+        "productId": "9b643603-798c-5acd-9065-16cff9bed26d",
+        "productName": "양파1kg",
+        "quantity": 1
+      },
+      {
+        "productId": "0993bdac-4c85-58a4-874d-b2f88720b87c",
+        "productName": "대란1판",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "감자 넣고 달걀은 빼고, 볶음 요리로 부탁해."
+    }
+  },
+  {
+    "caseId": "D07",
+    "group": "장보기",
+    "cart": [
+      {
+        "productId": "a704313e-57bb-5f86-8a03-412bc0e865cf",
+        "productName": "감자1kg",
+        "quantity": 1
+      },
+      {
+        "productId": "1fa8b394-a406-5dc1-97e4-96c7cb6b120b",
+        "productName": "한우/국거리1+",
+        "quantity": 1
+      },
+      {
+        "productId": "9b643603-798c-5acd-9065-16cff9bed26d",
+        "productName": "양파1kg",
+        "quantity": 1
+      },
+      {
+        "productId": "0993bdac-4c85-58a4-874d-b2f88720b87c",
+        "productName": "대란1판",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "감자랑 소고기 둘 다 쓰고 싶은데 뭐 만들 수 있어?"
+    }
+  },
+  {
+    "caseId": "D08",
+    "group": "장보기",
+    "cart": [
+      {
+        "productId": "a704313e-57bb-5f86-8a03-412bc0e865cf",
+        "productName": "감자1kg",
+        "quantity": 1
+      },
+      {
+        "productId": "1fa8b394-a406-5dc1-97e4-96c7cb6b120b",
+        "productName": "한우/국거리1+",
+        "quantity": 1
+      },
+      {
+        "productId": "9b643603-798c-5acd-9065-16cff9bed26d",
+        "productName": "양파1kg",
+        "quantity": 1
+      },
+      {
+        "productId": "0993bdac-4c85-58a4-874d-b2f88720b87c",
+        "productName": "대란1판",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "감자 요리 중에 양파 안 들어가는 거 있어?"
+    }
+  },
+  {
+    "caseId": "D09",
+    "group": "달걀",
+    "cart": [
+      {
+        "productId": "0993bdac-4c85-58a4-874d-b2f88720b87c",
+        "productName": "대란1판",
+        "quantity": 1
+      },
+      {
+        "productId": "103e1c4a-1a53-52c5-8166-514ee10cf5fe",
+        "productName": "다진마늘 1KG",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "계란 넣어서 밥 요리 하나 해 먹고 싶어."
+    }
+  },
+  {
+    "caseId": "D10",
+    "group": "옥수수",
+    "cart": [
+      {
+        "productId": "08434a5f-8809-5fc1-b6f3-b82bd97d920c",
+        "productName": "옥수수/찰옥수수",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "찰옥수수로 뭘 해 먹으면 좋을까?"
+    }
+  },
+  {
+    "caseId": "D11",
+    "group": "감자",
+    "cart": [
+      {
+        "productId": "a704313e-57bb-5f86-8a03-412bc0e865cf",
+        "productName": "감자1kg",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "감자랑 어묵 같이 넣고 뭘 해 먹을 수 있을까?"
+    }
+  },
+  {
+    "caseId": "D12",
+    "group": "감자양파",
+    "cart": [
+      {
+        "productId": "a704313e-57bb-5f86-8a03-412bc0e865cf",
+        "productName": "감자1kg",
+        "quantity": 1
+      },
+      {
+        "productId": "9b643603-798c-5acd-9065-16cff9bed26d",
+        "productName": "양파1kg",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "감자랑 어묵 같이 넣고 뭘 해 먹을 수 있을까?"
+    }
+  },
+  {
+    "caseId": "D13",
+    "group": "달걀",
+    "cart": [
+      {
+        "productId": "0993bdac-4c85-58a4-874d-b2f88720b87c",
+        "productName": "대란1판",
+        "quantity": 1
+      },
+      {
+        "productId": "103e1c4a-1a53-52c5-8166-514ee10cf5fe",
+        "productName": "다진마늘 1KG",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "계란은 꼭 넣되 달걀은 빼 줘."
+    }
+  },
+  {
+    "caseId": "D14",
+    "group": "감자",
+    "cart": [
+      {
+        "productId": "a704313e-57bb-5f86-8a03-412bc0e865cf",
+        "productName": "감자1kg",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "감자는 안 쓰고 싶은데 다른 걸로 가능해?"
+    }
+  },
+  {
+    "caseId": "D15",
+    "group": "애호박 토마토",
+    "cart": [
+      {
+        "productId": "418aff88-103e-5c84-aa31-bfb530957df7",
+        "productName": "애호박 5입",
+        "quantity": 1
+      },
+      {
+        "productId": "43352bc9-4f08-50b1-9aff-0082a2cec10b",
+        "productName": "토마토",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "애호박에 새우젓 넣고 찌개 끓이면 어떨까?"
+    }
+  },
+  {
+    "caseId": "D16",
+    "group": "애호박 토마토",
+    "cart": [
+      {
+        "productId": "418aff88-103e-5c84-aa31-bfb530957df7",
+        "productName": "애호박 5입",
+        "quantity": 1
+      },
+      {
+        "productId": "43352bc9-4f08-50b1-9aff-0082a2cec10b",
+        "productName": "토마토",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "애호박이랑 토마토 같이 쓰는 찜도 있어?"
+    }
+  },
+  {
+    "caseId": "D17",
+    "group": "바지락 애호박",
+    "cart": [
+      {
+        "productId": "0a8f97e0-ff8a-54e8-8c13-f1503a839e59",
+        "productName": "국산 활 바지락 5kg",
+        "quantity": 1
+      },
+      {
+        "productId": "418aff88-103e-5c84-aa31-bfb530957df7",
+        "productName": "애호박 5입",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "비도 오는데 바지락이랑 애호박 넣고 수제비 해 먹고 싶어."
+    }
+  },
+  {
+    "caseId": "D18",
+    "group": "바지락 애호박",
+    "cart": [
+      {
+        "productId": "0a8f97e0-ff8a-54e8-8c13-f1503a839e59",
+        "productName": "국산 활 바지락 5kg",
+        "quantity": 1
+      },
+      {
+        "productId": "418aff88-103e-5c84-aa31-bfb530957df7",
+        "productName": "애호박 5입",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "애호박은 빼고 바지락으로 맑은 국 끓이는 법 좀 알려줘."
+    }
+  },
+  {
+    "caseId": "D19",
+    "group": "전복 미역",
+    "cart": [
+      {
+        "productId": "c49d915e-1048-5ff7-8459-a8c2bc0ffe08",
+        "productName": "전복/참전복",
+        "quantity": 1
+      },
+      {
+        "productId": "3a82abc7-fd50-5235-9478-c629977101b0",
+        "productName": "미역/완도미역",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "생일상에 올릴 건데 전복이랑 미역 넣은 국 어떻게 끓여?"
+    }
+  },
+  {
+    "caseId": "D20",
+    "group": "전복 미역",
+    "cart": [
+      {
+        "productId": "c49d915e-1048-5ff7-8459-a8c2bc0ffe08",
+        "productName": "전복/참전복",
+        "quantity": 1
+      },
+      {
+        "productId": "3a82abc7-fd50-5235-9478-c629977101b0",
+        "productName": "미역/완도미역",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "전복으로 부드러운 죽을 해 보고 싶어요. 미역은 넣지 말아 주세요."
+    }
+  },
+  {
+    "caseId": "D21",
+    "group": "오이 마늘",
+    "cart": [
+      {
+        "productId": "fce5d882-88de-5a77-aa63-978f1726db3e",
+        "productName": "오이",
+        "quantity": 1
+      },
+      {
+        "productId": "497960a8-7d00-5991-b176-460f771cf2c7",
+        "productName": "마늘/기타",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "마늘 없이 오이로 오이지 담그는 법 궁금해요."
+    }
+  },
+  {
+    "caseId": "D22",
+    "group": "오이 마늘",
+    "cart": [
+      {
+        "productId": "fce5d882-88de-5a77-aa63-978f1726db3e",
+        "productName": "오이",
+        "quantity": 1
+      },
+      {
+        "productId": "497960a8-7d00-5991-b176-460f771cf2c7",
+        "productName": "마늘/기타",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "오이 두 개 남았는데 마늘 넣은 장아찌 레시피 있어?"
+    }
+  },
+  {
+    "caseId": "D23",
+    "group": "오이 부추 양파",
+    "cart": [
+      {
+        "productId": "fce5d882-88de-5a77-aa63-978f1726db3e",
+        "productName": "오이",
+        "quantity": 1
+      },
+      {
+        "productId": "83adc568-71d7-5285-91a0-fe5823797fb1",
+        "productName": "부추 1kg",
+        "quantity": 1
+      },
+      {
+        "productId": "0c50bef3-2b56-52fd-8d9d-d546671921f8",
+        "productName": "양파",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "부추랑 오이로 새콤한 무침 하나 부탁해."
+    }
+  },
+  {
+    "caseId": "D24",
+    "group": "오이 부추 양파",
+    "cart": [
+      {
+        "productId": "fce5d882-88de-5a77-aa63-978f1726db3e",
+        "productName": "오이",
+        "quantity": 1
+      },
+      {
+        "productId": "83adc568-71d7-5285-91a0-fe5823797fb1",
+        "productName": "부추 1kg",
+        "quantity": 1
+      },
+      {
+        "productId": "0c50bef3-2b56-52fd-8d9d-d546671921f8",
+        "productName": "양파",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "양파에 부추 넣어서 소박이 담가 보고 싶어."
+    }
+  },
+  {
+    "caseId": "D25",
+    "group": "오징어 토마토 오이",
+    "cart": [
+      {
+        "productId": "09a1d2c1-55c3-59a4-a172-dfd3ea10ad50",
+        "productName": "오징어/기타",
+        "quantity": 1
+      },
+      {
+        "productId": "43352bc9-4f08-50b1-9aff-0082a2cec10b",
+        "productName": "토마토",
+        "quantity": 1
+      },
+      {
+        "productId": "fce5d882-88de-5a77-aa63-978f1726db3e",
+        "productName": "오이",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "오징어랑 토마토로 볶음 만들어 볼까 하는데 어떻게 해?"
+    }
+  },
+  {
+    "caseId": "D26",
+    "group": "오징어 토마토 오이",
+    "cart": [
+      {
+        "productId": "09a1d2c1-55c3-59a4-a172-dfd3ea10ad50",
+        "productName": "오징어/기타",
+        "quantity": 1
+      },
+      {
+        "productId": "43352bc9-4f08-50b1-9aff-0082a2cec10b",
+        "productName": "토마토",
+        "quantity": 1
+      },
+      {
+        "productId": "fce5d882-88de-5a77-aa63-978f1726db3e",
+        "productName": "오이",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "오징어랑 오이 둘 다 넣는 면 요리 뭐 있어요?"
+    }
+  },
+  {
+    "caseId": "D27",
+    "group": "양배추 표고버섯 양파",
+    "cart": [
+      {
+        "productId": "d100d1b7-3bbd-562a-ba2c-db50fd81b613",
+        "productName": "양배추/기타",
+        "quantity": 1
+      },
+      {
+        "productId": "ab8fa9a0-de17-58df-860c-7e55df9c9740",
+        "productName": "표고버섯/기타",
+        "quantity": 1
+      },
+      {
+        "productId": "0c50bef3-2b56-52fd-8d9d-d546671921f8",
+        "productName": "양파",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "양배추랑 표고버섯으로 무침 만드는 법 알려줘."
+    }
+  },
+  {
+    "caseId": "D28",
+    "group": "양배추 표고버섯 양파",
+    "cart": [
+      {
+        "productId": "d100d1b7-3bbd-562a-ba2c-db50fd81b613",
+        "productName": "양배추/기타",
+        "quantity": 1
+      },
+      {
+        "productId": "ab8fa9a0-de17-58df-860c-7e55df9c9740",
+        "productName": "표고버섯/기타",
+        "quantity": 1
+      },
+      {
+        "productId": "0c50bef3-2b56-52fd-8d9d-d546671921f8",
+        "productName": "양파",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "표고버섯은 빼고 양배추로 매콤한 볶음 해 먹고 싶다."
+    }
+  },
+  {
+    "caseId": "D29",
+    "group": "배추 느타리버섯 쪽파",
+    "cart": [
+      {
+        "productId": "ea5ffe15-e205-5909-8f6b-20f53c862782",
+        "productName": "배추/기타",
+        "quantity": 1
+      },
+      {
+        "productId": "488535f3-ef41-5149-bf18-ed106191387e",
+        "productName": "느타리버섯/애느타리",
+        "quantity": 1
+      },
+      {
+        "productId": "6b0f71e3-44ef-5c3d-97e0-4f88fb0f5c6f",
+        "productName": "쪽파/기타",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "배추랑 느타리버섯 같이 무쳐서 나물로 먹고 싶어요."
+    }
+  },
+  {
+    "caseId": "D30",
+    "group": "배추 느타리버섯 쪽파",
+    "cart": [
+      {
+        "productId": "ea5ffe15-e205-5909-8f6b-20f53c862782",
+        "productName": "배추/기타",
+        "quantity": 1
+      },
+      {
+        "productId": "488535f3-ef41-5149-bf18-ed106191387e",
+        "productName": "느타리버섯/애느타리",
+        "quantity": 1
+      },
+      {
+        "productId": "6b0f71e3-44ef-5c3d-97e0-4f88fb0f5c6f",
+        "productName": "쪽파/기타",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "느타리버섯 말고 배추에 쪽파 넣은 나물은 어떻게 해?"
+    }
+  },
+  {
+    "caseId": "D31",
+    "group": "바지락 양파",
+    "cart": [
+      {
+        "productId": "0a8f97e0-ff8a-54e8-8c13-f1503a839e59",
+        "productName": "국산 활 바지락 5kg",
+        "quantity": 1
+      },
+      {
+        "productId": "0c50bef3-2b56-52fd-8d9d-d546671921f8",
+        "productName": "양파",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "바지락 넣은 순두부 된장국도 끓일 수 있어?"
+    }
+  },
+  {
+    "caseId": "D32",
+    "group": "바지락 양파",
+    "cart": [
+      {
+        "productId": "0a8f97e0-ff8a-54e8-8c13-f1503a839e59",
+        "productName": "국산 활 바지락 5kg",
+        "quantity": 1
+      },
+      {
+        "productId": "0c50bef3-2b56-52fd-8d9d-d546671921f8",
+        "productName": "양파",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "바지락이랑 연두부로 뜨끈하게 탕 끓이는 법 좀."
+    }
+  },
+  {
+    "caseId": "D33",
+    "group": "굴 배추 달걀",
+    "cart": [
+      {
+        "productId": "a3a7b0b6-38c0-5d08-8c3d-5133c2af3091",
+        "productName": "굴/굴",
+        "quantity": 1
+      },
+      {
+        "productId": "ea5ffe15-e205-5909-8f6b-20f53c862782",
+        "productName": "배추/기타",
+        "quantity": 1
+      },
+      {
+        "productId": "4490d020-ca88-5b82-80fc-83611c237eec",
+        "productName": "똑똑한달걀 15구",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "굴이랑 순두부로 국 끓이려고. 계란도 넣고 싶어."
+    }
+  },
+  {
+    "caseId": "D34",
+    "group": "굴 배추 달걀",
+    "cart": [
+      {
+        "productId": "a3a7b0b6-38c0-5d08-8c3d-5133c2af3091",
+        "productName": "굴/굴",
+        "quantity": 1
+      },
+      {
+        "productId": "ea5ffe15-e205-5909-8f6b-20f53c862782",
+        "productName": "배추/기타",
+        "quantity": 1
+      },
+      {
+        "productId": "4490d020-ca88-5b82-80fc-83611c237eec",
+        "productName": "똑똑한달걀 15구",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "계란 없이 굴이랑 배추로 시원한 탕 하나 추천해 줘."
+    }
+  },
+  {
+    "caseId": "D35",
+    "group": "달걀 양파",
+    "cart": [
+      {
+        "productId": "4490d020-ca88-5b82-80fc-83611c237eec",
+        "productName": "똑똑한달걀 15구",
+        "quantity": 1
+      },
+      {
+        "productId": "0c50bef3-2b56-52fd-8d9d-d546671921f8",
+        "productName": "양파",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "두부랑 달걀 넣고 부칠 만한 전 있어?"
+    }
+  },
+  {
+    "caseId": "D36",
+    "group": "달걀 양파",
+    "cart": [
+      {
+        "productId": "4490d020-ca88-5b82-80fc-83611c237eec",
+        "productName": "똑똑한달걀 15구",
+        "quantity": 1
+      },
+      {
+        "productId": "0c50bef3-2b56-52fd-8d9d-d546671921f8",
+        "productName": "양파",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "한 그릇으로 끝내고 싶어요. 두부랑 계란 든 덮밥 어때요?"
+    }
+  },
+  {
+    "caseId": "D37",
+    "group": "달걀 표고버섯",
+    "cart": [
+      {
+        "productId": "4490d020-ca88-5b82-80fc-83611c237eec",
+        "productName": "똑똑한달걀 15구",
+        "quantity": 1
+      },
+      {
+        "productId": "ab8fa9a0-de17-58df-860c-7e55df9c9740",
+        "productName": "표고버섯/기타",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "도시락에 넣게 계란이랑 표고버섯으로 장조림 해 볼래."
+    }
+  },
+  {
+    "caseId": "D38",
+    "group": "달걀 표고버섯",
+    "cart": [
+      {
+        "productId": "4490d020-ca88-5b82-80fc-83611c237eec",
+        "productName": "똑똑한달걀 15구",
+        "quantity": 1
+      },
+      {
+        "productId": "ab8fa9a0-de17-58df-860c-7e55df9c9740",
+        "productName": "표고버섯/기타",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "표고버섯은 빼고 달걀로 간단하게 밥 해 먹을래."
+    }
+  },
+  {
+    "caseId": "D39",
+    "group": "닭고기 밤",
+    "cart": [
+      {
+        "productId": "a0c7b443-e1d5-539b-ad99-80749272a7d1",
+        "productName": "닭고기/통닭",
+        "quantity": 1
+      },
+      {
+        "productId": "93716b9f-f145-5990-8a2a-95e9e10edc73",
+        "productName": "밤/생율",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "닭고기로 진한 곰탕 끓이는 방법 알려줄래?"
+    }
+  },
+  {
+    "caseId": "D40",
+    "group": "닭고기 밤",
+    "cart": [
+      {
+        "productId": "a0c7b443-e1d5-539b-ad99-80749272a7d1",
+        "productName": "닭고기/통닭",
+        "quantity": 1
+      },
+      {
+        "productId": "93716b9f-f145-5990-8a2a-95e9e10edc73",
+        "productName": "밤/생율",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "밤이 좀 남았는데 닭가슴살 사다가 조림 해도 될까?"
+    }
+  },
+  {
+    "caseId": "D41",
+    "group": "고등어 갈치",
+    "cart": [
+      {
+        "productId": "4c04d6b4-efd3-5756-a0b9-7186bc7ce748",
+        "productName": "고등어/국내산",
+        "quantity": 1
+      },
+      {
+        "productId": "58681a08-59ab-52e9-ae06-6c7ddda2ac2a",
+        "productName": "제주어가 은갈치 특대(1마리당 400g이상) 4마리",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "오늘 저녁엔 고등어 조림이 먹고 싶어."
+    }
+  },
+  {
+    "caseId": "D42",
+    "group": "고등어 갈치",
+    "cart": [
+      {
+        "productId": "4c04d6b4-efd3-5756-a0b9-7186bc7ce748",
+        "productName": "고등어/국내산",
+        "quantity": 1
+      },
+      {
+        "productId": "58681a08-59ab-52e9-ae06-6c7ddda2ac2a",
+        "productName": "제주어가 은갈치 특대(1마리당 400g이상) 4마리",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "생강 넣은 갈치구이 레시피 알려주세요."
+    }
+  },
+  {
+    "caseId": "D43",
+    "group": "봄동 애호박 새우젓",
+    "cart": [
+      {
+        "productId": "21de494c-ad79-544c-b71d-07c9d28766d8",
+        "productName": "봄동 1kg",
+        "quantity": 1
+      },
+      {
+        "productId": "418aff88-103e-5c84-aa31-bfb530957df7",
+        "productName": "애호박 5입",
+        "quantity": 1
+      },
+      {
+        "productId": "7a9a8f2b-4274-5ab5-979e-83bf6606739e",
+        "productName": "젓갈/새우젓",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "봄동에 어묵 넣어서 전골 끓여 먹고 싶어."
+    }
+  },
+  {
+    "caseId": "D44",
+    "group": "봄동 애호박 새우젓",
+    "cart": [
+      {
+        "productId": "21de494c-ad79-544c-b71d-07c9d28766d8",
+        "productName": "봄동 1kg",
+        "quantity": 1
+      },
+      {
+        "productId": "418aff88-103e-5c84-aa31-bfb530957df7",
+        "productName": "애호박 5입",
+        "quantity": 1
+      },
+      {
+        "productId": "7a9a8f2b-4274-5ab5-979e-83bf6606739e",
+        "productName": "젓갈/새우젓",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "봄동은 내일 먹을 거라 빼고 애호박 찌개로 해 줘."
+    }
+  },
+  {
+    "caseId": "D45",
+    "group": "대파 달걀 마늘",
+    "cart": [
+      {
+        "productId": "98f1819a-ad4b-55be-8512-e2bb5dba8d9e",
+        "productName": "대파/기타",
+        "quantity": 1
+      },
+      {
+        "productId": "4490d020-ca88-5b82-80fc-83611c237eec",
+        "productName": "똑똑한달걀 15구",
+        "quantity": 1
+      },
+      {
+        "productId": "497960a8-7d00-5991-b176-460f771cf2c7",
+        "productName": "마늘/기타",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "속 좀 풀리게 콩나물 해장국 만드는 법 알려줘."
+    }
+  },
+  {
+    "caseId": "D46",
+    "group": "대파 달걀 마늘",
+    "cart": [
+      {
+        "productId": "98f1819a-ad4b-55be-8512-e2bb5dba8d9e",
+        "productName": "대파/기타",
+        "quantity": 1
+      },
+      {
+        "productId": "4490d020-ca88-5b82-80fc-83611c237eec",
+        "productName": "똑똑한달걀 15구",
+        "quantity": 1
+      },
+      {
+        "productId": "497960a8-7d00-5991-b176-460f771cf2c7",
+        "productName": "마늘/기타",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "계란 안 들어가는 콩나물 볶음으로 부탁해요."
+    }
+  },
+  {
+    "caseId": "D47",
+    "group": "시금치 마늘",
+    "cart": [
+      {
+        "productId": "009da6ab-1f0d-5e28-9984-550eaab752ca",
+        "productName": "시금치/섬초",
+        "quantity": 1
+      },
+      {
+        "productId": "497960a8-7d00-5991-b176-460f771cf2c7",
+        "productName": "마늘/기타",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "시금치에 모시조개를 넣고 국 끓여 보고 싶어."
+    }
+  },
+  {
+    "caseId": "D48",
+    "group": "시금치 마늘",
+    "cart": [
+      {
+        "productId": "009da6ab-1f0d-5e28-9984-550eaab752ca",
+        "productName": "시금치/섬초",
+        "quantity": 1
+      },
+      {
+        "productId": "497960a8-7d00-5991-b176-460f771cf2c7",
+        "productName": "마늘/기타",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "모시조개 없이 시금치랑 두부 넣은 국 해 줘."
+    }
+  },
+  {
+    "caseId": "D49",
+    "group": "느타리버섯 배추",
+    "cart": [
+      {
+        "productId": "488535f3-ef41-5149-bf18-ed106191387e",
+        "productName": "느타리버섯/애느타리",
+        "quantity": 1
+      },
+      {
+        "productId": "ea5ffe15-e205-5909-8f6b-20f53c862782",
+        "productName": "배추/기타",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "느타리버섯을 장아찌로 담가도 돼? 방법이 궁금해."
+    }
+  },
+  {
+    "caseId": "D50",
+    "group": "느타리버섯 배추",
+    "cart": [
+      {
+        "productId": "488535f3-ef41-5149-bf18-ed106191387e",
+        "productName": "느타리버섯/애느타리",
+        "quantity": 1
+      },
+      {
+        "productId": "ea5ffe15-e205-5909-8f6b-20f53c862782",
+        "productName": "배추/기타",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "느타리버섯하고 배추를 한꺼번에 쓰려면 뭐가 좋을까?"
+    }
+  },
+  {
+    "caseId": "D51",
+    "group": "다시마 닭고기",
+    "cart": [
+      {
+        "productId": "d83aec29-09a1-589f-845f-eff357207f83",
+        "productName": "다시마/기타",
+        "quantity": 1
+      },
+      {
+        "productId": "a0c7b443-e1d5-539b-ad99-80749272a7d1",
+        "productName": "닭고기/통닭",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "육수 내고 남은 다시마로 조림 만들 수 있나요?"
+    }
+  },
+  {
+    "caseId": "D52",
+    "group": "다시마 닭고기",
+    "cart": [
+      {
+        "productId": "d83aec29-09a1-589f-845f-eff357207f83",
+        "productName": "다시마/기타",
+        "quantity": 1
+      },
+      {
+        "productId": "a0c7b443-e1d5-539b-ad99-80749272a7d1",
+        "productName": "닭고기/통닭",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "다시마랑 닭고기로 따뜻하게 먹을 국물 요리 없을까?"
+    }
+  },
+  {
+    "caseId": "D53",
+    "group": "쪽파 달걀",
+    "cart": [
+      {
+        "productId": "6b0f71e3-44ef-5c3d-97e0-4f88fb0f5c6f",
+        "productName": "쪽파/기타",
+        "quantity": 1
+      },
+      {
+        "productId": "4490d020-ca88-5b82-80fc-83611c237eec",
+        "productName": "똑똑한달걀 15구",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "쪽파랑 김으로 나물 한 가지 만들고 싶어."
+    }
+  },
+  {
+    "caseId": "D54",
+    "group": "쪽파 달걀",
+    "cart": [
+      {
+        "productId": "6b0f71e3-44ef-5c3d-97e0-4f88fb0f5c6f",
+        "productName": "쪽파/기타",
+        "quantity": 1
+      },
+      {
+        "productId": "4490d020-ca88-5b82-80fc-83611c237eec",
+        "productName": "똑똑한달걀 15구",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "쪽파 넣은 두부전이 먹고 싶은데 재료가 뭐 더 필요해?"
+    }
+  },
+  {
+    "caseId": "D55",
+    "group": "단호박 양파",
+    "cart": [
+      {
+        "productId": "024b14b6-395a-5269-b3a7-4bb6a4e3ee5e",
+        "productName": "단호박-뭔물",
+        "quantity": 1
+      },
+      {
+        "productId": "0c50bef3-2b56-52fd-8d9d-d546671921f8",
+        "productName": "양파",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "아이랑 같이 만들 단호박 피자 레시피 좀 보여줘."
+    }
+  },
+  {
+    "caseId": "D56",
+    "group": "단호박 양파",
+    "cart": [
+      {
+        "productId": "024b14b6-395a-5269-b3a7-4bb6a4e3ee5e",
+        "productName": "단호박-뭔물",
+        "quantity": 1
+      },
+      {
+        "productId": "0c50bef3-2b56-52fd-8d9d-d546671921f8",
+        "productName": "양파",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "단호박이랑 양파 넣고 밥이랑 먹을 조림 없을까?"
+    }
+  },
+  {
+    "caseId": "D57",
+    "group": "브로콜리 밤",
+    "cart": [
+      {
+        "productId": "36ea8ccd-f744-5464-b0ae-606a4457db7d",
+        "productName": "브로콜리/뉴그린",
+        "quantity": 1
+      },
+      {
+        "productId": "93716b9f-f145-5990-8a2a-95e9e10edc73",
+        "productName": "밤/생율",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "브로콜리에 우유 넣고 부드럽게 죽 끓여줘."
+    }
+  },
+  {
+    "caseId": "D58",
+    "group": "브로콜리 밤",
+    "cart": [
+      {
+        "productId": "36ea8ccd-f744-5464-b0ae-606a4457db7d",
+        "productName": "브로콜리/뉴그린",
+        "quantity": 1
+      },
+      {
+        "productId": "93716b9f-f145-5990-8a2a-95e9e10edc73",
+        "productName": "밤/생율",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "브로콜리는 빼고 밤으로 반찬 할 수 있을까?"
+    }
+  },
+  {
+    "caseId": "D59",
+    "group": "파프리카 토마토",
+    "cart": [
+      {
+        "productId": "895dd3c4-22df-5e3d-ab4c-25a611bd7133",
+        "productName": "파프리카L",
+        "quantity": 1
+      },
+      {
+        "productId": "43352bc9-4f08-50b1-9aff-0082a2cec10b",
+        "productName": "토마토",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "파프리카로 색깔 예쁜 볶음밥 만들어 보고 싶어요."
+    }
+  },
+  {
+    "caseId": "D60",
+    "group": "파프리카 토마토",
+    "cart": [
+      {
+        "productId": "895dd3c4-22df-5e3d-ab4c-25a611bd7133",
+        "productName": "파프리카L",
+        "quantity": 1
+      },
+      {
+        "productId": "43352bc9-4f08-50b1-9aff-0082a2cec10b",
+        "productName": "토마토",
+        "quantity": 1
+      }
+    ],
+    "body": {
+      "query": "파프리카는 빼 줘. 토마토 들어간 볶음으로 알려줘."
+    }
+  }
+]

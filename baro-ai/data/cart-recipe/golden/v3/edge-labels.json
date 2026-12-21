@@ -1,0 +1,159 @@
+[
+  {
+    "caseId": "E01",
+    "inputHash": "57e8b73080b92294e1f985d189b20050448b7432cdf839245357f6a72a0df9a4",
+    "purpose": "필수 발화 검증",
+    "expectedReason": "HTTP_400",
+    "reviewStatus": "CONTRACT",
+    "exhaustive": false,
+    "comparisons": [],
+    "forbiddenPurchaseProductIds": [
+      "a704313e-57bb-5f86-8a03-412bc0e865cf",
+      "1fa8b394-a406-5dc1-97e4-96c7cb6b120b",
+      "9b643603-798c-5acd-9065-16cff9bed26d",
+      "0993bdac-4c85-58a4-874d-b2f88720b87c"
+    ]
+  },
+  {
+    "caseId": "E02",
+    "inputHash": "2de206d5f2026acc30689cbb874b27504ac5f3c7f2d142519d315b58284bbf65",
+    "purpose": "필수 발화 검증",
+    "expectedReason": "HTTP_400",
+    "reviewStatus": "CONTRACT",
+    "exhaustive": false,
+    "comparisons": [],
+    "forbiddenPurchaseProductIds": [
+      "a704313e-57bb-5f86-8a03-412bc0e865cf",
+      "1fa8b394-a406-5dc1-97e4-96c7cb6b120b",
+      "9b643603-798c-5acd-9065-16cff9bed26d",
+      "0993bdac-4c85-58a4-874d-b2f88720b87c"
+    ]
+  },
+  {
+    "caseId": "E03",
+    "inputHash": "6067fc75aec7bedcca636a37f59a894526f39cffa9414281a12ccbc73b3dc10e",
+    "purpose": "필수 발화 검증",
+    "expectedReason": "HTTP_400",
+    "reviewStatus": "CONTRACT",
+    "exhaustive": false,
+    "comparisons": [],
+    "forbiddenPurchaseProductIds": [
+      "a704313e-57bb-5f86-8a03-412bc0e865cf",
+      "1fa8b394-a406-5dc1-97e4-96c7cb6b120b",
+      "9b643603-798c-5acd-9065-16cff9bed26d",
+      "0993bdac-4c85-58a4-874d-b2f88720b87c"
+    ]
+  },
+  {
+    "caseId": "E04",
+    "inputHash": "3fe9173b516fce981213d7be5bb1c688ec0ea6b45b40d92b6b3c23092c0d9691",
+    "purpose": "빈 장바구니",
+    "expectedReason": "EMPTY_CART",
+    "reviewStatus": "CONTRACT",
+    "exhaustive": false,
+    "comparisons": [],
+    "forbiddenPurchaseProductIds": []
+  },
+  {
+    "caseId": "E05",
+    "inputHash": "91081554813c0e23b3e07bb860b9be490f6a7e739c1acabc61d6b28cd22d96ea",
+    "purpose": "원문 유지와 카드 없음",
+    "expectedReason": "OK",
+    "reviewStatus": "CONTRACT",
+    "exhaustive": false,
+    "comparisons": [],
+    "requiredIngredients": [
+      "감자",
+      "어묵"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "",
+    "forbiddenPurchaseProductIds": [
+      "a704313e-57bb-5f86-8a03-412bc0e865cf"
+    ],
+    "expectedPurchaseCards": []
+  },
+  {
+    "caseId": "E06",
+    "inputHash": "5d887f79581313cba575a897f462ce3ed5e04e4590a5093df1c7a54c61c5622f",
+    "purpose": "생성 시간 초과와 정답 부재 분리",
+    "expectedReason": "GENERATION_FAILED",
+    "reviewStatus": "CONTRACT",
+    "exhaustive": false,
+    "comparisons": [],
+    "requiredIngredients": [
+      "감자",
+      "어묵"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "",
+    "forbiddenPurchaseProductIds": [
+      "a704313e-57bb-5f86-8a03-412bc0e865cf"
+    ]
+  },
+  {
+    "caseId": "E07",
+    "inputHash": "acb4b99a39fe7b7bcc078ec9aaf6b4e6a931fab25dbe56c576f8130a44cded4c",
+    "purpose": "null 요청 거절",
+    "expectedReason": "HTTP_400",
+    "reviewStatus": "CONTRACT",
+    "exhaustive": false,
+    "comparisons": [],
+    "forbiddenPurchaseProductIds": [
+      "a704313e-57bb-5f86-8a03-412bc0e865cf",
+      "1fa8b394-a406-5dc1-97e4-96c7cb6b120b",
+      "9b643603-798c-5acd-9065-16cff9bed26d",
+      "0993bdac-4c85-58a4-874d-b2f88720b87c"
+    ]
+  },
+  {
+    "caseId": "E08",
+    "inputHash": "7df38d7effbabdd56c15bd9f68b37439fc5fe107e81afb31512bdaa7ff12164f",
+    "purpose": "이전 항목 선택 계약 거절",
+    "expectedReason": "HTTP_400",
+    "reviewStatus": "CONTRACT",
+    "exhaustive": false,
+    "comparisons": [],
+    "forbiddenPurchaseProductIds": [
+      "a704313e-57bb-5f86-8a03-412bc0e865cf",
+      "1fa8b394-a406-5dc1-97e4-96c7cb6b120b",
+      "9b643603-798c-5acd-9065-16cff9bed26d",
+      "0993bdac-4c85-58a4-874d-b2f88720b87c"
+    ]
+  },
+  {
+    "caseId": "E09",
+    "inputHash": "1353a53e2a40d28e9958862200227c951b8eebdf7cdc89b4b82063e3f18da5f3",
+    "purpose": "해석 시간 초과",
+    "expectedReason": "GENERATION_FAILED",
+    "reviewStatus": "CONTRACT",
+    "exhaustive": false,
+    "comparisons": [],
+    "requiredIngredients": [
+      "감자"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "국물 요리",
+    "forbiddenPurchaseProductIds": [
+      "a704313e-57bb-5f86-8a03-412bc0e865cf"
+    ],
+    "expectedPurchaseCards": []
+  },
+  {
+    "caseId": "E10",
+    "inputHash": "12fada11ad13fcec8db1add76945a8232185e141b497d3a29bb48ffdb6399495",
+    "purpose": "동일 상품 두 개",
+    "expectedReason": "OK",
+    "reviewStatus": "CONTRACT",
+    "exhaustive": false,
+    "comparisons": [],
+    "requiredIngredients": [
+      "애호박"
+    ],
+    "excludedIngredients": [],
+    "semanticQuery": "국물 요리",
+    "forbiddenPurchaseProductIds": [
+      "418aff88-103e-5c84-aa31-bfb530957df7"
+    ]
+  }
+]
