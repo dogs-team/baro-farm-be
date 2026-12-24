@@ -23,6 +23,8 @@ public enum SearchErrorCode implements BaseErrorCode {
 
     INGREDIENT_REVIEW_CONFLICT(HttpStatus.CONFLICT, "검토 근거가 바뀌었거나 이미 결정한 이름 쌍입니다."),
 
+    INGREDIENT_WITHDRAWAL_UNCONFIRMED(HttpStatus.SERVICE_UNAVAILABLE, "재료 별칭 철회 요청의 저장 여부를 확인할 수 없습니다."),
+
     /** 관리 API 토큰이 없거나 서버에 설정된 값과 다른 경우 */
     ADMIN_TOKEN_INVALID(HttpStatus.FORBIDDEN, "관리 작업을 수행할 권한이 없습니다.");
 

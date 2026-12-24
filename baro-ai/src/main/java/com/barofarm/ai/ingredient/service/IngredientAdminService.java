@@ -5,6 +5,7 @@ import com.barofarm.ai.ingredient.repository.IngredientAliasRepository;
 import com.barofarm.ai.search.exception.SearchErrorCode;
 import com.barofarm.exception.CustomException;
 import com.fasterxml.jackson.databind.JsonNode;
+import java.io.UncheckedIOException;
 import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
@@ -78,25 +79,24 @@ public class IngredientAdminService {
     /** 두 이름을 더 이상 같은 재료로 취급하지 않도록 요청한다. 다음 사전 갱신 때 반영한다. */
     public void withdraw(List<String> pair) {
         requireEnabled();
-        if (!hasTwoDifferentNames(pair)) {
+        var names = pair.stream().map(name -> name == null ? "" : name.strip()).toList();
+        if (names.size() != 2 || names.contains("") || names.getFirst().equals(names.getLast())) {
             throw new IllegalArgumentException("Expected two different ingredient names");
         }
         if (store.request("GET", IngredientAliasRepository.HEAD + "?_source=false", null).isMissingNode()) {
             throw new IllegalStateException("Initialize the ingredient dictionary first");
         }
-        store.request("POST", IngredientAliasRepository.QUEUE + "/_doc?refresh=true", Map.of("withdraw", pair));
-        signal.changed();
-    }
-
-    private static boolean hasTwoDifferentNames(List<String> pair) {
-        if (pair.size() != 2) {
-            return false;
+        // 응답을 잃었을 때도 이미 저장됐을 수 있으므로 자동으로 다시 보내지 않는다.
+        try {
+            var saved = store.request("POST", IngredientAliasRepository.QUEUE + "/_doc?refresh=true",
+                Map.of("withdraw", names));
+            if (!"created".equals(saved.path("result").asText())) {
+                throw new CustomException(SearchErrorCode.INGREDIENT_WITHDRAWAL_UNCONFIRMED);
+            }
+        } catch (UncheckedIOException ex) {
+            throw new CustomException(SearchErrorCode.INGREDIENT_WITHDRAWAL_UNCONFIRMED);
         }
-        String first = pair.get(0);
-        String second = pair.get(1);
-        return first != null && !first.isBlank()
-            && second != null && !second.isBlank()
-            && !first.equals(second);
+        signal.changed();
     }
 
     private JsonNode reviewPairs() {

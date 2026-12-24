@@ -28,7 +28,7 @@
 | “삶은 달걀만 사고 싶어” | `CURRENT_RECIPE`이면 현재 원문을 선택 모델에 전달한다. | 적격 후보가 남으면 대화 내용과 조리 단계에 맞는 상품을 모델이 판정한다. | 1 / 1 / 0~1 |
 | 범위 밖 질문 | `OUT_OF_SCOPE`이면 `NO_CONDITION_MATCH`로 끝난다. | 원문과 상품을 조회하지 않는다. | 1 / 0 / 0 |
 
-¹ [모델 서비스](../../../src/main/java/com/barofarm/ai/recipe/service/RecipeAiService.java)의 발화 해석 / 원문 선택 / 구매 판정 순이다. 표는 각 예시가 해당 단계까지 도달했을 때의 호출 수다. 일반 후속 요청은 발화가 있고 구매 후보가 남으면 구매 판정을 거친다. [현재 재료 조회](../../../src/main/java/com/barofarm/ai/recipe/service/CurrentRecipeIngredients.java)는 검색어가 비었는지 검사하기 전에 처리한다. 이 순서를 바꾸면 일부 상품을 확인할 수 없는 장바구니에서 미확인 안내가 사라질 수 있다.
+¹ [모델 서비스](../../../src/main/java/com/barofarm/ai/recipe/service/RecipeAiService.java)의 발화 해석 / 원문 선택 / 구매 판정 순이다. 표는 각 예시가 해당 단계까지 도달했을 때의 호출 수다. 일반 후속 요청은 발화가 있고 구매 후보가 남으면 구매 판정을 거친다. [현재 재료 조회](https://github.com/dogs-team/baro-farm-be/blob/52c74b505f99b778515c88aca63376bdd5b89823/baro-ai/src/main/java/com/barofarm/ai/recipe/service/CurrentRecipeIngredients.java)는 검색어가 비었는지 검사하기 전에 처리한다. 이 순서를 바꾸면 일부 상품을 확인할 수 없는 장바구니에서 미확인 안내가 사라질 수 있다.
 
 ### 실패와 빈 카드 구분
 
@@ -112,7 +112,7 @@
 
 ### 변경 전후 비교
 
-[기존 조회 테스트](../../../src/test/java/com/barofarm/ai/recipe/service/CurrentRecipeIngredientLookupTest.java)를 임시로 복사해 두 질문에 “이 요리에서”를 붙이고 임의 ID를 고정했다. 모의 쇼핑·검색·모델 응답을 사용해 첫 추천, 두 질문, 신선란 추가, 집 보유, 누락 상품, 형태·제외 조건과 실패 사례를 포함한 18개 요청을 재생했다. 실행 시간, 객체 식별 문자열과 JSON 객체의 필드 순서는 비교에서 제외하고 배열 순서는 유지했다.
+[기존 조회 테스트](https://github.com/dogs-team/baro-farm-be/blob/52c74b505f99b778515c88aca63376bdd5b89823/baro-ai/src/test/java/com/barofarm/ai/recipe/service/CurrentRecipeIngredientLookupTest.java)를 임시로 복사해 두 질문에 “이 요리에서”를 붙이고 임의 ID를 고정했다. 모의 쇼핑·검색·모델 응답을 사용해 첫 추천, 두 질문, 신선란 추가, 집 보유, 누락 상품, 형태·제외 조건과 실패 사례를 포함한 18개 요청을 재생했다. 실행 시간, 객체 식별 문자열과 JSON 객체의 필드 순서는 비교에서 제외하고 배열 순서는 유지했다.
 
 | 고정한 조건 | 변경 전과 각 변경 후 동일한 결과 |
 |---|---|

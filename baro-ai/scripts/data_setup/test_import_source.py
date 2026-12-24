@@ -130,6 +130,17 @@ class RecipeNormalizationTest(unittest.TestCase):
         self.assertCountEqual(doc["ingredientKeys"], ["토마토케첩", "옥수수전분", "마늘"])
         self.assertCountEqual([pair["form"] for pair in doc["ingredientEvidence"]], ["SAUCE", "STARCH", "INGREDIENT"])
 
+    def test_ingredient_ending_and_form_must_match_at_one_occurrence(self):
+        for text, expected in [("감자탕, 감자 전분, 소금", ["소금"]),
+                               ("감자 전분, 감자, 소금", ["감자", "소금"])]:
+            with self.subTest(text=text), TemporaryDirectory() as folder:
+                doc = self.recipe(text)
+                import_source.enrich_recipe(doc, Path(folder), lambda _: {
+                    "ingredients": [{"key": "감자", "quote": "감자"}, {"key": "소금", "quote": "소금"}],
+                    "steps": [],
+                })
+                self.assertCountEqual(doc["ingredientKeys"], expected)
+
     def test_partial_processed_quote_cannot_create_a_fresh_key_in_either_field(self):
         doc = {"recipeId": "sauce", "ingredientsText": "감자 1개, 토마토 케첩 1큰술",
                "steps": ["토마토케첩을 섞는다."]}

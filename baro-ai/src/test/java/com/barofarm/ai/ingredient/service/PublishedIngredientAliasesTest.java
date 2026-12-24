@@ -19,6 +19,8 @@ import org.elasticsearch.client.ResponseException;
 import org.elasticsearch.client.RestClient;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 
 class PublishedIngredientAliasesTest {
@@ -108,10 +110,7 @@ class PublishedIngredientAliasesTest {
     @Test
     @DisplayName("사전 조회가 404이면 처음에는 추천에 쓸 사전이 없고 게시 후에는 마지막 사전을 유지한다")
     void keepsLastPublishedDictionaryOnNotFound() throws Exception {
-        var missing = mock(ResponseException.class);
-        var notFound = mock(Response.class);
-        when(notFound.getStatusLine()).thenReturn(new BasicStatusLine(HttpVersion.HTTP_1_1, 404, "Not Found"));
-        when(missing.getResponse()).thenReturn(notFound);
+        var missing = missingDictionary();
         var published = response("""
             {"version":1,"policySchema":3,"groups":[{"names":["계란","달걀"]}]}
             """);
@@ -124,6 +123,61 @@ class PublishedIngredientAliasesTest {
         var original = aliases.get();
         aliases.refresh();
         assertThat(aliases.get()).isSameAs(original);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "{\"version\":4,\"policySchema\":2,\"groups\":[]}",
+        "{\"version\":7,\"policySchema\":2,\"groups\":[]}",
+        "{\"policySchema\":2,\"groups\":[]}",
+        "{\"version\":6,\"policySchema\":2}"
+    })
+    @DisplayName("구형 사전 재조회가 불완전하거나 다른 버전이면 정상본을 유지하고 다음 갱신에서 다시 읽는다")
+    void retriesWhenVersionsDoNotMatch(String body) throws Exception {
+        var current = response("{\"version\":5,\"policySchema\":3,\"groups\":[]}");
+        String six = "{\"version\":6,\"policySchema\":2,\"groups\":[]}";
+        var summary = response(six);
+        var invalid = response(body);
+        var retry = response(six);
+        var details = response(six);
+        when(client.performRequest(any(Request.class))).thenReturn(current, summary, invalid, retry, details);
+
+        aliases.refresh();
+        var original = aliases.get();
+        assertThat(original.version()).isEqualTo(5);
+
+        assertThatThrownBy(aliases::refresh).isInstanceOf(IllegalStateException.class);
+        assertThat(aliases.get()).isSameAs(original);
+        aliases.refresh();
+        assertThat(aliases.get().version()).isEqualTo(6);
+    }
+
+    @Test
+    @DisplayName("구형 사전의 두 번째 조회가 404이면 마지막 정상본을 유지하고 다시 시도한다")
+    void retriesMissingLegacyDetails() throws Exception {
+        var current = response("{\"version\":5,\"policySchema\":3,\"groups\":[]}");
+        String six = "{\"version\":6,\"policySchema\":2,\"groups\":[]}";
+        var summary = response(six);
+        var retry = response(six);
+        var details = response(six);
+        var missing = missingDictionary();
+        when(client.performRequest(any(Request.class))).thenReturn(current, summary).thenThrow(missing)
+            .thenReturn(retry, details);
+
+        aliases.refresh();
+        var original = aliases.get();
+        assertThatThrownBy(aliases::refresh).isInstanceOf(java.io.UncheckedIOException.class).hasCause(missing);
+        assertThat(aliases.get()).isSameAs(original);
+        aliases.refresh();
+        assertThat(aliases.get().version()).isEqualTo(6);
+    }
+
+    private ResponseException missingDictionary() {
+        var missing = mock(ResponseException.class);
+        var notFound = mock(Response.class);
+        when(notFound.getStatusLine()).thenReturn(new BasicStatusLine(HttpVersion.HTTP_1_1, 404, "Not Found"));
+        when(missing.getResponse()).thenReturn(notFound);
+        return missing;
     }
 
     private Response response(String json) {

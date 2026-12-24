@@ -38,11 +38,17 @@ def form_of(text):
                  if any(label in text for label in form["labels"])), "INGREDIENT")
 
 
-def complete_quote(source, quote):
+def complete_quote(source, quote, *, ingredient_list=False):
     # ‘토마토 케첩’에서 ‘토마토’만 잘라 원물로 색인하는 경우를 구분한다.
     labels = tuple(label for form in FORMS["forms"] for label in form["labels"])
-    return any(not source[m.end():].lstrip(" \t").startswith(labels)
-               for m in re.finditer(re.escape(quote), source))
+    check_ending = ingredient_list and "가" <= quote[-1] <= "힣"
+    for match in re.finditer(re.escape(quote), source):
+        suffix = source[match.end():]
+        if check_ending and not re.match(QUOTE_END, suffix):
+            continue
+        if not suffix.lstrip(" \t").startswith(labels):
+            return True
+    return False
 
 
 # 서술형 재료표는 재료명이나 분량 뒤에 조사·종결어미가 붙는다.
@@ -81,10 +87,14 @@ def extract_recipe(doc):
         return json.loads(json.load(response)["choices"][0]["message"]["content"])
 
 
-def enrich_recipe(doc, cache, extract=extract_recipe):
+def extraction_path(doc, cache):
     payload = json.dumps([VERSION, FORMS, extraction_request(doc)], ensure_ascii=False, sort_keys=True).encode()
+    return cache / (hashlib.sha256(payload).hexdigest() + ".json")
+
+
+def enrich_recipe(doc, cache, extract=extract_recipe):
+    path = extraction_path(doc, cache)
     cache.mkdir(parents=True, exist_ok=True)
-    path = cache / (hashlib.sha256(payload).hexdigest() + ".json")
     cached = path.is_file()
     result = json.loads(path.read_text()) if cached else extract(doc)
     ingredients, steps = [], []
@@ -98,11 +108,7 @@ def enrich_recipe(doc, cache, extract=extract_recipe):
                 if field == "steps":
                     continue
                 raise ValueError(f"{doc['recipeId']}: invalid {field} evidence")
-            if (field == "ingredients" and re.search(r"[가-힣]$", quote)
-                    and re.search(re.escape(quote) + QUOTE_END, sources[0]) is None):
-                # 잘린 단어는 미확인으로 남긴다. 같은 원문의 다른 재료 근거는 계속 검사한다.
-                continue
-            if field == "ingredients" and not complete_quote(sources[0], quote):
+            if field == "ingredients" and not complete_quote(sources[0], quote, ingredient_list=True):
                 continue
             identity = ingredient_identity(key, quote)
             if identity is None:

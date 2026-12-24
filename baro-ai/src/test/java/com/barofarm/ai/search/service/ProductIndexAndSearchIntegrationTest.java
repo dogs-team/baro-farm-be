@@ -6,6 +6,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyIterable;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -54,6 +56,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.mockito.AdditionalAnswers;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
@@ -64,6 +69,7 @@ import org.springframework.data.elasticsearch.core.convert.ElasticsearchCustomCo
 import org.springframework.data.elasticsearch.core.convert.MappingElasticsearchConverter;
 import org.springframework.data.elasticsearch.core.document.Document;
 import org.springframework.data.elasticsearch.core.mapping.SimpleElasticsearchMappingContext;
+import org.springframework.data.elasticsearch.core.query.Query;
 import org.testcontainers.elasticsearch.ElasticsearchContainer;
 import org.testcontainers.images.builder.ImageFromDockerfile;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -205,7 +211,8 @@ class ProductIndexAndSearchIntegrationTest {
         var doc = catalogProduct("손질 꽁치", "FISH");
         operations.save(doc);
         var gateway = mock(LlmGateway.class);
-        var indexer = new ProductIngredientIndexer(operations, gateway, new ObjectMapper());
+        var meters = new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
+        var indexer = new ProductIngredientIndexer(operations, gateway, new ObjectMapper(), meters);
         when(gateway.call(eq(LlmCallKind.BATCH), any(), eq(ProductIngredientIndexer.Batch.class)))
             .thenAnswer(invocation -> {
                 operations.update(org.springframework.data.elasticsearch.core.query.UpdateQuery.builder(
@@ -215,6 +222,8 @@ class ProductIndexAndSearchIntegrationTest {
                     List.of(new ProductIngredientIndexer.Extracted("0", "꽁치", "꽁치"))));
             });
         indexer.enrich(List.of(doc));
+        assertThat(meters.get("baro.product.ingredient").tag("outcome", "product_changed").counter().count())
+            .isEqualTo(1);
         assertThat(operations.get(doc.getProductId().toString(), ProductDocument.class).getNormalizedIngredientName())
             .isEqualTo("고등어");
     }
@@ -263,13 +272,12 @@ class ProductIndexAndSearchIntegrationTest {
                 .containsExactly(newest, middle));
     }
 
-    @Test
-    @DisplayName("첫 페이지에 조리 용도에 맞는 상품이 없으면 다음 페이지에서 상품 ID 순으로 필요한 수만큼 찾는다")
-    void findsSuitableProductsBeyondFirstPage() {
+    @ParameterizedTest(name = "부적합 {0}개와 적합 {1}개에서 보충 검색 {2}회")
+    @CsvSource({"0, 65, 1", "64, 3, 2", "64, 0, 2", "129, 2, 3"})
+    void findsSuitableProductsAcrossPages(int unsuitable, int suitable, int requests) {
         List<ProductDocument> products = new ArrayList<>();
-        for (int number = 67; number >= 1; number--) {
-            // 첫 64개는 구이용이고 다음 세 상품만 국물용이다.
-            String name = number <= 64 ? "구이용 멸치" : "국물용 멸치";
+        for (int number = unsuitable + suitable; number >= 1; number--) {
+            String name = number <= unsuitable ? "구이용 멸치" : "국물용 멸치";
             var product = new ProductDocument(new UUID(0, number), name, null, "FISH", "생선",
                 1000L, "ON_SALE", Instant.now(), null, null);
             org.springframework.test.util.ReflectionTestUtils.setField(product, "normalizedIngredientName", "멸치");
@@ -277,12 +285,19 @@ class ProductIndexAndSearchIntegrationTest {
         }
         operations.save(products);
         refresh();
+        var measured = mock(ElasticsearchOperations.class, AdditionalAnswers.delegatesTo(operations));
+        var service = new ProductSearchService(new ProductQueryRepository(measured));
 
-        var matches = searchService.searchSuitableCandidates(List.of("멸치"), 2,
+        var matches = service.searchSuitableCandidates(List.of("멸치"), 2,
             product -> product.getProductName().contains("국물용"));
 
-        assertThat(matches).extracting(ProductDocument::getProductId)
-            .containsExactly(new UUID(0, 65), new UUID(0, 66));
+        if (suitable == 0) {
+            assertThat(matches).isEmpty();
+        } else {
+            assertThat(matches).extracting(ProductDocument::getProductId)
+                .containsExactly(new UUID(0, unsuitable + 1), new UUID(0, unsuitable + 2));
+        }
+        verify(measured, times(requests)).search(any(Query.class), eq(ProductDocument.class));
     }
 
     private static ProductDocument catalogProduct(String name, String category) {

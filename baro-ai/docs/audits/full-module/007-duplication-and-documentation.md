@@ -72,7 +72,7 @@
 
 - [구매 후보 질의](../../../src/main/java/com/barofarm/ai/search/repository/ProductQueryFactory.java)의 문자열 입력 메서드는 [평가 도구](../../../scripts/evaluation/PurchaseCardProbe.java)에서 쓴다. 조건부 하이브리드 검색과 Spring 자동 등록 객체도 직접 호출 수만으로 삭제하지 않는다.
 - [추천 사유](../../../src/main/java/com/barofarm/ai/recipe/dto/RecipeRecommendReason.java)의 `INGREDIENTS_NOT_INDEXED`는 현재 Java 반환 경로가 없다. 공개 응답 규격에서의 제거 여부와 [과거 평가 해석](../../../scripts/evaluation/evaluate_baskets.py)은 별개로 검토한다.
-- 과거 골든셋의 [지표 계산](../../../scripts/evaluation/goldenset/analyse_arms.py)과 [채점표 생성](../../../scripts/evaluation/goldenset/compare_arms_sheet.py)에 정규화와 파일 읽기가 겹친다. 당시 결과 재현용이라 현행 추천 코드보다 우선순위가 낮다. [예전 벡터 검색 결정](../../decisions/004-script-score-over-knn.md)도 종료된 추천 실험의 근거로 보존한다.
+- 과거 골든셋의 [지표 계산](https://github.com/dogs-team/baro-farm-be/blob/d6ac4a37f72e08a3fa3f00865ad1f261ab9dce05/baro-ai/scripts/evaluation/goldenset/analyse_arms.py)과 [채점표 생성](https://github.com/dogs-team/baro-farm-be/blob/d6ac4a37f72e08a3fa3f00865ad1f261ab9dce05/baro-ai/scripts/evaluation/goldenset/compare_arms_sheet.py)에 정규화와 파일 읽기가 겹친다. 당시 결과 재현용이라 현행 추천 코드보다 우선순위가 낮다. [예전 벡터 검색 결정](../../decisions/004-script-score-over-knn.md)도 종료된 추천 실험의 근거로 보존한다.
 
 ## 판단이 서지 않는 항목과 승인 대기
 

@@ -44,13 +44,18 @@ def enrich(row, folder, catalog):
         sleep(.01)
     trace = read(path) if path.exists() else {}
     row["trace"] = trace
-    for m in trace.get("models", []):
-        kind = {"interpret":"RecipeInterpretation", "choose":"SourceSelection"}[m["stage"]]
-        log = next((line for line in trace.get("logs",[]) if f"recipe.model type={kind} " in line),"")
-        usage = re.search(r"model=(\S+) promptTokens=(\d+) completionTokens=(\d+)",log)
-        if usage:
-            m.update(model=usage[1], prompt=int(usage[2]), completion=int(usage[3]),
-                     costUSD=(int(usage[2])*.1+int(usage[3])*.5)/1e6)
+    for stage, kind in (("interpret", "RecipeInterpretation"), ("choose", "SourceSelection")):
+        attempts = [m for m in trace.get("models", []) if m["stage"] == stage and m.get("attempted", True)]
+        logs = [line for line in trace.get("logs", []) if line.startswith(f"recipe.model type={kind} ")]
+        # 같은 요청 스레드에서 호출 순서대로 남긴 로그다. 어느 호출이 빠졌는지 모르면 비용을 추정하지 않는다.
+        if len(attempts) != len(logs):
+            continue
+        for model, log in zip(attempts, logs):
+            usage = re.search(r"model=(\S+) promptTokens=(\d+) completionTokens=(\d+)\b", log)
+            if usage:
+                prompt, completion = int(usage[2]), int(usage[3])
+                model.update(model=usage[1], prompt=prompt, completion=completion,
+                             costUSD=(prompt * .1 + completion * .5) / 1e6)
     if "version" in trace and trace["version"] != catalog["meta"]["version"]:
         raise ValueError("unconfirmed dictionary version")
     d = row["response"]

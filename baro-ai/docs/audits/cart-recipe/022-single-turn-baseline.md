@@ -17,7 +17,7 @@
 | 모델 | 설정명 `gpt-6-luna`, 실제 호출은 로컬 고정 응답. 조건 해석은 정해진 예시를 처리하고 선택은 첫 후보로 고정했다. 읽기 제한 3초. |
 | 기준 | 우선 재료 그룹 수 내림차순, 동점 ID 오름차순, 최대 3편. 확인된 필수 조건 위반 허용 증가 0건. |
 | 비용 | 외부 모델 요청 0건, 외부 비용 0달러. 실제 모델 토큰과 비용은 미측정이다. |
-| 실행 근거 | [입력](../../../data/cart-recipe/golden/v2/dev.json) · [실행 계획](../../../data/cart-recipe/golden/v2/plan.json) · [해시](../../../data/cart-recipe/golden/v2/lock.json) · [분할](../../../data/cart-recipe/golden/v2/split.json) |
+| 실행 근거 | 당시 로컬 `data/cart-recipe/golden/v2/`의 입력 `dev.json`, 실행 계획 `plan.json`, 해시 `lock.json`, 분할 `split.json`을 사용했다. 저장소에는 이 파일들이 포함되지 않는다. |
 
 ## 결과
 

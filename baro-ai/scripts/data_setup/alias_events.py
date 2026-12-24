@@ -12,8 +12,7 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def admin(command, data=None):
-    """Call the local recommendation app which owns publication and the dictionary."""
+def admin_settings():
     base = os.environ.get("BARO_AI_ADMIN_URL", "http://127.0.0.1:18098").rstrip("/")
     target = urlsplit(base)
     if target.scheme not in ("http", "https") or target.hostname not in ("localhost", "127.0.0.1", "::1"):
@@ -21,6 +20,22 @@ def admin(command, data=None):
     token = os.environ.get("BARO_AI_ADMIN_TOKEN")
     if not token:
         raise RuntimeError("Configure BARO_AI_ADMIN_TOKEN for the local recommendation app")
+    return base, token
+
+
+def check_publication_settings():
+    base, token = admin_settings()
+    target = urlsplit(base)
+    if (target.port == 0 or target.username is not None or target.query or target.fragment
+            or not base.isascii() or any(c.isspace() for c in base)):
+        raise ValueError("Invalid local admin endpoint")
+    if not token.strip() or "\r" in token or "\n" in token or not all(ord(c) <= 255 for c in token):
+        raise ValueError("Invalid admin header")
+
+
+def admin(command, data=None):
+    """Call the local recommendation app which owns publication and the dictionary."""
+    base, token = admin_settings()
     request = Request(base + "/api/v1/search/admin/ingredients/" + command, method="POST",
                       data=json.dumps(data, ensure_ascii=False).encode() if data is not None else b"",
                       headers={"Content-Type": "application/json", "X-Admin-Token": token})

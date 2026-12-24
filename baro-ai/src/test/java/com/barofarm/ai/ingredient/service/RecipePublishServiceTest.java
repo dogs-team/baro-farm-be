@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -14,9 +15,14 @@ import com.barofarm.ai.ingredient.dto.IngredientEvidence;
 import com.barofarm.ai.ingredient.repository.IngredientAliasRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.List;
+import org.elasticsearch.client.ResponseException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** 원문 검증이나 검색 색인 교체에 실패했을 때 사전 갱신을 요청하지 않는지 확인한다. */
 class RecipePublishServiceTest {
@@ -62,6 +68,47 @@ class RecipePublishServiceTest {
         assertThatThrownBy(() -> publisher.publish(List.of(recipe)))
             .isInstanceOf(IllegalStateException.class)
             .hasMessage("Recipe alias publication unconfirmed");
+        verifyNoInteractions(signal);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    @DisplayName("전환 응답이 유실되면 목표 색인만 활성일 때 갱신을 알리고 원래 예외를 유지한다")
+    void checksActiveSnapshotAfterLostResponse(boolean activated) throws Exception {
+        var recipe = recipe();
+        prepareSnapshot(recipe, 1);
+        String expected = "recipe-snapshot-" + IngredientEvidence.digest(json, List.of(recipe)).substring(0, 24);
+        var lost = new UncheckedIOException(new IOException("응답 유실"));
+        when(store.request(eq("POST"), eq("/_aliases"), any())).thenThrow(lost);
+        when(store.activeRecipe()).thenReturn(activated ? expected : "recipe-snapshot-old");
+
+        assertThatThrownBy(() -> publisher.publish(List.of(recipe))).isSameAs(lost);
+        verify(signal, times(activated ? 1 : 0)).changed();
+    }
+
+    @Test
+    @DisplayName("전환 응답을 잃고 활성 색인도 확인하지 못하면 갱신을 알리지 않고 처음 오류를 반환한다")
+    void preservesSwitchFailureWhenActiveSnapshotIsUnknown() throws Exception {
+        var recipe = recipe();
+        prepareSnapshot(recipe, 1);
+        var lost = new UncheckedIOException(new IOException("응답 유실"));
+        when(store.request(eq("POST"), eq("/_aliases"), any())).thenThrow(lost);
+        when(store.activeRecipe()).thenThrow(new IllegalStateException("Expected one published recipe snapshot"));
+
+        assertThatThrownBy(() -> publisher.publish(List.of(recipe))).isSameAs(lost);
+        verifyNoInteractions(signal);
+    }
+
+    @Test
+    @DisplayName("색인 전환 자체가 거절된 경우는 응답 유실로 처리하지 않는다")
+    void rejectsExplicitSwitchErrorWithoutReconciliation() throws Exception {
+        var recipe = recipe();
+        prepareSnapshot(recipe, 1);
+        var rejected = new UncheckedIOException(mock(ResponseException.class));
+        when(store.request(eq("POST"), eq("/_aliases"), any())).thenThrow(rejected);
+
+        assertThatThrownBy(() -> publisher.publish(List.of(recipe))).isSameAs(rejected);
+        verify(store, never()).activeRecipe();
         verifyNoInteractions(signal);
     }
 

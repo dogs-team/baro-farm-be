@@ -60,7 +60,7 @@ admin=http://127.0.0.1:18098/api/v1/search/admin/ingredients
 curl --fail -X POST -H "X-Admin-Token: ${BARO_AI_ADMIN_TOKEN}" "$admin/initialize"
 ```
 
-초기화 응답은 작업 접수를 의미한다. ES의 `GET /ingredient-alias/_source/current?_source_includes=version,delta.schema`에서 `delta.schema=3`를 확인하면 게시가 끝난 것이다. 같은 볼륨으로 다시 띄운 앱은 처리 위치부터 이어간다. 원문 수집 명령 `publish-recipes`는 정규화한 원문을 `POST /ingredients/recipes`로 보낸다. Java는 인용과 저장 건수를 확인하고 나서 활성 레시피를 전환한다.
+초기화 응답은 작업 접수를 의미한다. ES의 `GET /ingredient-alias/_source/current?_source_includes=version,delta.schema`에서 `delta.schema=3`를 확인하면 게시가 끝난 것이다. 같은 볼륨으로 다시 띄운 앱은 처리 위치부터 이어간다. 원문 수집 명령 `publish-recipes`는 [관리 설정과 추출 한도](../../scripts/README.md)를 확인한 뒤 정규화한 원문을 `POST /ingredients/recipes`로 보낸다. Java는 인용과 저장 건수를 확인하고 나서 활성 레시피를 전환한다.
 
 ### 상품 저장과 사전 갱신 사이에 서버가 멈추면
 
@@ -68,11 +68,13 @@ curl --fail -X POST -H "X-Admin-Token: ${BARO_AI_ADMIN_TOKEN}" "$admin/initializ
 2. AI 서버는 Kafka에서 받은 상품을 ES에 색인하고, ES의 대기 목록에 상품 ID를 쓴다. 두 쓰기는 독립적으로 성공할 수 있다. 중간에 끊기면 Kafka 재처리나, 다음 복구 때 ES에 기록된 상품 변경 번호를 사용해 놓친 색인을 찾는다. 삭제는 대상 ID를 먼저 기록해 두고 실제로 사라진 것을 확인한다.
 3. 상품 ID가 저장되면 같은 Java 앱의 메모리로 알림을 보낸다. 이 알림은 서버 종료 시 사라지지만 대기 목록은 ES 볼륨에 남는다. 기동하거나 변경 알림을 받으면 Java가 목록을 읽는다. 호스트에서 ES에 직접 쓰는 상품 적재 도구도 성공한 ID를 기록한 뒤 같은 ES에 연결한 Java 앱의 관리 API를 호출한다.
 4. Java는 사전 갱신에 필요한 판정을 끝내고 새 사전과 처리 위치를 ES의 현재 게시 문서 한 개에 함께 쓴다. 읽어 둔 버전이 그대로일 때만 이 쓰기가 성공한다. 그 뒤 대기 작업을 삭제한다. 모델이나 ES가 실패하면 기존 사전을 유지하고 재시도한다. 게시 직후 종료돼 작업만 남아도 재처리할 수 있다.
-5. 레시피 게시와 사전 게시도 별도 작업이다. Java는 새 레시피 색인을 완성한 뒤 활성 별칭을 전환하고 갱신기를 깨운다. 별칭 전환 직후 종료되면 다음 기동 때 활성 레시피와 사전에 기록된 직전 레시피를 비교한다.
+5. 레시피 게시와 사전 게시도 별도 작업이다. Java는 새 레시피 색인을 완성한 뒤 활성 별칭을 전환하고 갱신기를 깨운다. 전환 응답을 잃으면 목표 색인만 활성인지 한 번 더 확인한다. 일치하면 갱신기를 깨우되 호출자에게는 원래 오류를 돌려준다. 별칭 전환 직후 종료되면 다음 기동 때 활성 레시피와 사전에 기록된 직전 레시피를 비교한다.
+
+구형 사전의 상품 근거를 추가로 읽을 때 첫 조회와 버전이나 형식이 다르거나 그룹이 빠져 있으면 직전 정상본을 유지하고 갱신기가 다시 읽는다. 철회 요청과 상품 판정이 같은 게시본에 속하면 판정이 반복해서 실패하는 동안 철회 반영도 지연될 수 있다.
 
 이 구성에서 상품 Kafka 소비자와 사전 갱신기는 같은 Java 인스턴스에서 실행한다. 예제 Compose의 기본값은 Kafka 수신을 끈 로컬 평가 모드다. 실제 쇼핑 이벤트를 연결할 때는 이 인스턴스의 `SPRING_KAFKA_LISTENER_AUTO_STARTUP=true`와 `KAFKA_BOOTSTRAP_SERVERS`를 설정한다. 유휴 시에는 갱신을 위한 ES·LLM 호출이 없다. 처리 실패가 발생한 동안에만 1초부터 최대 60초 간격으로 재시도한다.
 
-잘못 연결한 두 이름은 다음 명령으로 철회할 수 있다. Java가 철회 목록을 ES에 보존한다. [검증 기록](../audits/cart-recipe/016-ingredient-alias-dictionary.md)
+잘못 연결한 두 이름은 다음 명령으로 철회를 요청한다. 양끝 공백을 제거한 이름이 비었거나 같으면 400으로 거절한다. 대기열 생성이 확인되면 200과 `true`를 반환한다. 이는 접수 결과이며 사전 반영은 다음 게시 버전에서 확인한다. 저장 응답이 없거나 생성을 확인하지 못하면 503을 반환한다. 이미 저장됐을 수 있어 자동으로 재시도하지 않는다. [검증 기록](../audits/cart-recipe/016-ingredient-alias-dictionary.md)
 
 ```sh
 curl --fail -X POST -H "X-Admin-Token: ${BARO_AI_ADMIN_TOKEN}" \

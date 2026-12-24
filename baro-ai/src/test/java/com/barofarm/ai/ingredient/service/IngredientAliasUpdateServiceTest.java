@@ -107,6 +107,7 @@ class IngredientAliasUpdateServiceTest {
         verifyNoInteractions(judgments);
         var first = addEgg("계란 10구");
         changes.record(List.of(first));
+        assertFailedBatchPreservesWithdrawals(store, first, signal);
         // 서버를 재시작해도 Elasticsearch에 남아 있는 사전 갱신 요청을 처리해야 한다.
         var worker = new IngredientAliasUpdateService(new IngredientAliasRepository(client, JSON), judgments);
         var serving = new PublishedIngredientAliases(client, JSON, true);
@@ -116,6 +117,10 @@ class IngredientAliasUpdateServiceTest {
         try {
             Awaitility.await().ignoreExceptions().atMost(Duration.ofSeconds(15))
                 .until(() -> serving.get().matches("계란", "달걀"));
+            Awaitility.await().atMost(Duration.ofSeconds(15)).until(() -> store.jobs().isEmpty());
+            var withdrawn = call("GET", CURRENT, null).at("/_source/withdrawn");
+            assertThat(withdrawn.valueStream().toList()).contains(
+                JSON.valueToTree(List.of("고수", "향채")), JSON.valueToTree(List.of("청경채", "팍초이")));
             long before = serving.get().version();
             second = addEgg("계란 6구");
             changes.record(List.of(second));
@@ -274,6 +279,32 @@ class IngredientAliasUpdateServiceTest {
         assertUserRecipeSource("USER:second");
         assertThat(restarted.runOnce()).isFalse();
         assertThatThrownBy(() -> publisher.publish(List.of(userRecipe))).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    private static void assertFailedBatchPreservesWithdrawals(IngredientAliasRepository store, UUID id,
+                                                                AliasChangeSignal signal) throws Exception {
+        var admin = new IngredientAdminService(store, signal, true);
+        var before = call("GET", CURRENT, null).required("_source");
+        // 상품 작업 31건과 철회 한 건으로 첫 조회를 채운 뒤 추가 철회를 접수한다.
+        for (int i = 0; i < 30; i++) {
+            call("POST", "/ingredient-alias-pending/_doc", Map.of("products", List.of(id)));
+        }
+        admin.withdraw(List.of("고수", "향채"));
+        var unavailable = mock(IngredientAiService.class);
+        when(unavailable.suggest(eq("계란"), anyList())).thenReturn(List.of("달걀"));
+        when(unavailable.verify(anyList(), anyList())).thenThrow(new IllegalStateException("Invalid verdict"));
+        var failing = new IngredientAliasUpdateService(store, unavailable);
+        for (int size : List.of(32, 33)) {
+            if (size == 33) {
+                admin.withdraw(List.of("청경채", "팍초이"));
+            }
+            assertThat(store.jobs()).hasSize(32);
+            assertThatThrownBy(() -> settle(failing)).isInstanceOf(IllegalStateException.class)
+                .hasMessage("Invalid verdict");
+            assertThat(call("GET", CURRENT, null).required("_source")).isEqualTo(before);
+            var counts = call("GET", "/ingredient-alias-pending/_count", null);
+            assertThat(counts.required("count").asInt()).isEqualTo(size);
+        }
     }
 
     private static void assertUserRecipeSource(String id) throws Exception {

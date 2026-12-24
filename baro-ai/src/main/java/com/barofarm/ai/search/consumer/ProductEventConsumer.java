@@ -44,6 +44,11 @@ public class ProductEventConsumer {
             event.type(), data.productName(), data.productId());
 
         try {
+            if (event.type() == null) {
+                // 현재 위치를 실패로 알리면 앞선 이벤트는 다시 전달되지 않을 수 있다.
+                pending.save();
+                throw new IllegalArgumentException("상품 이벤트 종류가 없습니다");
+            }
             switch (event.type()) {
                 case PRODUCT_CREATED, PRODUCT_UPDATED -> pending.add(toRequest(data), index);
                 case PRODUCT_DELETED -> {
@@ -56,7 +61,7 @@ public class ProductEventConsumer {
                     event.type(), data.productId());
             }
         } catch (BatchListenerFailedException failure) {
-            // 삭제 직전의 저장이 실패했다면 삭제 이벤트 위치로 덮어쓰지 않는다.
+            // 앞선 저장이 실패했다면 첫 미저장 위치를 유지한다.
             throw failure;
         } catch (Exception failure) {
             log.error("[CONSUMER] Failed to process product event - Type: {}, Product: {} ({}), Error: {}",

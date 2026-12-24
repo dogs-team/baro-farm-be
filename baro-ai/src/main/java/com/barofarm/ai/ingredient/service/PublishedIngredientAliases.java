@@ -53,8 +53,9 @@ public final class PublishedIngredientAliases implements Supplier<IngredientAlia
 
     /** 더 높은 버전의 사전만 적용한다. 게시된 문서가 없으면 현재 사전을 그대로 사용한다. */
     public void refresh() {
+        Snapshot snapshot = null;
         try {
-            var snapshot = read("delta,withdrawn,reviewPairs,groups.evidence,groups.votes,groups.reasons");
+            snapshot = read("delta,withdrawn,reviewPairs,groups.evidence,groups.votes,groups.reasons");
             if (snapshot.version() <= 0 || snapshot.groups() == null) {
                 throw new IllegalArgumentException("Incomplete dictionary snapshot");
             }
@@ -64,12 +65,17 @@ public final class PublishedIngredientAliases implements Supplier<IngredientAlia
 
             if (snapshot.requiresProductEvidence()) {
                 // 예전 사전은 같은 재료라도 상품마다 별칭 허용 여부가 달라 상품명과 인용 문구까지 다시 읽는다.
-                snapshot = read("delta,withdrawn,reviewPairs,groups.reasons,groups.votes");
+                var details = read("delta,withdrawn,reviewPairs,groups.reasons,groups.votes");
+                if (details == null || details.groups() == null || details.version() != snapshot.version()
+                    || details.policySchema() != snapshot.policySchema()) {
+                    throw new IllegalStateException("Inconsistent ingredient dictionary snapshot");
+                }
+                snapshot = details;
             }
             current = toAliases(snapshot);
         } catch (ResponseException failure) {
-            // 서버가 처음 기동될 때는 아직 사전이 게시되지 않았을 수 있다.
-            if (failure.getResponse().getStatusLine().getStatusCode() != 404) {
+            // 첫 조회의 404만 미게시로 본다. 요약을 읽은 뒤 상세가 사라지면 갱신을 다시 시도한다.
+            if (snapshot != null || failure.getResponse().getStatusLine().getStatusCode() != 404) {
                 throw new UncheckedIOException(failure);
             }
         } catch (IOException failure) {

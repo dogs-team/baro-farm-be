@@ -7,6 +7,9 @@ import com.barofarm.ai.search.exception.SearchErrorCode;
 import com.barofarm.dto.ResponseDto;
 import com.barofarm.exception.CustomException;
 import com.fasterxml.jackson.databind.JsonNode;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import java.util.Map;
@@ -71,6 +74,14 @@ public class IngredientAdminController {
         return ResponseDto.ok(true);
     }
 
+    @ApiResponse(responseCode = "200", description = "철회 요청을 접수했습니다. 사전에는 다음 갱신 때 반영합니다.",
+        useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "400", description = "양끝 공백을 제거한 서로 다른 두 재료명이 필요합니다.",
+        content = @Content(schema = @Schema(implementation = ResponseDto.class)))
+    @ApiResponse(responseCode = "403", description = "관리 토큰이 유효하지 않습니다.",
+        content = @Content(schema = @Schema(implementation = ResponseDto.class)))
+    @ApiResponse(responseCode = "503", description = "철회 요청의 저장 여부를 확인할 수 없습니다.",
+        content = @Content(schema = @Schema(implementation = ResponseDto.class)))
     @PostMapping("/withdraw")
     public ResponseDto<Boolean> withdraw(@RequestHeader("X-Admin-Token") String requestToken,
                                          @RequestBody List<String> pair) {

@@ -135,6 +135,15 @@ class IngredientExtractionServiceTest {
         assertThat(result.ingredientKeys()).containsExactly("감자");
     }
 
+    @Test
+    @DisplayName("감자탕과 감자 전분에서 잘라 낸 감자는 제외하고 따로 적힌 감자는 남긴다")
+    void checksEndingAndFormAtTheSameOccurrence() {
+        var service = serviceReturning(List.of(new Item("감자", "감자"), new Item("소금", "소금")), List.of());
+
+        assertThat(service.extract("감자탕, 감자 전분, 소금", List.of()).ingredientKeys()).containsExactly("소금");
+        assertThat(service.extract("감자 전분, 감자, 소금", List.of()).ingredientKeys()).containsExactly("감자", "소금");
+    }
+
     private static IngredientExtractionService serviceReturning(List<Item> ingredients, List<Step> steps) {
         var model = mock(LlmGateway.class);
         when(model.call(any(), anyString(), eq(IngredientExtraction.class)))

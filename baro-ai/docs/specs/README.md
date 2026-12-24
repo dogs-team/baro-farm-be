@@ -6,6 +6,8 @@
 
 [v3 단일 추천 6단계](cart-recipe/single-turn-recipe.md)는 전체 장바구니와 필수 자연어를 사용한다. [통합 검증 기록](../audits/cart-recipe/040-integrated-live.md)에서 실제 측정 범위를 확인한다. [골든 셋](../../data/cart-recipe/golden/v3/README.md)은 오프라인 평가 전용이며 [입력 검증과 유료 호출 제한](cart-recipe/recommendation-evaluation-guards.md)을 적용한다.
 
+[추천 입력과 평가 실행 검증](cart-recipe/redesign-safety.md)은 원문 인용, 사전 철회 접수와 게시 전 호출 한도, 통합 평가의 실행본과 비용 검사를 다룬다.
+
 ## 작업 단위 ↔ 코드 ↔ 외부 의존
 
 | 작업 단위 (폴더) | 스펙 | baro-ai 코드 | 발행·호출하는 다른 모듈 | Kafka 토픽 · HTTP |
